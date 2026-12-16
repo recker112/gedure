@@ -70,7 +70,6 @@ npm run build            # compila a backend/public y backend/resources/views/ap
 
 - Los archivos que genera el contenedor en `backend/` pertenecen a tu usuario (`HOST_UID`/`HOST_GID`, por defecto 1000).
 - Comandos: `docker compose exec app php artisan ...`, `docker compose exec app composer ...`, `docker compose exec app php artisan test`.
-- `backend/package.json` es el de Laravel (Vite + Echo para `resources/js`); el frontend real es `frontend/`. No hace falta `npm install` en `backend/` salvo que uses vistas con `@vite`.
 - `docker/dbdata` lo crea MariaDB como root: para borrar la base de datos usa `docker compose down && docker run --rm -v "$PWD/docker:/d" alpine rm -rf /d/dbdata`.
 - Si `composer install` se interrumpe, basta con volver a levantar: el arranque se repara solo (comprueba `vendor/autoload.php`).
 
