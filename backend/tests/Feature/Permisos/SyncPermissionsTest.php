@@ -74,12 +74,14 @@ test('no toca los permisos de un rol existente que se ha editado', function () {
     $rol->revokePermissionTo(Permission::UsuariosPermisoUpdate);
     RoleModel::findByName(Role::Profesor->value, 'web')->givePermissionTo(Permission::UsuariosUsuarioShow);
     $admin = permisosDelRol(Role::Admin);
+    $profesor = permisosDelRol(Role::Profesor);
 
     $this->artisan('permissions:sync')->assertSuccessful();
 
     expect(permisosDelRol(Role::Admin))->toBe($admin)
         ->and($admin)->not->toContain(Permission::UsuariosPermisoUpdate->value)
-        ->and(permisosDelRol(Role::Profesor))->toBe([Permission::UsuariosUsuarioShow->value]);
+        ->and(permisosDelRol(Role::Profesor))->toBe($profesor)
+        ->and($profesor)->toContain(Permission::UsuariosUsuarioShow->value);
 });
 
 test('da a los roles existentes los permisos que el sync acaba de crear y figuran en su definición', function () {

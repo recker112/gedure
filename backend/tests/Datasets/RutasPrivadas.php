@@ -75,6 +75,20 @@ function rutasPrivadas(): array
         'DELETE /importaciones/{id}' => ['DELETE', '/api/v1/importaciones/1', $con(Permission::UsuariosUsuarioImportar)],
         'GET /importaciones/{id}/errores' => ['GET', '/api/v1/importaciones/1/errores', $con(Permission::UsuariosUsuarioImportar)],
 
+        // Académico — Periodos escolares y lapsos (routes/api/academico/)
+        'GET /academico/periodos' => ['GET', '/api/v1/academico/periodos', $con(Permission::AcademicoPeriodoShow)],
+        'GET /academico/periodos/{id}' => ['GET', '/api/v1/academico/periodos/1', $con(Permission::AcademicoPeriodoShow)],
+        'POST /academico/periodos' => ['POST', '/api/v1/academico/periodos', $con(Permission::AcademicoPeriodoCreate)],
+        'PATCH /academico/periodos/{id}' => ['PATCH', '/api/v1/academico/periodos/1', $con(Permission::AcademicoPeriodoUpdate)],
+        'DELETE /academico/periodos/{id}' => ['DELETE', '/api/v1/academico/periodos/1', $con(Permission::AcademicoPeriodoDestroy)],
+        'POST /academico/periodos/{id}/activar' => ['POST', '/api/v1/academico/periodos/1/activar', $con(Permission::AcademicoPeriodoUpdate)],
+        'POST /academico/periodos/{id}/cerrar' => ['POST', '/api/v1/academico/periodos/1/cerrar', $con(Permission::AcademicoPeriodoUpdate)],
+        'PATCH /academico/lapsos/{id}' => ['PATCH', '/api/v1/academico/lapsos/1', $con(Permission::AcademicoPeriodoUpdate)],
+        'POST /academico/lapsos/{id}/activar' => ['POST', '/api/v1/academico/lapsos/1/activar', $con(Permission::AcademicoLapsoAbrir)],
+        'POST /academico/lapsos/{id}/abrir-carga' => ['POST', '/api/v1/academico/lapsos/1/abrir-carga', $con(Permission::AcademicoLapsoAbrir)],
+        'POST /academico/lapsos/{id}/cerrar-carga' => ['POST', '/api/v1/academico/lapsos/1/cerrar-carga', $con(Permission::AcademicoLapsoCerrar)],
+        'POST /academico/lapsos/{id}/cerrar' => ['POST', '/api/v1/academico/lapsos/1/cerrar', $con(Permission::AcademicoLapsoCerrar)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
