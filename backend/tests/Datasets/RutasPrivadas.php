@@ -89,6 +89,22 @@ function rutasPrivadas(): array
         'POST /academico/lapsos/{id}/cerrar-carga' => ['POST', '/api/v1/academico/lapsos/1/cerrar-carga', $con(Permission::AcademicoLapsoCerrar)],
         'POST /academico/lapsos/{id}/cerrar' => ['POST', '/api/v1/academico/lapsos/1/cerrar', $con(Permission::AcademicoLapsoCerrar)],
 
+        // Académico — Planes de estudio, grados, pensum y materias
+        'GET /academico/planes-estudio' => ['GET', '/api/v1/academico/planes-estudio', $con(Permission::AcademicoPlanShow)],
+        'GET /academico/planes-estudio/{id}' => ['GET', '/api/v1/academico/planes-estudio/1', $con(Permission::AcademicoPlanShow)],
+        'POST /academico/planes-estudio' => ['POST', '/api/v1/academico/planes-estudio', $con(Permission::AcademicoPlanCreate)],
+        'PATCH /academico/planes-estudio/{id}' => ['PATCH', '/api/v1/academico/planes-estudio/1', $con(Permission::AcademicoPlanUpdate)],
+        'DELETE /academico/planes-estudio/{id}' => ['DELETE', '/api/v1/academico/planes-estudio/1', $con(Permission::AcademicoPlanDestroy)],
+        'POST /academico/planes-estudio/{id}/grados' => ['POST', '/api/v1/academico/planes-estudio/1/grados', $con(Permission::AcademicoPlanCreate)],
+        'POST /academico/planes-estudio/{id}/grados/plantilla' => ['POST', '/api/v1/academico/planes-estudio/1/grados/plantilla', $con(Permission::AcademicoPlanCreate)],
+        'PATCH /academico/grados/{id}' => ['PATCH', '/api/v1/academico/grados/1', $con(Permission::AcademicoPlanUpdate)],
+        'DELETE /academico/grados/{id}' => ['DELETE', '/api/v1/academico/grados/1', $con(Permission::AcademicoPlanDestroy)],
+        'PUT /academico/grados/{id}/pensum' => ['PUT', '/api/v1/academico/grados/1/pensum', $con(Permission::AcademicoPlanUpdate)],
+        'GET /academico/materias' => ['GET', '/api/v1/academico/materias', $con(Permission::AcademicoPlanShow)],
+        'POST /academico/materias' => ['POST', '/api/v1/academico/materias', $con(Permission::AcademicoPlanCreate)],
+        'PATCH /academico/materias/{id}' => ['PATCH', '/api/v1/academico/materias/1', $con(Permission::AcademicoPlanUpdate)],
+        'DELETE /academico/materias/{id}' => ['DELETE', '/api/v1/academico/materias/1', $con(Permission::AcademicoPlanDestroy)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
