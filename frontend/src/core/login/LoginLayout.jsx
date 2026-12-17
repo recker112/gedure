@@ -23,7 +23,7 @@ import facade from "../../assets/img/fachada.webp";
 
 /**
  * Layout de las pantallas de acceso (login, 2FA, recuperar contraseña,
- * cierre de sesión). Como el de BluLabel: un aside y el formulario centrado.
+ * cierre de sesión): un aside institucional y el formulario centrado.
  * Desde `lg` el aside es una columna con la fachada del colegio; por debajo,
  * una franja con el escudo y el nombre.
  */
