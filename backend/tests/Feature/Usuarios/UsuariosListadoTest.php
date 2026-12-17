@@ -252,6 +252,7 @@ describe('recurso Usuario', function () {
                     'estado' => 'suspendido',
                     'roles' => ['representante'],
                     'direct_permissions' => ['usuarios.estudiante.show'],
+                    'estudiantes_count' => 0,
                     'last_login_at' => now()->subHour()->toJSON(),
                     'activated_at' => $user->activated_at->toJSON(),
                     'created_at' => $user->created_at->toJSON(),
