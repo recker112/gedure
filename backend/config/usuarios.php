@@ -21,4 +21,20 @@ return [
         'conservar_dias' => 30,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Importación masiva
+    |--------------------------------------------------------------------------
+    |
+    | Límites de subida (`max_kb` = 5 MB, `max_filas` = 3000) y días de
+    | retención antes de que `model:prune` borre el registro y su archivo (§4.7).
+    |
+    */
+
+    'importacion' => [
+        'max_kb' => 5120,
+        'max_filas' => 3000,
+        'conservar_dias' => 30,
+    ],
+
 ];
