@@ -9,12 +9,9 @@ import { NavLink } from "react-router-dom";
  */
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
-import useScrollTrigger from "@mui/material/useScrollTrigger";
-import { alpha } from "@mui/material/styles";
 import MenuIcon from "@mui/icons-material/Menu";
 
 /**
@@ -27,52 +24,59 @@ import SessionButton from "./SessionButton";
 import { navItems } from "./navItems";
 
 /**
- * Barra superior pública. Desde `md` muestra los enlaces; por debajo, un
- * botón que abre MobileMenu. Se oculta/enseña por CSS (no con
- * useMediaQuery) para que el primer pintado ya sea el correcto.
+ * Barra superior pública plana (sin blur ni sombras, estética BluLabel).
+ * Enlaces subrayados con filete de 2px en el activo; desde <md abre MobileMenu.
  */
 export default function PublicAppBar() {
   const [open, setOpen] = useState(false);
-  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 8 });
 
   return (
     <AppBar
       position="sticky"
       color="inherit"
       elevation={0}
-      sx={(theme) => ({
-        bgcolor: alpha(theme.palette.background.appbar, 0.88),
-        backdropFilter: "saturate(180%) blur(12px)",
+      sx={{
+        bgcolor: "background.appbar",
         borderBottom: 1,
-        borderColor: scrolled ? "divider" : "transparent",
-        transition: theme.transitions.create("border-color"),
-      })}
+        borderColor: "divider",
+        pt: "env(safe-area-inset-top)",
+      }}
     >
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 64, md: 72 } }}>
+        <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 62, md: 68 } }}>
           <BrandLink />
 
           <Box
             component="nav"
             aria-label="Principal"
-            sx={{ display: { xs: "none", md: "flex" }, gap: 0.5, mx: "auto" }}
+            sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 0.75, mx: "auto" }}
           >
             {navItems.map(({ label, to, end }) => (
-              <Button
+              <Box
                 key={to}
                 component={NavLink}
                 to={to}
                 end={end}
-                color="inherit"
                 sx={{
-                  px: 2,
+                  px: 1.5,
+                  py: 1,
+                  fontSize: 14.5,
+                  fontWeight: 500,
                   color: "text.secondary",
+                  textDecoration: "none",
+                  borderBottom: 2,
+                  borderColor: "transparent",
+                  transition: "color 0.18s ease, border-color 0.18s ease",
                   "&:hover": { color: "text.primary" },
-                  "&.active": { color: "primary.main", bgcolor: "primary.light" },
+                  "&.active": {
+                    color: "text.primary",
+                    fontWeight: 600,
+                    borderBottomColor: "primary.main",
+                  },
                 }}
               >
                 {label}
-              </Button>
+              </Box>
             ))}
           </Box>
 
