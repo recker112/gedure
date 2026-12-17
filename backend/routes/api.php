@@ -35,5 +35,6 @@ Route::prefix('v1')->group(function () {
         require __DIR__.'/api/usuarios/usuarios.api.php';
         require __DIR__.'/api/usuarios/catalogo.api.php';
         require __DIR__.'/api/usuarios/acceso.api.php';
+        require __DIR__.'/api/usuarios/estudiantes.api.php';
     });
 });
