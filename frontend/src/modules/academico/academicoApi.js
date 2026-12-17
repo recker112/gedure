@@ -25,6 +25,20 @@ import { getMaterias } from "./api/planes/getMaterias";
 import { createMateria } from "./api/planes/createMateria";
 import { updateMateria } from "./api/planes/updateMateria";
 import { deleteMateria } from "./api/planes/deleteMateria";
+import { getSecciones } from "./api/secciones/getSecciones";
+import { getSeccion } from "./api/secciones/getSeccion";
+import { createSeccion } from "./api/secciones/createSeccion";
+import { updateSeccion } from "./api/secciones/updateSeccion";
+import { deleteSeccion } from "./api/secciones/deleteSeccion";
+import { syncAsignaciones } from "./api/secciones/syncAsignaciones";
+import { getInscripciones } from "./api/secciones/getInscripciones";
+import { createInscripciones } from "./api/secciones/createInscripciones";
+import { ordenarListaSeccion } from "./api/secciones/ordenarListaSeccion";
+import { updateInscripcion } from "./api/secciones/updateInscripcion";
+import { deleteInscripcion } from "./api/secciones/deleteInscripcion";
+import { createMateriaPendiente } from "./api/secciones/createMateriaPendiente";
+import { updateMateriaPendiente } from "./api/secciones/updateMateriaPendiente";
+import { deleteMateriaPendiente } from "./api/secciones/deleteMateriaPendiente";
 
 /**
  * API del módulo Académico (`/academico/*`), inyectada sobre la única `baseApi`
@@ -60,6 +74,21 @@ export const academicoApi = baseApi.injectEndpoints({
     createMateria: createMateria(builder),
     updateMateria: updateMateria(builder),
     deleteMateria: deleteMateria(builder),
+    // Secciones, asignaciones, inscripciones y materias pendientes
+    getSecciones: getSecciones(builder),
+    getSeccion: getSeccion(builder),
+    createSeccion: createSeccion(builder),
+    updateSeccion: updateSeccion(builder),
+    deleteSeccion: deleteSeccion(builder),
+    syncAsignaciones: syncAsignaciones(builder),
+    getInscripciones: getInscripciones(builder),
+    createInscripciones: createInscripciones(builder),
+    ordenarListaSeccion: ordenarListaSeccion(builder),
+    updateInscripcion: updateInscripcion(builder),
+    deleteInscripcion: deleteInscripcion(builder),
+    createMateriaPendiente: createMateriaPendiente(builder),
+    updateMateriaPendiente: updateMateriaPendiente(builder),
+    deleteMateriaPendiente: deleteMateriaPendiente(builder),
   }),
 });
 
@@ -90,4 +119,18 @@ export const {
   useCreateMateriaMutation,
   useUpdateMateriaMutation,
   useDeleteMateriaMutation,
+  useGetSeccionesQuery,
+  useGetSeccionQuery,
+  useCreateSeccionMutation,
+  useUpdateSeccionMutation,
+  useDeleteSeccionMutation,
+  useSyncAsignacionesMutation,
+  useGetInscripcionesQuery,
+  useCreateInscripcionesMutation,
+  useOrdenarListaSeccionMutation,
+  useUpdateInscripcionMutation,
+  useDeleteInscripcionMutation,
+  useCreateMateriaPendienteMutation,
+  useUpdateMateriaPendienteMutation,
+  useDeleteMateriaPendienteMutation,
 } = academicoApi;

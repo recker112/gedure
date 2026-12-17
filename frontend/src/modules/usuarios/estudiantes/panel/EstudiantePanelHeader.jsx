@@ -17,6 +17,7 @@ import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 /**
  * Module
  */
+import { formatInscripcionActual } from "../../../academico/academicoLabels";
 import { ESTADO_ESTUDIANTE_BY_VALUE, fullNameOf } from "../estudianteLabels";
 
 /**
@@ -26,6 +27,7 @@ import { ESTADO_ESTUDIANTE_BY_VALUE, fullNameOf } from "../estudianteLabels";
 export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) {
   const nombre = fullNameOf(estudiante);
   const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
+  const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
 
   return (
     <Box sx={{ px: 3, pt: 2.5, pb: 2, bgcolor: "background.paper", borderBottom: 1, borderColor: "divider" }}>
@@ -54,6 +56,9 @@ export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) 
                 {estudiante.nacionalidad}-{estudiante.cedula}
               </Typography>
               <Chip size="small" label={estadoCfg.label} color={estadoCfg.color} variant="outlined" />
+              {seccionActual && (
+                <Chip size="small" label={seccionActual} color="primary" variant="outlined" />
+              )}
             </Stack>
           </Box>
         </Stack>
