@@ -7,6 +7,8 @@ use App\Enums\Usuarios\Sexo;
 use App\Models\Auth\SecurityCode;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Actividad;
+use App\Models\Usuarios\Estudiante;
+use App\Models\Usuarios\Representacion;
 use App\Policies\Usuarios\UserPolicy;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -136,6 +139,21 @@ class User extends Authenticatable
     public function deletedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'deleted_by')->withTrashed();
+    }
+
+    /**
+     * Estudiantes vinculados a este representante (`estudiante_representante`).
+     *
+     * @return BelongsToMany<Estudiante, $this, Representacion>
+     */
+    public function estudiantes(): BelongsToMany
+    {
+        return $this->belongsToMany(Estudiante::class, 'estudiante_representante', 'user_id', 'estudiante_id')
+            ->using(Representacion::class)
+            ->withPivot('id', 'parentesco', 'principal')
+            ->withTimestamps()
+            ->orderBy('estudiantes.apellidos')
+            ->orderBy('estudiantes.nombres');
     }
 
     /**
