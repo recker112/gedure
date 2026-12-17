@@ -56,7 +56,7 @@ class MateriaService
         DB::transaction(function () use ($materia) {
             $materia = Materia::query()->whereKey($materia->id)->lockForUpdate()->firstOrFail();
 
-            if ($materia->pensumMaterias()->exists()) {
+            if ($materia->pensumMaterias()->exists() || $materia->asignaciones()->exists()) {
                 $this->fallar('academico.materia_en_uso_no_eliminable');
             }
 
