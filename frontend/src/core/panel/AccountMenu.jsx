@@ -5,103 +5,161 @@ import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 /**
+ * Redux
+ */
+import { useSelector } from "react-redux";
+
+/**
  * MUI
  */
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
+import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
+import ListItemText from "@mui/material/ListItemText";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import LanguageIcon from "@mui/icons-material/Language";
 import LogoutIcon from "@mui/icons-material/Logout";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 
 /**
  * Components
  */
+import ResponsiveMenu from "../../components/menu/ResponsiveMenu";
 import { LOGOUT_PATH } from "../../components/routers/Routers";
 import { useSessionUser } from "../../hooks/auth/useSessionUser";
 import { initialsOf } from "../../hooks/auth/useSessionNav";
+import { useThemeSelection } from "../../hooks/theme/useThemeSelection";
+import AppearancePanel from "./AppearancePanel";
 
-/**
- * Menú de cuenta del AppBar: quién tiene la sesión, "Ver sitio web" (con
- * `?sitio=1` la portada no rebota al panel, ver homeLoader) y "Cerrar sesión"
- * (/auth/logout cierra la sesión en su loader).
- */
-export default function AccountMenu() {
+const ROLE_LABELS = {
+  owner: "Owner",
+  admin: "Administrador",
+  profesor: "Profesor",
+  representante: "Representante",
+};
+
+function AccountMenuContent({ onClose }) {
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const { name, username, email } = useSessionUser();
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const close = () => setAnchorEl(null);
+  const isOwner = useSelector((state) => state.auth.isOwner);
+  const roles = useSelector((state) => state.auth.roles);
+  const { mode } = useThemeSelection();
+
   const displayName = name || username;
   const initials = initialsOf(displayName);
+  const roleLabel = isOwner ? ROLE_LABELS.owner : ROLE_LABELS[roles?.[0]] ?? null;
 
   return (
-    <>
-      <ButtonBase
-        id="cuenta-boton"
-        aria-label={`Cuenta de ${displayName}`}
-        aria-haspopup="menu"
-        aria-controls={open ? "cuenta-menu" : undefined}
-        aria-expanded={open}
-        onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{ borderRadius: 6, p: 0.5, pr: { xs: 0.5, md: 1 }, gap: 1 }}
-      >
-        <Avatar aria-hidden sx={{ width: 34, height: 34, fontSize: 14, fontWeight: 700, bgcolor: "primary.main", color: "primary.contrastText" }}>
-          {initials || <PersonOutlineIcon fontSize="small" />}
-        </Avatar>
-        <Typography
-          component="span"
-          variant="body2"
-          noWrap
-          sx={{ display: { xs: "none", md: "block" }, fontWeight: 700, maxWidth: 180 }}
+    <Box role="menu" aria-label="Cuenta de usuario" sx={{ width: { xs: "100%", md: 276 } }}>
+      <Box sx={{ px: 2, py: 1.75, bgcolor: "background.paper" }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+          <Avatar
+            aria-hidden
+            sx={{
+              width: 42,
+              height: 42,
+              fontSize: 15,
+              fontWeight: 700,
+              bgcolor: "primary.main",
+              color: "primary.contrastText",
+            }}
+          >
+            {initials || <PersonOutlineIcon fontSize="small" />}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 15, lineHeight: 1.25 }} noWrap>
+              {displayName}
+            </Typography>
+            {name && (
+              <Typography variant="caption" color="textSecondary" component="p" noWrap>
+                {username}
+                {roleLabel ? ` · ${roleLabel}` : ""}
+              </Typography>
+            )}
+            {email && (
+              <Typography variant="caption" color="textSecondary" component="p" noWrap>
+                {email}
+              </Typography>
+            )}
+          </Box>
+        </Stack>
+      </Box>
+
+      <Divider sx={{ borderColor: "text.primary" }} />
+
+      <List disablePadding sx={{ py: 0.5 }}>
+        <ListItemButton
+          onClick={() => setAppearanceOpen((prev) => !prev)}
+          aria-expanded={appearanceOpen}
+          divider
+          sx={{ px: 2, py: 1.15 }}
         >
-          {displayName}
-        </Typography>
-        <KeyboardArrowDownIcon fontSize="small" sx={{ display: { xs: "none", md: "block" } }} />
-      </ButtonBase>
-      <Menu
-        id="cuenta-menu"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={close}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { sx: { width: 260, maxWidth: "calc(100vw - 32px)" } }, list: { "aria-labelledby": "cuenta-boton" } }}
-      >
-        <Box sx={{ px: 2, py: 1.25 }}>
-          <Typography sx={{ fontWeight: 700 }} noWrap>
-            {displayName}
-          </Typography>
-          {name && (
-            <Typography variant="body2" color="textSecondary" noWrap>
-              {username}
-            </Typography>
-          )}
-          {email && (
-            <Typography variant="caption" color="textSecondary" component="p" noWrap>
-              {email}
-            </Typography>
-          )}
-        </Box>
-        <Divider />
-        <MenuItem component={RouterLink} to="/?sitio=1" onClick={close}>
-          <ListItemIcon>
+          <ListItemIcon sx={{ minWidth: 34 }}>
+            <PaletteOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Apariencia"
+            secondary={mode === "dark" ? "Modo oscuro" : "Modo claro"}
+            slotProps={{
+              primary: { sx: { fontSize: 14, fontWeight: 500 } },
+              secondary: { sx: { fontSize: 12 } },
+            }}
+          />
+          {appearanceOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+        </ListItemButton>
+
+        <Collapse in={appearanceOpen} timeout="auto" unmountOnExit>
+          <AppearancePanel />
+          <Divider />
+        </Collapse>
+
+        <ListItemButton
+          component={RouterLink}
+          to="/?sitio=1"
+          role="menuitem"
+          onClick={onClose}
+          divider
+          sx={{ px: 2, py: 1.15 }}
+        >
+          <ListItemIcon sx={{ minWidth: 34 }}>
             <LanguageIcon fontSize="small" />
           </ListItemIcon>
-          Ver sitio web
-        </MenuItem>
-        <MenuItem component={RouterLink} to={LOGOUT_PATH} onClick={close}>
-          <ListItemIcon>
+          <ListItemText primary="Ver sitio web" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+        </ListItemButton>
+
+        <ListItemButton
+          component={RouterLink}
+          to={LOGOUT_PATH}
+          role="menuitem"
+          onClick={onClose}
+          sx={{ px: 2, py: 1.15, color: "error.main" }}
+        >
+          <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
             <LogoutIcon fontSize="small" />
           </ListItemIcon>
-          Cerrar sesión
-        </MenuItem>
-      </Menu>
-    </>
+          <ListItemText primary="Cerrar sesión" slotProps={{ primary: { sx: { fontSize: 14, fontWeight: 600 } } }} />
+        </ListItemButton>
+      </List>
+    </Box>
+  );
+}
+
+/**
+ * Menú de cuenta del panel (Popover en escritorio, hoja inferior en móvil
+ * sobre `ResponsiveMenu`), controlado por `useLayoutMenus()`.
+ */
+export default function AccountMenu({ anchorEl, open, onClose }) {
+  return (
+    <ResponsiveMenu anchorEl={anchorEl} open={open} onClose={onClose}>
+      <AccountMenuContent onClose={onClose} />
+    </ResponsiveMenu>
   );
 }
