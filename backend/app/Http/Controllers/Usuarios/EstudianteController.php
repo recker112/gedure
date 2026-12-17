@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Usuarios;
 
 use App\Enums\Usuarios\EstadoEstudiante;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Usuarios\EstudianteTargetRequest;
-use App\Http\Requests\Usuarios\IndexEstudiantesRequest;
-use App\Http\Requests\Usuarios\StoreEstudianteRequest;
-use App\Http\Requests\Usuarios\UpdateEstudianteRequest;
+use App\Http\Requests\Usuarios\Estudiantes\EstudianteTargetRequest;
+use App\Http\Requests\Usuarios\Estudiantes\IndexEstudiantesRequest;
+use App\Http\Requests\Usuarios\Estudiantes\StoreEstudianteRequest;
+use App\Http\Requests\Usuarios\Estudiantes\UpdateEstudianteRequest;
 use App\Http\Resources\Usuarios\EstudianteResource;
 use App\Models\Usuarios\Estudiante;
 use App\Services\Usuarios\EstudianteService;

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Usuarios;
 
 use App\Enums\Usuarios\TipoImportacion;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Usuarios\PlantillaImportacionRequest;
+use App\Http\Requests\Usuarios\Importaciones\PlantillaImportacionRequest;
 use App\Services\Usuarios\PlantillaImportacion;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Usuarios;
+namespace App\Http\Requests\Usuarios\Estudiantes;
 
 use App\Models\Usuarios\Estudiante;
 use Illuminate\Foundation\Http\FormRequest;

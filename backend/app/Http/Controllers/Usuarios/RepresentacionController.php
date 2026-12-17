@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Usuarios;
 
 use App\Enums\Usuarios\Parentesco;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Usuarios\EstudianteTargetRequest;
-use App\Http\Requests\Usuarios\UpdateVinculoRequest;
-use App\Http\Requests\Usuarios\VincularRepresentanteRequest;
+use App\Http\Requests\Usuarios\Estudiantes\EstudianteTargetRequest;
+use App\Http\Requests\Usuarios\Estudiantes\UpdateVinculoRequest;
+use App\Http\Requests\Usuarios\Estudiantes\VincularRepresentanteRequest;
 use App\Http\Resources\Usuarios\EstudianteResource;
 use App\Services\Usuarios\RepresentacionService;
 use Illuminate\Http\JsonResponse;
