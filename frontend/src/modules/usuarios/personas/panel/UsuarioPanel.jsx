@@ -25,22 +25,23 @@ import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
 /**
  * Components
  */
-import ConfirmDialog from "../../../components/ui/ConfirmDialog";
-import EmptyState from "../../../components/ui/EmptyState";
-import LoadError from "../../../components/ui/LoadError";
-import ResponsivePanel from "../../../components/ui/ResponsivePanel";
-import { initialsOf } from "../../../hooks/auth/useSessionNav";
+import ConfirmDialog from "../../../../components/ui/ConfirmDialog";
+import EmptyState from "../../../../components/ui/EmptyState";
+import LoadError from "../../../../components/ui/LoadError";
+import ResponsivePanel from "../../../../components/ui/ResponsivePanel";
+import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 
 /**
  * Module
  */
-import { useGetUsuarioQuery } from "../usuariosApi";
+import { useGetUsuarioQuery } from "../../usuariosApi";
 import { useSaveUsuario, usuarioFormValues } from "../hooks/useSaveUsuario";
-import { useUserPermissions } from "../hooks/useUserPermissions";
-import EstadoChip from "./EstadoChip";
-import SaveBar from "./SaveBar";
+import { useUserPermissions } from "../../permisos/useUserPermissions";
+import EstadoChip from "../EstadoChip";
+import SaveBar from "../../components/SaveBar";
 import UsuarioDatosTab from "./UsuarioDatosTab";
 import UsuarioAccesoTab from "./UsuarioAccesoTab";
+import UsuarioEstudiantesTab from "./UsuarioEstudiantesTab";
 import UsuarioSeguridadTab from "./UsuarioSeguridadTab";
 import UsuarioHistorialTab from "./UsuarioHistorialTab";
 
@@ -76,6 +77,10 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
   };
 
   useImperativeHandle(ref, () => ({ requestClose }));
+
+  const showEstudiantesTab =
+    (usuario.roles ?? []).includes("representante") || Number(usuario.estudiantes_count ?? 0) > 0;
+  const activeTab = tab === "estudiantes" && !showEstudiantesTab ? "datos" : tab;
 
   return (
     <FormProvider {...methods}>
@@ -122,7 +127,7 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
         </Box>
 
         <Tabs
-          value={tab}
+          value={activeTab}
           onChange={(_, next) => setTab(next)}
           variant="fullWidth"
           aria-label="Secciones de la ficha"
@@ -137,12 +142,13 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
         >
           <Tab label="Datos" value="datos" />
           <Tab label="Acceso" value="acceso" />
+          {showEstudiantesTab && <Tab label="Estudiantes" value="estudiantes" />}
           <Tab label="Seguridad" value="seguridad" />
           <Tab label="Historial" value="historial" />
         </Tabs>
 
         <Box sx={{ flexGrow: 1, overflowY: "auto", scrollbarGutter: "stable", p: 3 }}>
-          {tab === "datos" && (
+          {activeTab === "datos" && (
             <UsuarioDatosTab
               usuario={usuario}
               canEditData={perms.canEditData}
@@ -150,9 +156,10 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
               manageLock={perms.manageLock}
             />
           )}
-          {tab === "acceso" && <UsuarioAccesoTab usuario={usuario} catalog={catalog} perms={perms} />}
-          {tab === "seguridad" && <UsuarioSeguridadTab usuario={usuario} perms={perms} />}
-          {tab === "historial" && <UsuarioHistorialTab usuarioId={usuario.id} />}
+          {activeTab === "acceso" && <UsuarioAccesoTab usuario={usuario} catalog={catalog} perms={perms} />}
+          {activeTab === "estudiantes" && <UsuarioEstudiantesTab usuario={usuario} />}
+          {activeTab === "seguridad" && <UsuarioSeguridadTab usuario={usuario} perms={perms} />}
+          {activeTab === "historial" && <UsuarioHistorialTab usuarioId={usuario.id} />}
         </Box>
 
         <SaveBar

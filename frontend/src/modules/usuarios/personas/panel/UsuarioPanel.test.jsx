@@ -2,9 +2,9 @@ import { afterEach, describe, expect, test } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { renderRoute } from "../../../test/renderRoute";
-import { resetAuth, signIn } from "../../../test/authBackend";
-import { serveUsuarios } from "../test/usuariosBackend";
+import { renderRoute } from "../../../../test/renderRoute";
+import { resetAuth, signIn } from "../../../../test/authBackend";
+import { serveUsuarios } from "../../test/usuariosBackend";
 
 const TIMEOUT = { timeout: 8000 };
 const READ_ONLY_ACCESS = { permissions: { "usuarios.usuario.show": true }, roles: ["admin"] };
