@@ -44,6 +44,12 @@ class Materia extends Model
         return $this->hasMany(PensumMateria::class, 'materia_id');
     }
 
+    /** @return HasMany<Asignacion, $this> */
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(Asignacion::class, 'materia_id');
+    }
+
     /**
      * Búsqueda por código, nombre, nombre corto o área.
      *
