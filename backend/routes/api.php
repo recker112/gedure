@@ -45,6 +45,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('academico')->group(function () {
             require __DIR__.'/api/academico/periodos.api.php';
             require __DIR__.'/api/academico/lapsos.api.php';
+            require __DIR__.'/api/academico/planes.api.php';
+            require __DIR__.'/api/academico/materias.api.php';
         });
     });
 });
