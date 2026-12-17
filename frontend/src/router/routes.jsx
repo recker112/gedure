@@ -105,6 +105,10 @@ export const routes = [
                 path: "forgot-password",
                 lazy: lazyPage(() => import("../core/forgot/PaperForgot")),
               },
+              {
+                path: "activar/:token",
+                lazy: lazyPage(() => import("../core/activar/ActivarPage")),
+              },
             ],
           },
           {
