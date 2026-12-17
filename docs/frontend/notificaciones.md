@@ -1,6 +1,6 @@
 # Notificaciones, Web Push y PWA
 
-> **Convención de Gedure**, tomada de BluLabel (`oplaics-proyects/blulablel/docs/frontend/notificaciones.md`, `frontend/public/bl-sw.js`, `src/sw/pushClient.js`, `src/hooks/push/`). Aún no existe en el código; se implementa en la fase 9, la última: push y PWA juntos ([roadmap](../roadmap.md)). Contrato del servidor en [../backend/notificaciones.md](../backend/notificaciones.md).
+> **Convención de Gedure.** Aún no existe en el código; se implementa en la fase 9, la última: push y PWA juntos ([roadmap](../roadmap.md)). Contrato del servidor en [../backend/notificaciones.md](../backend/notificaciones.md).
 
 ## Notificaciones en la app
 
@@ -9,7 +9,7 @@
 
 ## Service worker
 
-- Archivo `public/gedure-sw.js` (BluLabel: `bl-sw.js`): script clásico, sin compilar, que Vite copia tal cual a la raíz. Sin listener de `fetch` (no cachea ni intercepta).
+- Archivo `public/gedure-sw.js`: script clásico, sin compilar, que Vite copia tal cual a la raíz. Sin listener de `fetch` (no cachea ni intercepta).
 - `push`: muestra el aviso con el payload del backend, agrupa por `tag` y no lo muestra si hay una ventana visible (ya sale el toast del socket), salvo en Safari/WebKit, que revoca la suscripción si un push no muestra nada.
 - `notificationclick`: enfoca una ventana y le manda `postMessage` con la `url`; si no hay ventana, abre la URL.
 
@@ -21,5 +21,5 @@
 
 ## PWA instalable
 
-- BluLabel solo trae `site.webmanifest` enlazado desde `index.html`, iconos (`icon-192/512`, `icon-maskable-*`, `apple-touch-icon`, `badge-96` monocromo) y el SW; **no** usa `vite-plugin-pwa` ni workbox.
+- Enfoque ligero sin `vite-plugin-pwa` ni workbox: `site.webmanifest` enlazado desde `index.html`, iconos (`icon-192/512`, `icon-maskable-*`, `apple-touch-icon`, `badge-96` monocromo) y el SW escrito a mano.
 - **Propuesta** para Gedure: mismo enfoque (manifest + SW a mano, iconos propios del colegio) más un aviso de instalación (`beforeinstallprompt`) en el panel. La PWA va **al final** (fase 9), junto con Web Push, cuando todo lo demás funciona.

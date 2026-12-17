@@ -22,7 +22,7 @@ El store se exporta como módulo para usarlo fuera de React (loaders).
 
 - Solo **estado global de verdad** (sesión, preferencias, presencia). El estado de una pantalla va en la pantalla; los datos del servidor, en RTK Query (nunca copiados a un slice).
 - `logoutApp` devuelve el estado inicial con `apiKey: null` explícito (el inicial se leyó del storage al importar).
-- Deuda conocida (también en BluLabel): `configReducer`/`authReducer` escriben en el storage dentro del reducer; lo idiomático sería el `listenerMiddleware`.
+- Deuda conocida: `configReducer`/`authReducer` escriben en el storage dentro del reducer; lo idiomático sería el `listenerMiddleware`.
 
 ## `baseQuery` y errores (`store/services/ReduxDefault.js`)
 
@@ -86,7 +86,7 @@ Reglas:
 - Cada componente llama a **sus** mutations (el botón "Cerrar lapso" usa `useCerrarLapsoMutation`); la página no reparte handlers por props. Las vistas puras reciben `readOnly`/`disabled`.
 - Optimistas solo donde el usuario lo note (toggles, marcar leído): `updateQueryData` + `undo()` en el `catch`.
 - **Invalidación entre módulos:** al compartir `baseApi`, los tags son comunes: basta que un endpoint de otro módulo los declare en `providesTags`/`invalidatesTags`. Ejemplo: `reportarPago` (módulo `pagos`) invalida `['Pagos', 'EstadoCuenta']` y se refrescan las pantallas de `finanzas` que los proveen. Nada de despachar `util.invalidateTags` a mano.
-- Listas largas: `build.infiniteQuery` por cursor (como las notificaciones de BluLabel) o paginación en servidor; listas cortas (secciones de un año) se piden enteras y se filtran en el cliente.
+- Listas largas: `build.infiniteQuery` por cursor o paginación en servidor; listas cortas (secciones de un año) se piden enteras y se filtran en el cliente.
 
 ## Persistencia
 

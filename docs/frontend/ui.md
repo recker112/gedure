@@ -1,24 +1,25 @@
 # UI: tema, carcasa del panel y formularios
 
-La identidad visual es **propia de Gedure / La Candelaria**. De BluLabel se toma la mecánica (tema en Redux, paletas como datos, envoltorios de formulario), nunca su aspecto.
+La identidad visual de Gedure («Marbete Escolar») sigue una estética editorial plana con marca y dominio propios de Gedure / La Candelaria.
 
 ## Tema MUI
 
 - Estado en Redux: `userConfig.theme` (`light`/`dark`) y la variante; se leen con `useThemeSelection()`.
-- `hooks/theme/useThemeConfig.js` → `createAppTheme(variant, mode)`: paleta del tema + tipografía (**Nunito** en toda la web, cargada en `index.html` con pesos 400-800; la pila de respaldo es la del sistema; sin fuente aparte para títulos), `shape.borderRadius: 12`, botones redondeados sin mayúsculas, `MuiCard` `outlined`. Memoizado a propósito (identidad estable del tema). Sincroniza el modo entre pestañas con el evento `storage`.
-- Paletas en `themes/` como **datos puros** (sin imports de MUI ni del navegador, imports con `.js`), porque las importa `vite.config.js` para el fondo inicial de `index.html` (sin destello en modo oscuro). Hoy un solo tema, `Candelaria` (azul institucional + dorado de acento), con `light` y `dark` completos; `themes.test.js` exige `main`, `dark`, `light` y `contrastText` en `primary`/`secondary`.
-- Colores siempre por **clave de paleta** (`"primary.main"`, `"background.appbar"`), nunca hex en componentes.
-- Cambiar de modo: `ThemeToggle` (`components/menu/`).
+- `hooks/theme/useThemeConfig.js` → `createAppTheme(variant, mode)`: paleta del tema + tipografía (**Lora** en toda la web, cargada en `index.html` con pesos 400–700 normal e itálica), `shape.borderRadius: 8`, botones planos sin mayúsculas, `MuiCard` `outlined` y overrides de `MuiAlert` / `MuiSnackbarContent` (toasts de Sonner sobre `palette.toast` con punto de severidad). Memoizado a propósito (identidad estable del tema). Sincroniza el modo entre pestañas con el evento `storage`.
+- Paletas en `themes/` como **datos puros** (sin imports de MUI ni del navegador, imports con `.js`), porque las importa `vite.config.js` para el fondo inicial de `index.html` (sin destello en modo oscuro). Hoy un solo tema, `Candelaria` (cobalto académico `#1E44B8` + ámbar cálido `#A66308`), con `light` y `dark` completos incluyendo `toast`; `themes.test.js` exige `main`, `dark`, `light`, `contrastText` en `primary`/`secondary` y `toast.{background,text}`.
+- Colores siempre por **clave de paleta** (`"primary.main"`, `"background.appbar"`, `"background.surface"`), nunca hex en componentes.
+- Cambiar de modo: `ThemeToggle` (`components/menu/`, web pública/acceso) y `AppearancePanel` dentro de `AccountMenu` (en el panel).
 
-## Carcasa del panel (fase 0)
+## Carcasa del panel (`ContainerGedure`)
 
-`components/ui/ContainerGedure.jsx` (equivalente al ContainerBluLabel de blulablel, con MUI `Container`), ruta layout bajo `AuthLayout`:
+`components/ui/ContainerGedure.jsx`, ruta layout bajo `AuthLayout`, coordinada por `hooks/layout/useLayoutMenus.js` (estado exclusivo entre menú y cuenta; cierra todo al cruzar `md`):
 
-- **AppBar** (`PanelAppBar`): botón del menú, logo (`GedureLogo`), título del módulo actual (o "Gedure" en el inicio), `ThemeToggle` y menú de cuenta (`AccountMenu`: nombre, "Ver sitio web" → `/?sitio=1`, "Cerrar sesión" → `/auth/logout`). Aún no hay "Mi cuenta" (`core/account` es futuro).
-- **Menú** (`PanelDrawer`): SIEMPRE un `Drawer` temporal, **cerrado por defecto en cualquier ancho** (no hay aside fijo en escritorio). Se abre con el botón del AppBar. Se construye desde `apps/registry.js` (`usePanelMenu`, `panelMenu.js`), filtrado con `useCanAccess`; cada módulo es un grupo con sus entradas (`menu` del `config.js`).
-- **`<Container component="main" maxWidth="lg">`** con el `<Outlet />` (sin anchos en píxeles): las pantallas de los módulos no abren otro `<main>`.
-- Sin breakpoints de layout ni props de layout hacia las pantallas: el menú es el mismo en todos los anchos.
-- `PageHeader` (ya existe en `components/ui/`) para el título y la acción principal de cada pantalla.
+- **AppBar** (`PanelAppBar`): en escritorio (`md+`) muestra botón del menú, `GedureLogo` (+ módulo activo), enlaces globales (`panelNav.js`) y botón de avatar circular; en móvil (`< md`) solo `GedureLogo` (+ módulo activo).
+- **Barra inferior móvil** (`PanelBottomNav`, solo `< md`): `sticky` al fondo sobre `background.appbar`, con **Inicio**, **Menú** y **Cuenta**. Publica `--gd-bottom-nav-offset` para que el `<Toaster />` de Sonner (`App.jsx`) nunca la tape.
+- **Menú contextual** (`PanelDrawer` + `ChangeModule`): `SwipeableDrawer` izquierdo (`264px`) en `md+` y hoja inferior deslizable con asa en `< md`. Incluye arriba el selector **«Cambiar módulo»** (Popover con *Volver al inicio* + módulos filtrados por permisos) y debajo **solo las subrutas del módulo activo** (incluyendo grupos colapsables).
+- **Menú de cuenta** (`AccountMenu` sobre `ResponsiveMenu`): `Popover` con `Fade` en escritorio y hoja inferior en móvil. Contiene solo acciones personales/de sesión: cabecera del usuario, **Apariencia** (`AppearancePanel` en `Collapse`), **Ver sitio web** (`/?sitio=1`) y **Cerrar sesión** (`/auth/logout`). Los módulos de gestión (como Usuarios o Comunicación) viven en `modules/` y en «Cambiar módulo», nunca aquí.
+- **`<Container component="main">`** con el `<Outlet />`: las pantallas de los módulos no abren otro `<main>`.
+- `PageHeader` y `SectionLabel` (`components/ui/`) para cabeceras y micro-etiquetas editoriales.
 
 ## Estados de una pantalla
 
@@ -26,7 +27,7 @@ Toda pantalla con datos contempla: **cargando** (esqueleto con la forma final, n
 
 ## Componentes genéricos (`components/ui/`)
 
-Portados de blulablel (misma API), sin estilos propios: usan el tema MUI. Dependen de `hooks/theme/useIsDesktop` (desde `md`), `hooks/theme/usePrefersReducedMotion` (preferencia del sistema; Slide de MUI no la respeta) y `components/menu/bottomSheet`.
+Sin estilos propios: usan el tema MUI. Dependen de `hooks/theme/useIsDesktop` (desde `md`), `hooks/theme/usePrefersReducedMotion` (preferencia del sistema; Slide de MUI no la respeta) y `components/menu/bottomSheet`.
 
 - **`ResponsiveDialog`**: `Dialog` que en móvil sube desde abajo y en escritorio es el normal. Props: las de `Dialog` más `variant` (`"sheet"` por defecto: hoja inferior, máx. 90dvh, para diálogos cortos; `"fullScreen"`: pantalla completa, para formularios) e `isDesktop` (opcional, fuerza el modo). Con movimiento reducido la transición dura 0.
 - **`ResponsivePanel`**: ficha o editor con formulario. Panel lateral derecho en escritorio (el listado sigue a la vista) y diálogo a pantalla completa en móvil. Props: `open`, `onClose`, `labelledBy` (id del título, nombre accesible), `width` (560). Usa `ResponsiveDialog` para elegir entre diálogo corto y panel: confirmaciones y avisos, diálogo; fichas y formularios largos, panel.

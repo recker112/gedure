@@ -20,7 +20,7 @@
 
 - **Loaders** (`router/sessionLoaders.js`) redirigen **antes de pintar** (sin parpadeo): `ensureSession()` hace un único relogin compartido entre loaders paralelos; `guestLoader` saca de `/auth` a quien ya tiene sesión; `protectLoader` exige sesión y gestiona el token temporal del 2FA; `homeLoader` manda `/` al panel si hay sesión guardada (salvo `?sitio=1`).
 - **Guards** (`components/routers/Routers.jsx`: `NoSeeAuth`, `AuthProtect`) son rutas layout que reaccionan a **cambios de Redux sin navegación** (login, 2FA, logout no llaman a `navigate`: el endpoint actualiza `auth` y el guard redirige con `replace`).
-- Sin conexión (`FETCH_ERROR`, 502-504): el loader lanza `OfflineError` y `ErrorFallback` muestra "sin conexión" con Reintentar; la sesión **no** se cierra.
+- Sin conexión (`FETCH_ERROR`, 502-504): el loader lanza `OfflineError` y `ErrorFallback` muestra «sin conexión» con Reintentar; la sesión **no** se cierra. Ante un despliegue nuevo (`ChunkLoadError`) ofrece Recargar (si hay red), y ante cualquier otro error muestra el detalle técnico desplegable y «Copiar para soporte» (`components/utils/errorReport.js`, con query saneada).
 
 ## Rama privada (implementada en la fase 0)
 
