@@ -285,7 +285,7 @@ Reglas (`UserAccessService`):
 | Método y ruta | Middleware | Cuerpo | Respuesta |
 |---|---|---|---|
 | `GET /auth/activacion/{token}` | `throttle:auth.activacion` (por IP) | — | `{status, data: {name, email (enmascarado)}}`; 404 token desconocido; 410 `{status, msg}` usado (o cuenta ya activada por otra vía, p. ej. restablecimiento de contraseña), de baja/suspendida o caducado (en ese orden). |
-| `POST /auth/activacion/{token}` | idem | `{password, password_confirmation}` (mismas reglas que el cambio de contraseña) | `{status, msg}`. Guarda la contraseña, `activated_at`, `email_verified_at`, `password_changed_at`, marca `used_at`; bitácora `cuenta_activada`. **No abre sesión**: el frontend lleva a `/auth`. |
+| `POST /auth/activacion/{token}` | idem | `{password, password_confirmation, telefono, sexo, direccion}` (mismas reglas que el cambio de contraseña y los datos personales; obligatorios) | `{status, msg}`. Guarda los datos de contacto y la contraseña, `activated_at`, `email_verified_at`, `password_changed_at`, marca `used_at`; bitácora `cuenta_activada`. **No abre sesión**: el frontend lleva a `/auth`. |
 
 `{token}`: `[A-Za-z0-9]{64}` (otra forma: 404 sin llegar al controlador). Los enlaces de los correos usan `FRONTEND_URL` (`config('app.frontend_url')`, por defecto `APP_URL`): `{FRONTEND_URL}/auth/activar/{token}`. Con la fila de la activación bloqueada: dos envíos no activan dos veces.
 
