@@ -5,6 +5,7 @@ use App\Mail\Account\PasswordChangedMail;
 use App\Mail\Auth\SecurityCodeMail;
 use App\Mail\Auth\TfaCodeMail;
 use App\Mail\Usuarios\ActivacionCuentaMail;
+use App\Mail\Usuarios\ActivacionImportacionMail;
 use App\Mail\Usuarios\CorreoCambiadoMail;
 use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Support\Facades\Mail;
@@ -19,6 +20,7 @@ dataset('mailables', [
     'SecurityCodeMail' => [fn () => new SecurityCodeMail('ABC123', 'en 15 minutos'), QueueName::High],
     'PasswordChangedMail' => [fn () => new PasswordChangedMail('Ana', 'hoy', true), QueueName::Emails],
     'ActivacionCuentaMail' => [fn () => new ActivacionCuentaMail('https://x.test/auth/activar/abc', 'Ana', '12345678', 'Luis', 'dentro de 7 días'), QueueName::High],
+    'ActivacionImportacionMail' => [fn () => new ActivacionImportacionMail('https://x.test/auth/activar/abc', 'Ana', '12345678', 'Luis', 'dentro de 7 días'), QueueName::Emails],
     'CorreoCambiadoMail' => [fn () => new CorreoCambiadoMail('Ana', 'a***@example.com'), QueueName::Emails],
 ]);
 
