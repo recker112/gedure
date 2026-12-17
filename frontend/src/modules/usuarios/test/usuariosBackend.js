@@ -254,6 +254,41 @@ export function serveUsuarios(overrides = {}) {
       }
       return { body: { status: 200, data: ACTIVIDADES_PAGE_1, next_cursor: "cursor-p2" } };
     },
+    "PATCH /usuarios/{id}": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      return { body: { status: 200, msg: "Datos actualizados", data: { ...found, ...body } } };
+    },
+    "PUT /usuarios/{id}/roles": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      return { body: { status: 200, msg: "Roles actualizados", data: { ...found, roles: body?.roles ?? [] } } };
+    },
+    "PUT /usuarios/{id}/permisos": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      return {
+        body: {
+          status: 200,
+          msg: "Permisos actualizados",
+          data: { ...found, direct_permissions: body?.permissions ?? [] },
+        },
+      };
+    },
+    "POST /usuarios/roles/bloque": ({ body }) => {
+      const ids = body?.user_ids ?? [];
+      const updated = USUARIOS_FIXTURE.filter((u) => ids.includes(u.id));
+      return {
+        body: {
+          status: 200,
+          msg: `Roles actualizados a ${updated.length} personas`,
+          data: { updated, failed: [] },
+        },
+      };
+    },
     ...overrides,
   });
 }
