@@ -38,10 +38,10 @@ describe("NuevoUsuarioPanel (alta de personas)", () => {
     expect(within(dialog).queryByLabelText("Sexo")).not.toBeInTheDocument();
     expect(within(dialog).queryByLabelText("Dirección")).not.toBeInTheDocument();
 
-    await user.type(within(dialog).getByLabelText("Nombre completo"), "Elena Vargas");
+    await user.type(within(dialog).getByLabelText(/^Nombre completo/), "Elena Vargas");
     await user.click(within(dialog).getByRole("checkbox", { name: "Profesor" }));
-    await user.type(within(dialog).getByLabelText("Cédula"), "V-24.555.666");
-    await user.type(within(dialog).getByLabelText("Correo electrónico"), "elena@example.com");
+    await user.type(within(dialog).getByLabelText(/^Cédula/), "V-24.555.666");
+    await user.type(within(dialog).getByLabelText(/^Correo electrónico/), "elena@example.com");
 
     expect(within(dialog).getByRole("checkbox", { name: "Enviar enlace de activación ahora" })).toBeChecked();
 
@@ -105,9 +105,9 @@ describe("NuevoUsuarioPanel (alta de personas)", () => {
     await user.click(screen.getByRole("button", { name: "Nuevo usuario" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Nuevo usuario" });
-    await user.type(within(dialog).getByLabelText("Nombre completo"), "Elena Vargas");
-    await user.type(within(dialog).getByLabelText("Cédula o usuario"), "elena.vargas");
-    await user.type(within(dialog).getByLabelText("Correo electrónico"), "ocupado@example.com");
+    await user.type(within(dialog).getByLabelText(/^Nombre completo/), "Elena Vargas");
+    await user.type(within(dialog).getByLabelText(/^Cédula o usuario/), "elena.vargas");
+    await user.type(within(dialog).getByLabelText(/^Correo electrónico/), "ocupado@example.com");
 
     await user.click(within(dialog).getByRole("button", { name: "Crear usuario" }));
     expect(await within(dialog).findByText("El correo ya está en uso.")).toBeInTheDocument();
