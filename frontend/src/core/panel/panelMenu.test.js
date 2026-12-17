@@ -66,4 +66,20 @@ describe("buildPanelMenu", () => {
     expect(menu.map((m) => m.key)).toEqual(["pagos", "academico", "avisos"]);
     expect(menu[1].entries).toHaveLength(3);
   });
+
+  test("respeta el predicado opcional `visible(user)` incluso para owner", () => {
+    const misEstudiantes = {
+      key: "mis-estudiantes",
+      title: "Mis estudiantes",
+      icon: Icon,
+      permission: ["mis-estudiantes.estudiante.show"],
+      visible: (user) => Boolean(user?.tiene_estudiantes),
+    };
+
+    expect(buildPanelMenu([misEstudiantes], canWith({}, true), { tiene_estudiantes: false })).toEqual([]);
+    expect(buildPanelMenu([misEstudiantes], canWith({}, true), { tiene_estudiantes: true })).toHaveLength(1);
+    expect(
+      buildPanelMenu([misEstudiantes], canWith({ "mis-estudiantes.estudiante.show": true }), { tiene_estudiantes: true }),
+    ).toHaveLength(1);
+  });
 });

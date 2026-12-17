@@ -15,26 +15,28 @@ import { moduleUrl } from "../../apps/moduleUrl";
  *
  * Devuelve `[{ key, title, icon, url, disabled, entries: [{ title, icon, url, children? }] }]`.
  */
-export function buildPanelMenu(configs, can) {
+export function buildPanelMenu(configs, can, user = null) {
   return configs.flatMap((config) => {
     if (!can(config)) return [];
+    if (config.visible && !config.visible(user)) return [];
 
     const base = { key: config.key, title: config.title, icon: config.icon, url: moduleUrl(config.key) };
     if (config.disabled) return [{ ...base, disabled: true, entries: [] }];
 
     if (!config.menu) return [{ ...base, disabled: false, entries: [{ title: config.title, icon: config.icon, url: base.url }] }];
 
-    const entries = visibleEntries(config.key, config.menu, can);
+    const entries = visibleEntries(config.key, config.menu, can, user);
     return entries.length > 0 ? [{ ...base, disabled: false, entries }] : [];
   });
 }
 
-function visibleEntries(key, entries, can, parents = []) {
+function visibleEntries(key, entries, can, user = null, parents = []) {
   return entries.flatMap((entry) => {
     if (!can(entry)) return [];
+    if (entry.visible && !entry.visible(user)) return [];
 
     if (entry.children) {
-      const children = visibleEntries(key, entry.children, can, [...parents, entry]);
+      const children = visibleEntries(key, entry.children, can, user, [...parents, entry]);
       return children.length > 0 ? [{ title: entry.title, icon: entry.icon, url: moduleUrl(key, entry, parents), children }] : [];
     }
 
