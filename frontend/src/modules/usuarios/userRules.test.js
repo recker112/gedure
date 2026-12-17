@@ -3,7 +3,14 @@ import { describe, expect, test } from "vitest";
 import {
   accessBlockReason,
   bulkLockReason,
+  canCloseUserSessions,
+  canDeactivateUser,
   canEditEmail,
+  canReactivateUser,
+  canResendActivation,
+  canRestoreUser,
+  canSuspendUser,
+  createRoleBlockReason,
   directPermissionBlockReason,
   manageBlockReason,
   roleToggleBlockReason,
@@ -11,6 +18,8 @@ import {
 
 const ownerTarget = { id: 1, estado: "activo", roles: ["owner"] };
 const adminTarget = { id: 2, estado: "activo", roles: ["admin"] };
+const pendingTarget = { id: 3, estado: "pendiente", roles: ["profesor"] };
+const suspendedTarget = { id: 4, estado: "suspendido", roles: ["representante"] };
 const bajaTarget = { id: 5, estado: "baja", roles: [] };
 
 describe("userRules (reglas de dominio)", () => {
@@ -89,5 +98,47 @@ describe("userRules (reglas de dominio)", () => {
         currentlyDirect: true,
       }),
     ).toBeNull();
+  });
+
+  test("createRoleBlockReason bloquea owner y roles fuera de delegación", () => {
+    const restricted = { canGrantRole: (name) => name === "profesor" };
+    expect(createRoleBlockReason({ actorIsOwner: false, grantLock: restricted, roleName: "owner" })).toMatch(
+      /Solo un Owner/,
+    );
+    expect(createRoleBlockReason({ actorIsOwner: false, grantLock: restricted, roleName: "admin" })).toMatch(
+      /permisos que no tienes/,
+    );
+    expect(createRoleBlockReason({ actorIsOwner: false, grantLock: restricted, roleName: "profesor" })).toBeNull();
+    expect(createRoleBlockReason({ actorIsOwner: true, grantLock: { canGrantRole: () => true }, roleName: "owner" })).toBeNull();
+  });
+
+  test("reglas de acciones de seguridad respetan estado, uno mismo y jerarquía de owner", () => {
+    const ownerActor = { actorId: 1, actorIsOwner: true, hasCreate: true, hasUpdate: true, hasDestroy: true };
+    const adminActor = { actorId: 2, actorIsOwner: false, hasCreate: true, hasUpdate: true, hasDestroy: true };
+
+    expect(canResendActivation(ownerActor, pendingTarget)).toBe(true);
+    expect(canResendActivation(ownerActor, adminTarget)).toBe(false);
+    expect(canResendActivation(ownerActor, suspendedTarget)).toBe(false);
+
+    expect(canSuspendUser(ownerActor, adminTarget)).toBe(true);
+    expect(canSuspendUser(ownerActor, pendingTarget)).toBe(true);
+    expect(canSuspendUser(ownerActor, ownerTarget)).toBe(false); // uno mismo
+    expect(canSuspendUser(ownerActor, suspendedTarget)).toBe(false);
+    expect(canSuspendUser(adminActor, ownerTarget)).toBe(false); // jerarquía
+
+    expect(canReactivateUser(ownerActor, suspendedTarget)).toBe(true);
+    expect(canReactivateUser(ownerActor, adminTarget)).toBe(false);
+
+    expect(canCloseUserSessions(ownerActor, adminTarget)).toBe(true);
+    expect(canCloseUserSessions(ownerActor, ownerTarget)).toBe(false); // uno mismo
+    expect(canCloseUserSessions(ownerActor, bajaTarget)).toBe(false);
+
+    expect(canDeactivateUser(ownerActor, adminTarget)).toBe(true);
+    expect(canDeactivateUser(ownerActor, ownerTarget)).toBe(false); // uno mismo
+    expect(canDeactivateUser(ownerActor, bajaTarget)).toBe(false);
+
+    expect(canRestoreUser(ownerActor, bajaTarget)).toBe(true);
+    expect(canRestoreUser(adminActor, { id: 9, estado: "baja", roles: ["owner"] })).toBe(false);
+    expect(canRestoreUser(ownerActor, adminTarget)).toBe(false);
   });
 });
