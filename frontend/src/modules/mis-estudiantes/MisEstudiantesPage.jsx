@@ -29,6 +29,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
 /**
  * Module
  */
+import { formatInscripcionActual } from "../academico/academicoLabels";
 import { useGetMisEstudiantesQuery } from "./misEstudiantesApi";
 import { ESTADO_ESTUDIANTE_CONFIG, PARENTESCO_LABELS, formatDateOnly, fullNameOf } from "./labels";
 
@@ -121,6 +122,7 @@ export default function MisEstudiantesPage() {
             const nombre = fullNameOf(estudiante);
             const estadoCfg = ESTADO_ESTUDIANTE_CONFIG[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
             const parentesco = PARENTESCO_LABELS[estudiante.parentesco] ?? estudiante.parentesco;
+            const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
 
             return (
               <Box
@@ -181,6 +183,9 @@ export default function MisEstudiantesPage() {
 
                 <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.75 }}>
                   <Chip size="small" label={estadoCfg.label} color={estadoCfg.color} variant="outlined" />
+                  {seccionActual && (
+                    <Chip size="small" label={seccionActual} color="primary" variant="outlined" />
+                  )}
                   {parentesco && (
                     <MarbeteTag color="default" variant="soft" holeColor="background.default">
                       {parentesco}

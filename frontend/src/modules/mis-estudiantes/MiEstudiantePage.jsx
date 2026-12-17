@@ -30,6 +30,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
 /**
  * Module
  */
+import { formatInscripcionActual } from "../academico/academicoLabels";
 import { useGetMiEstudianteQuery } from "./misEstudiantesApi";
 import {
   CONDICION_VIVIENDA_LABELS,
@@ -95,6 +96,7 @@ export default function MiEstudiantePage() {
   });
 
   const nombre = fullNameOf(estudiante);
+  const seccionActual = formatInscripcionActual(estudiante?.inscripcion_actual);
   useTitleHook(nombre || "Estudiante");
 
   const notFound = !validId || (isError && error?.status === 404);
@@ -172,6 +174,9 @@ export default function MiEstudiantePage() {
                   color={ESTADO_ESTUDIANTE_CONFIG[estudiante.estado]?.color ?? "default"}
                   variant="outlined"
                 />
+                {seccionActual && (
+                  <Chip size="small" label={seccionActual} color="primary" variant="outlined" />
+                )}
                 {estudiante.parentesco && (
                   <MarbeteTag color="default" variant="soft" holeColor="background.default">
                     {PARENTESCO_LABELS[estudiante.parentesco] ?? estudiante.parentesco}
@@ -189,6 +194,23 @@ export default function MiEstudiantePage() {
           <Divider sx={{ my: 3, borderColor: "text.primary" }} />
 
           <Stack spacing={4}>
+            {estudiante.inscripcion_actual && (
+              <DetailList
+                title="Inscripción actual"
+                rows={[
+                  { label: "Periodo escolar", value: estudiante.inscripcion_actual.periodo_nombre },
+                  {
+                    label: "Sección",
+                    value: [estudiante.inscripcion_actual.grado, estudiante.inscripcion_actual.letra].filter(Boolean).join(" "),
+                  },
+                  { label: "Plan / mención", value: estudiante.inscripcion_actual.plan },
+                  ...(estudiante.inscripcion_actual.numero_lista
+                    ? [{ label: "Número de lista", value: String(estudiante.inscripcion_actual.numero_lista) }]
+                    : []),
+                ]}
+              />
+            )}
+
             <DetailList
               title="Identificación"
               rows={[
