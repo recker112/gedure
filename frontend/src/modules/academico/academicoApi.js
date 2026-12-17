@@ -11,6 +11,20 @@ import { activarLapso } from "./api/periodos/activarLapso";
 import { abrirCargaLapso } from "./api/periodos/abrirCargaLapso";
 import { cerrarCargaLapso } from "./api/periodos/cerrarCargaLapso";
 import { cerrarLapso } from "./api/periodos/cerrarLapso";
+import { getPlanes } from "./api/planes/getPlanes";
+import { getPlan } from "./api/planes/getPlan";
+import { createPlan } from "./api/planes/createPlan";
+import { updatePlan } from "./api/planes/updatePlan";
+import { deletePlan } from "./api/planes/deletePlan";
+import { createGrado } from "./api/planes/createGrado";
+import { crearPlantillaGrados } from "./api/planes/crearPlantillaGrados";
+import { updateGrado } from "./api/planes/updateGrado";
+import { deleteGrado } from "./api/planes/deleteGrado";
+import { syncPensum } from "./api/planes/syncPensum";
+import { getMaterias } from "./api/planes/getMaterias";
+import { createMateria } from "./api/planes/createMateria";
+import { updateMateria } from "./api/planes/updateMateria";
+import { deleteMateria } from "./api/planes/deleteMateria";
 
 /**
  * API del módulo Académico (`/academico/*`), inyectada sobre la única `baseApi`
@@ -18,6 +32,7 @@ import { cerrarLapso } from "./api/periodos/cerrarLapso";
  */
 export const academicoApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // Periodos y lapsos
     getPeriodos: getPeriodos(builder),
     getPeriodo: getPeriodo(builder),
     createPeriodo: createPeriodo(builder),
@@ -30,6 +45,21 @@ export const academicoApi = baseApi.injectEndpoints({
     abrirCargaLapso: abrirCargaLapso(builder),
     cerrarCargaLapso: cerrarCargaLapso(builder),
     cerrarLapso: cerrarLapso(builder),
+    // Planes, grados, pensum y materias
+    getPlanes: getPlanes(builder),
+    getPlan: getPlan(builder),
+    createPlan: createPlan(builder),
+    updatePlan: updatePlan(builder),
+    deletePlan: deletePlan(builder),
+    createGrado: createGrado(builder),
+    crearPlantillaGrados: crearPlantillaGrados(builder),
+    updateGrado: updateGrado(builder),
+    deleteGrado: deleteGrado(builder),
+    syncPensum: syncPensum(builder),
+    getMaterias: getMaterias(builder),
+    createMateria: createMateria(builder),
+    updateMateria: updateMateria(builder),
+    deleteMateria: deleteMateria(builder),
   }),
 });
 
@@ -46,4 +76,18 @@ export const {
   useAbrirCargaLapsoMutation,
   useCerrarCargaLapsoMutation,
   useCerrarLapsoMutation,
+  useGetPlanesQuery,
+  useGetPlanQuery,
+  useCreatePlanMutation,
+  useUpdatePlanMutation,
+  useDeletePlanMutation,
+  useCreateGradoMutation,
+  useCrearPlantillaGradosMutation,
+  useUpdateGradoMutation,
+  useDeleteGradoMutation,
+  useSyncPensumMutation,
+  useGetMateriasQuery,
+  useCreateMateriaMutation,
+  useUpdateMateriaMutation,
+  useDeleteMateriaMutation,
 } = academicoApi;
