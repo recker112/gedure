@@ -3,6 +3,7 @@
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Enums\Usuarios\EstadoCuenta;
+use App\Enums\Usuarios\Sexo;
 use App\Enums\Usuarios\TipoActividad;
 use App\Mail\Account\PasswordChangedMail;
 use App\Mail\Auth\TfaCodeMail;
@@ -43,7 +44,13 @@ function tokenDelCorreoDeActivacion(string $email): string
     return str($mail->url)->afterLast('/')->value();
 }
 
-const ACTIVACION_CLAVE = ['password' => 'nueva-clave-segura', 'password_confirmation' => 'nueva-clave-segura'];
+const ACTIVACION_CLAVE = [
+    'password' => 'nueva-clave-segura',
+    'password_confirmation' => 'nueva-clave-segura',
+    'telefono' => '04121234567',
+    'sexo' => 'F',
+    'direccion' => 'Av. Bolívar, Turmero',
+];
 
 describe('ver el enlace', function () {
     test('devuelve el nombre y el correo enmascarado', function () {
@@ -109,6 +116,9 @@ describe('activar', function () {
 
         $user->refresh();
         expect($user->estado())->toBe(EstadoCuenta::Activo)
+            ->and($user->telefono)->toBe('0412-1234567')
+            ->and($user->sexo)->toBe(Sexo::Femenino)
+            ->and($user->direccion)->toBe('Av. Bolívar, Turmero')
             ->and($user->activated_at->toDateTimeString())->toBe(now()->toDateTimeString())
             ->and($user->email_verified_at)->not->toBeNull()
             ->and($user->password_changed_at)->not->toBeNull()
@@ -145,7 +155,12 @@ describe('activar', function () {
     test('mismas reglas que el cambio de contraseña', function (array $cuerpo) {
         [$token, $activacion] = activacionConToken();
 
-        $this->postJson(route('auth.activacion.store', $token), $cuerpo)
+        $this->postJson(route('auth.activacion.store', $token), [
+            'telefono' => '0412-1234567',
+            'sexo' => 'M',
+            'direccion' => 'Av. Bolívar',
+            ...$cuerpo,
+        ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
 
@@ -156,6 +171,27 @@ describe('activar', function () {
         'corta' => [['password' => 'corta', 'password_confirmation' => 'corta']],
         'sin confirmar' => [['password' => 'nueva-clave-segura']],
         'confirmación distinta' => [['password' => 'nueva-clave-segura', 'password_confirmation' => 'otra-clave-segura']],
+    ]);
+
+    test('exige teléfono válido, sexo y dirección al activar', function (array $overrides, string $campo) {
+        [$token, $activacion] = activacionConToken();
+
+        $this->postJson(route('auth.activacion.store', $token), [...ACTIVACION_CLAVE, ...$overrides])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([$campo]);
+
+        expect($activacion->user->fresh()->isActivated())->toBeFalse()
+            ->and($activacion->fresh()->used_at)->toBeNull();
+    })->with([
+        'sin teléfono' => [['telefono' => ''], 'telefono'],
+        'teléfono inválido' => [['telefono' => '12345'], 'telefono'],
+        'sin sexo' => [['sexo' => ''], 'sexo'],
+        'sexo inválido' => [['sexo' => 'X'], 'sexo'],
+        'sin dirección' => [['direccion' => ''], 'direccion'],
+        'dirección corta' => [['direccion' => 'Calle 1'], 'direccion'],
+        'dirección de una palabra' => [['direccion' => 'Barquisimeto'], 'direccion'],
+        'dirección solo números' => [['direccion' => '12345 67890'], 'direccion'],
+        'dirección con símbolos inválidos' => [['direccion' => 'Calle <script> alert'], 'direccion'],
     ]);
 
     test('con un enlace que ya no sirve es 410 antes de validar el cuerpo', function () {
