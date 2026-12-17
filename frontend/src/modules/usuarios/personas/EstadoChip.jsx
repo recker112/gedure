@@ -6,7 +6,7 @@ import Chip from "@mui/material/Chip";
 /**
  * Module
  */
-import { ESTADO_META } from "../permissionLabels";
+import { ESTADO_META } from "../permisos/permissionLabels";
 
 /**
  * Etiqueta de estado derivado de la cuenta (`activo`, `pendiente`,

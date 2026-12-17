@@ -36,11 +36,11 @@ import SectionLabel from "../../../components/ui/SectionLabel";
 /**
  * Module
  */
-import { useGrantLock } from "../hooks/useGrantLock";
+import { useGrantLock } from "../permisos/useGrantLock";
 import { emailRules, nameRules, requiresCedula, usernameRules } from "../rules";
 import { OWNER_ROLE, createRoleBlockReason } from "../userRules";
-import PermissionEditor from "./PermissionEditor";
-import RolesChecklist from "./RolesChecklist";
+import PermissionEditor from "../permisos/PermissionEditor";
+import RolesChecklist from "../permisos/RolesChecklist";
 
 /**
  * Campos del formulario de alta (`NuevoUsuarioPanel`): datos de acceso, roles,

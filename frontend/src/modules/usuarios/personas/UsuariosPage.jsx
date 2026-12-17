@@ -26,17 +26,17 @@ import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined
 /**
  * Components
  */
-import SectionLabel from "../../components/ui/SectionLabel";
-import { useCanAccess } from "../../hooks/auth/useCanAccess";
-import { useSessionUser } from "../../hooks/auth/useSessionUser";
-import useTitleHook from "../../hooks/utils/useTitleHook";
+import SectionLabel from "../../../components/ui/SectionLabel";
+import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+import { useSessionUser } from "../../../hooks/auth/useSessionUser";
+import useTitleHook from "../../../hooks/utils/useTitleHook";
 
 /**
  * Module
  */
-import { useGetUsuariosQuery } from "./usuariosApi";
-import { useAccessCatalog } from "./hooks/useAccessCatalog";
-import { BULK_MAX, bulkLockReason } from "./userRules";
+import { useGetUsuariosQuery } from "../usuariosApi";
+import { useAccessCatalog } from "../permisos/useAccessCatalog";
+import { BULK_MAX, bulkLockReason } from "../userRules";
 import {
   DEFAULT_FILTERS,
   hasActiveFilters,
@@ -45,12 +45,12 @@ import {
   toUsuariosQueryArgs,
   toUsuariosSearchParams,
 } from "./usuariosFilters";
-import BulkRolesBar from "./components/BulkRolesBar";
-import BulkRolesDialog from "./components/BulkRolesDialog";
-import NuevoUsuarioPanel from "./components/NuevoUsuarioPanel";
-import UsuariosToolbar from "./components/UsuariosToolbar";
-import UsuariosList from "./components/UsuariosList";
-import UsuarioPanel from "./components/UsuarioPanel";
+import BulkRolesBar from "./bulk/BulkRolesBar";
+import BulkRolesDialog from "./bulk/BulkRolesDialog";
+import NuevoUsuarioPanel from "./NuevoUsuarioPanel";
+import UsuariosToolbar from "./list/UsuariosToolbar";
+import UsuariosList from "./list/UsuariosList";
+import UsuarioPanel from "./panel/UsuarioPanel";
 
 /**
  * Pantalla principal del módulo Usuarios (`/gedure/usuarios`): listado
