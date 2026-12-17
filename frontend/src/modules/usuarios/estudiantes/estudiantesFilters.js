@@ -3,7 +3,7 @@
  * Por defecto muestra `estado = "activo"`, espejo de `GET /estudiantes` (§4.5).
  */
 
-import { PER_PAGE_OPTIONS } from "./usuariosFilters";
+import { PER_PAGE_OPTIONS } from "../personas/usuariosFilters";
 
 export const ESTUDIANTE_ESTADO_FILTER_OPTIONS = [
   { value: "activo", label: "Activos" },
