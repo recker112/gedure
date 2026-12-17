@@ -20,6 +20,11 @@ describe("registro de módulos (el real)", () => {
     expect([...paths].sort()).toEqual([...enabled].sort());
   });
 
+  test("el módulo usuarios está registrado con su ruta", () => {
+    expect(modules).toHaveProperty("usuarios");
+    expect(moduleRoutes.map((route) => route.path)).toContain("usuarios");
+  });
+
   test("la plantilla no está registrada", () => {
     expect(modules).not.toHaveProperty("plantilla");
   });
