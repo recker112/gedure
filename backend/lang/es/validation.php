@@ -258,6 +258,14 @@ return [
         'asignaciones' => 'asignaciones',
         'asignaciones.*.materia_id' => 'materia',
         'asignaciones.*.profesor_id' => 'profesor',
+        'estudiante_ids' => 'estudiantes',
+        'estudiante_ids.*' => 'estudiante',
+        'fecha_inscripcion' => 'fecha de inscripción',
+        'seccion_id' => 'sección',
+        'numero_lista' => 'número de lista',
+        'observaciones' => 'observaciones',
+        'materia_id' => 'materia',
+        'grado_origen_id' => 'grado de origen',
     ],
 
 ];

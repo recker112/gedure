@@ -183,5 +183,9 @@ return [
         'sexo_invalido' => 'Usa F o M',
         'parentesco_invalido' => 'Parentesco no reconocido',
         'nacionalidad_invalida' => 'Usa V o E',
+        'sin_periodo_activo' => 'No hay un periodo escolar activo donde inscribir la sección indicada',
+        'seccion_no_encontrada' => 'No se encontró una sección activa que coincida con ":valor" en el periodo escolar activo',
+        'seccion_ambigua' => '":valor" coincide con varias secciones del periodo activo; usa el código único de la sección',
+        'seccion_inconsistente' => 'Este estudiante aparece con secciones distintas en el mismo archivo',
     ],
 ];
