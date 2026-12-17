@@ -37,44 +37,14 @@ import { initialsOf } from "../../../hooks/auth/useSessionNav";
 import { useGetUsuarioQuery } from "../usuariosApi";
 import { useSaveUsuario, usuarioFormValues } from "../hooks/useSaveUsuario";
 import { useUserPermissions } from "../hooks/useUserPermissions";
-import { formatDateTime } from "../permissionLabels";
 import EstadoChip from "./EstadoChip";
 import SaveBar from "./SaveBar";
-import UserStatusNotice from "./UserStatusNotice";
 import UsuarioDatosTab from "./UsuarioDatosTab";
 import UsuarioAccesoTab from "./UsuarioAccesoTab";
+import UsuarioSeguridadTab from "./UsuarioSeguridadTab";
 import UsuarioHistorialTab from "./UsuarioHistorialTab";
 
 const TITLE_ID = "usuario-ficha-titulo";
-
-function SeguridadTab({ usuario }) {
-  const details = [
-    { label: "Cuenta creada", value: formatDateTime(usuario.created_at) },
-    { label: "Activada", value: formatDateTime(usuario.activated_at, "Pendiente") },
-    { label: "Último acceso", value: formatDateTime(usuario.last_login_at, "Sin accesos") },
-  ];
-
-  return (
-    <Stack spacing={2.5}>
-      <UserStatusNotice usuario={usuario} />
-
-      <Box component="dl" sx={{ m: 0, borderTop: 1, borderColor: "divider" }}>
-        {details.map((row) => (
-          <Box key={row.label} sx={{ borderBottom: 1, borderColor: "divider" }}>
-            <Stack direction="row" sx={{ py: 1.5, justifyContent: "space-between", gap: 2 }}>
-              <Typography variant="body2" color="textSecondary" component="dt">
-                {row.label}
-              </Typography>
-              <Typography variant="body2" component="dd" sx={{ m: 0, fontWeight: 500, textAlign: "right" }}>
-                {row.value}
-              </Typography>
-            </Stack>
-          </Box>
-        ))}
-      </Box>
-    </Stack>
-  );
-}
 
 function PanelForm({ ref, usuario, catalog, onClose }) {
   const [tab, setTab] = useState("datos");
@@ -181,7 +151,7 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
             />
           )}
           {tab === "acceso" && <UsuarioAccesoTab usuario={usuario} catalog={catalog} perms={perms} />}
-          {tab === "seguridad" && <SeguridadTab usuario={usuario} />}
+          {tab === "seguridad" && <UsuarioSeguridadTab usuario={usuario} perms={perms} />}
           {tab === "historial" && <UsuarioHistorialTab usuarioId={usuario.id} />}
         </Box>
 
