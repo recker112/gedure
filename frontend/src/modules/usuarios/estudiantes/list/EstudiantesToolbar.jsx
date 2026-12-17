@@ -24,7 +24,7 @@ import SearchIcon from "@mui/icons-material/Search";
 /**
  * Module
  */
-import { ESTUDIANTE_ESTADO_FILTER_OPTIONS, hasActiveEstudiantesFilters } from "./estudiantesFilters";
+import { ESTUDIANTE_ESTADO_FILTER_OPTIONS, hasActiveEstudiantesFilters } from "../estudiantesFilters";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

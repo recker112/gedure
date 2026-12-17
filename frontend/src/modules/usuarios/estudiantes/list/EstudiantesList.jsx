@@ -10,15 +10,15 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 /**
  * Components
  */
-import EmptyState from "../../../components/ui/EmptyState";
-import LoadError from "../../../components/ui/LoadError";
-import PaginationBar from "../../../components/ui/PaginationBar";
-import { useIsDesktop } from "../../../hooks/theme/useIsDesktop";
+import EmptyState from "../../../../components/ui/EmptyState";
+import LoadError from "../../../../components/ui/LoadError";
+import PaginationBar from "../../../../components/ui/PaginationBar";
+import { useIsDesktop } from "../../../../hooks/theme/useIsDesktop";
 
 /**
  * Module
  */
-import { PER_PAGE_OPTIONS } from "../personas/usuariosFilters";
+import { PER_PAGE_OPTIONS } from "../../personas/usuariosFilters";
 import EstudiantesMobileList from "./EstudiantesMobileList";
 import EstudiantesTable from "./EstudiantesTable";
 

@@ -17,9 +17,9 @@ import Stack from "@mui/material/Stack";
 /**
  * Components
  */
-import { InputHook } from "../../../components/form/inputs/InputHook";
-import { REQUIRED } from "../../../components/form/rules";
-import SectionLabel from "../../../components/ui/SectionLabel";
+import { InputHook } from "../../../../components/form/inputs/InputHook";
+import { REQUIRED } from "../../../../components/form/rules";
+import SectionLabel from "../../../../components/ui/SectionLabel";
 
 /**
  * Module
@@ -32,8 +32,8 @@ import {
   SECTOR_OPTIONS,
   TIPO_VIVIENDA_OPTIONS,
   ZONA_OPTIONS,
-} from "./estudianteLabels";
-import { SEXO_LABELS } from "../permisos/permissionLabels";
+} from "../estudianteLabels";
+import { SEXO_LABELS } from "../../permisos/permissionLabels";
 import {
   apellidosRules,
   direccionRules,
@@ -42,7 +42,7 @@ import {
   nombresRules,
   observacionesRules,
   todayIsoDate,
-} from "../rules";
+} from "../../rules";
 
 const TRI_STATE_OPTIONS = [
   { value: "si", label: "Sí" },
