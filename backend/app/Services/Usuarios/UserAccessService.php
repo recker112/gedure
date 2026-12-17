@@ -84,6 +84,7 @@ class UserAccessService
                 && $owners?->reject(fn ($id) => (int) $id === $user->id)->isEmpty()) {
                 $this->fail('usuarios.ultimo_owner');
             }
+            $this->ensureCanRemoveRepresentante($user, $removed);
             $this->ensureCanGrant($actor, roles: array_values(array_diff($roles, $current)));
 
             $this->applyRoles($user, $actor, $current, $roles);
@@ -164,9 +165,10 @@ class UserAccessService
                     $this->ensureNotDeBaja($user);
 
                     $current = $user->getRoleNames()->all();
+                    $roles = array_values(array_unique([...array_diff($current, $remove), ...$add]));
+                    $this->ensureCanRemoveRepresentante($user, array_diff($current, $roles));
                     $this->ensureCanGrant($actor, roles: array_values(array_diff($add, $current)));
 
-                    $roles = array_values(array_unique([...array_diff($current, $remove), ...$add]));
                     $this->applyRoles($user, $actor, $current, $roles);
 
                     return $user;
@@ -260,6 +262,19 @@ class UserAccessService
     {
         if ($user->trashed()) {
             $this->fail('usuarios.de_baja');
+        }
+    }
+
+    /**
+     * Propio de Gedure (§4.3): no quitar `representante` a quien todavía tiene
+     * estudiantes vinculados.
+     *
+     * @param  array<int, string>  $removed
+     */
+    private function ensureCanRemoveRepresentante(User $user, array $removed): void
+    {
+        if (in_array(Role::Representante->value, $removed, true) && $user->estudiantes()->exists()) {
+            $this->fail('usuarios.quitar_representante_con_estudiantes');
         }
     }
 
