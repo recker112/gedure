@@ -5,10 +5,12 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
+import Checkbox from "@mui/material/Checkbox";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -127,15 +129,41 @@ function PaginationBar({ meta, page, perPage, onPageChange, onPerPageChange }) {
   );
 }
 
+function RowCheckbox({ usuario, checked, lock, onToggle }) {
+  const box = (
+    <Checkbox
+      size="small"
+      checked={checked}
+      disabled={Boolean(lock)}
+      onClick={(event) => event.stopPropagation()}
+      onChange={() => onToggle(usuario.id)}
+      slotProps={{ input: { "aria-label": `Seleccionar a ${usuario.name}` } }}
+      sx={{ p: 0.5 }}
+    />
+  );
+
+  if (!lock) return box;
+
+  return (
+    <Tooltip title={lock} arrow>
+      <span onClick={(event) => event.stopPropagation()} style={{ display: "inline-flex" }}>
+        {box}
+      </span>
+    </Tooltip>
+  );
+}
+
 /**
  * Listado de personas sin caja/Paper (directamente sobre el lienzo): tabla con
  * cabecera en versalitas en escritorio y lista separada por filetes en móvil.
+ * Soporta selección de filas en bloque cuando `selection?.enabled` es true.
  */
 export default function UsuariosList({
   items = [],
   meta,
   rolesByName,
   selectedId,
+  selection,
   page,
   perPage,
   isLoading,
@@ -149,6 +177,7 @@ export default function UsuariosList({
   onPerPageChange,
 }) {
   const isDesktop = useIsDesktop();
+  const selecting = Boolean(selection?.enabled);
 
   if (isLoading) return <ListSkeleton isDesktop={isDesktop} />;
 
@@ -217,6 +246,19 @@ export default function UsuariosList({
           >
             <thead>
               <tr>
+                {selecting && (
+                  <th scope="col" style={{ width: 42, paddingRight: 0 }}>
+                    <Checkbox
+                      size="small"
+                      checked={selection.allSelected}
+                      indeterminate={selection.someSelected && !selection.allSelected}
+                      disabled={selection.eligibleCount === 0}
+                      onChange={selection.onToggleAll}
+                      slotProps={{ input: { "aria-label": "Seleccionar página" } }}
+                      sx={{ p: 0.5 }}
+                    />
+                  </th>
+                )}
                 <th scope="col">Persona</th>
                 <th scope="col">Correo</th>
                 <th scope="col">Roles</th>
@@ -226,8 +268,12 @@ export default function UsuariosList({
             </thead>
             <tbody>
               {items.map((usuario) => {
-                const selected = selectedId === usuario.id;
-                const holeColor = selected ? "primary.light" : "background.default";
+                const isPanelSelected = selectedId === usuario.id;
+                const isChecked = selecting && selection.isSelected(usuario.id);
+                const highlighted = isPanelSelected || isChecked;
+                const holeColor = highlighted ? "primary.light" : "background.default";
+                const lock = selecting ? selection.lockReason(usuario) : null;
+
                 return (
                   <Box
                     key={usuario.id}
@@ -235,17 +281,22 @@ export default function UsuariosList({
                     onClick={() => onSelect(usuario)}
                     sx={{
                       cursor: "pointer",
-                      bgcolor: selected ? "primary.light" : "transparent",
+                      bgcolor: highlighted ? "primary.light" : "transparent",
                       borderLeft: 3,
                       borderLeftStyle: "solid",
-                      borderLeftColor: selected ? "primary.main" : "transparent",
+                      borderLeftColor: highlighted ? "primary.main" : "transparent",
                       transition: "background-color 0.15s ease, border-color 0.15s ease",
                       "&:hover": {
-                        bgcolor: selected ? "primary.light" : "action.hover",
-                        borderLeftColor: selected ? "primary.main" : "divider",
+                        bgcolor: highlighted ? "primary.light" : "action.hover",
+                        borderLeftColor: highlighted ? "primary.main" : "divider",
                       },
                     }}
                   >
+                    {selecting && (
+                      <td style={{ paddingRight: 0 }}>
+                        <RowCheckbox usuario={usuario} checked={isChecked} lock={lock} onToggle={selection.onToggle} />
+                      </td>
+                    )}
                     <td>
                       <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
                         <Avatar
@@ -255,10 +306,10 @@ export default function UsuariosList({
                             height: 34,
                             fontSize: 12.5,
                             fontWeight: 700,
-                            bgcolor: selected ? "primary.main" : "background.paper",
-                            color: selected ? "primary.contrastText" : "primary.main",
+                            bgcolor: highlighted ? "primary.main" : "background.paper",
+                            color: highlighted ? "primary.contrastText" : "primary.main",
                             border: 1,
-                            borderColor: selected ? "primary.main" : "divider",
+                            borderColor: highlighted ? "primary.main" : "divider",
                           }}
                         >
                           {initialsOf(usuario.name || usuario.username)}
@@ -303,39 +354,73 @@ export default function UsuariosList({
         </Box>
       ) : (
         <Box sx={{ borderTop: 1, borderColor: "text.primary" }}>
+          {selecting && selection.eligibleCount > 0 && (
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ py: 1, px: 1.5, alignItems: "center", borderBottom: 1, borderColor: "divider" }}
+            >
+              <Checkbox
+                size="small"
+                checked={selection.allSelected}
+                indeterminate={selection.someSelected && !selection.allSelected}
+                onChange={selection.onToggleAll}
+                slotProps={{ input: { "aria-label": "Seleccionar página" } }}
+                sx={{ p: 0.5 }}
+              />
+              <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
+                Seleccionar página
+              </Typography>
+            </Stack>
+          )}
+
           {items.map((usuario) => {
-            const selected = selectedId === usuario.id;
-            const holeColor = selected ? "primary.light" : "background.default";
+            const isPanelSelected = selectedId === usuario.id;
+            const isChecked = selecting && selection.isSelected(usuario.id);
+            const highlighted = isPanelSelected || isChecked;
+            const holeColor = highlighted ? "primary.light" : "background.default";
+            const lock = selecting ? selection.lockReason(usuario) : null;
+
             return (
-              <ButtonBase
+              <Box
                 key={usuario.id}
                 onClick={() => onSelect(usuario)}
                 sx={{
-                  width: "100%",
-                  display: "block",
-                  textAlign: "left",
+                  cursor: "pointer",
                   py: 2,
                   px: 1.5,
                   borderBottom: 1,
                   borderBottomColor: "divider",
                   borderLeft: 3,
-                  borderLeftColor: selected ? "primary.main" : "transparent",
-                  bgcolor: selected ? "primary.light" : "transparent",
-                  "&:hover": { bgcolor: selected ? "primary.light" : "action.hover" },
+                  borderLeftStyle: "solid",
+                  borderLeftColor: highlighted ? "primary.main" : "transparent",
+                  bgcolor: highlighted ? "primary.light" : "transparent",
+                  "&:hover": { bgcolor: highlighted ? "primary.light" : "action.hover" },
                 }}
               >
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", justifyContent: "space-between", mb: 1 }}>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: 15 }} noWrap>
-                      {usuario.name}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary" component="p" sx={{ fontFamily: "monospace" }}>
-                      {usuario.username}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary" component="p" noWrap>
-                      {usuario.email}
-                    </Typography>
-                  </Box>
+                <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", justifyContent: "space-between", mb: 1 }}>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start", minWidth: 0 }}>
+                    {selecting && (
+                      <RowCheckbox usuario={usuario} checked={isChecked} lock={lock} onToggle={selection.onToggle} />
+                    )}
+                    <Box sx={{ minWidth: 0 }}>
+                      <ButtonBase
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onSelect(usuario);
+                        }}
+                        sx={{ textAlign: "left", display: "block", fontWeight: 700, fontSize: 15, color: "text.primary" }}
+                      >
+                        {usuario.name}
+                      </ButtonBase>
+                      <Typography variant="caption" color="textSecondary" component="p" sx={{ fontFamily: "monospace" }}>
+                        {usuario.username}
+                      </Typography>
+                      <Typography variant="caption" color="textSecondary" component="p" noWrap>
+                        {usuario.email}
+                      </Typography>
+                    </Box>
+                  </Stack>
                   <EstadoChip estado={usuario.estado} />
                 </Stack>
 
@@ -345,7 +430,7 @@ export default function UsuariosList({
                     {formatDateTime(usuario.last_login_at, "Sin accesos")}
                   </Typography>
                 </Stack>
-              </ButtonBase>
+              </Box>
             );
           })}
         </Box>
