@@ -106,3 +106,86 @@ export const PERIODOS_FIXTURE = [
     ],
   },
 ];
+
+export const MATERIAS_FIXTURE = [
+  {
+    id: 1,
+    codigo: "MAT",
+    nombre: "Matemática",
+    nombre_corto: "Mat.",
+    area: "Ciencias",
+    es_pasantia: false,
+    activa: true,
+    pensum_count: 1,
+  },
+  {
+    id: 2,
+    codigo: "PROG1",
+    nombre: "Programación I",
+    nombre_corto: "Prog. I",
+    area: "Técnica",
+    es_pasantia: false,
+    activa: true,
+    pensum_count: 0,
+  },
+  {
+    id: 3,
+    codigo: "PAS",
+    nombre: "Pasantía Profesional",
+    nombre_corto: "Pasantía",
+    area: "Técnica",
+    es_pasantia: true,
+    activa: true,
+    pensum_count: 0,
+  },
+];
+
+export const PLANES_FIXTURE = [
+  {
+    id: 1,
+    nombre: "Educación Primaria",
+    codigo_ministerio: "EP-01",
+    nivel: "primaria",
+    escala: "literal",
+    activo: true,
+    pensum_count: 0,
+    grados: [],
+  },
+  {
+    id: 2,
+    nombre: "Telemática",
+    codigo_ministerio: "31059",
+    nivel: "media_tecnica",
+    escala: "numerica",
+    activo: true,
+    pensum_count: 1,
+    grados: [
+      {
+        id: 201,
+        plan_estudio_id: 2,
+        orden: 1,
+        nombre: "1.er Año",
+        nombre_corto: "1A",
+        es_egreso: false,
+        pensum_count: 1,
+        pensum: [
+          {
+            id: 501,
+            grado_id: 201,
+            materia_id: 1,
+            orden: 1,
+            horas_semanales: 6,
+            obligatoria: true,
+            materia: {
+              id: 1,
+              codigo: "MAT",
+              nombre: "Matemática",
+              nombre_corto: "Mat.",
+              es_pasantia: false,
+            },
+          },
+        ],
+      },
+    ],
+  },
+];
