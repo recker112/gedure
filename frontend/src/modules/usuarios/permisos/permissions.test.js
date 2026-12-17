@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { effectivePermissions, groupByModule, inheritedPermissions, permissionStates } from "./permissions";
-import { PERMISOS_CATALOG, ROLES_CATALOG } from "./test/usuariosBackend";
+import { PERMISOS_CATALOG, ROLES_CATALOG } from "../test/usuariosBackend";
 
 describe("permissions (modelo aditivo)", () => {
   const user = {
