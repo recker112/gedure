@@ -3,6 +3,7 @@
 namespace App\Http\Resources\MisEstudiantes;
 
 use App\Enums\Usuarios\Parentesco;
+use App\Http\Resources\Academico\InscripcionResource;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
 use Illuminate\Http\Request;
@@ -52,6 +53,12 @@ class MiEstudianteResource extends JsonResource
                     'principal' => (bool) $rep->pivot?->principal,
                 ];
             })->values()->all()),
+            'inscripcion_actual' => $this->whenLoaded(
+                'inscripcionActual',
+                fn () => $this->inscripcionActual !== null
+                    ? InscripcionResource::resumenActual($this->inscripcionActual)
+                    : null,
+            ),
         ];
     }
 }
