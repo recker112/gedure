@@ -9,16 +9,27 @@ export const BULK_MAX = 200;
 export const isSelf = (actorId, target) => Boolean(actorId && target && Number(actorId) === Number(target.id));
 export const isOwnerUser = (user) => Boolean(user?.roles?.includes(OWNER_ROLE));
 export const isBaja = (user) => user?.estado === "baja";
+export const isPendiente = (user) => user?.estado === "pendiente";
+export const isSuspendido = (user) => user?.estado === "suspendido";
 
 /**
- * Motivo por el cual el actor no puede gestionar a `target` (Policy / baja),
- * o `null` si puede gestionarlo.
+ * Motivo por el cual el actor no puede gestionar a `target` por jerarquía de
+ * owner (espejo de `UserPolicy::manage`), independientemente de si está de baja.
+ */
+export function ownerBlockReason({ actorIsOwner = false }, target) {
+  if (!target) return "Sin persona seleccionada";
+  if (isOwnerUser(target) && !actorIsOwner) return "Solo otro Owner puede gestionar esta cuenta";
+  return null;
+}
+
+/**
+ * Motivo por el cual el actor no puede editar a `target` (Policy / baja),
+ * o `null` si puede editarlo.
  */
 export function manageBlockReason({ actorIsOwner = false }, target) {
   if (!target) return "Sin persona seleccionada";
   if (isBaja(target)) return "Las cuentas dadas de baja son de solo lectura";
-  if (isOwnerUser(target) && !actorIsOwner) return "Solo otro Owner puede gestionar esta cuenta";
-  return null;
+  return ownerBlockReason({ actorIsOwner }, target);
 }
 
 /** Motivo por el cual no se pueden cambiar roles o permisos de `target`. */
@@ -80,4 +91,59 @@ export function directPermissionBlockReason({ canEditPermissions = false, grantL
     return "No puedes conceder permisos que no tienes";
   }
   return null;
+}
+
+/**
+ * Motivo por el cual no se puede asignar `roleName` durante el alta de una
+ * persona (`POST /usuarios`), o `null` si está permitido.
+ */
+export function createRoleBlockReason({ actorIsOwner = false, grantLock, roleName }) {
+  if (roleName === OWNER_ROLE && !actorIsOwner) {
+    return "Solo un Owner puede asignar el rol Owner";
+  }
+  if (grantLock && !grantLock.canGrantRole(roleName)) {
+    return "No puedes conceder permisos que no tienes";
+  }
+  return null;
+}
+
+/** ¿Se puede reenviar el enlace de activación a `target`? */
+export function canResendActivation({ actorIsOwner = false, hasCreate = false }, target) {
+  return Boolean(hasCreate && target && isPendiente(target) && !ownerBlockReason({ actorIsOwner }, target));
+}
+
+/** ¿Se puede suspender a `target`? (No a uno mismo, no ya suspendida, no de baja.) */
+export function canSuspendUser({ actorId, actorIsOwner = false, hasUpdate = false }, target) {
+  return Boolean(
+    hasUpdate &&
+      target &&
+      !isSelf(actorId, target) &&
+      !isBaja(target) &&
+      !isSuspendido(target) &&
+      !ownerBlockReason({ actorIsOwner }, target),
+  );
+}
+
+/** ¿Se puede reactivar a `target`? */
+export function canReactivateUser({ actorIsOwner = false, hasUpdate = false }, target) {
+  return Boolean(hasUpdate && target && isSuspendido(target) && !ownerBlockReason({ actorIsOwner }, target));
+}
+
+/** ¿Se pueden cerrar todas las sesiones de `target`? (Oculto para uno mismo y bajas.) */
+export function canCloseUserSessions({ actorId, actorIsOwner = false, hasUpdate = false }, target) {
+  return Boolean(
+    hasUpdate && target && !isSelf(actorId, target) && !isBaja(target) && !ownerBlockReason({ actorIsOwner }, target),
+  );
+}
+
+/** ¿Se puede dar de baja a `target`? (No a uno mismo ni a cuentas ya dadas de baja.) */
+export function canDeactivateUser({ actorId, actorIsOwner = false, hasDestroy = false }, target) {
+  return Boolean(
+    hasDestroy && target && !isSelf(actorId, target) && !isBaja(target) && !ownerBlockReason({ actorIsOwner }, target),
+  );
+}
+
+/** ¿Se puede restaurar a `target`? */
+export function canRestoreUser({ actorIsOwner = false, hasDestroy = false }, target) {
+  return Boolean(hasDestroy && target && isBaja(target) && !ownerBlockReason({ actorIsOwner }, target));
 }
