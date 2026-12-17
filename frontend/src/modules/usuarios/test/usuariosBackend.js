@@ -147,6 +147,89 @@ export const USUARIOS_FIXTURE = [
   },
 ];
 
+export const ESTUDIANTES_FIXTURE = [
+  {
+    id: 10,
+    cedula: "31234567",
+    nacionalidad: "V",
+    nombres: "Sofía",
+    apellidos: "Ramírez",
+    fecha_nacimiento: "2014-05-10",
+    edad: 12,
+    sexo: "F",
+    estado_nacimiento: "Aragua",
+    lugar_nacimiento: "Turmero",
+    lateralidad: "derecho",
+    direccion: "Urb. La Montaña, Calle 3, Casa 12",
+    sector: "urbanizacion",
+    tipo_vivienda: "casa",
+    zona: "urbana",
+    condicion_vivienda: "propia_pagada",
+    becado: false,
+    alojado: false,
+    estado: "activo",
+    observaciones: null,
+    representantes: [
+      {
+        id: 2,
+        name: "María Gómez",
+        username: "18234567",
+        email: "maria@example.com",
+        telefono: "0414-5556677",
+        estado: "activo",
+        parentesco: "madre",
+        principal: true,
+      },
+    ],
+  },
+  {
+    id: 11,
+    cedula: "32999888",
+    nacionalidad: "V",
+    nombres: "Mateo",
+    apellidos: "Castro",
+    fecha_nacimiento: "2013-09-20",
+    edad: 13,
+    sexo: "M",
+    estado_nacimiento: "Aragua",
+    lugar_nacimiento: "Maracay",
+    lateralidad: null,
+    direccion: null,
+    sector: null,
+    tipo_vivienda: null,
+    zona: null,
+    condicion_vivienda: null,
+    becado: null,
+    alojado: null,
+    estado: "activo",
+    observaciones: null,
+    representantes: [],
+  },
+  {
+    id: 12,
+    cedula: "30555111",
+    nacionalidad: "V",
+    nombres: "Diego",
+    apellidos: "Méndez",
+    fecha_nacimiento: "2011-01-12",
+    edad: 15,
+    sexo: "M",
+    estado_nacimiento: "Aragua",
+    lugar_nacimiento: "Turmero",
+    lateralidad: null,
+    direccion: null,
+    sector: null,
+    tipo_vivienda: null,
+    zona: null,
+    condicion_vivienda: null,
+    becado: null,
+    alojado: null,
+    estado: "retirado",
+    observaciones: null,
+    representantes: [],
+  },
+];
+
 export const ACTIVIDADES_PAGE_1 = [
   {
     id: 102,
@@ -197,7 +280,12 @@ export function serveUsuarios(overrides = {}) {
     roles: [...u.roles],
     direct_permissions: [...u.direct_permissions],
   }));
+  const estudiantes = ESTUDIANTES_FIXTURE.map((e) => ({
+    ...e,
+    representantes: e.representantes.map((r) => ({ ...r })),
+  }));
   let nextId = 100;
+  let nextEstId = 200;
 
   return serveAuth({
     "GET /roles": { body: { status: 200, data: ROLES_CATALOG } },
@@ -380,6 +468,125 @@ export function serveUsuarios(overrides = {}) {
       const found = users.find((u) => u.id === id);
       if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
       return { body: { status: 200, msg: "Se cerraron 2 sesiones" } };
+    },
+    "GET /usuarios/{id}/estudiantes": ({ path }) => {
+      const userId = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === userId);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      const vinculos = estudiantes
+        .filter((e) => e.representantes.some((r) => r.id === userId))
+        .map((e) => {
+          const rep = e.representantes.find((r) => r.id === userId);
+          return { estudiante: { ...e }, parentesco: rep.parentesco, principal: rep.principal };
+        });
+      return { body: { status: 200, data: vinculos } };
+    },
+    "GET /estudiantes": ({ search }) => {
+      const q = (search.get("q") ?? "").trim().toLowerCase();
+      const estado = search.get("estado") ?? "activo";
+      const sinRep = search.get("sin_representante") === "1";
+      const page = Number.parseInt(search.get("page") ?? "1", 10) || 1;
+      const perPage = Number.parseInt(search.get("per_page") ?? "25", 10) || 25;
+
+      let filtered = estado === "todos" ? estudiantes : estudiantes.filter((e) => e.estado === estado);
+      if (q) {
+        filtered = filtered.filter(
+          (e) =>
+            e.nombres.toLowerCase().includes(q) ||
+            e.apellidos.toLowerCase().includes(q) ||
+            e.cedula.toLowerCase().includes(q),
+        );
+      }
+      if (sinRep) {
+        filtered = filtered.filter((e) => e.representantes.length === 0);
+      }
+
+      const start = (page - 1) * perPage;
+      const slice = filtered.slice(start, start + perPage);
+      const lastPage = Math.max(1, Math.ceil(filtered.length / perPage));
+
+      return {
+        body: {
+          status: 200,
+          data: slice,
+          meta: {
+            current_page: page,
+            last_page: lastPage,
+            per_page: perPage,
+            total: filtered.length,
+            from: slice.length ? start + 1 : null,
+            to: slice.length ? start + slice.length : null,
+          },
+        },
+      };
+    },
+    "GET /estudiantes/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = estudiantes.find((e) => e.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "El estudiante no existe" } };
+      return { body: { status: 200, data: found } };
+    },
+    "POST /estudiantes": ({ body }) => {
+      const created = {
+        id: nextEstId++,
+        nacionalidad: "V",
+        estado: "activo",
+        edad: 11,
+        representantes: [],
+        ...body,
+      };
+      estudiantes.push(created);
+      return { status: 201, body: { status: 201, msg: "Estudiante registrado", data: created } };
+    },
+    "PATCH /estudiantes/{id}": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = estudiantes.find((e) => e.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "El estudiante no existe" } };
+      Object.assign(found, body);
+      return { body: { status: 200, msg: "Datos del estudiante actualizados", data: { ...found } } };
+    },
+    "DELETE /estudiantes/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const idx = estudiantes.findIndex((e) => e.id === id);
+      if (idx === -1) return { status: 404, body: { status: 404, msg: "El estudiante no existe" } };
+      estudiantes.splice(idx, 1);
+      return { body: { status: 200, msg: "Estudiante eliminado" } };
+    },
+    "POST /estudiantes/{id}/representantes": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const est = estudiantes.find((e) => e.id === id);
+      const repUser = users.find((u) => u.id === body?.user_id);
+      if (!est || !repUser) return { status: 404, body: { status: 404, msg: "No encontrado" } };
+      if (body?.principal) est.representantes.forEach((r) => { r.principal = false; });
+      est.representantes.push({
+        id: repUser.id,
+        name: repUser.name,
+        username: repUser.username,
+        email: repUser.email,
+        telefono: repUser.telefono,
+        estado: repUser.estado,
+        parentesco: body.parentesco,
+        principal: Boolean(body.principal),
+      });
+      return { body: { status: 200, msg: "Representante vinculado", data: { ...est } } };
+    },
+    "PATCH /estudiantes/{id}/representantes/{userId}": ({ path, body }) => {
+      const parts = path.split("/");
+      const est = estudiantes.find((e) => e.id === Number.parseInt(parts[2], 10));
+      const userId = Number.parseInt(parts[4], 10);
+      const rep = est?.representantes.find((r) => r.id === userId);
+      if (!est || !rep) return { status: 404, body: { status: 404, msg: "No encontrado" } };
+      if (body?.principal) est.representantes.forEach((r) => { r.principal = false; });
+      Object.assign(rep, body);
+      return { body: { status: 200, msg: "Vínculo actualizado", data: { ...est } } };
+    },
+    "DELETE /estudiantes/{id}/representantes/{userId}": ({ path }) => {
+      const parts = path.split("/");
+      const est = estudiantes.find((e) => e.id === Number.parseInt(parts[2], 10));
+      const userId = Number.parseInt(parts[4], 10);
+      if (!est) return { status: 404, body: { status: 404, msg: "No encontrado" } };
+      est.representantes = est.representantes.filter((r) => r.id !== userId);
+      return { body: { status: 200, msg: "Representante desvinculado", data: { ...est } } };
     },
     ...overrides,
   });
