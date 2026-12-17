@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Usuarios;
 
 use App\Enums\Usuarios\TipoImportacion;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Usuarios\ConfirmarImportacionRequest;
-use App\Http\Requests\Usuarios\ImportacionTargetRequest;
-use App\Http\Requests\Usuarios\IndexFilasImportacionRequest;
-use App\Http\Requests\Usuarios\StoreImportacionRequest;
+use App\Http\Requests\Usuarios\Importaciones\ConfirmarImportacionRequest;
+use App\Http\Requests\Usuarios\Importaciones\ImportacionTargetRequest;
+use App\Http\Requests\Usuarios\Importaciones\IndexFilasImportacionRequest;
+use App\Http\Requests\Usuarios\Importaciones\StoreImportacionRequest;
 use App\Http\Resources\Usuarios\ImportacionFilaResource;
 use App\Http\Resources\Usuarios\ImportacionResource;
 use App\Models\Usuarios\Importacion;

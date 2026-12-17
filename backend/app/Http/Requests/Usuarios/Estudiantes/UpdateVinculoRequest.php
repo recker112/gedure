@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Usuarios;
+namespace App\Http\Requests\Usuarios\Estudiantes;
 
 use App\Enums\Usuarios\Parentesco;
 use Illuminate\Validation\Rule;

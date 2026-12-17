@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Usuarios;
+namespace App\Http\Requests\Usuarios\Estudiantes;
 
 /**
  * `PATCH /estudiantes/{id}`: actualiza solo los campos enviados.

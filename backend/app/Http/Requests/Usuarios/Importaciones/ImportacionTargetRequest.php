@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Usuarios;
+namespace App\Http\Requests\Usuarios\Importaciones;
 
 use App\Models\Usuarios\Importacion;
 use Illuminate\Foundation\Http\FormRequest;

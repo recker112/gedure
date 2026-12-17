@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Usuarios;
+namespace App\Http\Requests\Usuarios\Importaciones;
 
 /** Validación de `POST /importaciones/{id}/confirmar`. */
 class ConfirmarImportacionRequest extends ImportacionTargetRequest
