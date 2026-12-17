@@ -29,9 +29,8 @@ import { modules } from "../../apps/registry";
 import { moduleKeyOf } from "../../apps/moduleUrl";
 
 /**
- * AppBar del panel, reducido a lo esencial: botón del menú, logo con el
- * nombre de la sección actual (el módulo, o "Gedure" en el inicio), tema y
- * cuenta.
+ * AppBar del panel, reducido a lo esencial: botón del menú, logo de Gedure
+ * (completo en el inicio o marbete + nombre del módulo actual), tema y cuenta.
  */
 export default function PanelAppBar({ menuOpen, menuId, onOpenMenu }) {
   const { pathname } = useLocation();
@@ -63,10 +62,16 @@ export default function PanelAppBar({ menuOpen, menuId, onOpenMenu }) {
           spacing={1}
           sx={{ alignItems: "center", color: "inherit", textDecoration: "none", minWidth: 0 }}
         >
-          <GedureLogo size={26} />
-          <Typography component="span" noWrap sx={{ fontWeight: 700, fontSize: 18 }}>
-            {current?.title ?? "Gedure"}
-          </Typography>
+          {current ? (
+            <>
+              <GedureLogo iconOnly height={26} decorative />
+              <Typography component="span" noWrap sx={{ fontWeight: 700, fontSize: 18 }}>
+                {current.title}
+              </Typography>
+            </>
+          ) : (
+            <GedureLogo height={28} />
+          )}
         </Stack>
         <Box sx={{ flexGrow: 1 }} />
         <ThemeToggle />

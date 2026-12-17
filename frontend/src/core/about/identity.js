@@ -45,7 +45,7 @@ export const history = [
   {
     year: "2017",
     title: "Unidad Educativa Técnica",
-    text: "Toda la institución pasa a ser Escuela Técnica de 1.º a 6.º año y se abren las menciones Contabilidad y Administración Financiera.",
+    text: "Toda la etapa media pasa a ser Escuela Técnica de 1.º a 6.º año, consolidando las menciones Telemática, Administración y Contabilidad.",
   },
   {
     year: "2018",

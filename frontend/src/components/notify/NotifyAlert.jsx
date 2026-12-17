@@ -15,7 +15,7 @@ export default function NotifyAlert({ severity, message, icon, onClose }) {
       icon={icon}
       onClose={onClose}
       slotProps={{ closeButton: { "aria-label": "Cerrar aviso" } }}
-      sx={{ width: "100%", boxShadow: 1, alignItems: "center" }}
+      sx={{ width: "100%", alignItems: "center" }}
     >
       {message}
     </Alert>

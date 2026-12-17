@@ -37,7 +37,7 @@ export default function NewsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           size="small"
-          sx={{ mt: 3, width: { xs: "100%", sm: 360 }, "& .MuiInputBase-root": { bgcolor: "background.paper" } }}
+          sx={{ mt: 3, width: { xs: "100%", sm: 360 } }}
           slotProps={{
             input: {
               startAdornment: (
@@ -50,7 +50,7 @@ export default function NewsPage() {
         />
       </PageHeader>
 
-      <Container maxWidth="lg" component="section" aria-label="Listado de noticias" sx={{ py: { xs: 5, md: 8 } }}>
+      <Container maxWidth="lg" component="section" aria-label="Listado de noticias" sx={{ py: { xs: 5, md: 7 } }}>
         {results.length > 0 ? (
           <Grid container spacing={2.5}>
             {results.map((item) => (

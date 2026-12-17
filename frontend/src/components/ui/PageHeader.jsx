@@ -6,31 +6,32 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 
 /**
- * Cabecera de las páginas interiores: antetítulo, h1 y entradilla sobre una
- * franja tintada del color principal.
+ * Components
+ */
+import SectionLabel from "./SectionLabel";
+
+/**
+ * Cabecera editorial plana de las páginas interiores: sobre `background.paper`
+ * con filete inferior nítido `1px solid text.primary`, sin gradientes.
  */
 export default function PageHeader({ eyebrow, title, description, children }) {
   return (
     <Box
       component="header"
-      sx={(theme) => ({
-        py: { xs: 6, md: 9 },
-        background: `linear-gradient(160deg, ${theme.palette.primary.light} 0%, ${theme.palette.background.default} 100%)`,
+      sx={{
+        py: { xs: 5, md: 7 },
+        bgcolor: "background.paper",
         borderBottom: 1,
-        borderColor: "divider",
-      })}
+        borderColor: "text.primary",
+      }}
     >
       <Container maxWidth="lg">
-        {eyebrow && (
-          <Typography variant="overline" color="secondary" component="p">
-            {eyebrow}
-          </Typography>
-        )}
-        <Typography variant="h2" component="h1">
+        {eyebrow && <SectionLabel>{eyebrow}</SectionLabel>}
+        <Typography variant="h2" component="h1" sx={{ fontSize: { xs: 32, sm: 42, md: 48 }, lineHeight: 1.1 }}>
           {title}
         </Typography>
         {description && (
-          <Typography color="textSecondary" sx={{ mt: 2, maxWidth: 720, fontSize: { xs: 17, md: 19 } }}>
+          <Typography color="textSecondary" sx={{ mt: 1.75, maxWidth: 680, fontSize: { xs: 16, md: 18 }, lineHeight: 1.65 }}>
             {description}
           </Typography>
         )}

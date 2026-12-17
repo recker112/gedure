@@ -36,7 +36,7 @@ export const news = [
     title: "Feria de ciencias y tecnología",
     category: "Académico",
     date: "2026-06-12",
-    excerpt: "Proyectos de Primaria y Media General abiertos a toda la comunidad.",
+    excerpt: "Proyectos de Primaria y Media Técnica abiertos a toda la comunidad.",
     body: ["Texto de ejemplo para el detalle de la noticia."],
   },
   {
@@ -52,7 +52,7 @@ export const news = [
     title: "Acto de grado de la promoción 2026",
     category: "Institucional",
     date: "2026-07-17",
-    excerpt: "Felicitamos a los nuevos Técnicos Medios en Informática, Contabilidad y Administración Financiera.",
+    excerpt: "Felicitamos a los nuevos Técnicos Medios en Telemática, Administración y Contabilidad.",
     body: ["Texto de ejemplo para el detalle de la noticia."],
   },
 ];
@@ -79,4 +79,16 @@ const DATE_FORMAT = new Intl.DateTimeFormat("es-VE", { day: "numeric", month: "l
 
 export function formatNewsDate(iso) {
   return DATE_FORMAT.format(new Date(`${iso}T00:00:00Z`));
+}
+
+const CATEGORY_TONES = {
+  Institucional: "primary",
+  "Media Técnica": "secondary",
+  Pastoral: "warning",
+  Académico: "info",
+  "Centro Taller": "success",
+};
+
+export function categoryColor(category) {
+  return CATEGORY_TONES[category] ?? "primary";
 }

@@ -36,14 +36,14 @@ export default function SessionButton({ onClick, size, sx }) {
       size={size}
       startIcon={
         showUser ? (
-          <Avatar aria-hidden sx={{ width: 26, height: 26, fontSize: 12, fontWeight: 700, bgcolor: "rgba(255,255,255,.22)", color: "inherit" }}>
-            {initials || <PersonOutlineIcon sx={{ fontSize: 16 }} />}
+          <Avatar aria-hidden sx={{ width: 24, height: 24, fontSize: 11.5, fontWeight: 700, bgcolor: "rgba(255,255,255,.22)", color: "inherit" }}>
+            {initials || <PersonOutlineIcon sx={{ fontSize: 15 }} />}
           </Avatar>
         ) : (
-          <GedureLogo size={18} />
+          <GedureLogo iconOnly variant="en-boton" height={18} decorative />
         )
       }
-      sx={sx}
+      sx={[{ px: 2 }, ...(Array.isArray(sx) ? sx : [sx])]}
     >
       <Box component="span" sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2, textAlign: "left" }}>
         <span>{label}</span>

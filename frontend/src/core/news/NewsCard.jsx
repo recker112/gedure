@@ -7,60 +7,100 @@ import { Link } from "react-router-dom";
  * MUI
  */
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardActionArea from "@mui/material/CardActionArea";
-import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import NewspaperOutlinedIcon from "@mui/icons-material/NewspaperOutlined";
 
 /**
  * Components
  */
-import { formatNewsDate } from "./newsData";
+import MarbeteTag from "../../components/ui/MarbeteTag";
+import { categoryColor, formatNewsDate } from "./newsData";
 
 /**
- * Portada de imagen de ejemplo hasta que las noticias traigan foto.
+ * Portada editorial plana de ejemplo hasta que las noticias traigan fotografía.
  */
-export function NewsCover({ category, height = 160 }) {
+export function NewsCover({ category, height = 180 }) {
   return (
     <Box
       aria-hidden
-      sx={(theme) => ({
+      sx={{
         height,
         position: "relative",
         display: "grid",
         placeItems: "center",
+        bgcolor: "background.paper",
         color: "primary.main",
-        background: `linear-gradient(135deg, ${theme.palette.primary.light} 0%, ${theme.palette.secondary.light} 100%)`,
-      })}
+        border: 1,
+        borderColor: "divider",
+        borderRadius: 1,
+      }}
     >
-      <NewspaperOutlinedIcon sx={{ fontSize: 48, opacity: 0.5 }} />
+      <NewspaperOutlinedIcon sx={{ fontSize: 44, opacity: 0.35 }} />
       {category && (
-        <Chip label={category} size="small" color="secondary" sx={{ position: "absolute", top: 12, left: 12, fontWeight: 600 }} />
+        <MarbeteTag
+          color={categoryColor(category)}
+          variant="soft"
+          holeColor="background.paper"
+          sx={{ position: "absolute", top: 14, left: 14 }}
+        >
+          {category}
+        </MarbeteTag>
       )}
     </Box>
   );
 }
 
-/** Tarjeta de noticia para el listado y la portada. */
+/**
+ * Tarjeta editorial plana de noticia (estilo Variante 1 / AnnouncementCard):
+ * borde 1px, radio 8px, MarbeteTag por categoría y hover sutil sin sombras.
+ */
 export default function NewsCard({ item, headingLevel = "h3" }) {
   return (
-    <Card component="article" sx={{ height: "100%" }}>
-      <CardActionArea component={Link} to={`/noticias/${item.slug}`} sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}>
-        <NewsCover category={item.category} />
-        <CardContent sx={{ flexGrow: 1 }}>
-          <Typography variant="caption" color="textSecondary" component="time" dateTime={item.date}>
+    <Box
+      component="article"
+      sx={{
+        height: "100%",
+        bgcolor: "background.surface",
+        border: 1,
+        borderColor: "divider",
+        borderRadius: 1,
+        transition: "border-color 0.18s ease, background-color 0.18s ease",
+        "&:hover": {
+          borderColor: "primary.main",
+          bgcolor: "action.hover",
+        },
+      }}
+    >
+      <Box
+        component={Link}
+        to={`/noticias/${item.slug}`}
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.25,
+          height: "100%",
+          p: 2.5,
+          color: "inherit",
+          textDecoration: "none",
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
+          <MarbeteTag color={categoryColor(item.category)} variant="soft" holeColor="background.surface">
+            {item.category}
+          </MarbeteTag>
+          <Typography variant="caption" color="textSecondary" component="time" dateTime={item.date} sx={{ fontSize: 12.5 }}>
             {formatNewsDate(item.date)}
           </Typography>
-          <Typography variant="h6" component={headingLevel} sx={{ mt: 0.5, mb: 1, lineHeight: 1.3 }}>
-            {item.title}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">
-            {item.excerpt}
-          </Typography>
-        </CardContent>
-      </CardActionArea>
-    </Card>
+        </Box>
+
+        <Typography variant="h6" component={headingLevel} sx={{ fontSize: 18, lineHeight: 1.3 }}>
+          {item.title}
+        </Typography>
+
+        <Typography variant="body2" color="textSecondary" sx={{ fontSize: 14, lineHeight: 1.6 }}>
+          {item.excerpt}
+        </Typography>
+      </Box>
+    </Box>
   );
 }
