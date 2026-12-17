@@ -168,6 +168,15 @@ class PlantillaImportacion
                     'ejemplo' => 'si',
                     'alias' => [],
                 ],
+                [
+                    'clave' => 'seccion',
+                    'obligatoria' => false,
+                    'texto' => true,
+                    'reglas' => 'Opcional. Código de sección (ej. 3A-TEL) o grado + letra del periodo activo',
+                    'valores' => 'Código o grado + letra',
+                    'ejemplo' => '',
+                    'alias' => ['curso'],
+                ],
             ],
             TipoImportacion::Personal => [
                 [

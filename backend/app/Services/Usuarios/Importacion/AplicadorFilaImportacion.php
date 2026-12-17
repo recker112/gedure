@@ -2,16 +2,19 @@
 
 namespace App\Services\Usuarios\Importacion;
 
+use App\Enums\Academico\EstadoInscripcion;
 use App\Enums\Role;
 use App\Enums\Usuarios\EstadoEstudiante;
 use App\Enums\Usuarios\Parentesco;
 use App\Enums\Usuarios\TipoActividad;
 use App\Enums\Usuarios\TipoImportacion;
+use App\Models\Academico\Inscripcion;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
 use App\Models\Usuarios\Importacion;
 use App\Models\Usuarios\ImportacionFila;
 use App\Models\Usuarios\Representacion;
+use App\Services\Academico\ResolutorSeccionImportacion;
 use App\Services\Usuarios\ActivacionService;
 use App\Services\Usuarios\Bitacora;
 use App\Support\PermissionEvents;
@@ -70,7 +73,7 @@ class AplicadorFilaImportacion
         return ['usuario' => $estadoUsuario];
     }
 
-    /** @return array{usuario: string, estudiante: string, vinculo: string} */
+    /** @return array{usuario: string, estudiante: string, vinculo: string, inscripcion?: string} */
     private function aplicarRepresentanteEstudiante(
         ImportacionFila $fila,
         Importacion $importacion,
@@ -106,11 +109,23 @@ class AplicadorFilaImportacion
             $actor,
         );
 
-        return [
+        $resultado = [
             'usuario' => $estadoUsuario,
             'estudiante' => $estadoEstudiante,
             'vinculo' => $estadoVinculo,
         ];
+
+        $seccionTexto = is_string($datos['seccion'] ?? null) ? $datos['seccion'] : null;
+        if ($seccionTexto !== null && $seccionTexto !== '') {
+            $resultado['inscripcion'] = $this->upsertInscripcion(
+                $estudiante,
+                $seccionTexto,
+                $actualizarExistentes,
+                $actor,
+            );
+        }
+
+        return $resultado;
     }
 
     /** @return array{0: User, 1: 'creado'|'actualizado'|'existente'} */
@@ -304,6 +319,63 @@ class AplicadorFilaImportacion
 
                 return 'actualizado';
             }
+        }
+
+        return 'existente';
+    }
+
+    /**
+     * Inscribe idempotentemente al estudiante en la sección del periodo activo
+     * (docs/fases/fase-2-academico.md §4.4).
+     *
+     * @return 'creada'|'actualizada'|'existente'
+     */
+    private function upsertInscripcion(
+        Estudiante $estudiante,
+        string $seccionTexto,
+        bool $actualizarExistentes,
+        ?User $actor,
+    ): string {
+        $res = (new ResolutorSeccionImportacion)->resolver($seccionTexto);
+        if ($res['error'] !== null || $res['seccion'] === null) {
+            throw new RuntimeException($res['error'] ?? __('academico.seccion_no_encontrada'));
+        }
+
+        $seccion = $res['seccion'];
+
+        $inscripcion = Inscripcion::query()
+            ->where('estudiante_id', $estudiante->id)
+            ->where('periodo_escolar_id', $seccion->periodo_escolar_id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($inscripcion === null) {
+            if ($estudiante->estado !== EstadoEstudiante::Activo) {
+                throw new RuntimeException(__('academico.inscripcion_estudiante_no_activo'));
+            }
+
+            $siguiente = ((int) Inscripcion::query()
+                ->where('seccion_id', $seccion->id)
+                ->where('estado', EstadoInscripcion::Activa)
+                ->max('numero_lista')) + 1;
+
+            Inscripcion::create([
+                'periodo_escolar_id' => $seccion->periodo_escolar_id,
+                'seccion_id' => $seccion->id,
+                'estudiante_id' => $estudiante->id,
+                'numero_lista' => $siguiente,
+                'estado' => EstadoInscripcion::Activa,
+                'fecha_inscripcion' => now(config('app.school_timezone'))->toDateString(),
+                'inscrito_por' => $actor?->id,
+            ]);
+
+            return 'creada';
+        }
+
+        if ($actualizarExistentes && $inscripcion->seccion_id !== $seccion->id) {
+            $inscripcion->forceFill(['seccion_id' => $seccion->id])->save();
+
+            return 'actualizada';
         }
 
         return 'existente';

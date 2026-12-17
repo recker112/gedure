@@ -113,6 +113,16 @@ function rutasPrivadas(): array
         'DELETE /academico/secciones/{id}' => ['DELETE', '/api/v1/academico/secciones/1', $con(Permission::AcademicoSeccionDestroy)],
         'PUT /academico/secciones/{id}/asignaciones' => ['PUT', '/api/v1/academico/secciones/1/asignaciones', $con(Permission::AcademicoSeccionUpdate)],
 
+        // Académico — Inscripciones y materias pendientes
+        'GET /academico/secciones/{id}/inscripciones' => ['GET', '/api/v1/academico/secciones/1/inscripciones', $con(Permission::AcademicoSeccionShow)],
+        'POST /academico/secciones/{id}/inscripciones' => ['POST', '/api/v1/academico/secciones/1/inscripciones', $con(Permission::AcademicoInscripcionCreate)],
+        'POST /academico/secciones/{id}/inscripciones/ordenar-lista' => ['POST', '/api/v1/academico/secciones/1/inscripciones/ordenar-lista', $con(Permission::AcademicoInscripcionUpdate)],
+        'PATCH /academico/inscripciones/{id}' => ['PATCH', '/api/v1/academico/inscripciones/1', $con(Permission::AcademicoInscripcionUpdate)],
+        'DELETE /academico/inscripciones/{id}' => ['DELETE', '/api/v1/academico/inscripciones/1', $con(Permission::AcademicoInscripcionDestroy)],
+        'POST /academico/inscripciones/{id}/materias-pendientes' => ['POST', '/api/v1/academico/inscripciones/1/materias-pendientes', $con(Permission::AcademicoInscripcionCreate)],
+        'PATCH /academico/materias-pendientes/{id}' => ['PATCH', '/api/v1/academico/materias-pendientes/1', $con(Permission::AcademicoInscripcionUpdate)],
+        'DELETE /academico/materias-pendientes/{id}' => ['DELETE', '/api/v1/academico/materias-pendientes/1', $con(Permission::AcademicoInscripcionDestroy)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

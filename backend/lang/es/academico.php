@@ -21,6 +21,18 @@ return [
         'literal' => 'Literal (A–E)',
         'numerica' => 'Numérica (1–20)',
     ],
+    'estado_inscripcion' => [
+        'activa' => 'Activa',
+        'promovida' => 'Promovida',
+        'repitiente' => 'Repitiente',
+        'egresada' => 'Egresada',
+        'retirada' => 'Retirada',
+    ],
+    'estado_materia_pendiente' => [
+        'pendiente' => 'Pendiente',
+        'aprobada' => 'Aprobada',
+        'reprobada' => 'Reprobada',
+    ],
 
     // Periodos escolares (PeriodoService)
     'periodo_no_encontrado' => 'El periodo escolar no existe',
@@ -100,4 +112,32 @@ return [
     'asignaciones_actualizadas' => 'Asignaciones de profesores actualizadas',
     'asignacion_periodo_cerrado' => 'No se pueden modificar asignaciones en un periodo escolar cerrado',
     'asignacion_materia_fuera_pensum' => 'Todas las materias asignadas deben pertenecer al pensum de este grado',
+
+    // Inscripciones y materias pendientes
+    'inscripcion_no_encontrada' => 'La inscripción no existe',
+    'inscripcion_actualizada' => 'Inscripción actualizada',
+    'inscripcion_eliminada' => 'Inscripción eliminada',
+    'inscripcion_lista_ordenada' => 'Números de lista recalculados alfabéticamente',
+    'inscripcion_periodo_cerrado' => 'No se pueden modificar inscripciones en un periodo escolar cerrado',
+    'inscripcion_seccion_inactiva' => 'No se pueden inscribir estudiantes en una sección inactiva',
+    'inscripcion_estudiante_no_activo' => 'Solo se pueden inscribir estudiantes en estado activo',
+    'inscripcion_ya_inscrito_periodo' => 'El estudiante ya tiene una inscripción en este periodo escolar',
+    'inscripcion_cambio_otro_periodo' => 'Solo se puede cambiar a una sección del mismo periodo escolar',
+    'inscripcion_con_dependencias_no_eliminable' => 'No se puede eliminar una inscripción que tiene materias pendientes registradas',
+    'inscripcion_bloque' => [
+        'estudiantes' => '{1} 1 estudiante|[2,*] :count estudiantes',
+        'creadas' => 'Inscrito :estudiantes|Inscritos :estudiantes',
+        'parcial' => 'Inscritos :creadas; :fallidas no se pudo inscribir|Inscritos :creadas; :fallidas no se pudieron inscribir',
+        'ninguna_una' => 'No se pudo inscribir al estudiante seleccionado',
+        'ninguna' => 'No se pudo inscribir a ninguno de los :fallidas estudiantes',
+    ],
+    'estudiante_con_historial_no_eliminable' => 'No se puede eliminar un estudiante con historial académico',
+
+    'materia_pendiente_no_encontrada' => 'La materia pendiente no existe',
+    'materia_pendiente_creada' => 'Materia pendiente registrada',
+    'materia_pendiente_actualizada' => 'Materia pendiente actualizada',
+    'materia_pendiente_eliminada' => 'Materia pendiente eliminada',
+    'materia_pendiente_solo_media_tecnica' => 'Las materias pendientes solo aplican a Media Técnica',
+    'materia_pendiente_duplicada' => 'Esta materia ya está registrada como pendiente en esta inscripción',
+    'materia_pendiente_aviso_tope' => 'Este estudiante supera el tope orientativo de :tope materias pendientes (:total registradas)',
 ];

@@ -4,6 +4,9 @@ use App\Enums\Role;
 use App\Enums\Usuarios\EstadoImportacion;
 use App\Enums\Usuarios\Parentesco;
 use App\Enums\Usuarios\TipoImportacion;
+use App\Models\Academico\PeriodoEscolar;
+use App\Models\Academico\PlanEstudio;
+use App\Models\Academico\Seccion;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
 use App\Services\Usuarios\PlantillaImportacion;
@@ -172,11 +175,20 @@ describe('GET /importaciones/plantilla', function () {
         @unlink($rellena);
     });
 
-    test('acepta los alias de columnas y valores del Excel anterior e ignora nro y curso', function () {
+    test('acepta los alias de columnas y valores del Excel anterior e inscribe por curso', function () {
         Storage::fake('local');
         config()->set('queue.default', 'sync');
 
         $admin = usuarioCon(Role::Admin);
+        $periodo = PeriodoEscolar::factory()->activo()->create();
+        $plan = PlanEstudio::factory()->conGradosPlantilla()->create(['nombre' => 'Telemática']);
+        $grado3 = $plan->grados()->where('orden', 3)->firstOrFail();
+        $seccion = Seccion::factory()->create([
+            'periodo_escolar_id' => $periodo->id,
+            'grado_id' => $grado3->id,
+            'letra' => 'A',
+            'codigo' => '3A-TEL',
+        ]);
 
         $archivo = archivoImportacion([
             [
@@ -214,17 +226,18 @@ describe('GET /importaciones/plantilla', function () {
             ->assertJsonPath('data.resumen.validas', 1)
             ->assertJsonPath('data.resumen.con_error', 0);
 
-        // Columna desconocida genera aviso (no error); nro y curso se ignoran silenciosamente
+        // Columna desconocida genera aviso (no error); nro se ignora y curso mapea a seccion
         expect($estado->json('data.resumen.avisos'))->toBe(['columna_extra']);
 
         comoUsuario($admin)
             ->postJson("/api/v1/importaciones/{$id}/confirmar")
             ->assertStatus(202);
 
-        $estudiante = Estudiante::with('representantes')->where('cedula', '1145566778')->firstOrFail();
+        $estudiante = Estudiante::with(['representantes', 'inscripcionActual'])->where('cedula', '1145566778')->firstOrFail();
         expect($estudiante->representantes)->toHaveCount(1);
         expect($estudiante->representantes[0]->username)->toBe('15444333');
         expect($estudiante->representantes[0]->telefono)->toBe('0414-2223344');
         expect($estudiante->representantes[0]->pivot->parentesco)->toBe(Parentesco::Abuela);
+        expect($estudiante->inscripcionActual?->seccion_id)->toBe($seccion->id);
     });
 });

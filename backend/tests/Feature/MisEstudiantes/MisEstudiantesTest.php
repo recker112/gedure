@@ -2,6 +2,10 @@
 
 use App\Enums\Role;
 use App\Enums\Usuarios\Parentesco;
+use App\Models\Academico\Inscripcion;
+use App\Models\Academico\PeriodoEscolar;
+use App\Models\Academico\PlanEstudio;
+use App\Models\Academico\Seccion;
 use App\Models\Usuarios\Estudiante;
 
 /**
@@ -73,6 +77,34 @@ describe('GET /mis-estudiantes y GET /mis-estudiantes/{id}', function () {
         comoUsuario($admin)->getJson(route('mis-estudiantes.estudiante.index'))
             ->assertOk()
             ->assertExactJson(['status' => 200, 'data' => []]);
+    });
+
+    test('incluye inscripcion_actual cuando el estudiante está inscrito en el periodo activo', function () {
+        $madre = usuarioCon(Role::Representante);
+        $est = estudianteDe($madre);
+
+        $periodo = PeriodoEscolar::factory()->activo()->create(['nombre' => '2026-2027']);
+        $plan = PlanEstudio::factory()->conGradosPlantilla()->create(['nombre' => 'Telemática']);
+        $grado = $plan->grados()->where('orden', 3)->firstOrFail();
+        $seccion = Seccion::factory()->create([
+            'periodo_escolar_id' => $periodo->id,
+            'grado_id' => $grado->id,
+            'letra' => 'A',
+            'codigo' => '3A-TEL',
+        ]);
+        Inscripcion::factory()->enSeccion($seccion)->create([
+            'estudiante_id' => $est->id,
+            'numero_lista' => 5,
+        ]);
+
+        comoUsuario($madre)
+            ->getJson(route('mis-estudiantes.estudiante.show', $est->id))
+            ->assertOk()
+            ->assertJsonPath('data.inscripcion_actual.periodo_nombre', '2026-2027')
+            ->assertJsonPath('data.inscripcion_actual.grado', '3.er Año')
+            ->assertJsonPath('data.inscripcion_actual.letra', 'A')
+            ->assertJsonPath('data.inscripcion_actual.plan', 'Telemática')
+            ->assertJsonPath('data.inscripcion_actual.numero_lista', 5);
     });
 });
 

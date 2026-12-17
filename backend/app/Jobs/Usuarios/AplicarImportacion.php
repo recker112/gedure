@@ -50,6 +50,7 @@ class AplicarImportacion implements ShouldQueue
             'estudiantes_creados' => 0,
             'estudiantes_actualizados' => 0,
             'vinculos_creados' => 0,
+            'inscripciones_creadas' => 0,
         ];
 
         $importacion->filas()
@@ -135,6 +136,10 @@ class AplicarImportacion implements ShouldQueue
 
         if (($resultado['vinculo'] ?? null) === 'creado') {
             $contadores['vinculos_creados']++;
+        }
+
+        if (($resultado['inscripcion'] ?? null) === 'creada') {
+            $contadores['inscripciones_creadas']++;
         }
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\Usuarios\EstadoEstudiante;
 use App\Enums\Usuarios\Nacionalidad;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -71,11 +72,19 @@ class EstudianteService
         });
     }
 
-    /** `DELETE /estudiantes/{id}`: corrige un alta errónea (sin SoftDeletes). */
+    /** `DELETE /estudiantes/{id}`: corrige un alta errónea (422 si ya tiene inscripciones). */
     public function eliminar(Estudiante $estudiante): void
     {
         DB::transaction(function () use ($estudiante) {
             $estudiante = Estudiante::query()->whereKey($estudiante->id)->lockForUpdate()->firstOrFail();
+
+            if ($estudiante->inscripciones()->exists()) {
+                throw new HttpResponseException(response()->json([
+                    'status' => 422,
+                    'msg' => __('academico.estudiante_con_historial_no_eliminable'),
+                ], 422));
+            }
+
             $estudiante->delete();
         });
     }

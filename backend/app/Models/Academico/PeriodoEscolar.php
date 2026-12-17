@@ -65,6 +65,12 @@ class PeriodoEscolar extends Model
         return $this->hasMany(Seccion::class, 'periodo_escolar_id');
     }
 
+    /** @return HasMany<Inscripcion, $this> */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'periodo_escolar_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function cerradoPor(): BelongsTo
     {

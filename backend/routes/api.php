@@ -48,6 +48,7 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/academico/planes.api.php';
             require __DIR__.'/api/academico/materias.api.php';
             require __DIR__.'/api/academico/secciones.api.php';
+            require __DIR__.'/api/academico/inscripciones.api.php';
         });
     });
 });

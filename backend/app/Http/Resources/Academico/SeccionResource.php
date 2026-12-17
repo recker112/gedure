@@ -71,6 +71,10 @@ class SeccionResource extends JsonResource
                 'asignaciones',
                 fn () => AsignacionResource::collection($this->asignaciones)->resolve(),
             ),
+            'inscripciones' => $this->whenLoaded(
+                'inscripciones',
+                fn () => InscripcionResource::collection($this->inscripciones)->resolve(),
+            ),
             'created_at' => $this->created_at?->toJSON(),
             'updated_at' => $this->updated_at?->toJSON(),
         ];

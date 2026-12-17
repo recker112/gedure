@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Academico;
 
+use App\Enums\Academico\EstadoInscripcion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Academico\Secciones\IndexSeccionesRequest;
 use App\Http\Requests\Academico\Secciones\SeccionTargetRequest;
@@ -61,7 +62,10 @@ class SeccionController extends Controller
                 'grado' => fn ($g) => $g->with('planEstudio')->withCount('pensum'),
                 'docenteGuia',
             ])
-            ->withCount('asignaciones')
+            ->withCount([
+                'asignaciones',
+                'inscripciones' => fn (Builder $q) => $q->where('estado', EstadoInscripcion::Activa),
+            ])
             ->orderBy('grados.plan_estudio_id')
             ->orderBy('grados.orden')
             ->orderBy('secciones.letra')
@@ -84,6 +88,18 @@ class SeccionController extends Controller
                 'docenteGuia',
                 'asignaciones.materia',
                 'asignaciones.profesor',
+                'inscripciones' => fn ($q) => $q
+                    ->select('inscripciones.*')
+                    ->join('estudiantes', 'estudiantes.id', '=', 'inscripciones.estudiante_id')
+                    ->where('inscripciones.estado', EstadoInscripcion::Activa)
+                    ->with(['estudiante', 'materiasPendientes.materia', 'materiasPendientes.gradoOrigen'])
+                    ->orderByRaw('inscripciones.numero_lista IS NULL')
+                    ->orderBy('inscripciones.numero_lista')
+                    ->orderBy('estudiantes.apellidos')
+                    ->orderBy('estudiantes.nombres'),
+            ])
+            ->withCount([
+                'inscripciones' => fn (Builder $q) => $q->where('estado', EstadoInscripcion::Activa),
             ])
             ->find($id) ?? abort(response()->json([
                 'status' => 404,
