@@ -83,6 +83,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | School Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Zona horaria del colegio (Venezuela por defecto). La BD y `timezone`
+    | siguen en UTC para los `timestamps`, mientras que los cálculos del «hoy»
+    | del plantel (p. ej. fecha de inscripción por defecto o vencimientos)
+    | usan esta zona. Ver docs/fases/fase-2-academico.md §8 decisión 7.
+    |
+    */
+
+    'school_timezone' => env('SCHOOL_TIMEZONE', 'America/Caracas'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
