@@ -3,8 +3,6 @@
  */
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
@@ -19,6 +17,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
  * Components
  */
 import PageHeader from "../../components/ui/PageHeader";
+import SectionLabel from "../../components/ui/SectionLabel";
 import useTitleHook from "../../hooks/utils/useTitleHook";
 import ContactForm from "./ContactForm";
 import { MAPS_URL, osmEmbedUrl, SCHOOL } from "../../school";
@@ -27,15 +26,28 @@ const SOON = "Próximamente";
 
 function InfoRow({ Icon, title, children }) {
   return (
-    <Stack direction="row" spacing={2}>
-      <Box sx={{ width: 44, height: 44, flex: "none", borderRadius: 3, display: "grid", placeItems: "center", bgcolor: "primary.light", color: "primary.main" }}>
-        <Icon aria-hidden />
+    <Stack direction="row" spacing={2} sx={{ py: 1.5, borderBottom: 1, borderColor: "divider" }}>
+      <Box
+        sx={{
+          width: 40,
+          height: 40,
+          flex: "none",
+          borderRadius: 1,
+          display: "grid",
+          placeItems: "center",
+          bgcolor: "background.paper",
+          color: "primary.main",
+          border: 1,
+          borderColor: "divider",
+        }}
+      >
+        <Icon fontSize="small" aria-hidden />
       </Box>
       <Box>
-        <Typography variant="subtitle2" component="h3">
+        <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600 }}>
           {title}
         </Typography>
-        <Typography variant="body2" color="textSecondary" component="div">
+        <Typography variant="body2" color="textSecondary" component="div" sx={{ mt: 0.25 }}>
           {children}
         </Typography>
       </Box>
@@ -49,15 +61,20 @@ export default function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Contáctanos" title="Contacto" description="¿Tienes dudas sobre inscripciones, horarios o trámites? Escríbenos o visítanos en Turmero." />
+      <PageHeader
+        eyebrow="Contáctanos"
+        title="Contacto"
+        description="¿Tienes dudas sobre inscripciones, horarios o trámites? Escríbenos o visítanos en Turmero."
+      />
 
-      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
         <Grid container spacing={{ xs: 4, md: 5 }}>
           <Grid size={{ xs: 12, md: 5 }} component="section" aria-labelledby="donde-titulo">
-            <Typography id="donde-titulo" variant="h4" component="h2" gutterBottom>
+            <SectionLabel>Ubicación y horario</SectionLabel>
+            <Typography id="donde-titulo" variant="h4" component="h2" sx={{ pb: 1.5, borderBottom: 1, borderColor: "text.primary" }}>
               Dónde estamos
             </Typography>
-            <Stack spacing={2.5} component="address" sx={{ fontStyle: "normal", mt: 3 }}>
+            <Box component="address" sx={{ fontStyle: "normal" }}>
               <InfoRow Icon={PlaceOutlinedIcon} title="Dirección">
                 {address.street}, {SCHOOL.city}
                 <br />
@@ -74,12 +91,12 @@ export default function ContactPage() {
               <InfoRow Icon={ScheduleOutlinedIcon} title="Horario de atención">
                 {contact.schedule ?? SOON}
               </InfoRow>
-            </Stack>
+            </Box>
 
-            <Box component="dl" sx={{ mt: 4, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 2, rowGap: 0.75, fontSize: 14 }}>
+            <Box component="dl" sx={{ mt: 3, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 2, rowGap: 0.75, fontSize: 14 }}>
               {address.references.map(({ label, value }) => (
                 <Box key={label} sx={{ display: "contents" }}>
-                  <Typography component="dt" variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography component="dt" variant="body2" sx={{ fontWeight: 600 }}>
                     {label}
                   </Typography>
                   <Typography component="dd" variant="body2" color="textSecondary" sx={{ m: 0 }}>
@@ -91,38 +108,70 @@ export default function ContactPage() {
           </Grid>
 
           <Grid size={{ xs: 12, md: 7 }}>
-            <Card sx={{ overflow: "hidden" }}>
+            <Box
+              sx={{
+                bgcolor: "background.surface",
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 1,
+                overflow: "hidden",
+              }}
+            >
               <Box
                 component="iframe"
                 title={`Mapa de la ubicación de ${SCHOOL.shortName}`}
                 src={osmEmbedUrl(SCHOOL.coords)}
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                sx={{ display: "block", width: "100%", height: { xs: 300, md: 380 }, border: 0, bgcolor: "action.hover" }}
+                sx={{ display: "block", width: "100%", height: { xs: 300, md: 390 }, border: 0, bgcolor: "action.hover" }}
               />
-              <CardContent sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
+              <Box
+                sx={{
+                  px: 2.5,
+                  py: 1.75,
+                  borderTop: 1,
+                  borderColor: "divider",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 2,
+                  flexWrap: "wrap",
+                }}
+              >
                 <Typography variant="body2" color="textSecondary">
                   Plaza Mariño de Turmero
                 </Typography>
-                <Button href={MAPS_URL} target="_blank" rel="noopener noreferrer" size="small" endIcon={<OpenInNewIcon />}>
+                <Button href={MAPS_URL} target="_blank" rel="noopener noreferrer" size="small" variant="outlined" endIcon={<OpenInNewIcon />}>
                   Abrir en Google Maps
                 </Button>
-              </CardContent>
-            </Card>
+              </Box>
+            </Box>
           </Grid>
         </Grid>
 
-        <Card component="section" aria-labelledby="mensaje-titulo" sx={{ mt: { xs: 5, md: 8 } }}>
-          <CardContent sx={{ p: { xs: 3, md: 5 } }}>
-            <Typography id="mensaje-titulo" variant="h4" component="h2">
-              Envíanos un mensaje
-            </Typography>
-            <Typography color="textSecondary" sx={{ mt: 1, mb: 3 }}>
-              Te responderemos al correo que indiques.
-            </Typography>
-            <ContactForm />
-          </CardContent>
-        </Card>
+        <Box
+          component="section"
+          aria-labelledby="mensaje-titulo"
+          sx={{
+            mt: { xs: 5, md: 7 },
+            p: { xs: 3, md: 5 },
+            bgcolor: "background.surface",
+            border: 1,
+            borderColor: "divider",
+            borderLeft: 4,
+            borderLeftColor: "primary.main",
+            borderRadius: 1,
+          }}
+        >
+          <SectionLabel>Secretaría en línea</SectionLabel>
+          <Typography id="mensaje-titulo" variant="h4" component="h2">
+            Envíanos un mensaje
+          </Typography>
+          <Typography color="textSecondary" sx={{ mt: 0.75, mb: 3 }}>
+            Te responderemos al correo que indiques.
+          </Typography>
+          <ContactForm />
+        </Box>
       </Container>
     </>
   );
