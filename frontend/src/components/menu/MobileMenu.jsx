@@ -59,7 +59,7 @@ export default function MobileMenu({ open, onClose }) {
         </List>
       </Box>
       <Box sx={{ mt: "auto", p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
-        <SessionButton onClick={onClose} size="large" />
+        <SessionButton onClick={onClose} size="large" showName />
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, color: "text.secondary" }}>
           <ThemeToggle />
         </Box>
