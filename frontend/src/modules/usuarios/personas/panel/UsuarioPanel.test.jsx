@@ -49,7 +49,7 @@ describe("UsuarioPanel (lectura y edición con borrador)", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "María Gómez" }, TIMEOUT);
 
-    const nameField = within(dialog).getByLabelText("Nombre completo");
+    const nameField = within(dialog).getByLabelText(/^Nombre completo/);
     await user.clear(nameField);
     await user.type(nameField, "María Elena Gómez");
 
@@ -87,7 +87,7 @@ describe("UsuarioPanel (lectura y edición con borrador)", () => {
     renderRoute("/gedure/usuarios?id=2");
 
     const dialog = await screen.findByRole("dialog", { name: "María Gómez" }, TIMEOUT);
-    const emailField = within(dialog).getByLabelText("Correo electrónico");
+    const emailField = within(dialog).getByLabelText(/^Correo electrónico/);
     await user.clear(emailField);
     await user.type(emailField, "ocupado@example.com");
 
@@ -109,7 +109,7 @@ describe("UsuarioPanel (lectura y edición con borrador)", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Pedro Salas" }, TIMEOUT);
     expect(within(dialog).getByText("Las cuentas dadas de baja son de solo lectura")).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText("Nombre completo")).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/^Nombre completo/)).not.toBeInTheDocument();
   });
 
   test("cuenta Owner muestra aviso de acceso total en la pestaña Acceso", async () => {
