@@ -17,9 +17,11 @@ import { useSelector } from "react-redux";
  * MUI
  */
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 
 /**
  * Components
@@ -45,14 +47,15 @@ import {
 } from "./usuariosFilters";
 import BulkRolesBar from "./components/BulkRolesBar";
 import BulkRolesDialog from "./components/BulkRolesDialog";
+import NuevoUsuarioPanel from "./components/NuevoUsuarioPanel";
 import UsuariosToolbar from "./components/UsuariosToolbar";
 import UsuariosList from "./components/UsuariosList";
 import UsuarioPanel from "./components/UsuarioPanel";
 
 /**
  * Pantalla principal del módulo Usuarios (`/gedure/usuarios`): listado
- * paginado en servidor con filtros en la URL, asignación de roles en bloque
- * y ficha lateral editable (`?id=`).
+ * paginado en servidor con filtros en la URL, alta, asignación de roles en
+ * bloque y ficha lateral editable (`?id=`).
  */
 export default function UsuariosPage() {
   useTitleHook("Personas");
@@ -60,10 +63,12 @@ export default function UsuariosPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkFailures, setBulkFailures] = useState([]);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const { id: actorId } = useSessionUser();
   const actorIsOwner = useSelector((state) => state.auth.isOwner);
   const can = useCanAccess();
+  const canCreate = can({ permission: "usuarios.usuario.create" });
   const canBulkRoles = can({ permission: "usuarios.rol.update" });
 
   const filters = readUsuariosFilters(searchParams);
@@ -161,11 +166,27 @@ export default function UsuariosPage() {
           </Typography>
         </Box>
 
-        {typeof meta?.total === "number" && (
-          <Typography variant="caption" color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
-            {meta.total === 1 ? "1 cuenta" : `${meta.total} cuentas`}
-          </Typography>
-        )}
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: "center", justifyContent: { xs: "space-between", sm: "flex-end" }, flexShrink: 0 }}
+        >
+          {typeof meta?.total === "number" && (
+            <Typography variant="caption" color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
+              {meta.total === 1 ? "1 cuenta" : `${meta.total} cuentas`}
+            </Typography>
+          )}
+          {canCreate && (
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<PersonAddAlt1OutlinedIcon />}
+              onClick={() => setCreateOpen(true)}
+            >
+              Nuevo usuario
+            </Button>
+          )}
+        </Stack>
       </Stack>
 
       <Divider sx={{ my: 3, borderColor: "text.primary" }} />
@@ -214,6 +235,16 @@ export default function UsuariosPage() {
         rolesCatalog={catalog.roles}
         onClose={() => setBulkOpen(false)}
         onComplete={handleBulkComplete}
+      />
+
+      <NuevoUsuarioPanel
+        open={createOpen}
+        catalog={catalog}
+        onClose={() => setCreateOpen(false)}
+        onCreated={(created) => {
+          setCreateOpen(false);
+          if (created?.id) openPanel(created);
+        }}
       />
 
       <UsuarioPanel

@@ -35,7 +35,7 @@ class ActivacionController extends Controller
     /** Activa la cuenta sin abrir sesión: la persona entra después por el login (y el 2FA). */
     public function store(ActivarCuentaRequest $request): JsonResponse
     {
-        $this->activaciones->activar($request->target(), $request->validated('password'));
+        $this->activaciones->activar($request->target(), $request->validated());
 
         return response()->json([
             'status' => 200,

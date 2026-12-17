@@ -2,12 +2,13 @@
  * Reglas de validación de formulario para personas, equivalentes a
  * `ReglasUsuario.php` y `App\Rules\Cedula` en el backend.
  */
-import { REQUIRED } from "../../components/form/rules";
+import { REQUIRED, direccionRules, normalizeTelefono, telefonoRules } from "../../components/form/rules";
+
+export { direccionRules, normalizeTelefono, telefonoRules };
 
 const CEDULA_REGEX = /^E?\d{5,10}$/;
 const USERNAME_REGEX = /^[A-Za-z0-9._-]{3,50}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TELEFONO_REGEX = /^0\d{3}-\d{7}$/;
 const ROLES_CON_CEDULA = new Set(["profesor", "representante"]);
 
 /**
@@ -18,16 +19,6 @@ export function normalizeCedula(value) {
   if (typeof value !== "string") return value;
   const clean = value.replace(/[\s.-]/g, "").toUpperCase().replace(/^V(?=\d)/, "");
   return /^E?\d+$/.test(clean) ? clean : value.trim();
-}
-
-/** Normaliza teléfonos venezolanos de 11 dígitos (`04121234567` -> `0412-1234567`). */
-export function normalizeTelefono(value) {
-  if (typeof value !== "string") return "";
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 11 && digits.startsWith("0")) {
-    return `${digits.slice(0, 4)}-${digits.slice(4)}`;
-  }
-  return value.trim();
 }
 
 export function requiresCedula(roles = []) {
@@ -61,14 +52,8 @@ export function usernameRules(roles = []) {
   };
 }
 
-export const telefonoRules = {
-  validate: (v) => {
-    const raw = String(v ?? "").trim();
-    if (!raw) return true;
-    return TELEFONO_REGEX.test(normalizeTelefono(raw)) || "Usa un teléfono venezolano válido (ej. 0412-1234567)";
-  },
-};
+export const MOTIVO_MAX_LENGTH = 120;
 
-export const direccionRules = {
-  maxLength: { value: 255, message: "Máximo 255 caracteres" },
+export const motivoRules = {
+  maxLength: { value: MOTIVO_MAX_LENGTH, message: `Máximo ${MOTIVO_MAX_LENGTH} caracteres` },
 };

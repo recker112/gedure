@@ -148,6 +148,7 @@ export default function UsuarioDatosTab({ usuario, canEditData, canEditEmail, ma
       <InputHook
         name="direccion"
         label="Dirección"
+        placeholder="Ej. Urb. La Montaña, Calle 3, Casa 12, Turmero"
         size="small"
         fullWidth
         multiline

@@ -48,6 +48,7 @@ return [
     'declined' => 'El campo :attribute debe ser rechazado.',
     'declined_if' => 'El campo :attribute debe ser rechazado cuando :other sea :value.',
     'different' => 'Los campos :attribute y :other deben ser diferentes.',
+    'direccion' => 'Introduce una dirección válida (al menos :min caracteres, con calle, sector o referencia).',
     'digits' => 'El campo :attribute debe tener :digits dígitos.',
     'digits_between' => 'El campo :attribute debe tener entre :min y :max dígitos.',
     'dimensions' => 'El campo :attribute tiene dimensiones de imagen no válidas.',
