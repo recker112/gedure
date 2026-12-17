@@ -17,6 +17,7 @@ import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 /**
  * Module
  */
+import { formatInscripcionActual } from "../../../academico/academicoLabels";
 import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "../estudianteLabels";
 
 function principalOf(estudiante) {
@@ -73,6 +74,7 @@ export default function EstudiantesTable({ items, selectedId, onSelect }) {
             const principal = principalOf(estudiante);
             const totalReps = (estudiante.representantes ?? []).length;
             const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
+            const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
 
             return (
               <Box
@@ -122,6 +124,11 @@ export default function EstudiantesTable({ items, selectedId, onSelect }) {
                       <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
                         {estudiante.nacionalidad}-{estudiante.cedula}
                       </Typography>
+                      {seccionActual && (
+                        <Typography variant="caption" color="primary" component="p" sx={{ fontWeight: 500 }}>
+                          {seccionActual}
+                        </Typography>
+                      )}
                     </Box>
                   </Stack>
                 </td>

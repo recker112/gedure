@@ -15,6 +15,7 @@ import MarbeteTag from "../../../../components/ui/MarbeteTag";
 /**
  * Module
  */
+import { formatInscripcionActual } from "../../../academico/academicoLabels";
 import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "../estudianteLabels";
 
 /**
@@ -30,6 +31,7 @@ export default function EstudiantesMobileList({ items, selectedId, onSelect }) {
         const principal = (estudiante.representantes ?? []).find((r) => r.principal) ?? null;
         const totalReps = (estudiante.representantes ?? []).length;
         const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
+        const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
 
         return (
           <Box
@@ -62,6 +64,11 @@ export default function EstudiantesMobileList({ items, selectedId, onSelect }) {
                 <Typography variant="caption" color="textSecondary" component="p" sx={{ fontFamily: "monospace" }}>
                   {estudiante.nacionalidad}-{estudiante.cedula} · {estudiante.edad} años
                 </Typography>
+                {seccionActual && (
+                  <Typography variant="caption" color="primary" component="p" sx={{ fontWeight: 500 }}>
+                    {seccionActual}
+                  </Typography>
+                )}
               </Box>
               <Chip size="small" label={estadoCfg.label} color={estadoCfg.color} variant="outlined" />
             </Stack>
