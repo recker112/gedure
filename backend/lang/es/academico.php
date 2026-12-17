@@ -13,6 +13,14 @@ return [
         'activo' => 'Activo',
         'cerrado' => 'Cerrado',
     ],
+    'nivel_educativo' => [
+        'primaria' => 'Primaria',
+        'media_tecnica' => 'Media Técnica',
+    ],
+    'escala_evaluacion' => [
+        'literal' => 'Literal (A–E)',
+        'numerica' => 'Numérica (1–20)',
+    ],
 
     // Periodos escolares (PeriodoService)
     'periodo_no_encontrado' => 'El periodo escolar no existe',
@@ -50,4 +58,30 @@ return [
     'lapso_no_activo_cerrar_carga' => 'Solo se puede cerrar la carga de notas en un lapso activo',
     'lapso_carga_ya_cerrada' => 'La carga de notas ya está cerrada en este lapso',
     'lapso_no_activo_cerrar' => 'Solo se puede cerrar un lapso activo',
+
+    // Planes de estudio, grados, materias y pensum
+    'plan_no_encontrado' => 'El plan de estudio no existe',
+    'plan_creado' => 'Plan de estudio creado',
+    'plan_actualizado' => 'Plan de estudio actualizado',
+    'plan_eliminado' => 'Plan de estudio eliminado',
+    'plan_con_secciones_no_eliminable' => 'No se puede eliminar un plan de estudio con secciones registradas',
+    'plan_con_secciones_nivel_bloqueado' => 'No se puede cambiar el nivel de un plan de estudio que ya tiene secciones',
+    'plan_ya_tiene_grados' => 'Este plan de estudio ya tiene grados configurados',
+    'grados_plantilla_creados' => 'Se generaron los 6 grados del plan de estudio',
+
+    'grado_no_encontrado' => 'El grado no existe',
+    'grado_creado' => 'Grado creado',
+    'grado_actualizado' => 'Grado actualizado',
+    'grado_eliminado' => 'Grado eliminado',
+    'grado_orden_duplicado' => 'Ya existe un grado con ese orden en este plan de estudio',
+    'grado_en_uso_no_eliminable' => 'No se puede eliminar un grado que tiene secciones o historial académico',
+
+    'pensum_actualizado' => 'Pensum actualizado',
+    'pensum_materia_en_uso' => 'No se puede retirar del pensum una materia que ya tiene asignaciones en secciones de este grado',
+
+    'materia_no_encontrada' => 'La materia no existe',
+    'materia_creada' => 'Materia creada',
+    'materia_actualizada' => 'Materia actualizada',
+    'materia_eliminada' => 'Materia eliminada',
+    'materia_en_uso_no_eliminable' => 'No se puede eliminar una materia que está en uso en algún pensum, asignación o materia pendiente',
 ];
