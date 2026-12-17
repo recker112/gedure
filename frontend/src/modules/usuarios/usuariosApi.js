@@ -4,6 +4,9 @@ import { getUsuario } from "./api/queries/getUsuario";
 import { getRoles } from "./api/queries/getRoles";
 import { getPermisos } from "./api/queries/getPermisos";
 import { getActividad } from "./api/queries/getActividad";
+import { getEstudiantes } from "./api/queries/getEstudiantes";
+import { getEstudiante } from "./api/queries/getEstudiante";
+import { getEstudiantesDeUsuario } from "./api/queries/getEstudiantesDeUsuario";
 import { createUsuario } from "./api/mutations/createUsuario";
 import { updateUsuario } from "./api/mutations/updateUsuario";
 import { setUsuarioRoles } from "./api/mutations/setUsuarioRoles";
@@ -15,10 +18,17 @@ import { reactivarUsuario } from "./api/mutations/reactivarUsuario";
 import { bajaUsuario } from "./api/mutations/bajaUsuario";
 import { restaurarUsuario } from "./api/mutations/restaurarUsuario";
 import { cerrarSesiones } from "./api/mutations/cerrarSesiones";
+import { createEstudiante } from "./api/mutations/createEstudiante";
+import { updateEstudiante } from "./api/mutations/updateEstudiante";
+import { deleteEstudiante } from "./api/mutations/deleteEstudiante";
+import { vincularRepresentante } from "./api/mutations/vincularRepresentante";
+import { updateVinculo } from "./api/mutations/updateVinculo";
+import { desvincularRepresentante } from "./api/mutations/desvincularRepresentante";
+import { exportarEstudiantes } from "./api/mutations/exportarEstudiantes";
 
 /**
- * API del módulo Usuarios (`/usuarios`, `/roles`, `/permisos`, `/usuarios/{id}/actividad`),
- * inyectada sobre la única `baseApi` de RTK Query.
+ * API del módulo Usuarios (`/usuarios`, `/roles`, `/permisos`, `/estudiantes`,
+ * `/usuarios/{id}/actividad`), inyectada sobre la única `baseApi` de RTK Query.
  */
 export const usuariosApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -27,6 +37,9 @@ export const usuariosApi = baseApi.injectEndpoints({
     getRoles: getRoles(builder),
     getPermisos: getPermisos(builder),
     getActividad: getActividad(builder),
+    getEstudiantes: getEstudiantes(builder),
+    getEstudiante: getEstudiante(builder),
+    getEstudiantesDeUsuario: getEstudiantesDeUsuario(builder),
     createUsuario: createUsuario(builder),
     updateUsuario: updateUsuario(builder),
     setUsuarioRoles: setUsuarioRoles(builder),
@@ -38,6 +51,13 @@ export const usuariosApi = baseApi.injectEndpoints({
     bajaUsuario: bajaUsuario(builder),
     restaurarUsuario: restaurarUsuario(builder),
     cerrarSesiones: cerrarSesiones(builder),
+    createEstudiante: createEstudiante(builder),
+    updateEstudiante: updateEstudiante(builder),
+    deleteEstudiante: deleteEstudiante(builder),
+    vincularRepresentante: vincularRepresentante(builder),
+    updateVinculo: updateVinculo(builder),
+    desvincularRepresentante: desvincularRepresentante(builder),
+    exportarEstudiantes: exportarEstudiantes(builder),
   }),
 });
 
@@ -47,6 +67,9 @@ export const {
   useGetRolesQuery,
   useGetPermisosQuery,
   useGetActividadInfiniteQuery,
+  useGetEstudiantesQuery,
+  useGetEstudianteQuery,
+  useGetEstudiantesDeUsuarioQuery,
   useCreateUsuarioMutation,
   useUpdateUsuarioMutation,
   useSetUsuarioRolesMutation,
@@ -58,4 +81,11 @@ export const {
   useBajaUsuarioMutation,
   useRestaurarUsuarioMutation,
   useCerrarSesionesMutation,
+  useCreateEstudianteMutation,
+  useUpdateEstudianteMutation,
+  useDeleteEstudianteMutation,
+  useVincularRepresentanteMutation,
+  useUpdateVinculoMutation,
+  useDesvincularRepresentanteMutation,
+  useExportarEstudiantesMutation,
 } = usuariosApi;
