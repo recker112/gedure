@@ -1,0 +1,97 @@
+# AGENTS.md — Gedure
+
+Aplicación web de gestión educativa para **U.E.P. A.P.E.P. «La Candelaria»** (Turmero, Edo. Aragua, Venezuela). Monorepo con backend **Laravel 13** (FrankenPHP + PHP 8.5, Sanctum, Reverb, Spatie Permissions, MariaDB 11.4) en `backend/` y SPA **React 19** (JavaScript sin TypeScript, React Compiler vía `oxc`, Vite 8, MUI 9, Redux Toolkit / RTK Query, React Router 7, react-hook-form, Sonner) en `frontend/`.
+
+> **Documentación detallada:** consulta siempre `docs/README.md` y el documento específico de `docs/` antes de diseñar o modificar una capa.
+
+---
+
+## Contexto y dominio escolar
+
+- **Niveles vigentes (sin Media General):**
+  - **Educación Primaria:** `1.º a 6.º grado` (evaluación por literal `A–E` + descripción, nunca números).
+  - **Centro Taller Artesanal:** `6.º grado · Escuelas Amigas` (pre-vocacional).
+  - **Educación Media Técnica (`1.º a 6.º año`):** todos los estudiantes cursan su mención desde 1.er año; menciones activas: **Telemática**, **Administración** y **Contabilidad** (escala `1–20`; pasantías profesionales en 6.º año).
+- **Roles aprobados:** `owner`, `admin`, `profesor`, `representante`.
+  - No existe rol de coordinación ni de estudiante.
+  - Los **estudiantes son registros** (no inician sesión) vinculados N:M a uno o más representantes.
+  - `owner` pasa todo por `Gate::before`. En la UI y backend se autoriza siempre por **permisos** (`modulo.recurso.accion`), nunca por nombre de rol.
+- **Método de trabajo por fase (`docs/roadmap.md`):**
+  1. Documento corto de diseño en `docs/fases/fase-N-<nombre>.md` aprobado por el usuario antes de programar.
+  2. Backend con tests (Pest).
+  3. Frontend en `frontend/src/modules/<m>/` con tests (Vitest + Testing Library).
+  4. PRs pequeños y revisables contra `next`.
+
+---
+
+## Comandos principales
+
+### Backend (corre dentro de Docker; no hay PHP en el host)
+```bash
+docker compose up -d                                   # levanta app, db, reverb, worker, schedule, adminer
+docker compose exec app php artisan test               # toda la suite Pest
+docker compose exec app php artisan test --filter="..."
+docker compose exec app ./vendor/bin/pint              # formato PHP (correr antes de PR)
+docker compose exec app php artisan migrate --seed     # migraciones + 4 usuarios dev (password: "password")
+```
+- **Sin Vite en `backend/`:** el frontend vive exclusivamente en `frontend/`. No añadir `package.json`, `vite.config.js` ni variables `VITE_*` en `backend/.env*`.
+
+### Frontend (Node 22 en el host, fuera de Docker)
+```bash
+cd frontend
+npm run dev       # https://localhost:5173 (mkcert; proxy /api -> http://localhost:80)
+npm run lint      # oxlint (NO ESLint)
+npm test          # vitest run (jsdom + Testing Library + user-event)
+npm run build     # compila a backend/public/assets y backend/resources/views/app.blade.php
+```
+- `build.emptyOutDir` es `false` a propósito: `backend/public` conserva `index.php`, `.htaccess`, `robots.txt`, `favicon.ico` y el symlink `storage`. El plugin `laravel-output` limpia solo `assets/` e `index.html`.
+
+---
+
+## Convenciones del backend (`docs/backend/`)
+
+- **Idioma:** sufijos y verbos de Laravel en inglés (`Controller`, `Service`, `Request`, `Resource`, `Policy`, `store`, `update`, `destroy`); conceptos del dominio en **español ASCII** sin tildes ni `ñ` (`PeriodoEscolar`, `Lapso`, `PlanEstudio`, `Grado`, `Seccion`, `Inscripcion`, `Nota`, `Estudiante`, `Monedero`); comentarios, `msg`, correos, commits (Conventional Commits) y títulos de tests en español.
+- **Base de datos:** tablas en plural `snake_case` declaradas con `#[Table]` si difieren de la convención inglesa. Nunca `float` para dinero. Preferir `restrictOnDelete()` en datos académicos (nunca borrar en cascada historial de notas). Nunca editar una migración ya desplegada.
+- **Respuestas API:** forma `{ status, msg, data? }` (`docs/backend/api.md`). Rutas por módulo en `routes/api/<modulo>/*.api.php`.
+- **Tests Pest (`docs/backend/tests.md`):**
+  - Usar **`test()`**, nunca `it()`. Agrupar con `describe()`.
+  - Usar tokens Bearer reales con los helpers de `tests/Pest.php` (`tokenTemporal`, `tokenDefinitivo`, `usuarioCon`, `comoUsuario`), no `Sanctum::actingAs`.
+  - Toda ruta `auth.full` debe registrarse en `tests/Datasets/RutasPrivadas.php` (lo exige `CoberturaRutasPrivadasTest`).
+  - **Trampa de `phpunit.xml`:** toda variable de entorno de test debe ir duplicada en `<env ... force="true"/>` y `<server .../>` para que los tests no toquen MariaDB de desarrollo.
+
+---
+
+## Convenciones del frontend (`docs/frontend/`)
+
+- **JavaScript puro** (`.jsx` solo cuando hay JSX; `.js` para lo demás). Imports sin extensión salvo la cadena `src/themes/*.js` (la importa `vite.config.js` en Node).
+- **React Compiler activo:** no añadir `useMemo`/`useCallback`/`memo` por rendimiento; solo por identidad semántica (p. ej. `createAppTheme` o dependencias de efectos). Nada de `setState` síncrono dentro de `useEffect`.
+- **Organización (`core/` vs `modules/`):**
+  - `src/core/`: **solo lo esencial** (auth, web pública, carcasa del panel y en el futuro `account/`).
+  - `src/modules/<m>/`: toda funcionalidad de negocio (incluyendo `usuarios/`). Registrados en `src/apps/registry.js` y `src/apps/routes.js` mediante `moduleRoute`/`moduleUrl`.
+  - No crear barriles `index.js` (excepto `components/form/inputs`). Agrupar imports con comentarios `/** MUI */`, `/** Components */`, etc.
+- **Estado y API (`docs/frontend/estado-y-api.md`):**
+  - Una sola API base RTK Query (`baseApi`) con `injectEndpoints` por módulo. La API usa ruta relativa `/api/v1`.
+  - `localStorage`/`sessionStorage` solo vía `src/components/utils/storage.js` (prefijo `gd.`).
+  - **Notificaciones/Toasts:** solo vía `src/components/notify/notify.jsx` (nadie más importa `sonner`, salvo `<Toaster />` en `App.jsx`).
+
+---
+
+## Identidad visual y sistema de diseño («Marbete Escolar»)
+
+- **Estética:** editorial plana heredada de BluLabel — **Lora** (`400–700`, normal e itálica) en toda la app, `borderRadius: 8`, botones sin sombra ni mayúsculas forzadas, `MuiCard` `outlined`, filetes nítidos `1px` (`divider` y `text.primary`), sin degradados en `MuiPaper`.
+- **Colores:** siempre por clave de paleta (`primary.main`, `background.paper`, `background.surface`, `background.appbar`), nunca hex hardcodeados en componentes (excepto superficies fijas de portada institucional como el bloque azul marino `#0F2A52`/`#0B1933`).
+  - Paleta activa en `frontend/src/themes/Candelaria.js` (datos puros: lo importa `vite.config.js` para pintar el fondo inicial sin destello): Cobalto `#1E44B8` / `#86A5FF` + Ámbar `#A66308` / `#F0B95B`. Todo tema debe declarar `primary`, `secondary` (`main`/`dark`/`light`/`contrastText`), `background` (`default`/`paper`/`appbar`/`surface`), `text` y `toast` (`background`/`text`/`border?`).
+- **Piezas de marca:**
+  - `GedureLogo` (`src/components/brand/GedureLogo.jsx`): SVG vectorial puro con marbete colgante (`iconOnly`, `animated`, `variant="auto"|"en-boton"|"una-tinta"|"sobre-oscuro"`). Reservar `animated` para Login/2FA/Recuperar contraseña (no en el AppBar fijo).
+  - `Crest` (`src/components/brand/Crest.jsx`): escudo de La Candelaria (conmuta automático a blanco en oscuro o `inverted`).
+  - `MarbeteTag` (`src/components/ui/MarbeteTag.jsx`) y `SectionLabel` (`src/components/ui/SectionLabel.jsx`): etiquetas con punta biselada y ojal perforado (`holeColor` igual al fondo trasero).
+  - **Toasts Sonner y `<Alert>`:** estilizados en `useThemeConfig.js` — superficie oscura `palette.toast` con punto de severidad en `variant="filled"`, filete izquierdo `2px` en `variant="standard"`, y `variant="banner"` para avisos bajo el AppBar.
+- **Animaciones:** CSS puro en `src/scss/main.scss`, siempre respetando `prefers-reduced-motion` y `html[data-motion="reduce"]`.
+
+---
+
+## Verificación antes de dar una tarea por terminada
+
+1. **Frontend:** `cd frontend && npm run lint && npm test` (0 errores/warnings en `oxlint`, suite Vitest verde).
+2. **Backend:** `docker compose exec app php artisan test` y `./vendor/bin/pint --test` si se tocó PHP.
+3. No modificar ni eliminar archivos fuera del alcance pedido; mantener los textos de la interfaz en español, con tuteo y frases claras.
