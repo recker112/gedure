@@ -6,10 +6,12 @@
  * Importar este archivo no descarga pantallas: cada una va en un `lazy`.
  */
 import * as usuarios from "../modules/usuarios/routes";
+import * as academico from "../modules/academico/routes";
 import * as misEstudiantes from "../modules/mis-estudiantes/routes";
 
 const enabled = [
   usuarios,
+  academico,
   misEstudiantes,
 ];
 

@@ -4,6 +4,7 @@
  * modules/_plantilla NO se registra.
  */
 import usuarios from "../modules/usuarios/config";
+import academico from "../modules/academico/config";
 import misEstudiantes from "../modules/mis-estudiantes/config";
 
 /**
@@ -28,6 +29,7 @@ import misEstudiantes from "../modules/mis-estudiantes/config";
  */
 const registro = [
   usuarios,
+  academico,
   misEstudiantes,
 ];
 
