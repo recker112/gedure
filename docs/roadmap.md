@@ -52,11 +52,13 @@ Diseño detallado en [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md).
 
 ### Fase 3 · Carga de notas
 
-- El profesor carga **solo la nota final por estudiante y lapso** (no evaluaciones parciales), en las secciones/materias asignadas y mientras la carga esté abierta.
+- El profesor carga **solo la nota final por estudiante y lapso** como dato obligatorio (sin fricción), en las secciones/materias asignadas y mientras la carga esté abierta.
+- **Cuaderno de evaluaciones opcional (enfoque híbrido):** el profesor que lo desee puede llevar sus evaluaciones parciales del lapso en el sistema para calcular y volcar automáticamente la definitiva del lapso, sin obligar a quienes cargan la definitiva directa.
+- **Sábana digital por sección:** vista consolidada de estudiantes × materias × lapsos (exportable si se requiere respaldo impreso).
 - 3 lapsos; **nota final de la materia = promedio** de los lapsos (regla de redondeo a confirmar en el diseño).
 - **Recuperación** y **materias pendientes**.
 - **Primaria:** literal **A–E** más una descripción; **nunca números**.
-- **Media general y menciones:** escala **1–20**.
+- **Media Técnica (menciones):** escala **1–20**.
 - **6.º año de mención:** una única materia, **pasantía profesional**, evaluada con número como cualquier otra.
 - **Cierre y bloqueo** por admin/owner (permisos `notas.*`); corregir una nota cerrada es una acción con permiso propio.
 - **Registro de cambios** de cada nota (quién, cuándo, valor anterior y nuevo).
@@ -85,7 +87,7 @@ Diseño detallado en [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md).
 - **Comunicados** con audiencia por plan / grado / sección (y por rol).
 - **Noticias** públicas (web del colegio, hoy con datos fijos en `core/news`) y privadas.
 - **Notificaciones en tiempo real** con Reverb + Echo (y persistentes en BD). El **Web Push** y la PWA van juntos en la fase 9. Convención en [backend/notificaciones.md](backend/notificaciones.md) y [frontend/notificaciones.md](frontend/notificaciones.md).
-- **Ayuda / soporte** (avisos de errores de la versión anterior).
+- **Ayuda / soporte** (avisos de errores de la versión anterior) y **tours guiados cortos por rol** (3–5 pasos para representante, profesor y administración en el primer ingreso, repetibles desde Ayuda).
 
 ### Fase 8 · Preselección
 
