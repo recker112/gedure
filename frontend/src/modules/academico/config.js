@@ -1,6 +1,7 @@
 /**
  * MUI
  */
+import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 
@@ -13,13 +14,19 @@ const academico = {
   key: "academico",
   title: "Académico",
   icon: MenuBookOutlinedIcon,
-  permission: ["academico.periodo.show"],
+  permission: ["academico.periodo.show", "academico.plan.show"],
   menu: [
     {
       title: "Periodos y lapsos",
       icon: CalendarMonthOutlinedIcon,
       index: true,
       permission: "academico.periodo.show",
+    },
+    {
+      title: "Planes y materias",
+      icon: AutoStoriesOutlinedIcon,
+      path: "planes",
+      permission: "academico.plan.show",
     },
   ],
 };
