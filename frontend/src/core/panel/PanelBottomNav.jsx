@@ -28,13 +28,20 @@ const ACCOUNT_VALUE = "account";
 /**
  * Alto que la barra ocupa en el borde inferior (56px + zona segura iOS).
  * Se publica en `--gd-bottom-nav-offset` por debajo de `md` para que el
- * Toaster de Sonner (App.jsx) nunca la tape.
+ * Toaster de Sonner (App.jsx) nunca la tape. Cuando un Dialog o Drawer modal
+ * está abierto en móvil, la barra queda cubierta y el offset vuelve al margen
+ * natural del borde inferior (solo zona segura).
  */
 const bottomNavOffset = (theme) => ({
   ":root": {
     "--gd-bottom-nav-offset": "calc(56px + env(safe-area-inset-bottom, 0px))",
     [theme.breakpoints.up("md")]: {
       "--gd-bottom-nav-offset": "0px",
+    },
+  },
+  [theme.breakpoints.down("md")]: {
+    ":root:has(.MuiDialog-root:not(.MuiModal-hidden), .MuiDrawer-modal:not(.MuiModal-hidden))": {
+      "--gd-bottom-nav-offset": "env(safe-area-inset-bottom, 0px)",
     },
   },
 });
