@@ -110,3 +110,5 @@ function otroCodigo(string $codigo): string
 {
     return $codigo === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ';
 }
+
+require_once __DIR__.'/Helpers/Usuarios.php';

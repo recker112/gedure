@@ -13,7 +13,7 @@ RUN apk add --no-cache git unzip bash mariadb-client
 
 # Mismas extensiones que Dockerfile.prod (ver los motivos allí). opcache ya
 # viene en el núcleo de PHP 8.5.
-RUN install-php-extensions pdo_mysql pcntl
+RUN install-php-extensions pdo_mysql pcntl zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

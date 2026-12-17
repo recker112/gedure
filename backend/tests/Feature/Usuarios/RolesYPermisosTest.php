@@ -342,7 +342,7 @@ describe('roles', function () {
         expect(collect($respuesta->json('data.roles'))->sort()->values()->all())->toBe(['admin', 'representante'])
             ->and(array_keys($respuesta->json('data')))->toBe([
                 'id', 'name', 'username', 'email', 'telefono', 'direccion', 'sexo', 'estado', 'roles',
-                'direct_permissions', 'last_login_at', 'activated_at', 'created_at', 'suspended_at',
+                'direct_permissions', 'estudiantes_count', 'last_login_at', 'activated_at', 'created_at', 'suspended_at',
                 'suspended_reason', 'suspended_by', 'deleted_at', 'deleted_by',
             ]);
 
@@ -351,6 +351,35 @@ describe('roles', function () {
             [TipoActividad::RolCambiado, ['rol' => 'admin', 'cambio' => 'agregado'], $admin->id],
             [TipoActividad::RolCambiado, ['rol' => 'profesor', 'cambio' => 'quitado'], $admin->id],
         ]);
+    });
+
+    test('quitar representante a quien tiene estudiantes vinculados responde 422 (individual y en bloque)', function () {
+        $admin = usuarioCon(Role::Admin);
+        $conEstudiante = usuarioCon(Role::Representante, Role::Profesor);
+        $sinEstudiantes = usuarioCon(Role::Representante);
+        estudianteDe($conEstudiante);
+
+        comoUsuario($admin)->putJson(route('usuarios.roles.update', $conEstudiante->id), ['roles' => ['profesor']])
+            ->assertUnprocessable()
+            ->assertExactJson(['status' => 422, 'msg' => 'Desvincula antes sus estudiantes']);
+
+        expect($conEstudiante->fresh()->hasRole(Role::Representante))->toBeTrue();
+
+        // En bloque: falla quien tiene estudiantes, el otro sí se actualiza
+        comoUsuario($admin)->postJson(route('usuarios.roles.bloque'), [
+            'user_ids' => [$conEstudiante->id, $sinEstudiantes->id],
+            'remove' => ['representante'],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.updated.0.id', $sinEstudiantes->id)
+            ->assertJsonPath('data.failed.0', [
+                'id' => $conEstudiante->id,
+                'status' => 422,
+                'msg' => 'Desvincula antes sus estudiantes',
+            ]);
+
+        expect($conEstudiante->fresh()->hasRole(Role::Representante))->toBeTrue()
+            ->and($sinEstudiantes->fresh()->hasRole(Role::Representante))->toBeFalse();
     });
 
     test('sin cambios responde 200 sin bitácora ni aviso', function () {

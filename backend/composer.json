@@ -11,6 +11,7 @@
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
+        "openspout/openspout": "^5.16",
         "spatie/laravel-permission": "^8.3"
     },
     "require-dev": {

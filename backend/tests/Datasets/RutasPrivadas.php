@@ -35,6 +35,7 @@ function rutasPrivadas(): array
         'GET /usuarios' => ['GET', '/api/v1/usuarios', $con(Permission::UsuariosUsuarioShow)],
         'GET /usuarios/{id}' => ['GET', '/api/v1/usuarios/1', $con(Permission::UsuariosUsuarioShow)],
         'GET /usuarios/{id}/actividad' => ['GET', '/api/v1/usuarios/1/actividad', $con(Permission::UsuariosUsuarioShow)],
+        'GET /usuarios/{id}/estudiantes' => ['GET', '/api/v1/usuarios/1/estudiantes', $con(Permission::UsuariosUsuarioShow)],
         'GET /roles' => ['GET', '/api/v1/roles', $con(Permission::UsuariosUsuarioShow)],
         'GET /permisos' => ['GET', '/api/v1/permisos', $con(Permission::UsuariosUsuarioShow)],
         'PUT /usuarios/{id}/roles' => ['PUT', '/api/v1/usuarios/1/roles', $con(Permission::UsuariosRolUpdate)],
@@ -48,6 +49,17 @@ function rutasPrivadas(): array
         'DELETE /usuarios/{id}/sesiones' => ['DELETE', '/api/v1/usuarios/1/sesiones', $con(Permission::UsuariosUsuarioUpdate)],
         'DELETE /usuarios/{id}' => ['DELETE', '/api/v1/usuarios/1', $con(Permission::UsuariosUsuarioDestroy)],
         'POST /usuarios/{id}/restaurar' => ['POST', '/api/v1/usuarios/1/restaurar', $con(Permission::UsuariosUsuarioDestroy)],
+
+        // Estudiantes y vínculos (routes/api/usuarios/estudiantes.api.php)
+        'GET /estudiantes' => ['GET', '/api/v1/estudiantes', $con(Permission::UsuariosEstudianteShow)],
+        'GET /estudiantes/{id}' => ['GET', '/api/v1/estudiantes/1', $con(Permission::UsuariosEstudianteShow)],
+        'GET /estudiantes/exportar' => ['GET', '/api/v1/estudiantes/exportar', $con(Permission::UsuariosEstudianteExportar)],
+        'POST /estudiantes' => ['POST', '/api/v1/estudiantes', $con(Permission::UsuariosEstudianteCreate)],
+        'PATCH /estudiantes/{id}' => ['PATCH', '/api/v1/estudiantes/1', $con(Permission::UsuariosEstudianteUpdate)],
+        'DELETE /estudiantes/{id}' => ['DELETE', '/api/v1/estudiantes/1', $con(Permission::UsuariosEstudianteDestroy)],
+        'POST /estudiantes/{id}/representantes' => ['POST', '/api/v1/estudiantes/1/representantes', $con(Permission::UsuariosEstudianteUpdate)],
+        'PATCH /estudiantes/{id}/representantes/{userId}' => ['PATCH', '/api/v1/estudiantes/1/representantes/1', $con(Permission::UsuariosEstudianteUpdate)],
+        'DELETE /estudiantes/{id}/representantes/{userId}' => ['DELETE', '/api/v1/estudiantes/1/representantes/1', $con(Permission::UsuariosEstudianteUpdate)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],

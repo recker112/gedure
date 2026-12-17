@@ -16,6 +16,7 @@ Route::middleware('permission:'.Permission::UsuariosUsuarioShow->value)->group(f
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.usuarios.index');
     Route::get('/usuarios/{id}', [UsuarioController::class, 'show'])->whereNumber('id')->name('usuarios.usuarios.show');
     Route::get('/usuarios/{id}/actividad', [ActividadController::class, 'index'])->whereNumber('id')->name('usuarios.actividad.index');
+    Route::get('/usuarios/{id}/estudiantes', [UsuarioController::class, 'estudiantes'])->whereNumber('id')->name('usuarios.usuarios.estudiantes');
 });
 
 // Alta y reenvío del enlace de activación

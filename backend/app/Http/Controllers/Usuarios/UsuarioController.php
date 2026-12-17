@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Usuarios;
 
+use App\Enums\Usuarios\Parentesco;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usuarios\IndexUsuariosRequest;
 use App\Http\Requests\Usuarios\StoreUsuarioRequest;
 use App\Http\Requests\Usuarios\SuspenderUsuarioRequest;
 use App\Http\Requests\Usuarios\UpdateUsuarioRequest;
 use App\Http\Requests\Usuarios\UsuarioTargetRequest;
+use App\Http\Resources\Usuarios\EstudianteResource;
 use App\Http\Resources\Usuarios\UsuarioResource;
 use App\Models\User;
 use App\Services\Usuarios\ActivacionService;
@@ -57,6 +59,7 @@ class UsuarioController extends Controller
             )
             ->orderBy('id')
             ->with(UsuarioResource::RELACIONES)
+            ->withCount('estudiantes')
             ->paginate($request->integer('per_page', IndexUsuariosRequest::POR_PAGINA));
 
         return response()->json([
@@ -76,14 +79,41 @@ class UsuarioController extends Controller
     /** Ficha de una persona, también si está dada de baja. */
     public function show(int $id): JsonResponse
     {
-        $user = User::withTrashed()->with(UsuarioResource::RELACIONES)->find($id) ?? abort(response()->json([
-            'status' => 404,
-            'msg' => __('usuarios.no_encontrado'),
-        ], 404));
+        $user = User::withTrashed()
+            ->with(UsuarioResource::RELACIONES)
+            ->withCount('estudiantes')
+            ->find($id) ?? abort(response()->json([
+                'status' => 404,
+                'msg' => __('usuarios.no_encontrado'),
+            ], 404));
 
         return response()->json([
             'status' => 200,
             'data' => UsuarioResource::make($user)->resolve(),
+        ]);
+    }
+
+    /** `GET /usuarios/{id}/estudiantes`: estudiantes vinculados a esta persona. */
+    public function estudiantes(int $id): JsonResponse
+    {
+        $user = User::withTrashed()->with('estudiantes')->find($id) ?? abort(response()->json([
+            'status' => 404,
+            'msg' => __('usuarios.no_encontrado'),
+        ], 404));
+
+        $vinculos = $user->estudiantes->map(function ($estudiante) {
+            $parentesco = $estudiante->pivot?->parentesco;
+
+            return [
+                'estudiante' => EstudianteResource::make($estudiante)->resolve(),
+                'parentesco' => $parentesco instanceof Parentesco ? $parentesco->value : $parentesco,
+                'principal' => (bool) $estudiante->pivot?->principal,
+            ];
+        })->values();
+
+        return response()->json([
+            'status' => 200,
+            'data' => $vinculos,
         ]);
     }
 
@@ -168,6 +198,8 @@ class UsuarioController extends Controller
     /** @return array<string, mixed> */
     private function usuario(User $user): array
     {
-        return UsuarioResource::make($user->load(UsuarioResource::RELACIONES))->resolve();
+        return UsuarioResource::make(
+            $user->load(UsuarioResource::RELACIONES)->loadCount('estudiantes'),
+        )->resolve();
     }
 }
