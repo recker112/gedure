@@ -140,4 +140,20 @@ return [
     'materia_pendiente_solo_media_tecnica' => 'Las materias pendientes solo aplican a Media Técnica',
     'materia_pendiente_duplicada' => 'Esta materia ya está registrada como pendiente en esta inscripción',
     'materia_pendiente_aviso_tope' => 'Este estudiante supera el tope orientativo de :tope materias pendientes (:total registradas)',
+
+    // Transición de periodo escolar
+    'transicion_mismo_periodo' => 'El periodo destino debe ser distinto al periodo de origen',
+    'transicion_destino_cerrado' => 'No se puede transicionar hacia un periodo escolar cerrado',
+    'transicion_inscripcion_otro_periodo' => 'La inscripción no pertenece al periodo escolar de origen',
+    'transicion_ya_procesada' => 'Esta inscripción ya fue procesada previamente',
+    'transicion_seccion_destino_requerida' => 'Debes indicar la sección de destino para promover o repetir',
+    'transicion_seccion_destino_invalida' => 'La sección de destino debe pertenecer al periodo destino y estar activa',
+    'transicion_pendientes_sin_destino' => 'Las materias pendientes solo se pueden registrar al promover o repetir',
+    'transicion_aviso_tope_estudiante' => ':estudiante supera el tope orientativo de :tope materias pendientes (:total registradas)',
+    'transicion_resumen' => [
+        'procesadas' => 'Transición completada: :count inscripción procesada|Transición completada: :count inscripciones procesadas',
+        'parcial' => 'Procesadas :procesadas; :fallidas con error',
+        'omitidas' => 'No había inscripciones pendientes de procesar (:omitidas omitidas)',
+        'ninguna' => 'No se pudo procesar ninguna inscripción',
+    ],
 ];

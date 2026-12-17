@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\Academico\PeriodoEscolarController;
+use App\Http\Controllers\Academico\TransicionPeriodoController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -21,6 +22,8 @@ Route::middleware('permission:'.Permission::AcademicoPeriodoUpdate->value)->grou
     Route::patch('/periodos/{id}', [PeriodoEscolarController::class, 'update'])->whereNumber('id')->name('academico.periodos.update');
     Route::post('/periodos/{id}/activar', [PeriodoEscolarController::class, 'activar'])->whereNumber('id')->name('academico.periodos.activar');
     Route::post('/periodos/{id}/cerrar', [PeriodoEscolarController::class, 'cerrar'])->whereNumber('id')->name('academico.periodos.cerrar');
+    Route::get('/periodos/{id}/transicion', [TransicionPeriodoController::class, 'preview'])->whereNumber('id')->name('academico.periodos.transicion.preview');
+    Route::post('/periodos/{id}/transicion', [TransicionPeriodoController::class, 'ejecutar'])->whereNumber('id')->name('academico.periodos.transicion.ejecutar');
 });
 
 Route::middleware('permission:'.Permission::AcademicoPeriodoDestroy->value)->group(function () {

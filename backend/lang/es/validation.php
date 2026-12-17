@@ -266,6 +266,13 @@ return [
         'observaciones' => 'observaciones',
         'materia_id' => 'materia',
         'grado_origen_id' => 'grado de origen',
+        'periodo_destino_id' => 'periodo destino',
+        'decisiones' => 'decisiones',
+        'decisiones.*.inscripcion_id' => 'inscripción',
+        'decisiones.*.resultado' => 'resultado',
+        'decisiones.*.seccion_destino_id' => 'sección de destino',
+        'decisiones.*.materias_pendientes' => 'materias pendientes',
+        'decisiones.*.materias_pendientes.*' => 'materia pendiente',
     ],
 
 ];
