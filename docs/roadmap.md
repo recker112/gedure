@@ -17,7 +17,7 @@ Plan acordado para la reescritura. Gedure **arranca de cero el próximo año esc
 
 ## Fases
 
-### Fase 0 · Base
+### Fase 0 · Base (hecha)
 
 - Convenciones (estos documentos) aprobadas.
 - Roles y permisos: `spatie/laravel-permission`, `Permission`/`Role` enums, `permissions:sync`, `Gate::before` para owner, `permissions`/`roles`/`is_owner` en la sesión, render 403 de spatie.
@@ -25,13 +25,16 @@ Plan acordado para la reescritura. Gedure **arranca de cero el próximo año esc
 - Carcasa del panel (hecho): `ContainerGedure` con AppBar, Drawer desde el registro de módulos y menú de cuenta; el placeholder se retiró.
 - CI de tests en PR (Pest, Vitest, build): hecho (`.github/workflows/check_*.yml`; corren solo en PR a `master`: `next` es rama de integración pura, decidido).
 
-### Fase 1 · Usuarios
+### Fase 1 · Usuarios (hecha)
 
-- Usuarios con roles `owner`, `admin`, `profesor`, `representante`: alta, edición, suspensión/baja, roles y permisos (pantalla de administración, [frontend/permisos.md](frontend/permisos.md)).
-- **Estudiantes como registros** (no usuarios) con sus datos personales y su **asignación a uno o más representantes** (vínculo N:M, parentesco).
-- **Importación masiva CSV/Excel** de representantes y estudiantes (con el vínculo), en cola, con informe de filas fallidas e idempotente por cédula.
-- Exportación a Excel de estudiantes (función del Gedure anterior).
-- Bitácora por usuario.
+Diseño detallado en [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md).
+
+- Usuarios con roles `owner`, `admin`, `profesor`, `representante`: alta y activación por enlace (`/auth/activar/:token`), edición con borrador, suspensión/reactivación, baja/restauración, cierre de sesiones, roles y permisos con `GrantGuard` y asignación en bloque ([frontend/permisos.md](frontend/permisos.md)).
+- **Estudiantes como registros** (no usuarios) con sus datos personales y su **asignación a uno o más representantes** (vínculo N:M, parentesco y representante principal único).
+- Módulo propio **`mis-estudiantes`** (`/gedure/mis-estudiantes`) para que cada representante consulte a sus estudiantes vinculados.
+- **Plantillas descargables (`.xlsx`/`.csv`) e importación masiva** de representantes/estudiantes y personal en cola, con previsualización de errores, CSV descargable de filas fallidas e idempotencia por cédula.
+- Exportación a Excel de estudiantes en streaming (OpenSpout).
+- Bitácora por usuario y middleware `account.active`.
 
 ### Fase 2 · Estructura académica
 
@@ -105,6 +108,7 @@ Plan acordado para la reescritura. Gedure **arranca de cero el próximo año esc
 - **Administración de usuarios y permisos** en `modules/usuarios/`.
 - **Rutas públicas:** un módulo puede exportar `publicRoutes`.
 - **Una sola API base de RTK Query** (`baseApi`) con `injectEndpoints` por módulo ([frontend/estado-y-api.md](frontend/estado-y-api.md)).
+- **Representantes, estado de cuenta e importación (fase 1):** vínculo N:M con hasta un representante principal por estudiante (obligatorio en fase 5 para cobros), middleware `account.active` con suspensión/baja/cierre de sesiones y plantillas descargables `.xlsx`/`.csv` ([fases/fase-1-usuarios.md](fases/fase-1-usuarios.md#9-decisiones-aprobadas)).
 - **PWA y Web Push al final** (fase 9).
 
 ## Preguntas abiertas
@@ -115,7 +119,4 @@ Plan acordado para la reescritura. Gedure **arranca de cero el próximo año esc
 4. Recuperación: ¿cuántas oportunidades, cómo se registra y si sustituye la nota final o un lapso?
 5. Literal de primaria: ¿la nota final del año es otro literal, y cómo se calcula (o la decide el docente)?
 6. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
-7. ¿Un estudiante puede tener varios representantes con acceso igual, o uno "principal" para cobros?
-8. Datos mínimos del estudiante y del representante para la importación masiva (columnas del CSV/Excel).
-9. ¿Hace falta suspender/dar de baja cuentas (middleware `account.active`) y ver/cerrar sesiones de otros?
-10. Adelantar Echo/Reverb en el frontend (permisos en caliente desde la fase 0) o esperar a la fase 7.
+7. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.

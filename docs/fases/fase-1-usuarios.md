@@ -1,6 +1,6 @@
 # Fase 1 · Usuarios (documento de diseño)
 
-> **Estado: aprobado (2026-11-15).** Se implementa por PRs según el §8 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
+> **Estado: implementada (PRs #1–#13).** Referencia de diseño y decisiones de la Fase 1 ([roadmap.md](../roadmap.md#fase-1--usuarios-hecha)).
 
 ## 1. Objetivo y alcance
 

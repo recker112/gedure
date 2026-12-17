@@ -1,6 +1,6 @@
 # Permisos y roles
 
-**Convención de Gedure**, adaptada al dominio escolar. **Fase 0 (hecha):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión y evento en tiempo real. **Fase 1** ([roadmap](../roadmap.md)): endpoints de administración y reglas de owner (ver más abajo). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
+**Convención de Gedure**, adaptada al dominio escolar. **Fases 0 y 1 (hechas):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión, evento en tiempo real, endpoints de administración, delegación (`GrantGuard`) y reglas de owner. La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
 
 **Aprobado:** owner por `Gate::before` (solo un owner da el rol y siempre queda uno), `admin` como rol editable con todo el catálogo, nombres `modulo.recurso.accion` y administración en `modules/usuarios/`.
 
@@ -85,28 +85,25 @@ Orden resultante: **middleware 403 → 404 → Policy 403 → `rules()` 422 → 
 
 `GrantGuard::missing($actor, $roles, $permissions)` junta los permisos **actuales en BD** de cada rol que se añade y los directos que se añaden, y descarta los que pasan `$actor->can(...)`. Si falta algo: 403 `{status, msg: "No puedes conceder permisos que no tienes"}` antes de escribir. Quitar no se restringe. Es la regla única de: asignar roles, asignar permisos directos, asignación en bloque y (si llega) invitaciones. Así alguien con solo `usuarios.rol.update` (p. ej. una secretaria que asigna el rol `representante`) no puede hacerse ni hacer a nadie `admin`.
 
-## Lo que existe en la fase 0
+## Estado actual (fases 0 y 1)
 
-- **Catálogo (desde el PR #2 de la fase 1):** 13 permisos en dos módulos. `usuarios` (12): `usuario.{show,create,update,destroy,importar}`, `rol.update`, `permiso.update`, `estudiante.{show,create,update,destroy,exportar}`. `mis-estudiantes` (1): `estudiante.show` (solo los propios, por pertenencia → 404). Los demás del ejemplo de arriba llegan con sus módulos.
-- **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluido `mis-estudiantes.estudiante.show`, necesario para que `GrantGuard` le deje conceder el rol representante); `representante` solo `mis-estudiantes.estudiante.show`; `profesor` ninguno hasta que existan sus módulos. Que el menú "Mis estudiantes" aparezca solo con estudiantes vinculados se decide en el cliente, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
-- **Implementados en el PR #2:** `GET /roles` y `GET /permisos` (`usuarios.usuario.show`).
+- **Catálogo:** 13 permisos en dos módulos. `usuarios` (12): `usuario.{show,create,update,destroy,importar}`, `rol.update`, `permiso.update`, `estudiante.{show,create,update,destroy,exportar}`. `mis-estudiantes` (1): `estudiante.show` (solo los propios, por pertenencia → 404). Los demás del ejemplo de arriba llegan con sus módulos.
+- **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluido `mis-estudiantes.estudiante.show`, necesario para que `GrantGuard` le deje conceder el rol representante); `representante` solo `mis-estudiantes.estudiante.show`; `profesor` ninguno hasta que existan sus módulos. Que el menú "Mis estudiantes" aparezca solo con estudiantes vinculados se decide en el cliente con `user.tiene_estudiantes`, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
 - **`permissions:sync`** lo ejecutan los entrypoints (`docker/dev` y `docker/prod`) tras `migrate`.
 - **Aviso en tiempo real:** `PermissionsUpdated` por el canal **privado** `App.Models.User.{id}` (sin canal de presencia).
-- **`GrantGuard`** lo usan desde el PR #3 los endpoints de roles, permisos y bloque.
+- **`GrantGuard`** lo usan los endpoints de roles, permisos, asignación en bloque, alta de usuarios (`POST /usuarios`) y confirmación de importaciones (`POST /importaciones/{id}/confirmar`).
 - Middleware `permission`, `role` y `role_or_permission` registrados; el 403 sale en español.
 - Seed de desarrollo: un usuario por rol ([tests.md](tests.md)).
 
 ## Endpoints de administración y reglas de owner (fase 1)
 
-`GET /roles` y `GET /permisos` ya existen (PR #2); `PUT /usuarios/{id}/roles`, `PUT /usuarios/{id}/permisos` y `POST /usuarios/roles/bloque` están implementados (PR #3). Falta, para el PR #8, el 422 al quitar `representante` a quien tiene estudiantes vinculados.
-
-En `routes/api/usuarios/`, todos con `auth.full` y su `permission:`; controller `Usuarios\UserAccessController` + `Services\Usuarios\UserAccessService` (transacción + `lockForUpdate`).
+Implementados en `routes/api/usuarios/` (`catalogo.api.php` y `acceso.api.php`), todos con `auth.full` y su `permission:`; `AccessCatalogController` + `UserAccessController` + `Services\Usuarios\UserAccessService` (transacción + `lockForUpdate`).
 
 | Método y ruta | Permiso | Cuerpo | Respuesta | Errores |
 |---|---|---|---|---|
 | `GET /roles` | `usuarios.usuario.show` | — | `{status, data: [{name, label, description, permissions}]}` (permisos **actuales** en BD, orden del enum) | 403 |
 | `GET /permisos` | `usuarios.usuario.show` | — | `{status, data: [{modulo, permissions: string[]}]}` (orden del enum) | 403 |
-| `PUT /usuarios/{id}/roles` | `usuarios.rol.update` | `{roles: string[]}` (`syncRoles`; `[]` los quita) | `{status, msg, data: Usuario}` | 403 (owner ajeno, dar/quitar `owner` sin serlo, delegación), 404, 422 campo (`roles.N`), 422 dominio (uno mismo, dada de baja, último owner) |
+| `PUT /usuarios/{id}/roles` | `usuarios.rol.update` | `{roles: string[]}` (`syncRoles`; `[]` los quita) | `{status, msg, data: Usuario}` | 403 (owner ajeno, dar/quitar `owner` sin serlo, delegación), 404, 422 campo (`roles.N`), 422 dominio (uno mismo, dada de baja, último owner, quitar `representante` con estudiantes vinculados) |
 | `PUT /usuarios/{id}/permisos` | `usuarios.permiso.update` | `{permissions: string[]}` (solo **directos**, `syncPermissions`) | `{status, msg, data: Usuario}` | igual |
 | `POST /usuarios/roles/bloque` | `usuarios.rol.update` | `{user_ids, add?, remove?}` (nunca `owner`, tope 200) | 200 `{status, msg, data: {updated, failed: [{id, status, msg}]}}` | 403, 422; por persona en `failed` |
 
@@ -116,12 +113,13 @@ Reglas, tal como están implementadas:
 - **Owner:** solo un owner da o quita `owner`, y un no-owner no toca la cuenta de un owner (Policy, 403). El bloque nunca acepta `owner` en `add` ni `remove` (422 de campo).
 - **Uno mismo** no cambia sus roles ni sus permisos (422), tampoco un owner.
 - **Último owner:** quitar `owner` a quien sea el último da 422. Se calcula con `lockForUpdate` sobre las filas de los owners y la del destino, en una transacción; las bajas no cuentan, las suspendidas sí.
+- **Representante con estudiantes vinculados:** quitar el rol `representante` (en edición individual o en bloque) mientras existan vínculos en `estudiante_representante` responde 422 (*«Desvincula antes sus estudiantes»*).
 - **Cuenta dada de baja:** 422. La suspendida se puede editar.
 - **`GrantGuard`** revisa solo lo que se **añade**; quitar no se restringe.
 - **Sin cambios (no-op):** 200 sin bitácora ni evento.
 - **En bloque no es todo o nada:** una transacción por persona con las mismas reglas; las que fallan van a `failed` con el `status` y `msg` que habrían recibido solas, y las que ya estaban así cuentan como `updated`. Un solo `PermissionsUpdated` por persona que cambió.
 - **Solo si hay diferencia:** sync con `PermissionEvents::withoutEvents`, una entrada de bitácora por **cada** rol o permiso añadido o quitado (con actor) y un único `PermissionEvents::notifyUsers([$id])`, sin `notify:`: la notificación persistente llega en la fase 7.
-- El recurso `Usuario` incluye `roles` (nombres) y `direct_permissions` (solo directos); el cliente calcula los efectivos con el catálogo de `/roles`.
+- El recurso `Usuario` incluye `roles` (nombres), `direct_permissions` (solo directos) y `estudiantes_count`; el cliente calcula los efectivos con el catálogo de `/roles`.
 
 ## Payload de sesión y tiempo real
 

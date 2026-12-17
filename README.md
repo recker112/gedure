@@ -1,7 +1,14 @@
 # Gedure
-Gedure es una App web de gestión educativa enfocado en los grados de primaria y bachillerato, utilizando un diseño moderno y simple para la comodidad de los usuarios.
+Gedure es una App web de gestión educativa enfocada en primaria y educación media técnica, diseñada para la U.E.P. A.P.E.P. «La Candelaria».
 
-## Funcionalidades de la versión 5.3.0
+## Estado de la reescritura
+Plan completo en [docs/roadmap.md](docs/roadmap.md).
+
+- **Fase 0 · Base (hecha):** autenticación con Sanctum + 2FA por correo, recuperación de contraseña, roles y permisos (`spatie/laravel-permission`, `Gate::before` para `owner`, `permissions:sync`, `GrantGuard`), registro modular del frontend (`baseApi`, `AuthProtect`, `ContainerGedure` con navegación por módulos) y CI de pruebas (Pest, Vitest, build).
+- **Fase 1 · Usuarios (hecha):** administración de personas (`/gedure/usuarios`) con alta y activación por enlace (`/auth/activar/:token`), edición con borrador, roles y permisos directos (editor aditivo y asignación en bloque), suspensión/baja/restauración, cierre de sesiones y bitácora por usuario; registro de estudiantes y vínculos N:M con representantes (`/gedure/usuarios/estudiantes`) con exportación a Excel; vista del representante (`/gedure/mis-estudiantes`); plantillas descargables (`.xlsx`/`.csv`) y asistente de importación masiva en cola (`/gedure/usuarios/importar`).
+- **Siguiente:** Fase 2 · Estructura académica (periodos escolares, lapsos, planes de estudio, materias, secciones e inscripciones).
+
+## Funcionalidades de referencia (v5.3.0)
 - Modo oscuro
 - Página principal del instituto.
 - Gestión y visualización de boletas.
@@ -62,7 +69,7 @@ npm run build            # compila a backend/public y backend/resources/views/ap
 
 - **HTTPS en dev (mkcert):** `npm run dev` usa `vite-plugin-mkcert`. La primera vez descarga el binario de mkcert, crea una CA local e intenta instalarla en el almacén de confianza del sistema (y de los navegadores), por lo que puede pedir tu contraseña (`sudo`) o una confirmación; después el navegador acepta `https://localhost:5173` sin avisos (reinicia el navegador si no lo reconoce). Todo se guarda en `frontend/certs/` (ignorado por git y Docker; contiene la clave de la CA, no la compartas). Solo afecta a `npm run dev`: `npm run build` y `npm test` no generan certificados. Es una CA distinta de la de Caddy de `https://localhost` (ver más abajo).
 - Variables `VITE_*` (`frontend/.env.example`): son públicas, Vite las incrusta en el JS al compilar. `VITE_REVERB_APP_KEY` debe coincidir con `REVERB_APP_KEY` del backend (`LAC4ANDE47` por defecto); `VITE_REVERB_HOST`/`PORT`/`SCHEME` apuntan a Caddy (`/app` en `localhost:80`). Para el build de producción la key se pasa como `--build-arg VITE_REVERB_APP_KEY=...`.
-- El cliente de WebSockets y el consumo de la API aún no están implementados (plantilla limpia de Vite).
+- La API de autenticación y Fase 1 se consume vía RTK Query (`baseApi`); el cliente de WebSockets (Echo) entra en la fase 7.
 - `npm run build` escribe los assets en `backend/public/assets` y mueve `index.html` a `backend/resources/views/app.blade.php` (ambos ignorados por git). No vacía `backend/public`: `index.php`, `.htaccess`, `robots.txt` y `favicon.ico` son del esqueleto de Laravel y siguen versionados ahí. En dev no hace falta compilar: el contenedor crea una vista `app` de marcador.
 - `routes/web.php` tiene un catch-all hacia la vista `app` (excluye `api`, `up`, `app`, `broadcasting` y `assets/`), así que cualquier ruta del SPA responde 200 en el backend una vez compilado.
 
