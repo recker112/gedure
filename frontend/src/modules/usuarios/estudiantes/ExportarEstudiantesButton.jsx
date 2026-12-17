@@ -8,6 +8,7 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
  * Components
  */
 import { notify } from "../../../components/notify/notify";
+import { downloadBlob } from "../../../components/utils/downloadBlob";
 
 /**
  * Module
@@ -24,15 +25,7 @@ export default function ExportarEstudiantesButton({ filters }) {
   const handleExport = async () => {
     try {
       const blob = await exportar(toExportEstudiantesArgs(filters)).unwrap();
-      if (!(blob instanceof Blob)) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "estudiantes.xlsx";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      if (!downloadBlob(blob, "estudiantes.xlsx")) return;
       notify.success("Archivo Excel descargado");
     } catch {
       // `exportarEstudiantes` ya notificó el error vía `handleQueryError`.
