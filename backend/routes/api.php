@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function () {
         require __DIR__.'/api/usuarios/catalogo.api.php';
         require __DIR__.'/api/usuarios/acceso.api.php';
         require __DIR__.'/api/usuarios/estudiantes.api.php';
+        require __DIR__.'/api/usuarios/importaciones.api.php';
 
         /** Módulo `mis-estudiantes`: vista de solo lectura del representante. */
         require __DIR__.'/api/mis-estudiantes/mis-estudiantes.api.php';
