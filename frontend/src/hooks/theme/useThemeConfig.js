@@ -194,6 +194,14 @@ export const createAppTheme = (variant, mode) =>
             }),
           },
         },
+        MuiPickersOutlinedInput: {
+          styleOverrides: {
+            root: ({ theme }) => ({
+              borderRadius: 8,
+              backgroundColor: theme.palette.background.surface ?? theme.palette.background.paper,
+            }),
+          },
+        },
         MuiCard: {
           defaultProps: { variant: "outlined" },
           styleOverrides: {
