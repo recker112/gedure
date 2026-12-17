@@ -17,12 +17,18 @@ use Illuminate\Http\Request;
  */
 class MisEstudiantesController extends Controller
 {
+    private const RELACIONES = [
+        'representantes',
+        'inscripcionActual.seccion.grado.planEstudio',
+        'inscripcionActual.periodoEscolar',
+    ];
+
     /** `GET /mis-estudiantes`: lista sin paginar de los estudiantes propios. */
     public function index(Request $request): JsonResponse
     {
         $estudiantes = $request->user()
             ->estudiantes()
-            ->with('representantes')
+            ->with(self::RELACIONES)
             ->get();
 
         return response()->json([
@@ -36,7 +42,7 @@ class MisEstudiantesController extends Controller
     {
         $estudiante = $request->user()
             ->estudiantes()
-            ->with('representantes')
+            ->with(self::RELACIONES)
             ->whereKey($id)
             ->first() ?? abort(response()->json([
                 'status' => 404,
