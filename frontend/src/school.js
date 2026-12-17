@@ -11,7 +11,7 @@ export const SCHOOL = {
   founded: 1984,
   city: "Turmero",
   summary:
-    "La U.E.P. A.P.E.P. «La Candelaria» brinda sus instalaciones a estudiantes de Primaria, Centro Taller Pre-Vocacional a los estudiantes de 6.º grado de Escuelas Amigas, Media General y Media Técnica. Tiene como norte la formación integral, en valores y principios religiosos, basados en la Fe Católica. Siguiendo la filosofía A.P.E.P., educar para la vida y para el trabajo: los futuros Técnicos Medios en las diferentes menciones tienen la oportunidad de iniciarse en el campo laboral luego de realizar el proceso de pasantías en su último año.",
+    "La U.E.P. A.P.E.P. «La Candelaria» brinda sus instalaciones a estudiantes de Educación Primaria, Centro Taller Pre-Vocacional para estudiantes de 6.º grado de Escuelas Amigas y Educación Media Técnica de 1.º a 6.º año en las menciones Telemática, Administración y Contabilidad. Tiene como norte la formación integral, en valores y principios religiosos, basados en la Fe Católica. Siguiendo la filosofía A.P.E.P., educar para la vida y para el trabajo: los futuros Técnicos Medios tienen la oportunidad de iniciarse en el campo laboral mediante sus pasantías en el último año.",
   address: {
     street: "Av. Bolívar N.º 9",
     parish: "Parroquia Capital Turmero",
