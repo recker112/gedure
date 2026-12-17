@@ -50,6 +50,12 @@ class Materia extends Model
         return $this->hasMany(Asignacion::class, 'materia_id');
     }
 
+    /** @return HasMany<MateriaPendiente, $this> */
+    public function materiasPendientes(): HasMany
+    {
+        return $this->hasMany(MateriaPendiente::class, 'materia_id');
+    }
+
     /**
      * Búsqueda por código, nombre, nombre corto o área.
      *

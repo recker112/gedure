@@ -68,6 +68,12 @@ class Seccion extends Model
         return $this->hasMany(Asignacion::class, 'seccion_id');
     }
 
+    /** @return HasMany<Inscripcion, $this> */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'seccion_id');
+    }
+
     /**
      * Acota las secciones visibles según `SeccionPolicy::veTodas`: un profesor
      * sin permisos administrativos solo ve sus secciones asignadas o guiadas.

@@ -62,4 +62,10 @@ class Grado extends Model
     {
         return $this->hasMany(Seccion::class, 'grado_id');
     }
+
+    /** @return HasMany<MateriaPendiente, $this> */
+    public function materiasPendientesOrigen(): HasMany
+    {
+        return $this->hasMany(MateriaPendiente::class, 'grado_origen_id');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models\Usuarios;
 
+use App\Enums\Academico\EstadoPeriodo;
 use App\Enums\Usuarios\CondicionVivienda;
 use App\Enums\Usuarios\EstadoEstudiante;
 use App\Enums\Usuarios\Lateralidad;
@@ -10,6 +11,8 @@ use App\Enums\Usuarios\Sector;
 use App\Enums\Usuarios\Sexo;
 use App\Enums\Usuarios\TipoVivienda;
 use App\Enums\Usuarios\Zona;
+use App\Models\Academico\Inscripcion;
+use App\Models\Academico\MateriaPendiente;
 use App\Models\User;
 use Database\Factories\Usuarios\EstudianteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Estudiante registrado en el plantel (docs/fases/fase-1-usuarios.md §2.3).
@@ -104,6 +109,30 @@ class Estudiante extends Model
         }
 
         return $this->representantes()->wherePivot('principal', true)->first();
+    }
+
+    /** @return HasMany<Inscripcion, $this> */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'estudiante_id');
+    }
+
+    /**
+     * Inscripción del periodo escolar actualmente `activo`, o `null` si no está
+     * inscrito en él (o no hay periodo activo).
+     *
+     * @return HasOne<Inscripcion, $this>
+     */
+    public function inscripcionActual(): HasOne
+    {
+        return $this->hasOne(Inscripcion::class, 'estudiante_id')
+            ->whereHas('periodoEscolar', fn (Builder $q) => $q->where('estado', EstadoPeriodo::Activo));
+    }
+
+    /** @return HasMany<MateriaPendiente, $this> */
+    public function materiasPendientes(): HasMany
+    {
+        return $this->hasMany(MateriaPendiente::class, 'estudiante_id');
     }
 
     /**
