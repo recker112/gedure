@@ -9,8 +9,7 @@ import { baseQuery } from "./ReduxDefault";
  * nada a mano.
  *
  * `tagTypes`: TODOS los tipos de caché de la app viven aquí (un módulo nuevo
- * añade los suyos al crear su API). En la fase 0 solo existe auth, que no
- * cachea queries, así que la lista está vacía.
+ * añade los suyos al crear su API).
  *
  * Al cerrar sesión (`logoutApp`) store.js descarta toda su caché con
  * `baseApi.util.resetApiState()`.
@@ -18,6 +17,6 @@ import { baseQuery } from "./ReduxDefault";
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery,
-  tagTypes: [],
+  tagTypes: ["Usuario", "Rol", "Permiso", "Actividad"],
   endpoints: () => ({}),
 });
