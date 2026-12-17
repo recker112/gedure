@@ -6,10 +6,10 @@ import { Link } from "react-router-dom";
 /**
  * MUI
  */
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
+import Tooltip from "@mui/material/Tooltip";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 /**
  * Components
@@ -18,41 +18,79 @@ import GedureLogo from "../brand/GedureLogo";
 import { sessionLabel, useSessionNav } from "../../hooks/auth/useSessionNav";
 
 /**
- * Botón de acceso de la barra y del menú móvil. Sin sesión: "Iniciar sesión"
- * -> /auth. Con sesión: "Ir a Gedure" con el avatar (iniciales) y el nombre
- * -> /gedure. Con 2FA a medias: "Continuar verificación" -> /auth/2fa.
+ * Botón de acceso de la barra pública y del menú móvil.
+ * - Sin sesión: botón primario compacto con el marbete de Gedure («Iniciar sesión» -> /auth).
+ * - Con sesión o 2FA pendiente: botón editorial de una sola línea sobre `background.surface`
+ *   con el marbete de Gedure y flecha (-> /gedure o /auth/2fa). Con `showName` (menú móvil)
+ *   añade el nombre debajo sin saturar la barra superior.
  */
-export default function SessionButton({ onClick, size, sx }) {
-  const { status, to, name, initials } = useSessionNav();
+export default function SessionButton({ onClick, size, showName = false, sx }) {
+  const { status, to, name } = useSessionNav();
   const label = sessionLabel(status);
   const showUser = status !== "guest";
 
-  return (
+  if (!showUser) {
+    return (
+      <Button
+        component={Link}
+        to={to}
+        onClick={onClick}
+        variant="contained"
+        size={size}
+        startIcon={<GedureLogo iconOnly variant="en-boton" height={17} decorative />}
+        sx={[{ px: 2, minHeight: 38, whiteSpace: "nowrap" }, ...(Array.isArray(sx) ? sx : [sx])]}
+      >
+        {label}
+      </Button>
+    );
+  }
+
+  const button = (
     <Button
       component={Link}
       to={to}
       onClick={onClick}
-      variant="contained"
+      variant="outlined"
       size={size}
-      startIcon={
-        showUser ? (
-          <Avatar aria-hidden sx={{ width: 24, height: 24, fontSize: 11.5, fontWeight: 700, bgcolor: "rgba(255,255,255,.22)", color: "inherit" }}>
-            {initials || <PersonOutlineIcon sx={{ fontSize: 15 }} />}
-          </Avatar>
-        ) : (
-          <GedureLogo iconOnly variant="en-boton" height={18} decorative />
-        )
-      }
-      sx={[{ px: 2 }, ...(Array.isArray(sx) ? sx : [sx])]}
+      aria-label={name ? `${label} (${name})` : undefined}
+      startIcon={<GedureLogo iconOnly height={19} decorative />}
+      endIcon={<ArrowForwardIcon sx={{ fontSize: "16px !important", color: "primary.main" }} />}
+      sx={[
+        {
+          px: 1.75,
+          minHeight: 38,
+          borderColor: "divider",
+          bgcolor: "background.surface",
+          color: "text.primary",
+          whiteSpace: "nowrap",
+          "&:hover": {
+            borderColor: "primary.main",
+            bgcolor: "primary.light",
+          },
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
-      <Box component="span" sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2, textAlign: "left" }}>
-        <span>{label}</span>
-        {showUser && name && (
-          <Box component="span" sx={{ fontSize: 11, fontWeight: 400, opacity: 0.85, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      {showName && name ? (
+        <Box component="span" sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2, textAlign: "left" }}>
+          <span>{label}</span>
+          <Box component="span" sx={{ fontSize: 11.5, fontWeight: 400, color: "text.secondary", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {name}
           </Box>
-        )}
-      </Box>
+        </Box>
+      ) : (
+        label
+      )}
     </Button>
   );
+
+  if (!showName && name) {
+    return (
+      <Tooltip title={`Sesión activa: ${name}`} arrow>
+        {button}
+      </Tooltip>
+    );
+  }
+
+  return button;
 }
