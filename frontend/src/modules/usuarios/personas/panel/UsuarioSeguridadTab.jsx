@@ -17,15 +17,15 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import ConfirmDialog from "../../../components/ui/ConfirmDialog";
-import SectionLabel from "../../../components/ui/SectionLabel";
+import ConfirmDialog from "../../../../components/ui/ConfirmDialog";
+import SectionLabel from "../../../../components/ui/SectionLabel";
 
 /**
  * Module
  */
 import { useSeguridadActions } from "../hooks/useSeguridadActions";
-import { formatDateTime } from "../permissionLabels";
-import { MOTIVO_MAX_LENGTH } from "../rules";
+import { formatDateTime } from "../../permisos/permissionLabels";
+import { MOTIVO_MAX_LENGTH } from "../../rules";
 import { getSeguridadActions, getSeguridadDialog } from "../seguridadActions";
 import UserStatusNotice from "./UserStatusNotice";
 
