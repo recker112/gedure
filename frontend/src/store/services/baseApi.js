@@ -17,6 +17,6 @@ import { baseQuery } from "./ReduxDefault";
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery,
-  tagTypes: ["Usuario", "Rol", "Permiso", "Actividad", "Estudiante", "MisEstudiantes"],
+  tagTypes: ["Usuario", "Rol", "Permiso", "Actividad", "Estudiante", "MisEstudiantes", "Importacion"],
   endpoints: () => ({}),
 });
