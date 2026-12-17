@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { renderRoute } from "../../../../test/renderRoute";
@@ -30,7 +30,8 @@ describe("EstudiantePanel y vínculos", () => {
     await user.type(cedulaInput, "V-114.234.567.890");
     await user.type(within(dialog).getByLabelText(/^Nombres/), "Camila");
     await user.type(within(dialog).getByLabelText(/^Apellidos/), "Salazar");
-    await user.type(within(dialog).getByLabelText(/^Fecha de nacimiento/), "2015-04-12");
+    const birthGroup = within(dialog).getByRole("group", { name: /^Fecha de nacimiento/ });
+    fireEvent.change(birthGroup.parentElement.querySelector("input"), { target: { value: "12/04/2015" } });
     await user.click(within(dialog).getByLabelText(/^Sexo/));
     await user.click(await screen.findByRole("option", { name: "Femenino" }));
 

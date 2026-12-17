@@ -17,6 +17,7 @@ import Stack from "@mui/material/Stack";
 /**
  * Components
  */
+import { DateHook } from "../../../../components/form/inputs/DateHook";
 import { InputHook } from "../../../../components/form/inputs/InputHook";
 import { REQUIRED } from "../../../../components/form/rules";
 import SectionLabel from "../../../../components/ui/SectionLabel";
@@ -41,7 +42,6 @@ import {
   fechaNacimientoRules,
   nombresRules,
   observacionesRules,
-  todayIsoDate,
 } from "../../rules";
 
 const TRI_STATE_OPTIONS = [
@@ -131,15 +131,14 @@ export default function EstudianteForm({ disabled = false, showEstado = false })
           </Stack>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            <InputHook
+            <DateHook
               name="fecha_nacimiento"
               label="Fecha de nacimiento"
-              type="date"
+              birthdate
               size="small"
               fullWidth
               disabled={disabled}
               rules={fechaNacimientoRules}
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayIsoDate() } }}
             />
             <SelectField name="sexo" label="Sexo" options={SEXO_OPTIONS} required disabled={disabled} />
           </Stack>
