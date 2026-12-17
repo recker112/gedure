@@ -4,6 +4,8 @@ namespace App\Services\Academico;
 
 use App\Enums\Academico\NivelEducativo;
 use App\Models\Academico\PlanEstudio;
+use App\Models\Academico\Seccion;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -67,6 +69,17 @@ class PlanEstudioService
     {
         DB::transaction(function () use ($plan) {
             $plan = PlanEstudio::query()->whereKey($plan->id)->lockForUpdate()->firstOrFail();
+
+            $tieneSecciones = Seccion::query()
+                ->whereIn('grado_id', $plan->grados()->select('id'))
+                ->exists();
+
+            if ($tieneSecciones) {
+                throw new HttpResponseException(response()->json([
+                    'status' => 422,
+                    'msg' => __('academico.plan_con_secciones_no_eliminable'),
+                ], 422));
+            }
 
             // `grados.plan_estudio_id` es `restrictOnDelete`: borramos los grados
             // explícitamente una vez verificado que no tienen historial.

@@ -59,6 +59,12 @@ class PeriodoEscolar extends Model
         return $this->hasMany(Lapso::class, 'periodo_escolar_id')->orderBy('numero');
     }
 
+    /** @return HasMany<Seccion, $this> */
+    public function secciones(): HasMany
+    {
+        return $this->hasMany(Seccion::class, 'periodo_escolar_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function cerradoPor(): BelongsTo
     {

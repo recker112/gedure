@@ -105,6 +105,14 @@ function rutasPrivadas(): array
         'PATCH /academico/materias/{id}' => ['PATCH', '/api/v1/academico/materias/1', $con(Permission::AcademicoPlanUpdate)],
         'DELETE /academico/materias/{id}' => ['DELETE', '/api/v1/academico/materias/1', $con(Permission::AcademicoPlanDestroy)],
 
+        // Académico — Secciones y asignaciones
+        'GET /academico/secciones' => ['GET', '/api/v1/academico/secciones', $con(Permission::AcademicoSeccionShow)],
+        'GET /academico/secciones/{id}' => ['GET', '/api/v1/academico/secciones/1', $con(Permission::AcademicoSeccionShow)],
+        'POST /academico/secciones' => ['POST', '/api/v1/academico/secciones', $con(Permission::AcademicoSeccionCreate)],
+        'PATCH /academico/secciones/{id}' => ['PATCH', '/api/v1/academico/secciones/1', $con(Permission::AcademicoSeccionUpdate)],
+        'DELETE /academico/secciones/{id}' => ['DELETE', '/api/v1/academico/secciones/1', $con(Permission::AcademicoSeccionDestroy)],
+        'PUT /academico/secciones/{id}/asignaciones' => ['PUT', '/api/v1/academico/secciones/1/asignaciones', $con(Permission::AcademicoSeccionUpdate)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

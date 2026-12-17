@@ -29,6 +29,7 @@ class PeriodoEscolarController extends Controller
         $periodos = PeriodoEscolar::query()
             ->when($estado !== null && $estado !== '', fn (Builder $q) => $q->where('estado', $estado))
             ->with(PeriodoEscolarResource::RELACIONES)
+            ->withCount('secciones')
             ->orderByDesc('fecha_inicio')
             ->orderByDesc('id')
             ->get();
@@ -44,6 +45,7 @@ class PeriodoEscolarController extends Controller
     {
         $periodo = PeriodoEscolar::query()
             ->with(PeriodoEscolarResource::RELACIONES)
+            ->withCount('secciones')
             ->find($id) ?? abort(response()->json([
                 'status' => 404,
                 'msg' => __('academico.periodo_no_encontrado'),

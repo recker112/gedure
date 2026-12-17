@@ -2,6 +2,7 @@
 
 namespace App\Services\Academico;
 
+use App\Models\Academico\Asignacion;
 use App\Models\Academico\Grado;
 use App\Models\Academico\PensumMateria;
 use App\Models\Academico\PlanEstudio;
@@ -99,6 +100,11 @@ class GradoService
     {
         DB::transaction(function () use ($grado) {
             $grado = Grado::query()->whereKey($grado->id)->lockForUpdate()->firstOrFail();
+
+            if ($grado->secciones()->exists()) {
+                $this->fallar('academico.grado_en_uso_no_eliminable');
+            }
+
             $grado->delete();
         });
     }
@@ -119,6 +125,15 @@ class GradoService
 
             $porEliminar = $existentes->keys()->diff($entrantes->keys());
             if ($porEliminar->isNotEmpty()) {
+                $conAsignaciones = Asignacion::query()
+                    ->whereIn('materia_id', $porEliminar->all())
+                    ->whereHas('seccion', fn ($q) => $q->where('grado_id', $grado->id))
+                    ->exists();
+
+                if ($conAsignaciones) {
+                    $this->fallar('academico.pensum_materia_en_uso');
+                }
+
                 PensumMateria::query()
                     ->where('grado_id', $grado->id)
                     ->whereIn('materia_id', $porEliminar->all())

@@ -56,4 +56,10 @@ class Grado extends Model
             ->orderBy('orden')
             ->orderBy('id');
     }
+
+    /** @return HasMany<Seccion, $this> */
+    public function secciones(): HasMany
+    {
+        return $this->hasMany(Seccion::class, 'grado_id');
+    }
 }

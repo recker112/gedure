@@ -110,6 +110,10 @@ class PeriodoService
                 $this->fallar('academico.periodo_solo_borrador_eliminable');
             }
 
+            if ($periodo->secciones()->exists()) {
+                $this->fallar('academico.periodo_con_secciones_no_eliminable');
+            }
+
             $periodo->delete();
         });
     }
