@@ -15,8 +15,8 @@ const openLogin = async (path = "/auth") => {
 };
 
 const fill = async (user, { login = " 12345678 ", password = "password" } = {}) => {
-  if (login) await user.type(screen.getByLabelText("Usuario, cédula o correo"), login);
-  if (password) await user.type(screen.getByLabelText("Contraseña"), password);
+  if (login) await user.type(screen.getByLabelText(/^Usuario, cédula o correo/), login);
+  if (password) await user.type(screen.getByLabelText(/^Contraseña/), password);
 };
 
 describe("FormLogin (/auth)", () => {
@@ -24,8 +24,8 @@ describe("FormLogin (/auth)", () => {
 
   test("campos con autocompletado del navegador y sin el layout público", async () => {
     await openLogin();
-    expect(screen.getByLabelText("Usuario, cédula o correo")).toHaveAttribute("autocomplete", "username");
-    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "current-password");
+    expect(screen.getByLabelText(/^Usuario, cédula o correo/)).toHaveAttribute("autocomplete", "username");
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByRole("checkbox", { name: "Mantener sesión iniciada" })).not.toBeChecked();
     expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
   });
@@ -37,7 +37,7 @@ describe("FormLogin (/auth)", () => {
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     expect(await screen.findAllByText("Campo requerido")).toHaveLength(2);
-    expect(screen.getByLabelText("Usuario, cédula o correo")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/^Usuario, cédula o correo/)).toHaveAttribute("aria-invalid", "true");
   });
 
   test("envía login recortado y lleva al 2FA con el token temporal solo en la pestaña", async () => {
@@ -107,6 +107,6 @@ describe("FormLogin (/auth)", () => {
 
     expect(await screen.findByText("El usuario no es válido.")).toBeInTheDocument();
     expect(screen.getByText("La contraseña es obligatoria.")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText("Contraseña")).toHaveAttribute("aria-invalid", "true"));
+    await waitFor(() => expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute("aria-invalid", "true"));
   });
 });

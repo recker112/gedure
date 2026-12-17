@@ -14,7 +14,7 @@ const NEUTRAL = "Si los datos corresponden a una cuenta, recibirás un código d
 const toResetStep = async (user) => {
   const utils = renderRoute("/auth/forgot-password");
   await screen.findByRole("heading", { level: 1, name: "Recuperar contraseña" }, TIMEOUT);
-  await user.type(screen.getByLabelText("Usuario, cédula o correo"), "12345678");
+  await user.type(screen.getByLabelText(/^Usuario, cédula o correo/), "12345678");
   await user.click(screen.getByRole("button", { name: "Enviar código" }));
   await screen.findByRole("heading", { level: 1, name: "Restablecer contraseña" }, TIMEOUT);
   return utils;
@@ -23,8 +23,8 @@ const toResetStep = async (user) => {
 const fillReset = async (user, { code = "abc234", password = "nueva-clave", confirm = password } = {}) => {
   await user.click(screen.getByLabelText("Código de seguridad: carácter 1 de 6"));
   await user.keyboard(code);
-  await user.type(screen.getByLabelText("Contraseña nueva"), password);
-  await user.type(screen.getByLabelText("Repite la contraseña nueva"), confirm);
+  await user.type(screen.getByLabelText(/^Contraseña nueva/), password);
+  await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), confirm);
 };
 
 describe("Recuperar contraseña (/auth/forgot-password)", () => {
@@ -43,7 +43,7 @@ describe("Recuperar contraseña (/auth/forgot-password)", () => {
 
     expect(backend.calls[0]).toMatchObject({ path: "/auth/security/email/send", body: { login: "12345678" } });
     expect(screen.getByText(`${NEUTRAL}.`)).toBeInTheDocument();
-    expect(screen.getByLabelText("Contraseña nueva")).toHaveAttribute("autocomplete", "new-password");
+    expect(screen.getByLabelText(/^Contraseña nueva/)).toHaveAttribute("autocomplete", "new-password");
   });
 
   test("paso 2: valida que las contraseñas coincidan y el mínimo de 8", async () => {

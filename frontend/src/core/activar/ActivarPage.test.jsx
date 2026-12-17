@@ -35,10 +35,10 @@ describe("Activar cuenta (/auth/activar/:token)", () => {
     expect(screen.getByText(/c\*\*\*s@example\.com/)).toBeInTheDocument();
 
     // Validación en cliente: teléfono, sexo, dirección válida y contraseña obligatorios
-    await user.type(screen.getByLabelText("Teléfono"), "12345");
-    await user.type(screen.getByLabelText("Dirección"), "Casa");
-    await user.type(screen.getByLabelText("Contraseña"), "corta");
-    await user.type(screen.getByLabelText("Repite la contraseña"), "otra");
+    await user.type(screen.getByLabelText(/^Teléfono/), "12345");
+    await user.type(screen.getByLabelText(/^Dirección/), "Casa");
+    await user.type(screen.getByLabelText(/^Contraseña/), "corta");
+    await user.type(screen.getByLabelText(/^Repite la contraseña/), "otra");
     await user.click(screen.getByRole("button", { name: "Activar cuenta" }));
 
     expect(await screen.findByText(/teléfono venezolano válido/)).toBeInTheDocument();
@@ -49,16 +49,16 @@ describe("Activar cuenta (/auth/activar/:token)", () => {
     expect(backend.calls.some((c) => c.method === "POST")).toBe(false);
 
     // Datos válidos -> normaliza teléfono y dirección, envía POST y navega a /auth
-    await user.clear(screen.getByLabelText("Teléfono"));
-    await user.type(screen.getByLabelText("Teléfono"), "04141234567");
-    await user.click(screen.getByLabelText("Sexo"));
+    await user.clear(screen.getByLabelText(/^Teléfono/));
+    await user.type(screen.getByLabelText(/^Teléfono/), "04141234567");
+    await user.click(screen.getByLabelText(/^Sexo/));
     await user.click(await screen.findByRole("option", { name: "Masculino" }));
-    await user.clear(screen.getByLabelText("Dirección"));
-    await user.type(screen.getByLabelText("Dirección"), "  Av.   Bolívar,   Turmero  ");
-    await user.clear(screen.getByLabelText("Contraseña"));
-    await user.clear(screen.getByLabelText("Repite la contraseña"));
-    await user.type(screen.getByLabelText("Contraseña"), "MiClaveSegura123");
-    await user.type(screen.getByLabelText("Repite la contraseña"), "MiClaveSegura123");
+    await user.clear(screen.getByLabelText(/^Dirección/));
+    await user.type(screen.getByLabelText(/^Dirección/), "  Av.   Bolívar,   Turmero  ");
+    await user.clear(screen.getByLabelText(/^Contraseña/));
+    await user.clear(screen.getByLabelText(/^Repite la contraseña/));
+    await user.type(screen.getByLabelText(/^Contraseña/), "MiClaveSegura123");
+    await user.type(screen.getByLabelText(/^Repite la contraseña/), "MiClaveSegura123");
     await user.click(screen.getByRole("button", { name: "Activar cuenta" }));
 
     await screen.findByRole("heading", { level: 1, name: "Entrar a Gedure" }, TIMEOUT);
