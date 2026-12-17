@@ -61,6 +61,10 @@ function rutasPrivadas(): array
         'PATCH /estudiantes/{id}/representantes/{userId}' => ['PATCH', '/api/v1/estudiantes/1/representantes/1', $con(Permission::UsuariosEstudianteUpdate)],
         'DELETE /estudiantes/{id}/representantes/{userId}' => ['DELETE', '/api/v1/estudiantes/1/representantes/1', $con(Permission::UsuariosEstudianteUpdate)],
 
+        // Mis estudiantes (routes/api/mis-estudiantes/mis-estudiantes.api.php)
+        'GET /mis-estudiantes' => ['GET', '/api/v1/mis-estudiantes', $con(Permission::MisEstudiantesEstudianteShow)],
+        'GET /mis-estudiantes/{id}' => ['GET', '/api/v1/mis-estudiantes/1', $con(Permission::MisEstudiantesEstudianteShow)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
