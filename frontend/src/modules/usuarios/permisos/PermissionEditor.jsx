@@ -34,8 +34,8 @@ import { modules } from "../../../apps/registry";
 /**
  * Module
  */
-import { groupByModule, permissionStates } from "../permissions";
-import { moduleLabel, permissionActionLabel, resourceLabel } from "../permissionLabels";
+import { groupByModule, permissionStates } from "./permissions";
+import { moduleLabel, permissionActionLabel, resourceLabel } from "./permissionLabels";
 import { directPermissionBlockReason } from "../userRules";
 
 function statusBadge(item) {
