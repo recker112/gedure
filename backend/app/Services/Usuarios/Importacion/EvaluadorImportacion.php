@@ -6,6 +6,7 @@ use App\Enums\Usuarios\EstadoFilaImportacion;
 use App\Enums\Usuarios\TipoImportacion;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
+use App\Services\Academico\ResolutorSeccionImportacion;
 use App\Services\Usuarios\PlantillaImportacion;
 
 /**
@@ -170,8 +171,10 @@ class EvaluadorImportacion
 
         $correoEnArchivo = [];
         $estudianteEnArchivo = [];
+        $seccionPorEstudiante = [];
         $principalPorEstudiante = [];
         $vinculosEnArchivo = [];
+        $resolutorSeccion = new ResolutorSeccionImportacion;
 
         $resultado = [];
         $validas = 0;
@@ -218,9 +221,23 @@ class EvaluadorImportacion
                 'sexo' => $datos['estudiante_sexo'],
             ];
 
+            $seccionTexto = is_string($datos['seccion'] ?? null) ? $datos['seccion'] : null;
+            $seccionResuelta = null;
+            if ($seccionTexto !== null && $seccionTexto !== '') {
+                $res = $resolutorSeccion->resolver($seccionTexto);
+                if ($res['error'] !== null) {
+                    $errores['seccion'][] = $res['error'];
+                } else {
+                    $seccionResuelta = $res['seccion'];
+                }
+            }
+
             if ($estCedula !== null) {
                 if (isset($estudianteEnArchivo[$estCedula]) && $estudianteEnArchivo[$estCedula] !== $huellaEstudiante) {
                     $errores['estudiante_cedula'][] = __('usuarios.importacion.estudiante_inconsistente');
+                }
+                if ($seccionResuelta !== null && isset($seccionPorEstudiante[$estCedula]) && $seccionPorEstudiante[$estCedula] !== $seccionResuelta->id) {
+                    $errores['seccion'][] = __('usuarios.importacion.seccion_inconsistente');
                 }
                 if ($datos['principal'] === true && isset($principalPorEstudiante[$estCedula])) {
                     $errores['principal'][] = __('usuarios.importacion.multiples_principales');
@@ -247,6 +264,9 @@ class EvaluadorImportacion
 
                 if ($estCedula !== null) {
                     $estudianteEnArchivo[$estCedula] ??= $huellaEstudiante;
+                    if ($seccionResuelta !== null) {
+                        $seccionPorEstudiante[$estCedula] ??= $seccionResuelta->id;
+                    }
                     if ($datos['principal'] === true) {
                         $principalPorEstudiante[$estCedula] = true;
                     }

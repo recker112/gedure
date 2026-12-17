@@ -101,7 +101,7 @@ class GradoService
         DB::transaction(function () use ($grado) {
             $grado = Grado::query()->whereKey($grado->id)->lockForUpdate()->firstOrFail();
 
-            if ($grado->secciones()->exists()) {
+            if ($grado->secciones()->exists() || $grado->materiasPendientesOrigen()->exists()) {
                 $this->fallar('academico.grado_en_uso_no_eliminable');
             }
 

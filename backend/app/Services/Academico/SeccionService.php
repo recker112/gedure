@@ -97,7 +97,7 @@ class SeccionService
         DB::transaction(function () use ($seccion) {
             $seccion = Seccion::query()->whereKey($seccion->id)->lockForUpdate()->firstOrFail();
 
-            if ($seccion->asignaciones()->exists()) {
+            if ($seccion->asignaciones()->exists() || $seccion->inscripciones()->exists()) {
                 $this->fallar('academico.seccion_en_uso_no_eliminable');
             }
 

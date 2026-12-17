@@ -23,8 +23,8 @@ use Illuminate\Validation\Rule;
  */
 class NormalizadorImportacion
 {
-    /** Columnas del Excel anterior que se ignoran sin aviso (curso: fase 2). */
-    private const COLUMNAS_IGNORADAS = ['nro', 'curso', 'errores'];
+    /** Columnas del Excel anterior que se ignoran sin aviso. */
+    private const COLUMNAS_IGNORADAS = ['nro', 'errores'];
 
     /** Roles permitidos en la importación de personal (nunca owner ni admin). */
     public const ROLES_PERSONAL = [Role::Profesor->value, Role::Representante->value];
@@ -131,6 +131,7 @@ class NormalizadorImportacion
             'representante_sexo' => $this->normalizarSexo($cruda['representante_sexo'] ?? null),
             'parentesco' => $this->normalizarParentesco($cruda['parentesco'] ?? null),
             'principal' => $this->normalizarBooleano($cruda['principal'] ?? null),
+            'seccion' => $this->textoLimpio($cruda['seccion'] ?? null),
         ];
     }
 
@@ -177,6 +178,7 @@ class NormalizadorImportacion
             'representante_sexo' => ['nullable', Rule::enum(Sexo::class)],
             'parentesco' => ['required', Rule::enum(Parentesco::class)],
             'principal' => ['required', 'boolean'],
+            'seccion' => ['nullable', 'string', 'max:60'],
         ];
 
         $messages = [
