@@ -64,6 +64,19 @@ describe("userRules (reglas de dominio)", () => {
       }),
     ).toMatch(/permisos que no tienes/);
 
+    // Quitar representante cuando tiene estudiantes vinculados -> bloqueado
+    expect(
+      roleToggleBlockReason({
+        actorId: 9,
+        actorIsOwner: true,
+        canEditRoles: true,
+        grantLock: { canGrantRole: () => true },
+        target: { id: 2, estado: "activo", roles: ["representante"], estudiantes_count: 2 },
+        roleName: "representante",
+        currentlyAssigned: true,
+      }),
+    ).toMatch(/Desvincula antes sus estudiantes/);
+
     // Quitar un rol que ya tiene nunca exige delegación
     expect(
       roleToggleBlockReason({
