@@ -55,7 +55,7 @@ describe("web pública y sesión", () => {
     expect(reloginCalls(backend)).toHaveLength(0);
   });
 
-  test("con sesión: «Ir a Gedure» con nombre e iniciales a /gedure (barra, menú y CTA de la landing)", async () => {
+  test("con sesión: «Ir a Gedure» con nombre a /gedure (barra, menú y CTA de la landing)", async () => {
     const user = userEvent.setup();
     serveAuth();
     storedKey(FULL_KEY);
@@ -65,10 +65,10 @@ describe("web pública y sesión", () => {
     // Primera pintura: ya sin «Iniciar sesión», aunque el relogin siga en vuelo.
     expect(screen.queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
 
-    await waitFor(() => expect(screen.getAllByRole("link", { name: /Ir a Gedure.*Administrador/ }).length).toBeGreaterThanOrEqual(2));
+    await waitFor(() => expect(screen.getByRole("link", { name: /Ir a Gedure.*Administrador/ })).toHaveAttribute("href", "/gedure"));
+    expect(screen.getByText(/Sesión activa como/)).toHaveTextContent("Administrador");
     for (const link of screen.getAllByRole("link", { name: /Ir a Gedure/ })) expect(link).toHaveAttribute("href", "/gedure");
     expect(screen.queryByRole("link", { name: "Entrar a Gedure" })).not.toBeInTheDocument();
-    expect(screen.getAllByText("A").length).toBeGreaterThan(0); // iniciales del avatar
 
     await user.click(screen.getByLabelText("Abrir menú"));
     await screen.findByRole("navigation", { name: "Menú" });
