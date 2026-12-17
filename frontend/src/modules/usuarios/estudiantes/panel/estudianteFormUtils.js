@@ -1,5 +1,5 @@
-import { normalizeDireccion } from "../../../components/form/rules";
-import { normalizeCedula } from "../rules";
+import { normalizeDireccion } from "../../../../components/form/rules";
+import { normalizeCedula } from "../../rules";
 
 const TEXT_NULLABLE_FIELDS = ["estado_nacimiento", "lugar_nacimiento", "observaciones"];
 const ENUM_NULLABLE_FIELDS = ["lateralidad", "sector", "tipo_vivienda", "zona", "condicion_vivienda"];

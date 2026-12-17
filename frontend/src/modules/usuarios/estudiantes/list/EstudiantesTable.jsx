@@ -11,13 +11,13 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import MarbeteTag from "../../../components/ui/MarbeteTag";
-import { initialsOf } from "../../../hooks/auth/useSessionNav";
+import MarbeteTag from "../../../../components/ui/MarbeteTag";
+import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 
 /**
  * Module
  */
-import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "./estudianteLabels";
+import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "../estudianteLabels";
 
 function principalOf(estudiante) {
   return (estudiante.representantes ?? []).find((r) => r.principal) ?? null;

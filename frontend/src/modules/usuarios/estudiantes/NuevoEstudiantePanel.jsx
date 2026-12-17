@@ -28,8 +28,8 @@ import ResponsivePanel from "../../../components/ui/ResponsivePanel";
  * Module
  */
 import { useCreateEstudianteMutation } from "../usuariosApi";
-import EstudianteForm from "./EstudianteForm";
-import { buildEstudiantePayload, estudianteFormValues } from "./estudianteFormUtils";
+import EstudianteForm from "./panel/EstudianteForm";
+import { buildEstudiantePayload, estudianteFormValues } from "./panel/estudianteFormUtils";
 
 const TITLE_ID = "nuevo-estudiante-titulo";
 

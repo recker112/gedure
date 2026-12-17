@@ -7,19 +7,12 @@ import { useState } from "react";
  * MUI
  */
 import Alert from "@mui/material/Alert";
-import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
@@ -28,20 +21,16 @@ import StarBorderIcon from "@mui/icons-material/StarBorder";
 /**
  * Components
  */
-import ConfirmDialog from "../../../components/ui/ConfirmDialog";
-import MarbeteTag from "../../../components/ui/MarbeteTag";
-import SectionLabel from "../../../components/ui/SectionLabel";
+import ConfirmDialog from "../../../../components/ui/ConfirmDialog";
+import MarbeteTag from "../../../../components/ui/MarbeteTag";
+import SectionLabel from "../../../../components/ui/SectionLabel";
 
 /**
  * Module
  */
-import {
-  useDesvincularRepresentanteMutation,
-  useGetUsuariosQuery,
-  useUpdateVinculoMutation,
-  useVincularRepresentanteMutation,
-} from "../usuariosApi";
-import { PARENTESCO_LABELS, PARENTESCO_OPTIONS } from "./estudianteLabels";
+import { useDesvincularRepresentanteMutation, useUpdateVinculoMutation } from "../../usuariosApi";
+import { PARENTESCO_LABELS, PARENTESCO_OPTIONS } from "../estudianteLabels";
+import VincularRepresentanteForm from "./VincularRepresentanteForm";
 
 /**
  * Pestaña Representantes de la ficha de un estudiante: lista de vínculos con
@@ -49,44 +38,15 @@ import { PARENTESCO_LABELS, PARENTESCO_OPTIONS } from "./estudianteLabels";
  * `representante`.
  */
 export default function RepresentantesTab({ estudiante, canUpdate }) {
-  const [searchQ, setSearchQ] = useState("");
-  const [inputValue, setInputValue] = useState("");
-  const [selectedRep, setSelectedRep] = useState(null);
-  const [parentesco, setParentesco] = useState("madre");
-  const [principal, setPrincipal] = useState(false);
   const [confirmUnlink, setConfirmUnlink] = useState(null);
 
-  const [vincular, vincularState] = useVincularRepresentanteMutation();
   const [updateVinculo, updateState] = useUpdateVinculoMutation();
   const [desvincular, desvincularState] = useDesvincularRepresentanteMutation();
 
   const representantes = estudiante.representantes ?? [];
   const linkedIds = new Set(representantes.map((r) => r.id));
   const hasPrincipal = representantes.some((r) => r.principal);
-
-  const { data: candidatesData, isFetching: isSearching } = useGetUsuariosQuery(
-    { q: searchQ.trim() || undefined, rol: "representante", estado: "actuales", per_page: 10 },
-    { skip: !canUpdate },
-  );
-
-  const options = (candidatesData?.items ?? []).filter((u) => !linkedIds.has(u.id));
-  const busy = vincularState.isLoading || updateState.isLoading || desvincularState.isLoading;
-
-  const handleLink = async () => {
-    if (!selectedRep) return;
-    try {
-      await vincular({
-        estudianteId: estudiante.id,
-        body: { user_id: selectedRep.id, parentesco, principal },
-      }).unwrap();
-      setSelectedRep(null);
-      setInputValue("");
-      setSearchQ("");
-      setPrincipal(false);
-    } catch {
-      // `vincularRepresentante` ya notificó el error.
-    }
-  };
+  const busy = updateState.isLoading || desvincularState.isLoading;
 
   const handleChangeParentesco = async (rep, nextParentesco) => {
     try {
@@ -221,74 +181,7 @@ export default function RepresentantesTab({ estudiante, canUpdate }) {
       </Box>
 
       {canUpdate && (
-        <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2.5 }}>
-          <SectionLabel>Vincular representante</SectionLabel>
-          <Stack spacing={2} sx={{ mt: 1.5 }}>
-            <Autocomplete
-              size="small"
-              options={options}
-              value={selectedRep}
-              inputValue={inputValue}
-              loading={isSearching}
-              filterOptions={(x) => x}
-              isOptionEqualToValue={(a, b) => a.id === b.id}
-              getOptionLabel={(opt) => `${opt.name} (${opt.username})`}
-              noOptionsText="Sin representantes disponibles"
-              onChange={(_, val) => setSelectedRep(val)}
-              onInputChange={(_, val, reason) => {
-                setInputValue(val);
-                if (reason === "input" || reason === "clear") setSearchQ(val);
-              }}
-              renderInput={(params) => (
-                <TextField {...params} required label="Buscar representante" placeholder="Nombre, cédula o correo…" />
-              )}
-            />
-
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
-              <FormControl size="small" required sx={{ minWidth: 160 }}>
-                <InputLabel id="vincular-rep-parentesco-label">Parentesco</InputLabel>
-                <Select
-                  labelId="vincular-rep-parentesco-label"
-                  label="Parentesco"
-                  value={parentesco}
-                  disabled={busy}
-                  onChange={(e) => setParentesco(e.target.value)}
-                >
-                  {PARENTESCO_OPTIONS.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size="small"
-                    checked={principal}
-                    disabled={busy}
-                    onChange={(e) => setPrincipal(e.target.checked)}
-                  />
-                }
-                label="Principal"
-                sx={{ m: 0 }}
-              />
-
-              <Button
-                type="button"
-                variant="contained"
-                size="small"
-                disabled={!selectedRep || busy}
-                loading={vincularState.isLoading}
-                onClick={handleLink}
-                sx={{ ml: { sm: "auto" } }}
-              >
-                Vincular
-              </Button>
-            </Stack>
-          </Stack>
-        </Box>
+        <VincularRepresentanteForm estudianteId={estudiante.id} linkedIds={linkedIds} disabled={busy} />
       )}
 
       <ConfirmDialog

@@ -84,3 +84,66 @@ export function flattenRowErrors(errores) {
     (Array.isArray(mensajes) ? mensajes : [mensajes]).map((msg) => ({ campo, msg })),
   );
 }
+
+const RESULTADO_LABELS = {
+  usuario: "Cuenta",
+  estudiante: "Estudiante",
+  vinculo: "Vínculo",
+};
+
+export function formatResultado(resultado) {
+  if (!resultado || typeof resultado !== "object") return null;
+  const entries = Object.entries(resultado)
+    .filter(([, val]) => Boolean(val))
+    .map(([key, val]) => `${RESULTADO_LABELS[key] ?? key}: ${val}`);
+  return entries.length > 0 ? entries.join(" · ") : null;
+}
+
+export function formatHistorialResumen(item) {
+  const { estado, resumen, error } = item;
+
+  if (estado === "fallida" && error) return error;
+  if (!resumen) return "—";
+
+  if (estado === "completada") {
+    const partes = [`${resumen.aplicadas ?? 0} aplicadas`];
+    if ((resumen.fallidas ?? 0) > 0) partes.push(`${resumen.fallidas} fallidas`);
+    if ((resumen.con_error ?? 0) > 0) partes.push(`${resumen.con_error} con error`);
+    return partes.join(" · ");
+  }
+
+  if (typeof resumen.filas === "number") {
+    const partes = [`${resumen.validas ?? 0}/${resumen.filas} válidas`];
+    if ((resumen.con_error ?? 0) > 0) partes.push(`${resumen.con_error} con error`);
+    return partes.join(" · ");
+  }
+
+  return "—";
+}
+
+export function defaultFilasFilter(estadoImportacion, resumen) {
+  if (estadoImportacion === "completada") {
+    if ((resumen?.fallidas ?? 0) > 0) return "fallida";
+    if ((resumen?.con_error ?? 0) > 0) return "error";
+    return "";
+  }
+  if ((resumen?.con_error ?? 0) > 0) return "error";
+  return "";
+}
+
+export function buildFilasFilterOptions(estadoImportacion, resumen) {
+  if (estadoImportacion === "completada") {
+    return [
+      { value: "", label: "Todas", count: resumen?.filas },
+      { value: "aplicada", label: "Aplicadas", count: resumen?.aplicadas },
+      { value: "fallida", label: "Fallidas", count: resumen?.fallidas },
+      { value: "error", label: "Con error", count: resumen?.con_error },
+    ];
+  }
+
+  return [
+    { value: "", label: "Todas", count: resumen?.filas },
+    { value: "error", label: "Con error", count: resumen?.con_error },
+    { value: "valida", label: "Válidas", count: resumen?.validas },
+  ];
+}

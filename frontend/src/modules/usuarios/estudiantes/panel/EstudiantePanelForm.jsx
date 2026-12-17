@@ -1,7 +1,7 @@
 /**
  * React
  */
-import { useImperativeHandle, useRef, useState } from "react";
+import { useImperativeHandle, useState } from "react";
 
 /**
  * RHF
@@ -11,43 +11,36 @@ import { FormProvider, useForm } from "react-hook-form";
 /**
  * MUI
  */
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
-import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 
 /**
  * Components
  */
-import ConfirmDialog from "../../../components/ui/ConfirmDialog";
-import EmptyState from "../../../components/ui/EmptyState";
-import LoadError from "../../../components/ui/LoadError";
-import ResponsivePanel from "../../../components/ui/ResponsivePanel";
-import { useCanAccess } from "../../../hooks/auth/useCanAccess";
-import { initialsOf } from "../../../hooks/auth/useSessionNav";
+import ConfirmDialog from "../../../../components/ui/ConfirmDialog";
+import { useCanAccess } from "../../../../hooks/auth/useCanAccess";
 
 /**
  * Module
  */
-import { useDeleteEstudianteMutation, useGetEstudianteQuery, useUpdateEstudianteMutation } from "../usuariosApi";
-import { ESTADO_ESTUDIANTE_BY_VALUE, fullNameOf } from "./estudianteLabels";
-import SaveBar from "../components/SaveBar";
+import { useDeleteEstudianteMutation, useUpdateEstudianteMutation } from "../../usuariosApi";
+import SaveBar from "../../components/SaveBar";
+import { fullNameOf } from "../estudianteLabels";
 import EstudianteForm from "./EstudianteForm";
+import EstudiantePanelHeader from "./EstudiantePanelHeader";
 import RepresentantesTab from "./RepresentantesTab";
 import { buildEstudianteDiff, estudianteFormValues } from "./estudianteFormUtils";
 
-const TITLE_ID = "estudiante-ficha-titulo";
-
-function PanelForm({ ref, estudiante, onClose }) {
+/**
+ * Cuerpo editable de la ficha de estudiante: encabezado, pestañas Datos y
+ * Representantes, guardado parcial (`SaveBar`) y confirmación de borrado/descarte.
+ */
+export default function EstudiantePanelForm({ ref, titleId, estudiante, onClose }) {
   const [tab, setTab] = useState("datos");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -102,7 +95,6 @@ function PanelForm({ ref, estudiante, onClose }) {
   };
 
   const nombre = fullNameOf(estudiante);
-  const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
   const repsCount = (estudiante.representantes ?? []).length;
 
   return (
@@ -113,41 +105,7 @@ function PanelForm({ ref, estudiante, onClose }) {
         onSubmit={handleSubmit(onSave)}
         sx={{ display: "flex", flexDirection: "column", height: "100%" }}
       >
-        <Box sx={{ px: 3, pt: 2.5, pb: 2, bgcolor: "background.paper", borderBottom: 1, borderColor: "divider" }}>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
-              <Avatar
-                aria-hidden
-                sx={{
-                  width: 44,
-                  height: 44,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  flexShrink: 0,
-                }}
-              >
-                {initialsOf(nombre)}
-              </Avatar>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography id={TITLE_ID} variant="h6" noWrap sx={{ fontSize: 19, lineHeight: 1.25 }}>
-                  {nombre}
-                </Typography>
-                <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 0.5, flexWrap: "wrap" }}>
-                  <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
-                    {estudiante.nacionalidad}-{estudiante.cedula}
-                  </Typography>
-                  <Chip size="small" label={estadoCfg.label} color={estadoCfg.color} variant="outlined" />
-                </Stack>
-              </Box>
-            </Stack>
-
-            <IconButton size="small" aria-label="Cerrar ficha" onClick={requestClose}>
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </Stack>
-        </Box>
+        <EstudiantePanelHeader titleId={titleId} estudiante={estudiante} onClose={requestClose} />
 
         <Tabs
           value={tab}
@@ -239,94 +197,5 @@ function PanelForm({ ref, estudiante, onClose }) {
         onConfirm={handleDelete}
       />
     </FormProvider>
-  );
-}
-
-function PanelLoader({ bodyRef, estudianteId, initialEstudiante, onClose }) {
-  const { data, isLoading, isError, error, refetch } = useGetEstudianteQuery(estudianteId);
-  const estudiante = data ?? initialEstudiante ?? null;
-  const notFound = isError && error?.status === 404;
-
-  if (!estudiante && isLoading) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 3 }}>
-          <Skeleton width={180} height={28} />
-          <IconButton aria-label="Cerrar ficha" onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
-        </Stack>
-        <Skeleton height={44} sx={{ mb: 2 }} />
-        <Skeleton height={220} />
-      </Box>
-    );
-  }
-
-  if (notFound) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-          <Typography id={TITLE_ID} variant="h6">
-            Estudiante no encontrado
-          </Typography>
-          <IconButton aria-label="Cerrar ficha" onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
-        </Stack>
-        <EmptyState
-          dense
-          icon={SchoolOutlinedIcon}
-          title="No se encontró este estudiante"
-          text="El registro solicitado no existe o ya fue eliminado."
-        />
-      </Box>
-    );
-  }
-
-  if (!estudiante && isError) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-          <Typography id={TITLE_ID} variant="h6">
-            Ficha de estudiante
-          </Typography>
-          <IconButton aria-label="Cerrar ficha" onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
-        </Stack>
-        <LoadError
-          dense
-          title="No se pudo cargar la ficha"
-          text="Revisa tu conexión e inténtalo de nuevo."
-          onRetry={refetch}
-        />
-      </Box>
-    );
-  }
-
-  if (!estudiante) return null;
-
-  return <PanelForm key={estudiante.id} ref={bodyRef} estudiante={estudiante} onClose={onClose} />;
-}
-
-/**
- * Ficha lateral (escritorio) o pantalla completa (móvil) de un estudiante.
- */
-export default function EstudiantePanel({ selectedId, initialEstudiante, onClose }) {
-  const bodyRef = useRef(null);
-  const requestClose = () => (bodyRef.current ? bodyRef.current.requestClose() : onClose());
-
-  return (
-    <ResponsivePanel open={Boolean(selectedId)} onClose={requestClose} labelledBy={TITLE_ID} width={600}>
-      {selectedId && (
-        <PanelLoader
-          key={selectedId}
-          bodyRef={bodyRef}
-          estudianteId={selectedId}
-          initialEstudiante={initialEstudiante}
-          onClose={onClose}
-        />
-      )}
-    </ResponsivePanel>
   );
 }

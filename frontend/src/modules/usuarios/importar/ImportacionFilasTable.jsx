@@ -19,55 +19,23 @@ import TableRowsOutlinedIcon from "@mui/icons-material/TableRowsOutlined";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
+import { useIsDesktop } from "../../../hooks/theme/useIsDesktop";
 
 /**
  * Module
  */
 import { useGetFilasImportacionQuery } from "../usuariosApi";
-import { ESTADO_FILA_META, flattenRowErrors, formatRowSummary } from "./importarMeta";
+import {
+  ESTADO_FILA_META,
+  buildFilasFilterOptions,
+  defaultFilasFilter,
+  flattenRowErrors,
+  formatResultado,
+  formatRowSummary,
+} from "./importarMeta";
+import ImportacionFilasMobileList from "./ImportacionFilasMobileList";
 
 const PER_PAGE_OPTIONS = [25, 50, 100];
-
-const RESULTADO_LABELS = {
-  usuario: "Cuenta",
-  estudiante: "Estudiante",
-  vinculo: "Vínculo",
-};
-
-function defaultFilterFor(estadoImportacion, resumen) {
-  if (estadoImportacion === "completada") {
-    if ((resumen?.fallidas ?? 0) > 0) return "fallida";
-    if ((resumen?.con_error ?? 0) > 0) return "error";
-    return "";
-  }
-  if ((resumen?.con_error ?? 0) > 0) return "error";
-  return "";
-}
-
-function buildFilterOptions(estadoImportacion, resumen) {
-  if (estadoImportacion === "completada") {
-    return [
-      { value: "", label: "Todas", count: resumen?.filas },
-      { value: "aplicada", label: "Aplicadas", count: resumen?.aplicadas },
-      { value: "fallida", label: "Fallidas", count: resumen?.fallidas },
-      { value: "error", label: "Con error", count: resumen?.con_error },
-    ];
-  }
-
-  return [
-    { value: "", label: "Todas", count: resumen?.filas },
-    { value: "error", label: "Con error", count: resumen?.con_error },
-    { value: "valida", label: "Válidas", count: resumen?.validas },
-  ];
-}
-
-function formatResultado(resultado) {
-  if (!resultado || typeof resultado !== "object") return null;
-  const entries = Object.entries(resultado)
-    .filter(([, val]) => Boolean(val))
-    .map(([key, val]) => `${RESULTADO_LABELS[key] ?? key}: ${val}`);
-  return entries.length > 0 ? entries.join(" · ") : null;
-}
 
 function FilasSkeleton() {
   return (
@@ -91,7 +59,7 @@ function FilasSkeleton() {
 
 /**
  * Tabla paginada de filas de una importación con filtros por estado, resumen
- * legible de cada fila y detalle de errores por campo.
+ * legible de cada fila, vista responsive y detalle de errores por campo.
  */
 export default function ImportacionFilasTable({
   importacionId,
@@ -99,8 +67,9 @@ export default function ImportacionFilasTable({
   estadoImportacion,
   resumen,
 }) {
+  const isDesktop = useIsDesktop();
   const [estadoFiltro, setEstadoFiltro] = useState(() =>
-    defaultFilterFor(estadoImportacion, resumen),
+    defaultFilasFilter(estadoImportacion, resumen),
   );
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(25);
@@ -114,7 +83,7 @@ export default function ImportacionFilasTable({
 
   const items = data?.items ?? [];
   const meta = data?.meta;
-  const filterOptions = buildFilterOptions(estadoImportacion, resumen);
+  const filterOptions = buildFilasFilterOptions(estadoImportacion, resumen);
 
   const handleSelectFilter = (nextEstado) => {
     setEstadoFiltro(nextEstado);
@@ -181,105 +150,109 @@ export default function ImportacionFilasTable({
         />
       ) : (
         <Box sx={{ opacity: isFetching ? 0.65 : 1, transition: "opacity 0.16s ease" }}>
-          <Box sx={{ overflowX: "auto" }}>
-            <Box
-              component="table"
-              aria-label="Filas de la importación"
-              sx={{
-                width: "100%",
-                borderCollapse: "collapse",
-                textAlign: "left",
-                "& th": {
-                  px: 1.5,
-                  py: 1.25,
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  color: "text.secondary",
-                  borderBottom: 1,
-                  borderColor: "text.primary",
-                  whiteSpace: "nowrap",
-                },
-                "& td": {
-                  px: 1.5,
-                  py: 1.25,
-                  borderBottom: 1,
-                  borderColor: "divider",
-                  verticalAlign: "top",
-                },
-              }}
-            >
-              <thead>
-                <tr>
-                  <th scope="col">Fila</th>
-                  <th scope="col">Datos</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Detalle</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((fila) => {
-                  const estadoMeta = ESTADO_FILA_META[fila.estado] ?? {
-                    label: fila.estado,
-                    color: "default",
-                  };
-                  const errors = flattenRowErrors(fila.errores);
-                  const resultadoText = formatResultado(fila.resultado);
+          {isDesktop ? (
+            <Box sx={{ overflowX: "auto" }}>
+              <Box
+                component="table"
+                aria-label="Filas de la importación"
+                sx={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  textAlign: "left",
+                  "& th": {
+                    px: 1.5,
+                    py: 1.25,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    color: "text.secondary",
+                    borderBottom: 1,
+                    borderColor: "text.primary",
+                    whiteSpace: "nowrap",
+                  },
+                  "& td": {
+                    px: 1.5,
+                    py: 1.25,
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    verticalAlign: "top",
+                  },
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Fila</th>
+                    <th scope="col">Datos</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Detalle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((fila) => {
+                    const estadoMeta = ESTADO_FILA_META[fila.estado] ?? {
+                      label: fila.estado,
+                      color: "default",
+                    };
+                    const errors = flattenRowErrors(fila.errores);
+                    const resultadoText = formatResultado(fila.resultado);
 
-                  return (
-                    <tr key={fila.id}>
-                      <td>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontFamily: "monospace", fontWeight: 600, whiteSpace: "nowrap" }}
-                        >
-                          #{fila.numero}
-                        </Typography>
-                      </td>
-                      <td>
-                        <Typography variant="body2" sx={{ minWidth: 220 }}>
-                          {formatRowSummary(tipo, fila.datos)}
-                        </Typography>
-                      </td>
-                      <td>
-                        <Chip
-                          size="small"
-                          label={estadoMeta.label}
-                          color={estadoMeta.color}
-                          variant="outlined"
-                        />
-                      </td>
-                      <td>
-                        {errors.length > 0 ? (
-                          <Stack component="ul" spacing={0.25} sx={{ m: 0, pl: 2 }}>
-                            {errors.map((err, idx) => (
-                              <Typography
-                                key={`${err.campo}-${idx}`}
-                                component="li"
-                                variant="caption"
-                                color="error"
-                              >
-                                {err.campo === "general" ? err.msg : `${err.campo}: ${err.msg}`}
-                              </Typography>
-                            ))}
-                          </Stack>
-                        ) : resultadoText ? (
-                          <Typography variant="caption" color="textSecondary">
-                            {resultadoText}
+                    return (
+                      <tr key={fila.id}>
+                        <td>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontFamily: "monospace", fontWeight: 600, whiteSpace: "nowrap" }}
+                          >
+                            #{fila.numero}
                           </Typography>
-                        ) : (
-                          <Typography variant="caption" color="textSecondary">
-                            Sin observaciones
+                        </td>
+                        <td>
+                          <Typography variant="body2" sx={{ minWidth: 220 }}>
+                            {formatRowSummary(tipo, fila.datos)}
                           </Typography>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
+                        </td>
+                        <td>
+                          <Chip
+                            size="small"
+                            label={estadoMeta.label}
+                            color={estadoMeta.color}
+                            variant="outlined"
+                          />
+                        </td>
+                        <td>
+                          {errors.length > 0 ? (
+                            <Stack component="ul" spacing={0.25} sx={{ m: 0, pl: 2 }}>
+                              {errors.map((err, idx) => (
+                                <Typography
+                                  key={`${err.campo}-${idx}`}
+                                  component="li"
+                                  variant="caption"
+                                  color="error"
+                                >
+                                  {err.campo === "general" ? err.msg : `${err.campo}: ${err.msg}`}
+                                </Typography>
+                              ))}
+                            </Stack>
+                          ) : resultadoText ? (
+                            <Typography variant="caption" color="textSecondary">
+                              {resultadoText}
+                            </Typography>
+                          ) : (
+                            <Typography variant="caption" color="textSecondary">
+                              Sin observaciones
+                            </Typography>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </Box>
             </Box>
-          </Box>
+          ) : (
+            <ImportacionFilasMobileList items={items} tipo={tipo} />
+          )}
 
           <PaginationBar
             meta={meta}

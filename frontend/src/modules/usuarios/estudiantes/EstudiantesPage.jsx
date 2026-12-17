@@ -37,10 +37,10 @@ import {
   toEstudiantesQueryArgs,
   toEstudiantesSearchParams,
 } from "./estudiantesFilters";
-import EstudiantesList from "./EstudiantesList";
-import EstudiantesToolbar from "./EstudiantesToolbar";
-import EstudiantePanel from "./EstudiantePanel";
-import ExportarEstudiantesButton from "./ExportarEstudiantesButton";
+import EstudiantesList from "./list/EstudiantesList";
+import EstudiantesToolbar from "./list/EstudiantesToolbar";
+import ExportarEstudiantesButton from "./list/ExportarEstudiantesButton";
+import EstudiantePanel from "./panel/EstudiantePanel";
 import NuevoEstudiantePanel from "./NuevoEstudiantePanel";
 
 /**

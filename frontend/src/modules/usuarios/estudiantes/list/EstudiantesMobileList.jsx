@@ -10,12 +10,12 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import MarbeteTag from "../../../components/ui/MarbeteTag";
+import MarbeteTag from "../../../../components/ui/MarbeteTag";
 
 /**
  * Module
  */
-import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "./estudianteLabels";
+import { ESTADO_ESTUDIANTE_BY_VALUE, PARENTESCO_LABELS, fullNameOf } from "../estudianteLabels";
 
 /**
  * Lista móvil de estudiantes separada por filetes sobre el lienzo.
