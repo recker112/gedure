@@ -1,7 +1,7 @@
 /**
- * React
+ * RHF
  */
-import { useState } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -9,206 +9,152 @@ import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
+import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
-import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
-import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
-import SearchIcon from "@mui/icons-material/Search";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 /**
  * Components
  */
-import SectionLabel from "../../../components/ui/SectionLabel";
 import MarbeteTag from "../../../components/ui/MarbeteTag";
+import SectionLabel from "../../../components/ui/SectionLabel";
 
 /**
  * Module
  */
-import { groupByModule, permissionStates } from "../permissions";
-import { moduleLabel, permissionActionLabel, resourceLabel } from "../permissionLabels";
-
-function stateBadge(item) {
-  if (item.status === "redundant") {
-    return { label: `Directo (redundante · ${item.sources.join(", ")})`, color: "warning" };
-  }
-  if (item.status === "role") {
-    return { label: `Por ${item.sources.join(", ")}`, color: "primary" };
-  }
-  if (item.status === "direct") {
-    return { label: "Directo", color: "secondary" };
-  }
-  return null;
-}
+import { useGrantLock } from "../hooks/useGrantLock";
+import { OWNER_ROLE, roleToggleBlockReason } from "../userRules";
+import PermissionEditor from "./PermissionEditor";
 
 /**
- * Pestaña Acceso de la ficha (solo lectura en esta fase): roles asignados y
- * permisos efectivos agrupados por módulo y recurso.
+ * Pestaña Acceso de la ficha: selector de roles + editor aditivo de permisos
+ * directos conectado al borrador compartido de `UsuarioPanel`.
  */
-export default function UsuarioAccesoTab({ usuario, catalog }) {
-  const [query, setQuery] = useState("");
-  const [onlyGranted, setOnlyGranted] = useState(true);
+export default function UsuarioAccesoTab({ usuario, catalog, perms }) {
+  const { setValue } = useFormContext();
+  const roles = useWatch({ name: "roles" }) ?? usuario.roles ?? [];
+  const directPermissions = useWatch({ name: "direct_permissions" }) ?? usuario.direct_permissions ?? [];
 
-  const isOwner = (usuario.roles ?? []).includes("owner");
+  const grantLock = useGrantLock(catalog.roles);
+  const isOwnerDraft = roles.includes(OWNER_ROLE);
 
-  if (isOwner) {
-    return (
-      <Alert severity="info" variant="standard">
-        <AlertTitle>Acceso total como Owner</AlertTitle>
-        Esta cuenta tiene el rol Owner y pasa todas las comprobaciones de permisos del sistema.
-      </Alert>
-    );
-  }
+  const toggleRole = (roleName) => {
+    const next = roles.includes(roleName)
+      ? roles.filter((r) => r !== roleName)
+      : [...roles, roleName];
+    setValue("roles", next, { shouldDirty: true });
+  };
 
-  const states = permissionStates(usuario, catalog.roles, catalog.permisos.all);
-  const groups = groupByModule(catalog.permisos.groups, states, { onlyGranted, query });
+  const toggleDirect = (permission) => {
+    const next = directPermissions.includes(permission)
+      ? directPermissions.filter((p) => p !== permission)
+      : [...directPermissions, permission];
+    setValue("direct_permissions", next, { shouldDirty: true });
+  };
 
   return (
     <Stack spacing={3}>
+      {perms.accessLock && (
+        <Alert severity="info" variant="standard">
+          {perms.accessLock}
+        </Alert>
+      )}
+
       <Box>
-        <SectionLabel>Roles asignados</SectionLabel>
-        {(usuario.roles ?? []).length > 0 ? (
+        <SectionLabel>Roles</SectionLabel>
+        {catalog.roles.length === 0 ? (
+          <Typography variant="body2" color="textSecondary">
+            No hay roles disponibles en el catálogo.
+          </Typography>
+        ) : (
           <Stack divider={<Divider />} sx={{ borderTop: 1, borderBottom: 1, borderColor: "divider" }}>
-            {usuario.roles.map((roleName) => {
-              const info = catalog.rolesByName[roleName];
-              const isRoleOwner = roleName === "owner";
+            {catalog.roles.map((role) => {
+              const checked = roles.includes(role.name);
+              const isRoleOwner = role.name === OWNER_ROLE;
+              const lockReason = roleToggleBlockReason({
+                actorId: perms.actorId,
+                actorIsOwner: perms.actorIsOwner,
+                canEditRoles: perms.canEditRoles,
+                grantLock,
+                target: usuario,
+                roleName: role.name,
+                currentlyAssigned: checked,
+              });
+              const disabled = Boolean(lockReason);
+
+              const checkbox = (
+                <Checkbox
+                  size="small"
+                  checked={checked}
+                  disabled={disabled}
+                  onChange={() => toggleRole(role.name)}
+                  slotProps={{ input: { "aria-label": role.label } }}
+                  sx={{ p: 0.5 }}
+                />
+              );
+
               return (
-                <Box key={roleName} sx={{ py: 1.5 }}>
-                  <MarbeteTag
-                    color={isRoleOwner ? "primary" : "default"}
-                    variant={isRoleOwner ? "solid" : "soft"}
-                    holeColor="background.default"
-                  >
-                    {info?.label ?? roleName}
-                  </MarbeteTag>
-                  {info?.description && (
-                    <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: 0.75 }}>
-                      {info.description}
-                    </Typography>
+                <Stack
+                  key={role.name}
+                  direction="row"
+                  spacing={1.25}
+                  sx={{ py: 1.25, alignItems: "flex-start" }}
+                >
+                  {lockReason ? (
+                    <Tooltip title={lockReason} arrow>
+                      <span style={{ display: "inline-flex" }}>{checkbox}</span>
+                    </Tooltip>
+                  ) : (
+                    checkbox
                   )}
-                </Box>
+
+                  <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+                    <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                      <MarbeteTag
+                        color={isRoleOwner ? "primary" : "default"}
+                        variant={isRoleOwner ? "solid" : "soft"}
+                        holeColor="background.default"
+                      >
+                        {role.label}
+                      </MarbeteTag>
+                      {lockReason && perms.canEditRoles && (
+                        <LockOutlinedIcon sx={{ fontSize: 14, color: "text.disabled" }} aria-hidden />
+                      )}
+                    </Stack>
+                    {role.description && (
+                      <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: 0.5 }}>
+                        {role.description}
+                      </Typography>
+                    )}
+                  </Box>
+                </Stack>
               );
             })}
           </Stack>
-        ) : (
-          <Typography variant="body2" color="textSecondary">
-            Esta persona no tiene roles asignados.
-          </Typography>
         )}
       </Box>
 
-      <Box>
-        <SectionLabel>Permisos efectivos</SectionLabel>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" }, mb: 2 }}>
-          <TextField
-            size="small"
-            fullWidth
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filtrar permisos…"
-            slotProps={{
-              input: {
-                "aria-label": "Filtrar permisos",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" color="action" />
-                  </InputAdornment>
-                ),
-              },
-            }}
+      {isOwnerDraft ? (
+        <Alert severity="info" variant="standard">
+          <AlertTitle>Acceso total como Owner</AlertTitle>
+          Esta cuenta tiene el rol Owner y pasa todas las comprobaciones de permisos del sistema.
+        </Alert>
+      ) : (
+        <Box>
+          <SectionLabel>Permisos efectivos</SectionLabel>
+          <PermissionEditor
+            roles={roles}
+            directPermissions={directPermissions}
+            catalog={catalog}
+            readOnly={!perms.canEditPermissions}
+            grantLock={grantLock}
+            onToggleDirect={toggleDirect}
           />
-          <FormControlLabel
-            control={<Switch size="small" checked={onlyGranted} onChange={(e) => setOnlyGranted(e.target.checked)} />}
-            label={<Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>Solo concedidos</Typography>}
-            sx={{ m: 0 }}
-          />
-        </Stack>
-
-        {groups.length === 0 ? (
-          <Typography variant="body2" color="textSecondary">
-            {onlyGranted && !query
-              ? "Esta cuenta no tiene permisos concedidos todavía."
-              : "Ningún permiso coincide con el filtro actual."}
-          </Typography>
-        ) : (
-          <Stack spacing={3}>
-            {groups.map((mod) => (
-              <Box key={mod.modulo}>
-                <Stack
-                  direction="row"
-                  sx={{
-                    pb: 0.75,
-                    borderBottom: 1,
-                    borderColor: "text.primary",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    {moduleLabel(mod.modulo)}
-                  </Typography>
-                  <Typography variant="caption" color="textSecondary">
-                    {mod.grantedCount} de {mod.totalCount}
-                  </Typography>
-                </Stack>
-
-                <Stack divider={<Divider />}>
-                  {mod.resources.map(({ resource, items }) => (
-                    <Box key={resource} sx={{ py: 1.25 }}>
-                      <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600, display: "block", mb: 0.75 }}>
-                        {resourceLabel(resource)}
-                      </Typography>
-                      <Stack spacing={0.75}>
-                        {items.map((item) => {
-                          const badge = stateBadge(item);
-                          return (
-                            <Stack
-                              key={item.name}
-                              direction="row"
-                              spacing={1}
-                              sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
-                            >
-                              <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-                                {item.granted ? (
-                                  <CheckCircleOutlineIcon fontSize="small" color="primary" aria-hidden />
-                                ) : (
-                                  <RadioButtonUncheckedIcon fontSize="small" color="disabled" aria-hidden />
-                                )}
-                                <Box sx={{ minWidth: 0 }}>
-                                  <Typography variant="body2" sx={{ fontSize: 13.5, color: item.granted ? "text.primary" : "text.secondary" }}>
-                                    {permissionActionLabel(item.name)}
-                                  </Typography>
-                                  <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace", fontSize: 11 }}>
-                                    {item.name}
-                                  </Typography>
-                                </Box>
-                              </Stack>
-                              {badge && (
-                                <Chip
-                                  size="small"
-                                  label={badge.label}
-                                  color={badge.color}
-                                  variant="outlined"
-                                  sx={{ height: 22, fontSize: 11, flexShrink: 0 }}
-                                />
-                              )}
-                            </Stack>
-                          );
-                        })}
-                      </Stack>
-                    </Box>
-                  ))}
-                </Stack>
-              </Box>
-            ))}
-          </Stack>
-        )}
-      </Box>
+        </Box>
+      )}
     </Stack>
   );
 }

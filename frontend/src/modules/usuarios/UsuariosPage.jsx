@@ -1,7 +1,17 @@
 /**
+ * React
+ */
+import { useState } from "react";
+
+/**
  * React Router
  */
 import { useSearchParams } from "react-router-dom";
+
+/**
+ * Redux
+ */
+import { useSelector } from "react-redux";
 
 /**
  * MUI
@@ -15,6 +25,8 @@ import Typography from "@mui/material/Typography";
  * Components
  */
 import SectionLabel from "../../components/ui/SectionLabel";
+import { useCanAccess } from "../../hooks/auth/useCanAccess";
+import { useSessionUser } from "../../hooks/auth/useSessionUser";
 import useTitleHook from "../../hooks/utils/useTitleHook";
 
 /**
@@ -22,6 +34,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
  */
 import { useGetUsuariosQuery } from "./usuariosApi";
 import { useAccessCatalog } from "./hooks/useAccessCatalog";
+import { BULK_MAX, bulkLockReason } from "./userRules";
 import {
   DEFAULT_FILTERS,
   hasActiveFilters,
@@ -30,17 +43,28 @@ import {
   toUsuariosQueryArgs,
   toUsuariosSearchParams,
 } from "./usuariosFilters";
+import BulkRolesBar from "./components/BulkRolesBar";
+import BulkRolesDialog from "./components/BulkRolesDialog";
 import UsuariosToolbar from "./components/UsuariosToolbar";
 import UsuariosList from "./components/UsuariosList";
 import UsuarioPanel from "./components/UsuarioPanel";
 
 /**
  * Pantalla principal del módulo Usuarios (`/gedure/usuarios`): listado
- * paginado en servidor con filtros en la URL y ficha lateral de lectura (`?id=`).
+ * paginado en servidor con filtros en la URL, asignación de roles en bloque
+ * y ficha lateral editable (`?id=`).
  */
 export default function UsuariosPage() {
   useTitleHook("Personas");
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkFailures, setBulkFailures] = useState([]);
+
+  const { id: actorId } = useSessionUser();
+  const actorIsOwner = useSelector((state) => state.auth.isOwner);
+  const can = useCanAccess();
+  const canBulkRoles = can({ permission: "usuarios.rol.update" });
 
   const filters = readUsuariosFilters(searchParams);
   const selectedId = readSelectedUsuarioId(searchParams);
@@ -52,12 +76,48 @@ export default function UsuariosPage() {
   const meta = data?.meta;
   const initialUser = selectedId ? items.find((item) => item.id === selectedId) ?? null : null;
 
+  const actor = { actorId, actorIsOwner };
+  const lockReason = (usuario) => bulkLockReason(actor, usuario);
+  const eligibleIds = items.filter((u) => !lockReason(u)).map((u) => u.id);
+  const visibleIdsSet = new Set(eligibleIds);
+  const activeSelectedIds = selectedIds.filter((id) => visibleIdsSet.has(id));
+  const selectedSet = new Set(activeSelectedIds);
+  const usersById = Object.fromEntries(items.map((u) => [u.id, u]));
+
+  const selection = {
+    enabled: canBulkRoles,
+    eligibleCount: eligibleIds.length,
+    allSelected: eligibleIds.length > 0 && activeSelectedIds.length === eligibleIds.length,
+    someSelected: activeSelectedIds.length > 0,
+    isSelected: (id) => selectedSet.has(id),
+    lockReason,
+    onToggle: (id) => {
+      setBulkFailures([]);
+      setSelectedIds((prev) => {
+        if (prev.includes(id)) return prev.filter((item) => item !== id);
+        if (prev.length >= BULK_MAX) return prev;
+        return [...prev, id];
+      });
+    },
+    onToggleAll: () => {
+      setBulkFailures([]);
+      setSelectedIds((prev) => {
+        const allIn = eligibleIds.every((id) => prev.includes(id));
+        return allIn ? [] : eligibleIds.slice(0, BULK_MAX);
+      });
+    },
+  };
+
   const updateFilters = (patch) => {
     const nextFilters = { ...filters, ...patch };
+    setSelectedIds([]);
+    setBulkFailures([]);
     setSearchParams(toUsuariosSearchParams(nextFilters, searchParams), { replace: true });
   };
 
   const resetFilters = () => {
+    setSelectedIds([]);
+    setBulkFailures([]);
     setSearchParams(toUsuariosSearchParams(DEFAULT_FILTERS, searchParams), { replace: true });
   };
 
@@ -73,6 +133,17 @@ export default function UsuariosPage() {
     setSearchParams(next, { replace: true });
   };
 
+  const handleBulkComplete = (failed) => {
+    setBulkOpen(false);
+    if (failed.length > 0) {
+      setSelectedIds(failed.map((f) => f.id));
+      setBulkFailures(failed);
+    } else {
+      setSelectedIds([]);
+      setBulkFailures([]);
+    }
+  };
+
   return (
     <Box>
       <Stack
@@ -86,7 +157,7 @@ export default function UsuariosPage() {
             Personas
           </Typography>
           <Typography color="textSecondary" sx={{ mt: 0.5, fontSize: 15 }}>
-            Consulta las cuentas registradas, sus roles, permisos efectivos y el historial de actividad.
+            Consulta y administra las cuentas registradas, sus roles, permisos y actividad.
           </Typography>
         </Box>
 
@@ -106,11 +177,24 @@ export default function UsuariosPage() {
         onReset={resetFilters}
       />
 
+      <BulkRolesBar
+        selectedCount={activeSelectedIds.length}
+        failures={bulkFailures}
+        usersById={usersById}
+        onOpenDialog={() => setBulkOpen(true)}
+        onClear={() => {
+          setSelectedIds([]);
+          setBulkFailures([]);
+        }}
+        onDismissFailures={() => setBulkFailures([])}
+      />
+
       <UsuariosList
         items={items}
         meta={meta}
         rolesByName={catalog.rolesByName}
         selectedId={selectedId}
+        selection={selection}
         page={filters.page}
         perPage={filters.perPage}
         isLoading={isLoading}
@@ -122,6 +206,14 @@ export default function UsuariosPage() {
         onResetFilters={resetFilters}
         onPageChange={(page) => updateFilters({ page })}
         onPerPageChange={(perPage) => updateFilters({ perPage, page: 1 })}
+      />
+
+      <BulkRolesDialog
+        open={bulkOpen}
+        selectedIds={activeSelectedIds}
+        rolesCatalog={catalog.roles}
+        onClose={() => setBulkOpen(false)}
+        onComplete={handleBulkComplete}
       />
 
       <UsuarioPanel

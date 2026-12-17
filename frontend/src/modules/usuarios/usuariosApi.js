@@ -4,6 +4,10 @@ import { getUsuario } from "./api/queries/getUsuario";
 import { getRoles } from "./api/queries/getRoles";
 import { getPermisos } from "./api/queries/getPermisos";
 import { getActividad } from "./api/queries/getActividad";
+import { updateUsuario } from "./api/mutations/updateUsuario";
+import { setUsuarioRoles } from "./api/mutations/setUsuarioRoles";
+import { setUsuarioPermisos } from "./api/mutations/setUsuarioPermisos";
+import { bulkUsuarioRoles } from "./api/mutations/bulkUsuarioRoles";
 
 /**
  * API del módulo Usuarios (`/usuarios`, `/roles`, `/permisos`, `/usuarios/{id}/actividad`),
@@ -16,6 +20,10 @@ export const usuariosApi = baseApi.injectEndpoints({
     getRoles: getRoles(builder),
     getPermisos: getPermisos(builder),
     getActividad: getActividad(builder),
+    updateUsuario: updateUsuario(builder),
+    setUsuarioRoles: setUsuarioRoles(builder),
+    setUsuarioPermisos: setUsuarioPermisos(builder),
+    bulkUsuarioRoles: bulkUsuarioRoles(builder),
   }),
 });
 
@@ -25,4 +33,8 @@ export const {
   useGetRolesQuery,
   useGetPermisosQuery,
   useGetActividadInfiniteQuery,
+  useUpdateUsuarioMutation,
+  useSetUsuarioRolesMutation,
+  useSetUsuarioPermisosMutation,
+  useBulkUsuarioRolesMutation,
 } = usuariosApi;
