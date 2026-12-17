@@ -240,12 +240,12 @@ export default function RepresentantesTab({ estudiante, canUpdate }) {
                 if (reason === "input" || reason === "clear") setSearchQ(val);
               }}
               renderInput={(params) => (
-                <TextField {...params} label="Buscar representante" placeholder="Nombre, cédula o correo…" />
+                <TextField {...params} required label="Buscar representante" placeholder="Nombre, cédula o correo…" />
               )}
             />
 
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
-              <FormControl size="small" sx={{ minWidth: 160 }}>
+              <FormControl size="small" required sx={{ minWidth: 160 }}>
                 <InputLabel id="vincular-rep-parentesco-label">Parentesco</InputLabel>
                 <Select
                   labelId="vincular-rep-parentesco-label"
