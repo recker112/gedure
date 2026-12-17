@@ -9,7 +9,7 @@ import { Outlet } from "react-router-dom";
  * 2FA.
  *
  * Aquí irá el <EchoProvider> (Laravel Echo + Reverb) cuando haya canales que
- * escuchar, como en BluLabel: el backend ya autoriza POST
+ * escuchar: el backend ya autoriza POST
  * /api/broadcasting/auth con el Bearer definitivo (con el temporal es 403), y
  * por eso el socket debe abrirse aquí y no antes. Todavía no se monta.
  */
