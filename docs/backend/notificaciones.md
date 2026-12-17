@@ -1,11 +1,11 @@
 # Notificaciones y Web Push
 
-> **Convención de Gedure**, tomada de BluLabel (`oplaics-proyects/blulablel/docs/backend/notificaciones.md` y `tiempo-real.md`). Aún no existe en el código; las notificaciones se implementan en la fase 7 y Web Push en la fase 9 (la última, junto con la PWA) ([roadmap](../roadmap.md)). Las notificaciones son un registro permanente del usuario; el Web Push es un canal más.
+> **Convención de Gedure.** Aún no existe en el código; las notificaciones se implementan en la fase 7 y Web Push en la fase 9 (la última, junto con la PWA) ([roadmap](../roadmap.md)). Las notificaciones son un registro permanente del usuario; el Web Push es un canal más.
 
 ## Canales y clase base
 
 - Notificaciones de Laravel con `database` (registro y contador de no leídas), `broadcast` (Reverb, tiempo real) y `WebPushChannel` (aviso del sistema).
-- Clase base `App\Notifications\GedureNotification` (en BluLabel, `BluNotification`): `type()` estable en snake_case (un `type` publicado no se cambia), `title`/`body` en texto plano, `data()` variable y `url()` opcional. Va en cola `events`, tras el commit (`ShouldQueueAfterCommit`), y cada canal es su propio job.
+- Clase base `App\Notifications\GedureNotification`: `type()` estable en snake_case (un `type` publicado no se cambia), `title`/`body` en texto plano, `data()` variable y `url()` opcional. Va en cola `events`, tras el commit (`ShouldQueueAfterCommit`), y cada canal es su propio job.
 - `webPush(): bool` (`true` por defecto) permite excluir tipos que solo valen con la app abierta. `via()` añade `WebPushChannel` solo si hay claves VAPID.
 - El payload del push es mínimo: `title`, `body`, `icon`, `badge`, `tag` = `type()` y `data` = `{id, type, url}`, `TTL` 86400. Nunca el `data()` de dominio: se ve en la pantalla bloqueada.
 

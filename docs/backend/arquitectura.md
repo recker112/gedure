@@ -2,7 +2,7 @@
 
 Laravel 13 (PHP 8.5 en el runtime FrankenPHP), API **sin estado** con tokens Bearer de Sanctum, Reverb para tiempo real y MariaDB. Este documento fija las capas y cómo se reparte un módulo funcional en carpetas. Las respuestas HTTP están en [api.md](api.md); los permisos, en [permisos.md](permisos.md).
 
-> Estructura tomada de BluLabel (`oplaics-proyects/blulablel/docs/backend/arquitectura.md`), adaptada al dominio escolar. Lo marcado como **propuesta** aún no existe en el código.
+> Lo marcado como **propuesta** aún no existe en el código.
 
 ## Capas: quién hace qué
 
@@ -85,13 +85,13 @@ Lo transversal (usuario, roles, notificaciones base) no se duplica: `App\Models\
 - `redirectGuestsTo`: `null` en `api/*` (401 JSON aunque no llegue `Accept`).
 - Excepciones: JSON en `api/*`; `AccessDeniedHttpException` → 403 `{status, msg}` (nunca 401).
 
-Pendiente respecto a BluLabel (decidir en fase 0/1): `touch.last_seen`, cabecera `X-App-Version`.
+Pendiente por decidir en fase 0/1: `touch.last_seen`, cabecera `X-App-Version`.
 
 ## Modelos
 
 - Atributos de Laravel 13: `#[Fillable]`, `#[Hidden]`, `#[Table]`, `#[UsePolicy]`, `#[Scope]`; `casts()` como método.
 - Con nombres en español el plural automático falla (`Seccion` → `seccions`): **declara siempre la tabla** con `#[Table('secciones')]`.
-- Estado **derivado** cuando se pueda (como `Announcement::status()` en BluLabel); estado **guardado** solo si tiene ciclo de vida administrado por personas (p. ej. `Lapso.estado`, que se abre y cierra a mano, ver [roadmap](../roadmap.md)).
+- Estado **derivado** cuando se pueda (p. ej. `User::estado()`); estado **guardado** solo si tiene ciclo de vida administrado por personas (p. ej. `Lapso.estado`, que se abre y cierra a mano, ver [roadmap](../roadmap.md)).
 - Nada de `$guarded = []`.
 
 ## Servicios en ejecución

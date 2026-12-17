@@ -1,6 +1,6 @@
 # API: respuestas, códigos y validación
 
-Convenciones HTTP de `/api/v1`. Son las que ya usa el módulo `Auth` (`AuthController`, `SecurityCodeController`, `bootstrap/app.php`) y las mismas de BluLabel, para que el frontend (`handleQueryError`, `notifyHttpStatus`) las trate igual en todos los módulos.
+Convenciones HTTP de `/api/v1`. Son las que ya usa el módulo `Auth` (`AuthController`, `SecurityCodeController`, `bootstrap/app.php`), para que el frontend (`handleQueryError`, `notifyHttpStatus`) las trate igual en todos los módulos.
 
 ## Forma de la respuesta
 
@@ -99,7 +99,7 @@ Route::post('/lapsos/{id}/cerrar', [LapsoController::class, 'cerrar'])
 3. Permiso en `App\Enums\Permission` y `->middleware('permission:...')` ([permisos.md](permisos.md)).
 4. Si es pública, envía correos o acepta códigos: limitador por IP en `AppServiceProvider` y `throttle:<nombre>`.
 5. Respuesta `{status, msg}` (+ `data`).
-6. Tests: caso feliz, 401/403, 404, 422 y la regla de dominio; añádela al dataset de rutas privadas (propuesta: `tests/Datasets/RutasPrivadas.php`, como BluLabel) ([tests.md](tests.md)).
+6. Tests: caso feliz, 401/403, 404, 422 y la regla de dominio; añádela al dataset de rutas privadas (propuesta: `tests/Datasets/RutasPrivadas.php`) ([tests.md](tests.md)).
 7. `docker compose exec app php artisan route:list --path=api`.
 
 ## Endpoints existentes
