@@ -24,11 +24,20 @@ test('quien solo puede asignar roles no puede dar el rol admin ni permisos que n
         ->and(GrantGuard::allows($secretaria, permissions: [Permission::UsuariosRolUpdate->value]))->toBeTrue();
 });
 
-test('puede dar un rol cuyos permisos tiene todos (o que no tiene ninguno)', function () {
-    $secretaria = usuarioCon(Permission::UsuariosRolUpdate, Permission::MisEstudiantesEstudianteShow);
+test('puede dar un rol cuyos permisos tiene todos', function () {
+    $secretaria = usuarioCon(
+        Permission::UsuariosRolUpdate,
+        Permission::MisEstudiantesEstudianteShow,
+        Permission::AcademicoSeccionShow,
+    );
 
     expect(GrantGuard::allows($secretaria, roles: [Role::Representante->value, Role::Profesor->value]))->toBeTrue()
         ->and(GrantGuard::allows(usuarioCon(Role::Admin), roles: [Role::Admin->value]))->toBeTrue();
+});
+
+test('el rol profesor solo lo da quien tiene academico.seccion.show', function () {
+    expect(GrantGuard::missing(usuarioCon(Permission::UsuariosRolUpdate), roles: [Role::Profesor->value]))
+        ->toBe([Permission::AcademicoSeccionShow->value]);
 });
 
 test('el rol representante solo lo da quien tiene mis-estudiantes.estudiante.show', function () {

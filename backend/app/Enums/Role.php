@@ -48,12 +48,12 @@ enum Role: string
     /**
      * Permisos iniciales del rol.
      *
-     * Profesor aún no tiene ninguno: sus permisos (`notas.nota.update`,
-     * `academico.seccion.show`) llegan con sus módulos. Representante ve sus
-     * estudiantes (`mis-estudiantes`); ver notas, boletas y deudas y reportar
-     * pagos llegan con sus módulos. Admin recibe todo el catálogo, también
-     * `mis-estudiantes.estudiante.show`: sin él no podría conceder el rol
-     * representante (GrantGuard).
+     * Profesor ve sus secciones asignadas (`academico.seccion.show`, acotado
+     * por `SeccionPolicy`); cargar notas (`notas.nota.update`) llega en su
+     * módulo. Representante ve sus estudiantes (`mis-estudiantes`); ver notas,
+     * boletas y deudas y reportar pagos llegan con sus módulos. Admin recibe
+     * todo el catálogo, también `mis-estudiantes.estudiante.show`: sin él no
+     * podría conceder el rol representante (GrantGuard).
      *
      * @return list<P>
      */
@@ -62,7 +62,7 @@ enum Role: string
         return match ($this) {
             self::Owner => [],
             self::Admin => P::cases(),
-            self::Profesor => [],
+            self::Profesor => [P::AcademicoSeccionShow],
             self::Representante => [P::MisEstudiantesEstudianteShow],
         };
     }

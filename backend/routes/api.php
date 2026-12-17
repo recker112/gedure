@@ -40,5 +40,11 @@ Route::prefix('v1')->group(function () {
 
         /** Módulo `mis-estudiantes`: vista de solo lectura del representante. */
         require __DIR__.'/api/mis-estudiantes/mis-estudiantes.api.php';
+
+        /** Módulo `academico`: estructura académica del plantel (prefijo `/academico`). */
+        Route::prefix('academico')->group(function () {
+            require __DIR__.'/api/academico/periodos.api.php';
+            require __DIR__.'/api/academico/lapsos.api.php';
+        });
     });
 });

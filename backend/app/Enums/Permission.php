@@ -34,6 +34,26 @@ enum Permission: string
     // ── Mis estudiantes (representante) ──────────────────────────────────
     case MisEstudiantesEstudianteShow = 'mis-estudiantes.estudiante.show'; // solo los propios (pertenencia → 404)
 
+    // ── Académico ────────────────────────────────────────────────────────
+    case AcademicoPeriodoShow = 'academico.periodo.show'; // ver periodos escolares y lapsos
+    case AcademicoPeriodoCreate = 'academico.periodo.create'; // crear periodo escolar (con sus 3 lapsos)
+    case AcademicoPeriodoUpdate = 'academico.periodo.update'; // editar periodo, activarlo, cerrarlo y transición
+    case AcademicoPeriodoDestroy = 'academico.periodo.destroy'; // eliminar periodo en borrador sin secciones
+    case AcademicoLapsoAbrir = 'academico.lapso.abrir'; // activar un lapso y abrir la carga de notas
+    case AcademicoLapsoCerrar = 'academico.lapso.cerrar'; // cerrar la carga de notas y cerrar un lapso
+    case AcademicoPlanShow = 'academico.plan.show'; // ver planes de estudio, grados, materias y pensum
+    case AcademicoPlanCreate = 'academico.plan.create'; // crear planes, grados y materias
+    case AcademicoPlanUpdate = 'academico.plan.update'; // editar planes, grados, pensum y catálogo de materias
+    case AcademicoPlanDestroy = 'academico.plan.destroy'; // eliminar planes, grados o materias sin uso
+    case AcademicoSeccionShow = 'academico.seccion.show'; // ver secciones (acotado a asignadas para profesor)
+    case AcademicoSeccionCreate = 'academico.seccion.create'; // crear secciones
+    case AcademicoSeccionUpdate = 'academico.seccion.update'; // editar secciones y asignaciones profesor–materia
+    case AcademicoSeccionDestroy = 'academico.seccion.destroy'; // eliminar secciones sin inscripciones ni asignaciones
+    case AcademicoInscripcionShow = 'academico.inscripcion.show'; // ver todas las inscripciones y materias pendientes
+    case AcademicoInscripcionCreate = 'academico.inscripcion.create'; // inscribir estudiantes y registrar pendientes
+    case AcademicoInscripcionUpdate = 'academico.inscripcion.update'; // cambiar sección, ordenar lista, retirar, resolver pendientes
+    case AcademicoInscripcionDestroy = 'academico.inscripcion.destroy'; // borrar una inscripción errónea sin notas
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *

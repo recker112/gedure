@@ -36,12 +36,12 @@ describe('GET /roles', function () {
         }
     });
 
-    test('admin trae todo el catálogo, representante mis-estudiantes y profesor nada', function () {
+    test('admin trae todo el catálogo, representante mis-estudiantes y profesor academico.seccion.show', function () {
         $data = collect(comoUsuario(usuarioCon(Role::Admin))->getJson(route('usuarios.roles.index'))->json('data'))->keyBy('name');
 
         expect($data['owner']['permissions'])->toBe([])
             ->and($data['admin']['permissions'])->toBe(Permission::values())
-            ->and($data['profesor']['permissions'])->toBe([])
+            ->and($data['profesor']['permissions'])->toBe(['academico.seccion.show'])
             ->and($data['representante']['permissions'])->toBe(['mis-estudiantes.estudiante.show']);
     });
 
@@ -52,7 +52,11 @@ describe('GET /roles', function () {
         $data = collect(comoUsuario(usuarioCon(Role::Owner))->getJson(route('usuarios.roles.index'))->json('data'))->keyBy('name');
 
         expect($data['admin']['permissions'])->not->toContain('usuarios.usuario.destroy')
-            ->and($data['profesor']['permissions'])->toBe(['usuarios.usuario.show', 'usuarios.estudiante.show']);
+            ->and($data['profesor']['permissions'])->toBe([
+                'usuarios.usuario.show',
+                'usuarios.estudiante.show',
+                'academico.seccion.show',
+            ]);
     });
 
     test('los roles ajenos al catálogo van al final, con su nombre como label', function () {
@@ -97,6 +101,29 @@ describe('GET /permisos', function () {
                     [
                         'modulo' => 'mis-estudiantes',
                         'permissions' => ['mis-estudiantes.estudiante.show'],
+                    ],
+                    [
+                        'modulo' => 'academico',
+                        'permissions' => [
+                            'academico.periodo.show',
+                            'academico.periodo.create',
+                            'academico.periodo.update',
+                            'academico.periodo.destroy',
+                            'academico.lapso.abrir',
+                            'academico.lapso.cerrar',
+                            'academico.plan.show',
+                            'academico.plan.create',
+                            'academico.plan.update',
+                            'academico.plan.destroy',
+                            'academico.seccion.show',
+                            'academico.seccion.create',
+                            'academico.seccion.update',
+                            'academico.seccion.destroy',
+                            'academico.inscripcion.show',
+                            'academico.inscripcion.create',
+                            'academico.inscripcion.update',
+                            'academico.inscripcion.destroy',
+                        ],
                     ],
                 ],
             ]);

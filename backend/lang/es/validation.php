@@ -231,6 +231,9 @@ return [
         'sexo' => 'sexo',
         'enviar_activacion' => 'enviar el enlace de activación',
         'motivo' => 'motivo',
+        'nombre' => 'nombre',
+        'fecha_inicio' => 'fecha de inicio',
+        'fecha_fin' => 'fecha de fin',
     ],
 
 ];
