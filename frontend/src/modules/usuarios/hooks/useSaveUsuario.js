@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import { notify } from "../../../components/notify/notify";
 import { handleQueryError } from "../../../store/services/ReduxDefault";
+import { normalizeDireccion } from "../../../components/form/rules";
 import { normalizeCedula, normalizeTelefono } from "../rules";
 import {
   useSetUsuarioPermisosMutation,
@@ -44,6 +45,7 @@ export function buildDatosDiff(values, original, { includeEmail = true } = {}) {
 
     if (field === "username") next = normalizeCedula(next);
     if (field === "telefono" && next) next = normalizeTelefono(next);
+    if (field === "direccion" && next) next = normalizeDireccion(next);
 
     if (next !== prev) {
       diff[field] = next === "" && (field === "telefono" || field === "sexo" || field === "direccion") ? null : next;
