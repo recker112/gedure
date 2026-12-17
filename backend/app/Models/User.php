@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\Usuarios\EstadoCuenta;
 use App\Enums\Usuarios\Sexo;
+use App\Models\Academico\Asignacion;
+use App\Models\Academico\Seccion;
 use App\Models\Auth\SecurityCode;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Actividad;
@@ -185,5 +187,25 @@ class User extends Authenticatable
     public function securityCodes(): HasMany
     {
         return $this->hasMany(SecurityCode::class);
+    }
+
+    /**
+     * Asignaciones profesor–materia–sección (docs/fases/fase-2-academico.md §2.8).
+     *
+     * @return HasMany<Asignacion, $this>
+     */
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(Asignacion::class, 'profesor_id');
+    }
+
+    /**
+     * Secciones donde esta persona figura como docente guía.
+     *
+     * @return HasMany<Seccion, $this>
+     */
+    public function seccionesGuiadas(): HasMany
+    {
+        return $this->hasMany(Seccion::class, 'docente_guia_id');
     }
 }
