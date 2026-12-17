@@ -1,4 +1,6 @@
 import { baseApi } from "../baseApi";
+import { getActivacion } from "./queries/getActivacion";
+import { activarCuenta } from "./mutations/activarCuenta";
 import { login } from "./mutations/login";
 import { tfa } from "./mutations/tfa";
 import { resendCode2FA } from "./mutations/resendCode2FA";
@@ -16,6 +18,8 @@ import { changePassword } from "./mutations/changePassword";
  */
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getActivacion: getActivacion(builder),
+    activarCuenta: activarCuenta(builder),
     login: login(builder),
     tfa: tfa(builder),
     resendCode2FA: resendCode2FA(builder),
@@ -28,6 +32,8 @@ export const authApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetActivacionQuery,
+  useActivarCuentaMutation,
   useLoginMutation,
   useTfaMutation,
   useResendCode2FAMutation,
