@@ -22,7 +22,7 @@ import { useController, useFormContext } from "react-hook-form";
  * ("current-password" en el login, "new-password" al cambiarla) para que el
  * gestor de contraseñas del navegador la guarde o la proponga.
  */
-export function InputPasswordHook({ name, rules = null, defaultValue = "", helperText = "", ...rest }) {
+export function InputPasswordHook({ name, rules = null, defaultValue = "", helperText = "", required, ...rest }) {
   const { control } = useFormContext();
   const [visible, setVisible] = useState(false);
 
@@ -32,10 +32,12 @@ export function InputPasswordHook({ name, rules = null, defaultValue = "", helpe
   } = useController({ name, control, rules, defaultValue });
 
   const label = visible ? "Ocultar contraseña" : "Mostrar contraseña";
+  const isRequired = required ?? Boolean(rules?.required);
 
   return (
     <TextField
       inputRef={ref}
+      required={isRequired}
       {...inputProps}
       {...rest}
       error={invalid}

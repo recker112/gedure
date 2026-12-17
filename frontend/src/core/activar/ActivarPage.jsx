@@ -57,7 +57,7 @@ function SexoSelect({ disabled }) {
   });
 
   return (
-    <FormControl fullWidth error={invalid} disabled={disabled}>
+    <FormControl fullWidth error={invalid} disabled={disabled} required>
       <InputLabel id="activar-sexo-label">Sexo</InputLabel>
       <Select labelId="activar-sexo-label" label="Sexo" {...field} value={field.value ?? ""}>
         <MenuItem value="F">Femenino</MenuItem>

@@ -260,6 +260,60 @@ export const ACTIVIDADES_PAGE_2 = [
   },
 ];
 
+export const IMPORTACIONES_FIXTURE = [
+  {
+    id: 1,
+    tipo: "representantes_estudiantes",
+    estado: "completada",
+    nombre_original: "matricula_inicial.xlsx",
+    user: { id: 1, name: "Owner Principal" },
+    opciones: { actualizar_existentes: false, enviar_activacion: false },
+    resumen: {
+      filas: 2,
+      validas: 2,
+      con_error: 0,
+      usuarios_nuevos: 1,
+      usuarios_existentes: 1,
+      estudiantes_nuevos: 2,
+      estudiantes_existentes: 0,
+      vinculos_nuevos: 2,
+      aplicadas: 2,
+      fallidas: 0,
+      usuarios_creados: 1,
+      usuarios_actualizados: 0,
+      estudiantes_creados: 2,
+      estudiantes_actualizados: 0,
+      vinculos_creados: 2,
+      avisos: [],
+    },
+    error: null,
+    validada_at: "2026-12-16T09:05:00.000Z",
+    aplicada_at: "2026-12-16T09:10:00.000Z",
+    created_at: "2026-12-16T09:00:00.000Z",
+    updated_at: "2026-12-16T09:10:00.000Z",
+  },
+];
+
+export const IMPORTACION_FILAS_FIXTURE = {
+  1: [
+    {
+      id: 1001,
+      numero: 2,
+      datos: {
+        estudiante_cedula: "31234567",
+        estudiante_nombres: "Sofía",
+        estudiante_apellidos: "Ramírez",
+        representante_cedula: "18234567",
+        representante_nombre: "María Gómez",
+        representante_correo: "maria@example.com",
+      },
+      estado: "aplicada",
+      errores: null,
+      resultado: { usuario: "existente", estudiante: "creado", vinculo: "creado" },
+    },
+  ],
+};
+
 function applyEstado(items, estado) {
   if (estado === "todos") return items;
   if (estado === "bajas") return items.filter((u) => u.estado === "baja");
@@ -284,8 +338,21 @@ export function serveUsuarios(overrides = {}) {
     ...e,
     representantes: e.representantes.map((r) => ({ ...r })),
   }));
+  const importaciones = IMPORTACIONES_FIXTURE.map((imp) => ({
+    ...imp,
+    user: imp.user ? { ...imp.user } : null,
+    opciones: imp.opciones ? { ...imp.opciones } : null,
+    resumen: imp.resumen ? { ...imp.resumen, avisos: [...(imp.resumen.avisos ?? [])] } : null,
+  }));
+  const filasPorImportacion = Object.fromEntries(
+    Object.entries(IMPORTACION_FILAS_FIXTURE).map(([impId, rows]) => [
+      impId,
+      rows.map((r) => ({ ...r, datos: { ...r.datos } })),
+    ]),
+  );
   let nextId = 100;
   let nextEstId = 200;
+  let nextImpId = 50;
 
   return serveAuth({
     "GET /roles": { body: { status: 200, data: ROLES_CATALOG } },
@@ -587,6 +654,156 @@ export function serveUsuarios(overrides = {}) {
       if (!est) return { status: 404, body: { status: 404, msg: "No encontrado" } };
       est.representantes = est.representantes.filter((r) => r.id !== userId);
       return { body: { status: 200, msg: "Representante desvinculado", data: { ...est } } };
+    },
+    "GET /importaciones": ({ search }) => {
+      const page = Number.parseInt(search.get("page") ?? "1", 10) || 1;
+      const perPage = Number.parseInt(search.get("per_page") ?? "15", 10) || 15;
+      const ordered = [...importaciones].sort((a, b) => b.id - a.id);
+      const start = (page - 1) * perPage;
+      const slice = ordered.slice(start, start + perPage);
+      const lastPage = Math.max(1, Math.ceil(ordered.length / perPage));
+
+      return {
+        body: {
+          status: 200,
+          data: slice,
+          meta: {
+            current_page: page,
+            last_page: lastPage,
+            per_page: perPage,
+            total: ordered.length,
+            from: slice.length ? start + 1 : null,
+            to: slice.length ? start + slice.length : null,
+          },
+        },
+      };
+    },
+    "GET /importaciones/plantilla": ({ search }) => {
+      const tipo = search.get("tipo") ?? "representantes_estudiantes";
+      const formato = search.get("formato") ?? "xlsx";
+      return {
+        status: 200,
+        body: `plantilla:${tipo}:${formato}`,
+      };
+    },
+    "POST /importaciones": ({ body }) => {
+      const tipo = body instanceof FormData ? body.get("tipo") : body?.tipo;
+      const archivo = body instanceof FormData ? body.get("archivo") : body?.archivo;
+      const nombreOriginal =
+        typeof archivo === "object" && archivo && "name" in archivo
+          ? archivo.name
+          : "importacion.xlsx";
+
+      const created = {
+        id: nextImpId++,
+        tipo: tipo || "representantes_estudiantes",
+        estado: "validando",
+        nombre_original: nombreOriginal,
+        user: { id: 1, name: "Owner Principal" },
+        opciones: null,
+        resumen: null,
+        error: null,
+        validada_at: null,
+        aplicada_at: null,
+        created_at: "2026-12-17T12:00:00.000Z",
+        updated_at: "2026-12-17T12:00:00.000Z",
+      };
+      importaciones.unshift(created);
+      filasPorImportacion[created.id] = [];
+
+      return {
+        status: 202,
+        body: {
+          status: 202,
+          msg: "Archivo recibido. Validando las filas",
+          data: { ...created },
+        },
+      };
+    },
+    "GET /importaciones/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = importaciones.find((imp) => imp.id === id);
+      if (!found) {
+        return { status: 404, body: { status: 404, msg: "La importación no existe" } };
+      }
+      return { body: { status: 200, data: { ...found } } };
+    },
+    "GET /importaciones/{id}/filas": ({ path, search }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = importaciones.find((imp) => imp.id === id);
+      if (!found) {
+        return { status: 404, body: { status: 404, msg: "La importación no existe" } };
+      }
+      const estado = search.get("estado") ?? "";
+      const page = Number.parseInt(search.get("page") ?? "1", 10) || 1;
+      const perPage = Number.parseInt(search.get("per_page") ?? "25", 10) || 25;
+
+      const allRows = filasPorImportacion[id] ?? [];
+      const filtered = estado ? allRows.filter((row) => row.estado === estado) : allRows;
+      const start = (page - 1) * perPage;
+      const slice = filtered.slice(start, start + perPage);
+      const lastPage = Math.max(1, Math.ceil(filtered.length / perPage));
+
+      return {
+        body: {
+          status: 200,
+          data: slice,
+          meta: {
+            current_page: page,
+            last_page: lastPage,
+            per_page: perPage,
+            total: filtered.length,
+            from: slice.length ? start + 1 : null,
+            to: slice.length ? start + slice.length : null,
+          },
+        },
+      };
+    },
+    "POST /importaciones/{id}/confirmar": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = importaciones.find((imp) => imp.id === id);
+      if (!found) {
+        return { status: 404, body: { status: 404, msg: "La importación no existe" } };
+      }
+      found.estado = "aplicando";
+      found.opciones = {
+        actualizar_existentes: Boolean(body?.actualizar_existentes),
+        enviar_activacion: Boolean(body?.enviar_activacion),
+      };
+      return {
+        status: 202,
+        body: {
+          status: 202,
+          msg: "Importación confirmada. Aplicando los cambios",
+          data: { ...found },
+        },
+      };
+    },
+    "GET /importaciones/{id}/errores": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = importaciones.find((imp) => imp.id === id);
+      if (!found) {
+        return { status: 404, body: { status: 404, msg: "La importación no existe" } };
+      }
+      return {
+        status: 200,
+        body: "fila;errores\n3;correo invalido\n",
+      };
+    },
+    "DELETE /importaciones/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = importaciones.find((imp) => imp.id === id);
+      if (!found) {
+        return { status: 404, body: { status: 404, msg: "La importación no existe" } };
+      }
+      found.estado = "descartada";
+      return {
+        body: {
+          status: 200,
+          msg: "Importación descartada",
+          data: { ...found },
+        },
+      };
     },
     ...overrides,
   });
