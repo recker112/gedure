@@ -22,6 +22,7 @@ class SessionUserResource extends JsonResource
             'name' => $this->name,
             'username' => $this->username,
             'email' => $this->email,
+            'tiene_estudiantes' => $this->estudiantes()->exists(),
         ];
     }
 }
