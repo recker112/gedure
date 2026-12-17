@@ -1,6 +1,6 @@
 # Fase 2 · Estructura académica (documento de diseño)
 
-> **Estado: borrador para revisión.** Se implementa por PRs según el §7 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
+> **Estado: aprobado (2026-12-17).** Se implementa por PRs según el §7 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
 
 ## 1. Objetivo y alcance
 
@@ -366,12 +366,12 @@ Las inscripciones y transiciones también invalidan `Estudiante:LIST` y `MisEstu
 | # | PR | Contenido |
 |---|---|---|
 | 0 | `docs: diseño de la fase 2 (estructura académica)` | Este documento (aprobado antes de escribir código). |
-| 1 | `feat(academico): permisos, periodos escolares y lapsos` | 18 permisos en `Permission` (incluyendo `academico.seccion.show` en `Role::Profesor`), tablas `periodos_escolares` y `lapsos`, enums, modelos, `PeriodoService`, `LapsoService`, endpoints + tests + `RutasPrivadas`. |
+| 1 | `feat(academico): permisos, periodos escolares y lapsos` | 18 permisos en `Permission` (incluyendo `academico.seccion.show` en `Role::Profesor`), `config('app.school_timezone')` (`SCHOOL_TIMEZONE=America/Caracas`), tablas `periodos_escolares` y `lapsos`, enums, modelos, `PeriodoService`, `LapsoService`, endpoints + tests + `RutasPrivadas`. |
 | 2 | `feat(academico): planes de estudio, grados, materias y pensum` | Tablas `planes_estudio`, `grados`, `materias`, `pensum_materias`, plantilla rápida de grados, sincronización de pensum, endpoints + tests + `RutasPrivadas`. |
 | 3 | `feat(academico): secciones y asignaciones de profesores` | Tablas `secciones` y `asignaciones`, `SeccionPolicy` (acotación del profesor), endpoints + tests + `RutasPrivadas`. |
 | 4 | `feat(academico): inscripciones y materias pendientes` | Tablas `inscripciones` y `materias_pendientes`, alta en bloque, orden de lista, bloqueo 422 en `DELETE /estudiantes/{id}`, `inscripcion_actual` en `EstudianteResource` y `MiEstudianteResource`, columna `seccion`/`curso` en importación + tests. |
 | 5 | `feat(academico): transición de periodo escolar` | `TransicionPeriodoService`, previsualización y ejecución (promoción, cambio de Primaria a mención, egreso, repitiente y materias pendientes con advertencia > 2) + tests. |
-| 6 | `feat(front-academico): registro del módulo, periodos y lapsos` | Registro en `apps/registry.js` y `apps/routes.js`, tags en `baseApi.js`, `academicoApi.js`, `PeriodosPage` + ciclo de vida de lapsos + tests. |
+| 6 | `feat(front-academico): registro del módulo, periodos y lapsos` | Helper compartido `components/utils/dates.js`, registro en `apps/registry.js` y `apps/routes.js`, tags en `baseApi.js`, `academicoApi.js`, `PeriodosPage` + ciclo de vida de lapsos + tests. |
 | 7 | `feat(front-academico): planes de estudio, grados, materias y pensum` | `PlanesPage`, `PlanPanel`, plantilla rápida de grados, `PensumEditor`, `MateriasTab` + tests. |
 | 8 | `feat(front-academico): secciones, asignaciones e inscripciones` | `SeccionesPage`, `SeccionPage` (pestañas Estudiantes, Profesores y Datos), inscripción en bloque, materias pendientes, vista acotada del profesor, badge de sección actual en `EstudiantePanel` y `mis-estudiantes` + tests. |
 | 9 | `feat(front-academico): asistente de transición de periodo` | `TransicionPage` con previsualización, elección de mención para 6.º grado, materias pendientes y resumen final + tests. |
@@ -385,5 +385,6 @@ Las inscripciones y transiciones también invalidan `Estudiante:LIST` y `MisEstu
 4. **Visibilidad del profesor:** en Fase 2 solo ve las secciones donde tiene materias asignadas (o es docente guía) y su lista de estudiantes, mediante `academico.seccion.show` + `SeccionPolicy`.
 5. **Unicidad de inscripción:** un estudiante solo puede tener una inscripción por periodo escolar (`UNIQUE (estudiante_id, periodo_escolar_id)`), y no se puede eliminar un estudiante si ya posee historial de inscripciones (422).
 6. **Borrado seguro:** `restrictOnDelete()` en las tablas académicas; un periodo solo se borra en `borrador` sin secciones y una sección solo sin inscripciones ni asignaciones.
+7. **Fechas y zona horaria:** el ciclo de vida de periodos y lapsos es **manual** (las fechas son de planificación/documentos oficiales y no abren ni cierran automáticamente). La BD y `APP_TIMEZONE` siguen en `UTC` para los `timestamps`, y se añade `SCHOOL_TIMEZONE=America/Caracas` (`config('app.school_timezone')`) para calcular el «hoy» del colegio en el backend (sin `users.timezone` por persona). En el frontend, `components/utils/dates.js` centraliza el formato de fechas `YYYY-MM-DD` (sin desfase UTC) y de `timestamps` en español.
 
 No quedan preguntas abiertas.
