@@ -84,4 +84,20 @@ return [
     'materia_actualizada' => 'Materia actualizada',
     'materia_eliminada' => 'Materia eliminada',
     'materia_en_uso_no_eliminable' => 'No se puede eliminar una materia que está en uso en algún pensum, asignación o materia pendiente',
+
+    // Secciones y asignaciones
+    'seccion_no_encontrada' => 'La sección no existe',
+    'seccion_sin_acceso' => 'Solo puedes consultar las secciones donde tienes materias asignadas o eres docente guía',
+    'seccion_creada' => 'Sección creada',
+    'seccion_actualizada' => 'Sección actualizada',
+    'seccion_eliminada' => 'Sección eliminada',
+    'seccion_periodo_cerrado' => 'No se pueden crear ni modificar secciones en un periodo escolar cerrado',
+    'seccion_plan_inactivo' => 'No se pueden crear secciones en un plan de estudio inactivo',
+    'seccion_letra_duplicada' => 'Ya existe esa sección para el grado en este periodo escolar',
+    'seccion_codigo_duplicado' => 'Ya existe una sección con ese código en este periodo escolar',
+    'seccion_en_uso_no_eliminable' => 'No se puede eliminar una sección que ya tiene inscripciones o asignaciones',
+    'profesor_invalido' => 'La persona seleccionada debe tener el rol de profesor y no estar dada de baja',
+    'asignaciones_actualizadas' => 'Asignaciones de profesores actualizadas',
+    'asignacion_periodo_cerrado' => 'No se pueden modificar asignaciones en un periodo escolar cerrado',
+    'asignacion_materia_fuera_pensum' => 'Todas las materias asignadas deben pertenecer al pensum de este grado',
 ];

@@ -249,6 +249,15 @@ return [
         'materias.*.orden' => 'orden',
         'materias.*.horas_semanales' => 'horas semanales',
         'materias.*.obligatoria' => 'obligatoria',
+        'periodo_escolar_id' => 'periodo escolar',
+        'plan_estudio_id' => 'plan de estudio',
+        'grado_id' => 'grado',
+        'letra' => 'letra',
+        'capacidad' => 'capacidad',
+        'docente_guia_id' => 'docente guía',
+        'asignaciones' => 'asignaciones',
+        'asignaciones.*.materia_id' => 'materia',
+        'asignaciones.*.profesor_id' => 'profesor',
     ],
 
 ];
