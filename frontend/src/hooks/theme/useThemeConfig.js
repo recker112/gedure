@@ -20,7 +20,7 @@ import { updateUserConfig } from "../../store/reducers/user/configReducer";
 /**
  * Lora en toda la web (pública, acceso y Gedure); se carga en index.html
  * (Google Fonts, rango variable 400–700 normal e itálica), siguiendo la
- * disciplina tipográfica editorial de BluLabel.
+ * disciplina tipográfica editorial del tema.
  */
 const FONT = ['"Lora"', "Georgia", "serif"].join(",");
 
