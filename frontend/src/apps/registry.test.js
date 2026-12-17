@@ -20,9 +20,13 @@ describe("registro de módulos (el real)", () => {
     expect([...paths].sort()).toEqual([...enabled].sort());
   });
 
-  test("el módulo usuarios está registrado con su ruta", () => {
+  test("los módulos usuarios y mis-estudiantes están registrados con sus rutas", () => {
     expect(modules).toHaveProperty("usuarios");
+    expect(modules).toHaveProperty("mis-estudiantes");
     expect(moduleRoutes.map((route) => route.path)).toContain("usuarios");
+    expect(moduleRoutes.map((route) => route.path)).toContain("mis-estudiantes");
+    expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: false })).toBe(false);
+    expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: true })).toBe(true);
   });
 
   test("la plantilla no está registrada", () => {

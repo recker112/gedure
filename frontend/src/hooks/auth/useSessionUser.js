@@ -12,5 +12,6 @@ export function useSessionUser() {
   const name = useSelector((state) => state.auth.user?.name ?? "");
   const username = useSelector((state) => state.auth.user?.username ?? "");
   const email = useSelector((state) => state.auth.user?.email ?? "");
-  return { id, name, username, email };
+  const tiene_estudiantes = useSelector((state) => Boolean(state.auth.user?.tiene_estudiantes));
+  return { id, name, username, email, tiene_estudiantes };
 }

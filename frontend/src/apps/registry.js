@@ -4,6 +4,7 @@
  * modules/_plantilla NO se registra.
  */
 import usuarios from "../modules/usuarios/config";
+import misEstudiantes from "../modules/mis-estudiantes/config";
 
 /**
  * Registro de módulos: fuente única del menú del panel, de la URL
@@ -27,6 +28,7 @@ import usuarios from "../modules/usuarios/config";
  */
 const registro = [
   usuarios,
+  misEstudiantes,
 ];
 
 /** Segmentos de /gedure que ya usa el panel: ningún módulo puede llamarse así. */
