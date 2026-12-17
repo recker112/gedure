@@ -61,13 +61,15 @@ RUN apk add --no-cache su-exec
 #   - pdo_mysql: Eloquent contra MariaDB (drivers mysql/mariadb).
 #   - pcntl: señales de queue:work (--max-time, apagado limpio) y de
 #     reverb:start (parada/reinicio limpios).
+#   - zip: lectura y escritura de archivos .xlsx en streaming con OpenSpout.
 # Todo lo que exige composer.lock (ctype, curl, dom, fileinfo, filter, hash,
 # iconv, json, mbstring, openssl, pcre, session, tokenizer) ya viene en la base
 # (`composer check-platform-reqs --no-dev` en la etapa vendor lo comprueba).
 # opcache no se instala: desde PHP 8.5 es parte del núcleo y ya viene cargado.
 RUN install-php-extensions \
       pdo_mysql \
-      pcntl
+      pcntl \
+      zip
 
 # ═══════════════════════════════════════════════════════════════════════
 # ETAPA 2: dependencias PHP (Composer solo vive aquí)
