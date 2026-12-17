@@ -74,6 +74,10 @@ export function roleToggleBlockReason({
     return "Solo un Owner puede asignar o quitar el rol Owner";
   }
 
+  if (roleName === "representante" && currentlyAssigned && Number(target?.estudiantes_count ?? 0) > 0) {
+    return "Desvincula antes sus estudiantes";
+  }
+
   if (!currentlyAssigned && grantLock && !grantLock.canGrantRole(roleName)) {
     return "No puedes conceder permisos que no tienes";
   }
