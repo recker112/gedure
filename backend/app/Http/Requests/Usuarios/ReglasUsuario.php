@@ -5,6 +5,7 @@ namespace App\Http\Requests\Usuarios;
 use App\Enums\Role;
 use App\Enums\Usuarios\Sexo;
 use App\Rules\Cedula;
+use App\Rules\Direccion;
 use App\Support\Telefono;
 use Illuminate\Validation\Rule;
 
@@ -33,6 +34,9 @@ trait ReglasUsuario
         if ($this->has('telefono')) {
             $normalizado['telefono'] = Telefono::normalizar($this->input('telefono'));
         }
+        if ($this->has('direccion')) {
+            $normalizado['direccion'] = Direccion::normalizar($this->input('direccion'));
+        }
 
         $this->merge($normalizado);
     }
@@ -54,7 +58,7 @@ trait ReglasUsuario
             ],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($ignorar)],
             'telefono' => ['nullable', 'string', 'regex:'.Telefono::REGEX],
-            'direccion' => ['nullable', 'string', 'max:255'],
+            'direccion' => ['nullable', 'string', new Direccion],
             'sexo' => ['nullable', Rule::enum(Sexo::class)],
         ];
     }
