@@ -187,9 +187,18 @@ function applyEstado(items, estado) {
 }
 
 /**
- * Simula los endpoints de lectura del módulo Usuarios + Auth.
+ * Simula los endpoints del módulo Usuarios + Auth. Usa una copia por llamada
+ * para que altas y cambios de estado reflejen su efecto al invalidar caché sin
+ * filtrar estado entre tests.
  */
 export function serveUsuarios(overrides = {}) {
+  const users = USUARIOS_FIXTURE.map((u) => ({
+    ...u,
+    roles: [...u.roles],
+    direct_permissions: [...u.direct_permissions],
+  }));
+  let nextId = 100;
+
   return serveAuth({
     "GET /roles": { body: { status: 200, data: ROLES_CATALOG } },
     "GET /permisos": { body: { status: 200, data: PERMISOS_CATALOG } },
@@ -200,7 +209,7 @@ export function serveUsuarios(overrides = {}) {
       const page = Number.parseInt(search.get("page") ?? "1", 10) || 1;
       const perPage = Number.parseInt(search.get("per_page") ?? "25", 10) || 25;
 
-      let filtered = applyEstado(USUARIOS_FIXTURE, estado);
+      let filtered = applyEstado(users, estado);
       if (q) {
         filtered = filtered.filter(
           (u) =>
@@ -236,9 +245,42 @@ export function serveUsuarios(overrides = {}) {
     },
     "GET /usuarios/{id}": ({ path }) => {
       const id = Number.parseInt(path.split("/")[2], 10);
-      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      const found = users.find((u) => u.id === id);
       if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
       return { body: { status: 200, data: found } };
+    },
+    "POST /usuarios": ({ body }) => {
+      const created = {
+        id: nextId++,
+        name: body?.name ?? "",
+        username: body?.username ?? "",
+        email: body?.email ?? "",
+        telefono: body?.telefono ?? null,
+        direccion: body?.direccion ?? null,
+        sexo: body?.sexo ?? null,
+        estado: "pendiente",
+        roles: [...(body?.roles ?? [])],
+        direct_permissions: [...(body?.permissions ?? [])],
+        last_login_at: null,
+        activated_at: null,
+        created_at: "2026-12-17T10:00:00.000Z",
+        suspended_at: null,
+        suspended_reason: null,
+        suspended_by: null,
+        deleted_at: null,
+        deleted_by: null,
+      };
+      users.push(created);
+      return {
+        status: 201,
+        body: {
+          status: 201,
+          msg: body?.enviar_activacion
+            ? "Usuario creado. Le enviamos el enlace de activación a su correo"
+            : "Usuario creado",
+          data: created,
+        },
+      };
     },
     "GET /usuarios/{id}/actividad": ({ search }) => {
       const tipo = search.get("tipo") ?? "";
@@ -256,31 +298,28 @@ export function serveUsuarios(overrides = {}) {
     },
     "PATCH /usuarios/{id}": ({ path, body }) => {
       const id = Number.parseInt(path.split("/")[2], 10);
-      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      const found = users.find((u) => u.id === id);
       if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
-      return { body: { status: 200, msg: "Datos actualizados", data: { ...found, ...body } } };
+      Object.assign(found, body);
+      return { body: { status: 200, msg: "Datos actualizados", data: { ...found } } };
     },
     "PUT /usuarios/{id}/roles": ({ path, body }) => {
       const id = Number.parseInt(path.split("/")[2], 10);
-      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      const found = users.find((u) => u.id === id);
       if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
-      return { body: { status: 200, msg: "Roles actualizados", data: { ...found, roles: body?.roles ?? [] } } };
+      found.roles = [...(body?.roles ?? [])];
+      return { body: { status: 200, msg: "Roles actualizados", data: { ...found } } };
     },
     "PUT /usuarios/{id}/permisos": ({ path, body }) => {
       const id = Number.parseInt(path.split("/")[2], 10);
-      const found = USUARIOS_FIXTURE.find((u) => u.id === id);
+      const found = users.find((u) => u.id === id);
       if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
-      return {
-        body: {
-          status: 200,
-          msg: "Permisos actualizados",
-          data: { ...found, direct_permissions: body?.permissions ?? [] },
-        },
-      };
+      found.direct_permissions = [...(body?.permissions ?? [])];
+      return { body: { status: 200, msg: "Permisos actualizados", data: { ...found } } };
     },
     "POST /usuarios/roles/bloque": ({ body }) => {
       const ids = body?.user_ids ?? [];
-      const updated = USUARIOS_FIXTURE.filter((u) => ids.includes(u.id));
+      const updated = users.filter((u) => ids.includes(u.id));
       return {
         body: {
           status: 200,
@@ -288,6 +327,59 @@ export function serveUsuarios(overrides = {}) {
           data: { updated, failed: [] },
         },
       };
+    },
+    "POST /usuarios/{id}/activacion": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      return { body: { status: 200, msg: "Enlace de activación enviado" } };
+    },
+    "POST /usuarios/{id}/suspender": ({ path, body }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      found.estado = "suspendido";
+      found.suspended_at = "2026-12-17T12:00:00.000Z";
+      found.suspended_reason = body?.motivo ?? null;
+      found.suspended_by = { id: 1, name: "Owner Principal" };
+      return { body: { status: 200, msg: "Cuenta suspendida", data: { ...found } } };
+    },
+    "POST /usuarios/{id}/reactivar": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      found.estado = found.activated_at ? "activo" : "pendiente";
+      found.suspended_at = null;
+      found.suspended_reason = null;
+      found.suspended_by = null;
+      return { body: { status: 200, msg: "Cuenta reactivada", data: { ...found } } };
+    },
+    "DELETE /usuarios/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      found.estado = "baja";
+      found.deleted_at = "2026-12-17T12:05:00.000Z";
+      found.deleted_by = { id: 1, name: "Owner Principal" };
+      return { body: { status: 200, msg: "Cuenta dada de baja", data: { ...found } } };
+    },
+    "POST /usuarios/{id}/restaurar": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      found.estado = found.activated_at ? "activo" : "pendiente";
+      found.deleted_at = null;
+      found.deleted_by = null;
+      found.suspended_at = null;
+      found.suspended_reason = null;
+      found.suspended_by = null;
+      return { body: { status: 200, msg: "Cuenta restaurada", data: { ...found } } };
+    },
+    "DELETE /usuarios/{id}/sesiones": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = users.find((u) => u.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "Persona no encontrada" } };
+      return { body: { status: 200, msg: "Se cerraron 2 sesiones" } };
     },
     ...overrides,
   });
