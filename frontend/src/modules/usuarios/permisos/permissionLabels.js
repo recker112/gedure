@@ -35,7 +35,9 @@ export const RESOURCE_LABELS = {
   estudiante: "Estudiantes",
   periodo: "Periodos escolares",
   lapso: "Lapsos",
+  plan: "Planes y materias",
   seccion: "Secciones",
+  inscripcion: "Inscripciones",
   nota: "Notas",
   deuda: "Deudas",
   pago: "Pagos",
@@ -87,32 +89,4 @@ export function permissionActionLabel(permission) {
   return ACTION_LABELS[action] ?? permission;
 }
 
-const dateTimeFmt = new Intl.DateTimeFormat("es-VE", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-const dateFmt = new Intl.DateTimeFormat("es-VE", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
-
-/** Formatea una fecha ISO como "16 dic 2026, 21:15", o devuelve `fallback` si viene vacía. */
-export function formatDateTime(iso, fallback = "—") {
-  if (!iso) return fallback;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return fallback;
-  return dateTimeFmt.format(date);
-}
-
-/** Formatea una fecha ISO como "16 dic 2026", o devuelve `fallback` si viene vacía. */
-export function formatDate(iso, fallback = "—") {
-  if (!iso) return fallback;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return fallback;
-  return dateFmt.format(date);
-}
+export { formatDate, formatDateTime } from "../../../components/utils/dates";
