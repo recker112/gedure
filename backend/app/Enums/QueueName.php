@@ -9,7 +9,7 @@ namespace App\Enums;
  * `--queue` de docker/prod/entrypoint.sh y docker/dev/entrypoint.sh (si se
  * añade una cola, hay que actualizar los tres).
  *
- * Mismos nombres y orden que blulablel. Se aplica con
+ * Se aplica con
  * `#[Queue(QueueName::High)]` (Illuminate\Queue\Attributes\Queue) en la clase,
  * nunca en la llamada que despacha.
  */

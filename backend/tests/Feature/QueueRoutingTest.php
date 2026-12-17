@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
 /**
- * Cada Mailable cae en la cola que le corresponde (misma tabla que blulablel).
+ * Cada Mailable cae en la cola que le corresponde.
  * Si falla, el correo se encola en una cola que el worker quizá no escucha.
  */
 dataset('mailables', [
