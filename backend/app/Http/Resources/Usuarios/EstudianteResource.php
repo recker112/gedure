@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Usuarios;
 
+use App\Http\Resources\Academico\InscripcionResource;
 use App\Models\Usuarios\Estudiante;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -14,7 +15,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class EstudianteResource extends JsonResource
 {
     /** Relaciones a cargar con `with()` en listado y ficha de estudiantes. */
-    public const RELACIONES = ['representantes'];
+    public const RELACIONES = [
+        'representantes',
+        'inscripcionActual.seccion.grado.planEstudio',
+        'inscripcionActual.periodoEscolar',
+    ];
 
     public function toArray(Request $request): array
     {
@@ -42,6 +47,12 @@ class EstudianteResource extends JsonResource
             'representantes' => $this->whenLoaded(
                 'representantes',
                 fn () => RepresentanteResource::collection($this->representantes)->resolve(),
+            ),
+            'inscripcion_actual' => $this->whenLoaded(
+                'inscripcionActual',
+                fn () => $this->inscripcionActual !== null
+                    ? InscripcionResource::resumenActual($this->inscripcionActual)
+                    : null,
             ),
             'created_at' => $this->created_at?->toJSON(),
             'updated_at' => $this->updated_at?->toJSON(),
