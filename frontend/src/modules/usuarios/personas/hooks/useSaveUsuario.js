@@ -1,13 +1,13 @@
 import { useDispatch } from "react-redux";
-import { notify } from "../../../components/notify/notify";
-import { handleQueryError } from "../../../store/services/ReduxDefault";
-import { normalizeDireccion } from "../../../components/form/rules";
-import { normalizeCedula, normalizeTelefono } from "../rules";
+import { notify } from "../../../../components/notify/notify";
+import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { normalizeDireccion } from "../../../../components/form/rules";
+import { normalizeCedula, normalizeTelefono } from "../../rules";
 import {
   useSetUsuarioPermisosMutation,
   useSetUsuarioRolesMutation,
   useUpdateUsuarioMutation,
-} from "../usuariosApi";
+} from "../../usuariosApi";
 
 const DATA_FIELDS = ["name", "username", "email", "telefono", "sexo", "direccion"];
 

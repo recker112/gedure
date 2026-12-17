@@ -21,15 +21,15 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
-import SectionLabel from "../../../components/ui/SectionLabel";
+import ResponsiveDialog from "../../../../components/ui/ResponsiveDialog";
+import SectionLabel from "../../../../components/ui/SectionLabel";
 
 /**
  * Module
  */
-import { useBulkUsuarioRolesMutation } from "../usuariosApi";
-import { useGrantLock } from "../hooks/useGrantLock";
-import { OWNER_ROLE } from "../userRules";
+import { useBulkUsuarioRolesMutation } from "../../usuariosApi";
+import { useGrantLock } from "../../permisos/useGrantLock";
+import { OWNER_ROLE } from "../../userRules";
 
 function BulkRolesForm({ selectedIds, rolesCatalog, onClose, onComplete }) {
   const [toAdd, setToAdd] = useState([]);

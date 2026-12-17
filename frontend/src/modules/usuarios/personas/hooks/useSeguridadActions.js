@@ -5,7 +5,7 @@ import {
   useReenviarActivacionMutation,
   useRestaurarUsuarioMutation,
   useSuspenderUsuarioMutation,
-} from "../usuariosApi";
+} from "../../usuariosApi";
 
 /**
  * Agrupa las mutaciones de seguridad/estado de una cuenta y expone un único

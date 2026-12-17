@@ -11,13 +11,13 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import { initialsOf } from "../../../hooks/auth/useSessionNav";
+import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 
 /**
  * Module
  */
-import { formatDateTime } from "../permissionLabels";
-import EstadoChip from "./EstadoChip";
+import { formatDateTime } from "../../permisos/permissionLabels";
+import EstadoChip from "../EstadoChip";
 import RoleChips from "./RoleChips";
 import UsuarioRowCheckbox from "./UsuarioRowCheckbox";
 

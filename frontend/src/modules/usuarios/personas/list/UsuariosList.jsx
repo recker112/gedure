@@ -10,10 +10,10 @@ import PeopleOutlineIcon from "@mui/icons-material/PeopleOutlined";
 /**
  * Components
  */
-import EmptyState from "../../../components/ui/EmptyState";
-import LoadError from "../../../components/ui/LoadError";
-import PaginationBar from "../../../components/ui/PaginationBar";
-import { useIsDesktop } from "../../../hooks/theme/useIsDesktop";
+import EmptyState from "../../../../components/ui/EmptyState";
+import LoadError from "../../../../components/ui/LoadError";
+import PaginationBar from "../../../../components/ui/PaginationBar";
+import { useIsDesktop } from "../../../../hooks/theme/useIsDesktop";
 
 /**
  * Module

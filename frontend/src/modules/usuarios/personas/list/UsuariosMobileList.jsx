@@ -10,8 +10,8 @@ import Typography from "@mui/material/Typography";
 /**
  * Module
  */
-import { formatDateTime } from "../permissionLabels";
-import EstadoChip from "./EstadoChip";
+import { formatDateTime } from "../../permisos/permissionLabels";
+import EstadoChip from "../EstadoChip";
 import RoleChips from "./RoleChips";
 import UsuarioRowCheckbox from "./UsuarioRowCheckbox";
 

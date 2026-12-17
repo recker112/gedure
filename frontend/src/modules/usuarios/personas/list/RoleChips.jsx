@@ -7,7 +7,7 @@ import Tooltip from "@mui/material/Tooltip";
 /**
  * Components
  */
-import MarbeteTag from "../../../components/ui/MarbeteTag";
+import MarbeteTag from "../../../../components/ui/MarbeteTag";
 
 /**
  * Etiquetas de roles usando `MarbeteTag`: Owner va sólido en `primary` y el
