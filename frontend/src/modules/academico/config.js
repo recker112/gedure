@@ -3,6 +3,7 @@
  */
 import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 
 /**
@@ -14,7 +15,7 @@ const academico = {
   key: "academico",
   title: "Académico",
   icon: MenuBookOutlinedIcon,
-  permission: ["academico.periodo.show", "academico.plan.show"],
+  permission: ["academico.periodo.show", "academico.plan.show", "academico.seccion.show"],
   menu: [
     {
       title: "Periodos y lapsos",
@@ -27,6 +28,12 @@ const academico = {
       icon: AutoStoriesOutlinedIcon,
       path: "planes",
       permission: "academico.plan.show",
+    },
+    {
+      title: "Secciones",
+      icon: GroupsOutlinedIcon,
+      path: "secciones",
+      permission: "academico.seccion.show",
     },
   ],
 };
