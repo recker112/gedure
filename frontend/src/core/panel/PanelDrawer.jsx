@@ -26,6 +26,7 @@ import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
  * Components
  */
 import Crest from "../../components/brand/Crest";
+import GedureLogo from "../../components/brand/GedureLogo";
 import { PANEL_PATH } from "../../components/routers/Routers";
 import { SCHOOL } from "../../school";
 import { usePanelMenu } from "./usePanelMenu";
@@ -119,10 +120,10 @@ export default function PanelDrawer({ open, onClose }) {
       slotProps={{ paper: { sx: { width: DRAWER_WIDTH, maxWidth: "85vw", pt: "env(safe-area-inset-top)" } } }}
     >
       <Stack direction="row" sx={{ alignItems: "center", pl: 2, pr: 1, minHeight: 72, flexShrink: 0, gap: 1.25 }}>
-        <Crest height={44} decorative />
+        <Crest height={40} decorative />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: 18, lineHeight: 1.1 }}>Gedure</Typography>
-          <Typography variant="caption" color="textSecondary" noWrap component="p">
+          <GedureLogo height={24} />
+          <Typography variant="caption" color="textSecondary" noWrap component="p" sx={{ mt: 0.25 }}>
             {SCHOOL.shortName}
           </Typography>
         </Box>
