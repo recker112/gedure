@@ -1,7 +1,6 @@
 /**
  * React
  */
-import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
 /**
@@ -15,21 +14,41 @@ import Container from "@mui/material/Container";
 import SkipLink from "./SkipLink";
 import PanelAppBar from "../../core/panel/PanelAppBar";
 import PanelDrawer, { PANEL_DRAWER_ID } from "../../core/panel/PanelDrawer";
+import PanelBottomNav from "../../core/panel/PanelBottomNav";
+import AccountMenu from "../../core/panel/AccountMenu";
+import { useLayoutMenus } from "../../hooks/layout/useLayoutMenus";
 
 /**
- * Carcasa del panel (ruta layout bajo AuthLayout): AppBar + menú lateral
- * TEMPORAL (cerrado al entrar y en todos los anchos: la pantalla queda limpia,
- * pensada para representantes desde el móvil) + <Container component="main"> (ancho por breakpoint, `lg`). Las
- * pantallas de los módulos se pintan en el <Outlet /> y no abren otro <main>.
+ * Carcasa del panel (ruta layout bajo AuthLayout):
+ * - AppBar sticky arriba (`PanelAppBar`)
+ * - Cajón contextual de navegación (`PanelDrawer`: izquierda en escritorio,
+ *   hoja inferior deslizable en móvil)
+ * - Menú de cuenta adaptable (`AccountMenu`: Popover en escritorio, hoja
+ *   inferior en móvil)
+ * - `<Container component="main">` con `<Outlet />`
+ * - Barra inferior móvil (`PanelBottomNav`, solo `< md`)
+ *
+ * El estado exclusivo de menú y cuenta vive en `useLayoutMenus()`.
  */
 export default function ContainerGedure() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menus = useLayoutMenus();
 
   return (
     <>
       <SkipLink href="#contenido">Saltar al contenido</SkipLink>
-      <PanelAppBar menuOpen={menuOpen} menuId={PANEL_DRAWER_ID} onOpenMenu={() => setMenuOpen(true)} />
-      <PanelDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <PanelAppBar
+        menuOpen={menus.menuOpen}
+        menuId={PANEL_DRAWER_ID}
+        onOpenMenu={menus.openMenu}
+        onOpenAccountMenu={menus.openAccountMenu}
+        accountOpen={Boolean(menus.account.anchorEl || menus.account.open)}
+      />
+      <PanelDrawer open={menus.menuOpen} onOpen={menus.openMenu} onClose={menus.closeMenu} />
+      <AccountMenu
+        anchorEl={menus.account.anchorEl}
+        open={menus.account.open}
+        onClose={menus.closeAccount}
+      />
       <Container
         component="main"
         id="contenido"
@@ -40,12 +59,13 @@ export default function ContainerGedure() {
           display: "flex",
           flexDirection: "column",
           px: 2,
-          py: { xs: 3, md: 5 },
+          py: { xs: 2.5, md: 4 },
           outline: "none",
         }}
       >
         <Outlet />
       </Container>
+      <PanelBottomNav onOpenMenu={menus.openMenu} onOpenAccountMenu={menus.openAccountDrawer} />
     </>
   );
 }
