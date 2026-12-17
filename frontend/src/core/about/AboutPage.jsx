@@ -3,8 +3,6 @@
  */
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -14,6 +12,7 @@ import Typography from "@mui/material/Typography";
  */
 import PageHeader from "../../components/ui/PageHeader";
 import Section from "../../components/ui/Section";
+import MarbeteTag from "../../components/ui/MarbeteTag";
 import useTitleHook from "../../hooks/utils/useTitleHook";
 import { directivos } from "./directivos";
 import { history, IDENTITY, MISSION, VISION } from "./identity";
@@ -26,7 +25,7 @@ const initials = (name) =>
     .map((part) => part[0])
     .join("");
 
-/** Línea de tiempo vertical (lista ordenada: el orden es significativo). */
+/** Línea de tiempo editorial en Lora con años en itálica y filetes limpios. */
 function Timeline() {
   return (
     <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, position: "relative" }}>
@@ -36,45 +35,55 @@ function Timeline() {
           key={year}
           sx={{
             position: "relative",
-            pl: { xs: 4, sm: 0 },
+            pl: { xs: 3.5, sm: 0 },
             pb: index === history.length - 1 ? 0 : 4,
             display: { sm: "grid" },
-            gridTemplateColumns: { sm: "120px 1fr" },
+            gridTemplateColumns: { sm: "110px 1fr" },
             columnGap: 4,
-            // Línea vertical
             "&::before": {
               content: '""',
               position: "absolute",
-              left: { xs: 7, sm: 127 },
-              top: 6,
+              left: { xs: 5, sm: 121 },
+              top: 8,
               bottom: index === history.length - 1 ? "auto" : 0,
               height: index === history.length - 1 ? 0 : "auto",
-              borderLeft: 2,
+              borderLeft: 1,
               borderColor: "divider",
             },
-            // Punto
             "&::after": {
               content: '""',
               position: "absolute",
-              left: { xs: 0, sm: 120 },
-              top: 4,
-              width: 16,
-              height: 16,
+              left: { xs: 0, sm: 116 },
+              top: 7,
+              width: 11,
+              height: 11,
               borderRadius: "50%",
-              bgcolor: "secondary.main",
-              border: 3,
-              borderColor: "background.default",
+              bgcolor: "primary.main",
+              border: 2,
+              borderColor: "background.paper",
             },
           }}
         >
-          <Typography sx={{ fontWeight: 700, fontSize: 22, color: "primary.main", textAlign: { sm: "right" }, pr: { sm: 3 } }}>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              fontStyle: "italic",
+              fontSize: 23,
+              color: "primary.main",
+              textAlign: { sm: "right" },
+              pr: { sm: 2 },
+              lineHeight: 1.15,
+            }}
+          >
             {year}
           </Typography>
-          <Box sx={{ pl: { sm: 3 } }}>
-            <Typography variant="h6" component="h3">
+          <Box sx={{ pl: { sm: 2.5 } }}>
+            <Typography variant="h6" component="h3" sx={{ fontSize: 18, mb: 0.5 }}>
               {title}
             </Typography>
-            <Typography color="textSecondary">{text}</Typography>
+            <Typography color="textSecondary" sx={{ fontSize: 14.5, lineHeight: 1.7 }}>
+              {text}
+            </Typography>
           </Box>
         </Box>
       ))}
@@ -87,34 +96,64 @@ export default function AboutPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Nosotros" title={SCHOOL.fullName} description={`Enfocados en el estudio y la fe en ${SCHOOL.city} desde ${SCHOOL.founded}.`} />
+      <PageHeader
+        eyebrow="Nosotros"
+        title={SCHOOL.fullName}
+        description={`Enfocados en el estudio y la fe en ${SCHOOL.city} desde ${SCHOOL.founded}.`}
+      />
 
       <Section id="identidad" eyebrow="Identidad" title="Una obra de la Iglesia al servicio de la comunidad">
-        <Grid container spacing={{ xs: 3, md: 6 }}>
+        <Grid container spacing={{ xs: 3.5, md: 5 }}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Stack spacing={2}>
+            <Stack spacing={2.25}>
               {IDENTITY.map((paragraph) => (
-                <Typography key={paragraph.slice(0, 24)} color="textSecondary" sx={{ fontSize: 17 }}>
+                <Typography key={paragraph.slice(0, 24)} color="textSecondary" sx={{ fontSize: 16, lineHeight: 1.75 }}>
                   {paragraph}
                 </Typography>
               ))}
             </Stack>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Stack spacing={2}>
-              {[
-                { title: "Misión", text: MISSION },
-                { title: "Visión", text: VISION },
-              ].map(({ title, text }) => (
-                <Card key={title}>
-                  <CardContent>
-                    <Typography variant="h5" component="h3" gutterBottom>
-                      {title}
-                    </Typography>
-                    <Typography color="textSecondary">{text}</Typography>
-                  </CardContent>
-                </Card>
-              ))}
+            <Stack spacing={2.5}>
+              <Box
+                sx={{
+                  bgcolor: "background.paper",
+                  borderLeft: 3,
+                  borderColor: "secondary.main",
+                  borderRadius: "0 8px 8px 0",
+                  p: { xs: 2.5, md: 3 },
+                }}
+              >
+                <MarbeteTag color="secondary" holeColor="background.paper">
+                  Misión
+                </MarbeteTag>
+                <Typography variant="h6" component="h3" sx={{ mt: 1.25, mb: 0.75, fontSize: 18 }}>
+                  Formación integral y vocacional
+                </Typography>
+                <Typography variant="body2" color="textSecondary" sx={{ fontSize: 14.5, lineHeight: 1.7 }}>
+                  {MISSION}
+                </Typography>
+              </Box>
+
+              <Box
+                sx={{
+                  bgcolor: "background.paper",
+                  borderLeft: 3,
+                  borderColor: "primary.main",
+                  borderRadius: "0 8px 8px 0",
+                  p: { xs: 2.5, md: 3 },
+                }}
+              >
+                <MarbeteTag color="primary" holeColor="background.paper">
+                  Visión
+                </MarbeteTag>
+                <Typography variant="h6" component="h3" sx={{ mt: 1.25, mb: 0.75, fontSize: 18 }}>
+                  Enseñanza humana y cristiana
+                </Typography>
+                <Typography variant="body2" color="textSecondary" sx={{ fontSize: 14.5, lineHeight: 1.7 }}>
+                  {VISION}
+                </Typography>
+              </Box>
             </Stack>
           </Grid>
         </Grid>
@@ -124,25 +163,59 @@ export default function AboutPage() {
         <Timeline />
       </Section>
 
-      <Section id="directivos" eyebrow="Equipo" title="Directivos" subtitle="Las personas que dirigen y coordinan el día a día del colegio.">
+      <Section
+        id="directivos"
+        eyebrow="Equipo"
+        title="Directivos"
+        subtitle="Las personas que dirigen y coordinan el día a día del colegio."
+      >
         <Grid container spacing={2}>
           {directivos.map(({ name, role, photo }) => (
             <Grid key={name} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Card sx={{ height: "100%" }}>
-                <CardContent sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Avatar src={photo ?? undefined} alt={photo ? `Foto de ${name}` : undefined} sx={{ width: 64, height: 64, bgcolor: "primary.light", color: "primary.main", fontWeight: 700 }}>
-                    {initials(name)}
-                  </Avatar>
-                  <Box>
-                    <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
-                      {name}
-                    </Typography>
-                    <Typography variant="body2" color="textSecondary">
-                      {role}
-                    </Typography>
-                  </Box>
-                </CardContent>
-              </Card>
+              <Box
+                sx={{
+                  height: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 2,
+                  p: 2.25,
+                  bgcolor: "background.surface",
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: 1,
+                  borderLeft: 3,
+                  borderLeftColor: "transparent",
+                  transition: "border-color 0.18s ease, background-color 0.18s ease",
+                  "&:hover": {
+                    borderLeftColor: "primary.main",
+                    bgcolor: "action.hover",
+                  },
+                }}
+              >
+                <Avatar
+                  src={photo ?? undefined}
+                  alt={photo ? `Foto de ${name}` : undefined}
+                  sx={{
+                    width: 60,
+                    height: 60,
+                    bgcolor: "primary.light",
+                    color: "primary.main",
+                    fontWeight: 600,
+                    border: 1,
+                    borderColor: "divider",
+                  }}
+                >
+                  {initials(name)}
+                </Avatar>
+                <Box>
+                  <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
+                    {name}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
+                    {role}
+                  </Typography>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>
