@@ -56,10 +56,18 @@ export function serveAuth(overrides = {}) {
  * acceso: `signIn({ permissions: { "usuarios.usuario.show": true } })`,
  * `signIn({ is_owner: true })`.
  */
-export function signIn({ apiKey = FULL_KEY, token_can = [], remember = false, permissions = {}, roles = [], is_owner = false } = {}) {
+export function signIn({
+  apiKey = FULL_KEY,
+  token_can = [],
+  remember = false,
+  permissions = {},
+  roles = [],
+  is_owner = false,
+  user = {},
+} = {}) {
   act(() => {
     writeStorage("auth.apiKey", apiKey, remember);
-    store.dispatch(updateUserData({ user: USER, apiKey, token_can, permissions, roles, is_owner }));
+    store.dispatch(updateUserData({ user: { ...USER, ...user }, apiKey, token_can, permissions, roles, is_owner }));
     store.dispatch(updateAuth(true));
   });
 }
