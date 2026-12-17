@@ -106,23 +106,29 @@ class ActivacionService
     }
 
     /**
-     * `POST /auth/activacion/{token}`: guarda la contraseña y activa la cuenta
-     * (`activated_at`, `email_verified_at`: el enlace llegó a su correo, y
-     * `password_changed_at`), marca la activación como usada y escribe
-     * `cuenta_activada` (actor null: la propia persona). Vuelve a comprobar el
-     * 410 con las filas bloqueadas: dos envíos a la vez no activan dos veces.
-     * No abre sesión ni envía `PasswordChangedMail` (es su primera contraseña).
+     * `POST /auth/activacion/{token}`: guarda los datos personales (`telefono`,
+     * `sexo`, `direccion`) y la contraseña, activa la cuenta (`activated_at`,
+     * `email_verified_at`: el enlace llegó a su correo, y `password_changed_at`),
+     * marca la activación como usada y escribe `cuenta_activada` (actor null:
+     * la propia persona). Vuelve a comprobar el 410 con las filas bloqueadas:
+     * dos envíos a la vez no activan dos veces. No abre sesión ni envía
+     * `PasswordChangedMail` (es su primera contraseña).
+     *
+     * @param  array{password: string, telefono: string, sexo: string, direccion: string}  $datos
      */
-    public function activar(Activacion $activacion, string $password): User
+    public function activar(Activacion $activacion, array $datos): User
     {
-        return DB::transaction(function () use ($activacion, $password) {
+        return DB::transaction(function () use ($activacion, $datos) {
             $user = $this->bloquear($activacion->user_id);
             $activacion = Activacion::whereKey($activacion->id)->lockForUpdate()->firstOrFail();
 
             $this->exigirUtilizable($activacion, $user);
 
             $user->forceFill([
-                'password' => $password,
+                'password' => $datos['password'],
+                'telefono' => $datos['telefono'],
+                'sexo' => $datos['sexo'],
+                'direccion' => $datos['direccion'],
                 'password_changed_at' => now(),
                 'activated_at' => now(),
                 'email_verified_at' => $user->email_verified_at ?? now(),
