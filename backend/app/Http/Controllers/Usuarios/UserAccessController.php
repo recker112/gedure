@@ -29,7 +29,7 @@ class UserAccessController extends Controller
         return response()->json([
             'status' => 200,
             'msg' => __('usuarios.roles_actualizados'),
-            'data' => UsuarioResource::make($user->load(UsuarioResource::RELACIONES))->resolve(),
+            'data' => UsuarioResource::make($user->load(UsuarioResource::RELACIONES)->loadCount('estudiantes'))->resolve(),
         ]);
     }
 
@@ -41,7 +41,7 @@ class UserAccessController extends Controller
         return response()->json([
             'status' => 200,
             'msg' => __('usuarios.permisos_actualizados'),
-            'data' => UsuarioResource::make($user->load(UsuarioResource::RELACIONES))->resolve(),
+            'data' => UsuarioResource::make($user->load(UsuarioResource::RELACIONES)->loadCount('estudiantes'))->resolve(),
         ]);
     }
 
@@ -57,7 +57,9 @@ class UserAccessController extends Controller
             'status' => 200,
             'msg' => $result['msg'],
             'data' => [
-                'updated' => UsuarioResource::collection($result['updated']->load(UsuarioResource::RELACIONES))->resolve(),
+                'updated' => UsuarioResource::collection(
+                    $result['updated']->load(UsuarioResource::RELACIONES)->loadCount('estudiantes'),
+                )->resolve(),
                 'failed' => $result['failed'],
             ],
         ]);
