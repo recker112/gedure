@@ -4,7 +4,7 @@
 import Typography from "@mui/material/Typography";
 
 /**
- * Micro-etiqueta editorial en mayúsculas espaciadas (heredada de BluLabel).
+ * Micro-etiqueta editorial en mayúsculas espaciadas.
  */
 export default function SectionLabel({ children, sx, ...rest }) {
   return (
