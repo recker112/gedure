@@ -13,7 +13,7 @@ Conexión `database` (tabla `jobs`). El `worker` atiende las colas con **priorid
 
 El orden de los casos del enum **es** la prioridad. `QueueName::workerList()` debe coincidir con `--queue` en `docker/prod/entrypoint.sh` y `docker/dev/entrypoint.sh` (lo vigila `tests/Feature/QueueRoutingTest.php`). Una cola nueva se añade en los tres sitios.
 
-BluLabel tiene además `commands` (entre `high` y `events`) para jobs lanzados por comandos (`AnnounceRelease`). Gedure no la tiene; añádela solo si aparece un caso.
+Si en el futuro hiciera falta una cola `commands` (entre `high` y `events`) para jobs lanzados por comandos de consola, se añade solo cuando aparezca un caso real.
 
 ## Cómo se fija la cola
 

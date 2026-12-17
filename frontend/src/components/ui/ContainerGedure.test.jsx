@@ -2,13 +2,14 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import store from "../../store";
 import { renderRoute } from "../../test/renderRoute";
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
 
 /**
  * En la fase 0 no hay módulos reales: se registra la plantilla
  * (modules/_plantilla) para probar la carcasa con un módulo de verdad
- * (registro → menú, moduleRoute → guards, rutas montadas en el panel).
+ * (registro → menú contextual + Cambiar módulo, moduleRoute → guards).
  */
 vi.mock("../../apps/registry", async (importOriginal) => {
   const original = await importOriginal();
@@ -31,10 +32,13 @@ async function openMenu(user) {
   return screen.findByRole("navigation", MENU);
 }
 
-describe("carcasa del panel", () => {
-  afterEach(resetAuth);
+describe("carcasa del panel (navegación contextual + BottomNav)", () => {
+  afterEach(() => {
+    resetAuth();
+    window.localStorage.clear();
+  });
 
-  test("el menú está cerrado al entrar y se abre con «Abrir menú»", async () => {
+  test("el menú está cerrado al entrar y desde Inicio ofrece «Cambiar módulo»", async () => {
     serveAuth();
     signIn(OWNER);
     const user = userEvent.setup();
@@ -44,36 +48,43 @@ describe("carcasa del panel", () => {
     expect(screen.queryByRole("navigation", MENU)).not.toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
 
-    const nav = await openMenu(user);
-    // El inicio del panel y el «Inicio» de la plantilla (su entrada index).
-    const [home, plantillaIndex] = within(nav).getAllByRole("link", { name: "Inicio" });
-    expect(home).toHaveAttribute("href", "/gedure");
-    expect(home).toHaveAttribute("aria-current", "page");
-    expect(plantillaIndex).toHaveAttribute("href", "/gedure/plantilla");
-    expect(plantillaIndex).not.toHaveAttribute("aria-current");
-    expect(within(nav).getByText("Plantilla")).toBeInTheDocument();
-    expect(within(nav).getByRole("link", { name: "Elementos" })).toHaveAttribute("href", "/gedure/plantilla/elementos");
-    expect(within(nav).getByText("Ajustes")).toBeInTheDocument();
-    expect(within(nav).getByRole("link", { name: "Avanzado" })).toHaveAttribute("href", "/gedure/plantilla/ajustes/avanzado");
+    await openMenu(user);
+    await user.click(screen.getByRole("button", { name: "Cambiar módulo" }));
+    expect(await screen.findByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/gedure");
+    expect(screen.getByRole("link", { name: "Plantilla" })).toHaveAttribute("href", "/gedure/plantilla");
   });
 
-  test("elegir una sección navega, cierra el menú y pone el módulo en el AppBar", async () => {
+  test("entrar a un módulo muestra en el Drawer solo sus secciones contextuales y marca el activo", async () => {
     serveAuth();
     signIn(OWNER);
     const user = userEvent.setup();
     const { router } = renderRoute("/gedure");
     await findH1(/Hola, Administrador/);
 
-    const nav = await openMenu(user);
-    await user.click(within(nav).getByRole("link", { name: "Elementos" }));
+    // Cambiar de módulo desde el selector contextual
+    await openMenu(user);
+    await user.click(screen.getByRole("button", { name: "Cambiar módulo" }));
+    await user.click(await screen.findByRole("link", { name: "Plantilla" }));
 
     await findH1("Plantilla");
-    expect(router.state.location.pathname).toBe("/gedure/plantilla/elementos");
+    expect(router.state.location.pathname).toBe("/gedure/plantilla");
     await waitFor(() => expect(screen.queryByRole("navigation", MENU)).not.toBeInTheDocument());
     expect(screen.getByRole("link", { name: "Gedure, ir al inicio del panel" })).toHaveTextContent("Plantilla");
 
+    // Ahora el Drawer muestra solo las subrutas del módulo activo (Plantilla)
+    const nav = await openMenu(user);
+    expect(within(nav).getByRole("link", { name: "Inicio" })).toHaveAttribute("aria-current", "page");
+    await user.click(within(nav).getByRole("link", { name: "Elementos" }));
+
+    expect(router.state.location.pathname).toBe("/gedure/plantilla/elementos");
+    await waitFor(() => expect(screen.queryByRole("navigation", MENU)).not.toBeInTheDocument());
+
     const reopened = await openMenu(user);
     expect(within(reopened).getByRole("link", { name: "Elementos" })).toHaveAttribute("aria-current", "page");
+
+    // Grupo colapsable "Ajustes" -> "Avanzado"
+    await user.click(within(reopened).getByRole("button", { name: "Ajustes" }));
+    expect(within(reopened).getByRole("link", { name: "Avanzado" })).toHaveAttribute("href", "/gedure/plantilla/ajustes/avanzado");
   });
 
   test("Escape cierra el menú", async () => {
@@ -88,26 +99,54 @@ describe("carcasa del panel", () => {
     await waitFor(() => expect(screen.queryByRole("navigation", MENU)).not.toBeInTheDocument());
   });
 
-  test("el menú solo muestra lo que permiten los permisos de la sesión", async () => {
+  test("el menú contextual solo muestra lo que permiten los permisos de la sesión", async () => {
     serveAuth();
     signIn({ permissions: { "plantilla.elemento.show": true } });
+    const user = userEvent.setup();
+    renderRoute("/gedure/plantilla/elementos");
+    await findH1("Plantilla");
+
+    const nav = await openMenu(user);
+    expect(within(nav).getByRole("link", { name: "Elementos" })).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: "Ajustes" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Avanzado" })).not.toBeInTheDocument();
+  });
+
+  test("la barra inferior móvil (BottomNav) abre Menú y Cuenta con Apariencia", async () => {
+    serveAuth();
+    signIn(OWNER);
     const user = userEvent.setup();
     renderRoute("/gedure");
     await findH1(/Hola, Administrador/);
 
-    const nav = await openMenu(user);
-    expect(within(nav).getByRole("link", { name: "Elementos" })).toBeInTheDocument();
-    expect(within(nav).queryByText("Ajustes")).not.toBeInTheDocument();
-    expect(within(nav).queryByRole("link", { name: "Avanzado" })).not.toBeInTheDocument();
+    // En jsdom el ancho por defecto es 1024px (>= md), así que el BottomNav tiene
+    // `display: none` y AccName devuelve nombre vacío; lo ubicamos por su aria-label.
+    const bottomNav = screen
+      .getAllByRole("navigation", { hidden: true })
+      .find((el) => el.getAttribute("aria-label") === "Navegación principal");
+    expect(bottomNav).toBeInTheDocument();
+    expect(within(bottomNav).getByRole("link", { name: "Inicio", hidden: true })).toHaveAttribute("aria-current", "page");
+
+    await user.click(within(bottomNav).getByRole("button", { name: "Menú", hidden: true }));
+    expect(await screen.findByRole("navigation", MENU)).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("navigation", MENU)).not.toBeInTheDocument());
+
+    await user.click(within(bottomNav).getByRole("button", { name: "Cuenta de usuario", hidden: true }));
+    const accountMenu = await screen.findByRole("menu", { name: "Cuenta de usuario" });
+    const before = store.getState().userConfig.theme;
+    await user.click(within(accountMenu).getByRole("button", { name: /Apariencia/ }));
+    await user.click(within(accountMenu).getByRole("button", { name: before === "dark" ? "Claro" : "Oscuro" }));
+    expect(store.getState().userConfig.theme).not.toBe(before);
   });
 
-  test("Inicio ofrece accesos a los módulos visibles", async () => {
+  test("Inicio (Hub) ofrece filas de acceso a los módulos visibles", async () => {
     serveAuth();
     signIn(OWNER);
     renderRoute("/gedure");
     await findH1(/Hola, Administrador/);
 
-    expect(screen.getByRole("link", { name: "Plantilla" })).toHaveAttribute("href", "/gedure/plantilla");
+    expect(screen.getByRole("link", { name: /Plantilla/ })).toHaveAttribute("href", "/gedure/plantilla");
   });
 
   test("sin módulos visibles, Inicio lo explica en vez de mostrar accesos", async () => {
@@ -117,7 +156,7 @@ describe("carcasa del panel", () => {
     await findH1(/Hola, Administrador/);
 
     expect(screen.getByText("Aún no hay secciones disponibles para tu cuenta")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Plantilla" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Plantilla/ })).not.toBeInTheDocument();
   });
 
   test("sin el permiso del módulo, su URL lleva a /gedure/no-perm dentro del panel", async () => {

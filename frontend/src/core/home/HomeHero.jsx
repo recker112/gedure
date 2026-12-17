@@ -17,6 +17,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
  * Components
  */
 import Crest from "../../components/brand/Crest";
+import GedureLogo from "../../components/brand/GedureLogo";
 import MarbeteTag from "../../components/ui/MarbeteTag";
 import { useSessionNav } from "../../hooks/auth/useSessionNav";
 import { SCHOOL } from "../../school";
@@ -173,12 +174,14 @@ export default function HomeHero() {
                 to={gedureTo}
                 variant="outlined"
                 size="large"
+                startIcon={<GedureLogo iconOnly variant="sobre-oscuro" height={17} decorative />}
                 sx={{
                   color: "#FFFFFF",
-                  borderColor: "rgba(255, 255, 255, 0.42)",
+                  bgcolor: "rgba(255, 255, 255, 0.06)",
+                  borderColor: "rgba(255, 255, 255, 0.36)",
                   "&:hover": {
                     borderColor: "#FFFFFF",
-                    bgcolor: "rgba(255, 255, 255, 0.08)",
+                    bgcolor: "rgba(255, 255, 255, 0.14)",
                   },
                 }}
               >

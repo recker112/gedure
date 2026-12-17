@@ -78,13 +78,15 @@ npm run build     # compila a backend/public/assets y backend/resources/views/ap
 
 ## Identidad visual y sistema de diseño («Marbete Escolar»)
 
-- **Estética:** editorial plana heredada de BluLabel — **Lora** (`400–700`, normal e itálica) en toda la app, `borderRadius: 8`, botones sin sombra ni mayúsculas forzadas, `MuiCard` `outlined`, filetes nítidos `1px` (`divider` y `text.primary`), sin degradados en `MuiPaper`.
+- **Estética:** editorial plana — **Lora** (`400–700`, normal e itálica) en toda la app, `borderRadius: 8`, botones sin sombra ni mayúsculas forzadas, `MuiCard` `outlined`, filetes nítidos `1px` (`divider` y `text.primary`), sin degradados en `MuiPaper`.
 - **Colores:** siempre por clave de paleta (`primary.main`, `background.paper`, `background.surface`, `background.appbar`), nunca hex hardcodeados en componentes (excepto superficies fijas de portada institucional como el bloque azul marino `#0F2A52`/`#0B1933`).
   - Paleta activa en `frontend/src/themes/Candelaria.js` (datos puros: lo importa `vite.config.js` para pintar el fondo inicial sin destello): Cobalto `#1E44B8` / `#86A5FF` + Ámbar `#A66308` / `#F0B95B`. Todo tema debe declarar `primary`, `secondary` (`main`/`dark`/`light`/`contrastText`), `background` (`default`/`paper`/`appbar`/`surface`), `text` y `toast` (`background`/`text`/`border?`).
 - **Piezas de marca:**
   - `GedureLogo` (`src/components/brand/GedureLogo.jsx`): SVG vectorial puro con marbete colgante (`iconOnly`, `animated`, `variant="auto"|"en-boton"|"una-tinta"|"sobre-oscuro"`). Reservar `animated` para Login/2FA/Recuperar contraseña (no en el AppBar fijo).
   - `Crest` (`src/components/brand/Crest.jsx`): escudo de La Candelaria (conmuta automático a blanco en oscuro o `inverted`).
   - `MarbeteTag` (`src/components/ui/MarbeteTag.jsx`) y `SectionLabel` (`src/components/ui/SectionLabel.jsx`): etiquetas con punta biselada y ojal perforado (`holeColor` igual al fondo trasero).
+  - **Carcasa del panel:** `ContainerGedure` coordina con `useLayoutMenus()` el `PanelAppBar` (escritorio: `☰`, `GedureLogo`, enlaces y avatar; móvil: solo logo), `PanelDrawer` contextual (`SwipeableDrawer` izquierdo en `md+` / hoja inferior en `< md` con selector `ChangeModule` y solo las subrutas del módulo activo), `AccountMenu` sobre `ResponsiveMenu` (solo cuenta personal, `AppearancePanel`, sitio web y cerrar sesión — nunca módulos de negocio) y `PanelBottomNav` móvil (`--gd-bottom-nav-offset` conectado al `<Toaster />`).
+  - **Errores de ruta:** `ErrorFallback` + `components/utils/errorReport.js` (y `version.js`) distinguen fallo sin conexión (`OfflineError`), despliegue nuevo (`ChunkLoadError`) y errores genéricos con detalle técnico desplegable (con query saneada) y botón «Copiar para soporte».
   - **Toasts Sonner y `<Alert>`:** estilizados en `useThemeConfig.js` — superficie oscura `palette.toast` con punto de severidad en `variant="filled"`, filete izquierdo `2px` en `variant="standard"`, y `variant="banner"` para avisos bajo el AppBar.
 - **Animaciones:** CSS puro en `src/scss/main.scss`, siempre respetando `prefers-reduced-motion` y `html[data-motion="reduce"]`.
 

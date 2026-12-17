@@ -117,5 +117,5 @@ Plan acordado para la reescritura. Gedure **arranca de cero el próximo año esc
 6. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
 7. ¿Un estudiante puede tener varios representantes con acceso igual, o uno "principal" para cobros?
 8. Datos mínimos del estudiante y del representante para la importación masiva (columnas del CSV/Excel).
-9. ¿Hace falta suspender/dar de baja cuentas (middleware `account.active` de BluLabel) y ver/cerrar sesiones de otros?
+9. ¿Hace falta suspender/dar de baja cuentas (middleware `account.active`) y ver/cerrar sesiones de otros?
 10. Adelantar Echo/Reverb en el frontend (permisos en caliente desde la fase 0) o esperar a la fase 7.

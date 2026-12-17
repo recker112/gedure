@@ -1,6 +1,6 @@
 # Permisos en el frontend y administración de roles
 
-**Convención de Gedure**, tomada del flujo de BluLabel (`/users`, `PermissionEditor`, `useCanAccess`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)) y no se copia de BluLabel. Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente **ya existe** (fase 0); la pantalla de administración es de la fase 1.
+**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente **ya existe** (fase 0); la pantalla de administración es de la fase 1.
 
 ## Autorización en el cliente
 

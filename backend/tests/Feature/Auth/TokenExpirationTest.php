@@ -4,8 +4,7 @@ use App\Models\Auth\PersonalAccessToken;
 use App\Models\User;
 
 /**
- * Caducidad de los tokens de Sanctum (config/sanctum.php y AppServiceProvider),
- * idéntica a blulablel:
+ * Caducidad de los tokens de Sanctum (config/sanctum.php y AppServiceProvider):
  *
  * - Por inactividad (ventana deslizante): el token definitivo deja de valer si
  *   pasa más de `idle_remember` (7 días, con "recordar sesión") o `idle_session`

@@ -24,7 +24,7 @@ import SessionButton from "./SessionButton";
 import { navItems } from "./navItems";
 
 /**
- * Barra superior pública plana (sin blur ni sombras, estética BluLabel).
+ * Barra superior pública plana (sin blur ni sombras).
  * Enlaces subrayados con filete de 2px en el activo; desde <md abre MobileMenu.
  */
 export default function PublicAppBar() {

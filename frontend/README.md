@@ -1,6 +1,6 @@
 # Frontend de Gedure
 
-SPA de React 19 + Vite 8 (React Compiler vía oxc, MUI 9, React Router 7, Redux Toolkit 2 / RTK Query). Contiene la web pública de La Candelaria y el acceso a Gedure (login, 2FA, recuperar contraseña y el panel privado). La estructura sigue la de BluLabel.
+SPA de React 19 + Vite 8 (React Compiler vía oxc, MUI 9, React Router 7, Redux Toolkit 2 / RTK Query). Contiene la web pública de La Candelaria y el acceso a Gedure (login, 2FA, recuperar contraseña y el panel privado).
 
 ## Desarrollo
 

@@ -2,7 +2,7 @@
 // Datos puros: lo importa también vite.config.js (fondo inicial de index.html),
 // así que nada de MUI ni del navegador.
 //
-// Azul cobalto académico (puente entre BluLabel y el azul histórico de Gedure)
+// Azul cobalto académico (evolución del azul histórico de Gedure)
 // y ámbar cálido de La Candelaria. Todos los `main` cumplen >= 4.5:1 con su
 // `contrastText` y sobre `default`/`paper`/`appbar` en ambos modos.
 

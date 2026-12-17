@@ -1,6 +1,6 @@
 # Arquitectura del frontend
 
-SPA en JavaScript (sin TypeScript): React 19 + React Compiler (oxc), Vite 8, MUI 9, Redux Toolkit 2 / RTK Query, React Router 7 (data router), react-hook-form, sonner. Lint con oxlint (no ESLint). Tests con Vitest + Testing Library + user-event. Estructura tomada de BluLabel, con una regla propia: **`core/` solo para lo esencial, todo lo demás en `modules/`**.
+SPA en JavaScript (sin TypeScript): React 19 + React Compiler (oxc), Vite 8, MUI 9, Redux Toolkit 2 / RTK Query, React Router 7 (data router), react-hook-form, sonner. Lint con oxlint (no ESLint). Tests con Vitest + Testing Library + user-event. Regla principal de organización: **`core/` solo para lo esencial, todo lo demás en `modules/`**.
 
 Documentos hermanos: [modulos.md](modulos.md), [rutas.md](rutas.md), [estado-y-api.md](estado-y-api.md), [permisos.md](permisos.md), [ui.md](ui.md), [tests.md](tests.md).
 
@@ -36,7 +36,7 @@ frontend/src/
 
 ### Qué es `core/`
 
-Solo: autenticación (login, 2FA, recuperar contraseña, logout), web pública (landing, nosotros, noticias públicas, contacto, 404), la **carcasa** del panel (layout, menú, inicio, sin permiso, 404) y, en el futuro, la cuenta propia. Si una pantalla pertenece a un área de negocio (usuarios, notas, pagos...), va en `modules/`, **incluida la administración de usuarios y permisos** (en BluLabel `/users` está en `core/`; en Gedure va en `modules/usuarios/`).
+Solo: autenticación (login, 2FA, recuperar contraseña, logout), web pública (landing, nosotros, noticias públicas, contacto, 404), la **carcasa** del panel (layout, menú, inicio, sin permiso, 404) y, en el futuro, la cuenta propia. Si una pantalla pertenece a un área de negocio (usuarios, notas, pagos...), va en `modules/`, **incluida la administración de usuarios y permisos** (`modules/usuarios/`).
 
 ### Dirección de las dependencias
 
@@ -52,7 +52,7 @@ Lo que dos módulos necesitan sube a `components/` o `hooks/`.
 
 `main.jsx` → `App.jsx` (`AppProviders`: `Provider` de Redux → tema → `Toaster`) → `Router.jsx` (`createBrowserRouter(routes)`). Cualquier proveedor que use el tema va dentro del `Provider`.
 
-## Convenciones (iguales a BluLabel)
+## Convenciones
 
 - **React Compiler activo:** no añadas `useMemo`/`useCallback`/`memo` por rendimiento; solo por identidad semántica (dependencia de un efecto, tema de MUI). Excepción: `memo` en filas de listas largas, con comentario y test. Nada de `setState` síncrono en efectos (`react/set-state-in-effect` es error).
 - **`.jsx` solo con JSX**; slices, servicios, hooks sin JSX y utilidades en `.js`. Imports sin extensión (salvo la cadena `themes/*.js`, que importa `vite.config.js`).
@@ -75,11 +75,11 @@ Lo que dos módulos necesitan sube a `components/` o `hooks/`.
 | `AuthLayout` sin Echo | Pendiente | `EchoProvider` cuando haya canales (permisos en caliente, notificaciones); `vite.config.js` deberá reenviar también `/app` (WebSocket). |
 | `core/account` (perfil, contraseña, sesiones, "Mis permisos") | Pendiente (futuro) | La ruta `cuenta` está reservada. |
 
-## Diferencias con BluLabel a tener presentes
+## Decisiones clave del frontend
 
-- La API va por ruta **relativa** `/api/v1` con `server.proxy` de Vite en desarrollo (BluLabel usa `https://<host>/api/v1` contra Caddy).
-- El panel vive en **`/gedure`** porque `/` es la web pública del colegio (BluLabel pone su hub en `/`).
-- `build.emptyOutDir` es `false` (el plugin `laravel-output` limpia solo `assets/` e `index.html`); BluLabel vacía `backend/public`.
-- Gedure ya usa `@testing-library/user-event`; BluLabel no.
-- La infraestructura está en `src/apps/` como en BluLabel, pero conserva los nombres Gedure: `moduleRoute`/`moduleUrl` en lugar de `appRoute`/`appUrl`.
-- **Una sola API de RTK Query** (`baseApi` con `injectEndpoints` por módulo, tags compartidos); BluLabel crea un `createApi` por app/módulo y no existe `modules/apis.js`.
+- La API va por ruta **relativa** `/api/v1` con `server.proxy` de Vite en desarrollo.
+- El panel vive en **`/gedure`** porque `/` es la web pública del colegio.
+- `build.emptyOutDir` es `false` (el plugin `laravel-output` limpia solo `assets/` e `index.html` dentro de `backend/public`).
+- Los tests de interacción usan `@testing-library/user-event`.
+- La infraestructura de módulos vive en `src/apps/` con helpers propios (`moduleRoute` y `moduleUrl`).
+- **Una sola API de RTK Query** (`baseApi` con `injectEndpoints` por módulo y tags compartidos).

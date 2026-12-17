@@ -1,6 +1,6 @@
 # Módulos (`src/modules/<modulo>/`)
 
-Cada funcionalidad vive entera en su módulo: pantallas, componentes, API de RTK Query, rutas, entradas de menú y tests. Adapta el sistema de "apps" de BluLabel (`apps/registry.js` + `modules/<app>/{config,routes}.js` + `appRoute`) a un único panel con módulos. Como en BluLabel, `src/modules/` contiene SOLO módulos y la infraestructura vive en `src/apps/` (`registry.js`, `routes.js`, `moduleRoute.js`, `moduleUrl.js`; los nombres siguen siendo `moduleRoute`/`moduleUrl`, no `appRoute`/`appUrl`). Existe desde la fase 0; aún no hay módulos reales (`apps/registry.js` y `apps/routes.js` están vacíos) y `modules/_plantilla/` sirve de modelo.
+Cada funcionalidad vive entera en su módulo: pantallas, componentes, API de RTK Query, rutas, entradas de menú y tests. `src/modules/` contiene SOLO módulos y la infraestructura vive en `src/apps/` (`registry.js`, `routes.js`, `moduleRoute.js`, `moduleUrl.js`). Existe desde la fase 0; aún no hay módulos reales (`apps/registry.js` y `apps/routes.js` están vacíos) y `modules/_plantilla/` sirve de modelo.
 
 ## Anatomía
 
@@ -22,7 +22,7 @@ src/modules/academico/
 └── test/academicoBackend.js  # fixtures y serveAcademico() para mockRoutes
 ```
 
-Un módulo pequeño puede tener sus pantallas en la raíz; las subcarpetas siguen la regla de [arquitectura.md](arquitectura.md#convenciones-iguales-a-blulabel).
+Un módulo pequeño puede tener sus pantallas en la raíz; las subcarpetas siguen la regla de [arquitectura.md](arquitectura.md#convenciones).
 
 ## `config.js`: menú y protección
 

@@ -1,6 +1,6 @@
 # Permisos y roles
 
-**Convención de Gedure**, tomada del sistema de BluLabel (`blulablel/docs/backend/permisos.md`) y adaptada a un colegio. **Fase 0 (hecha):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión y evento en tiempo real. **Fase 1** ([roadmap](../roadmap.md)): endpoints de administración y reglas de owner (ver más abajo). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
+**Convención de Gedure**, adaptada al dominio escolar. **Fase 0 (hecha):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión y evento en tiempo real. **Fase 1** ([roadmap](../roadmap.md)): endpoints de administración y reglas de owner (ver más abajo). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
 
 **Aprobado:** owner por `Gate::before` (solo un owner da el rol y siempre queda uno), `admin` como rol editable con todo el catálogo, nombres `modulo.recurso.accion` y administración en `modules/usuarios/`.
 
@@ -25,7 +25,7 @@
 - `modulo`: clave del módulo, la misma que su carpeta de rutas y su `key` en el frontend (`usuarios`, `academico`, `notas`, `documentos`, `finanzas`, `pagos`, `comunicacion`, `preseleccion`).
 - `recurso`: en **singular**, español sin tildes (`usuario`, `rol`, `seccion`, `lapso`, `nota`, `deuda`, `pago`).
 - `accion`: `show` (ver/listar), `create`, `update`, `destroy`, o una acción de dominio en `snake_case` cuando ninguna encaja (`abrir`, `cerrar`, `importar`, `verificar`, `conciliar`).
-- A diferencia de BluLabel (varias apps con `<app>.access`), Gedure es **una sola app**: **no hay `<modulo>.access`**. La entrada de menú de un módulo se muestra si la persona tiene el permiso de su pantalla índice.
+- Gedure es **una sola app**: **no hay `<modulo>.access`**. La entrada de menú de un módulo se muestra si la persona tiene el permiso de su pantalla índice.
 - Un test unitario (`tests/Unit/CatalogoPermisosTest.php`) comprueba el formato, que los roles solo usen casos del enum y que no haya duplicados.
 
 ```php
@@ -91,7 +91,7 @@ Orden resultante: **middleware 403 → 404 → Policy 403 → `rules()` 422 → 
 - **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluido `mis-estudiantes.estudiante.show`, necesario para que `GrantGuard` le deje conceder el rol representante); `representante` solo `mis-estudiantes.estudiante.show`; `profesor` ninguno hasta que existan sus módulos. Que el menú "Mis estudiantes" aparezca solo con estudiantes vinculados se decide en el cliente, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
 - **Implementados en el PR #2:** `GET /roles` y `GET /permisos` (`usuarios.usuario.show`).
 - **`permissions:sync`** lo ejecutan los entrypoints (`docker/dev` y `docker/prod`) tras `migrate`.
-- **Aviso en tiempo real:** `PermissionsUpdated` por el canal **privado** `App.Models.User.{id}` (no presence como BluLabel).
+- **Aviso en tiempo real:** `PermissionsUpdated` por el canal **privado** `App.Models.User.{id}` (sin canal de presencia).
 - **`GrantGuard`** lo usan desde el PR #3 los endpoints de roles, permisos y bloque.
 - Middleware `permission`, `role` y `role_or_permission` registrados; el 403 sale en español.
 - Seed de desarrollo: un usuario por rol ([tests.md](tests.md)).

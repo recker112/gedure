@@ -1,66 +1,68 @@
 /**
- * React Router
+ * React
  */
+import { useState } from "react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 
 /**
  * MUI
  */
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
+import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
-import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import ListSubheader from "@mui/material/ListSubheader";
 import Stack from "@mui/material/Stack";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 /**
  * Components
  */
-import Crest from "../../components/brand/Crest";
 import GedureLogo from "../../components/brand/GedureLogo";
-import { PANEL_PATH } from "../../components/routers/Routers";
-import { SCHOOL } from "../../school";
+import SectionLabel from "../../components/ui/SectionLabel";
+import { bottomSheetPaperSx } from "../../components/menu/bottomSheet";
+import { moduleKeyOf } from "../../apps/moduleUrl";
+import { useIsDesktop } from "../../hooks/theme/useIsDesktop";
 import { usePanelMenu } from "./usePanelMenu";
+import ChangeModule from "./ChangeModule";
 
 export const PANEL_DRAWER_ID = "menu-panel";
-const DRAWER_WIDTH = 288;
+const DRAWER_WIDTH = 264;
 
-/** URLs navegables del menú (las hojas), para marcar la activa. */
+/** URLs navegables (hojas) de un conjunto de entradas. */
 const leafUrls = (entries) => entries.flatMap((entry) => (entry.children ? leafUrls(entry.children) : [entry.url]));
 
-/**
- * Entrada activa: la URL más larga que coincide con la actual o es su prefijo
- * (un detalle `/x/:id` marca `/x`). El inicio solo cuando se está en él.
- */
-function activeUrl(pathname, menu) {
+/** Entrada activa dentro del módulo actual (URL más específica). */
+function activeUrlIn(pathname, entries) {
   const path = pathname.replace(/\/+$/, "");
-  if (path === PANEL_PATH) return PANEL_PATH;
-
-  return menu
-    .flatMap((mod) => leafUrls(mod.entries))
+  return leafUrls(entries)
     .filter((url) => path === url || path.startsWith(`${url}/`))
     .sort((a, b) => b.length - a.length)[0];
 }
 
-const itemSx = {
-  borderRadius: 2,
-  mx: 1,
+const navItemSx = {
+  borderLeft: 3,
+  borderColor: "transparent",
+  borderRadius: "0 6px 6px 0",
   mb: 0.25,
-  minHeight: 46,
-  "&.Mui-selected": { bgcolor: "primary.light", color: "primary.main", "& .MuiListItemIcon-root": { color: "primary.main" } },
-  "&.Mui-selected .MuiListItemText-primary": { fontWeight: 700 },
+  minHeight: 42,
+  "&.Mui-selected": {
+    bgcolor: "primary.light",
+    color: "primary.main",
+    borderLeftColor: "primary.main",
+    "& .MuiListItemIcon-root": { color: "primary.main" },
+  },
+  "&.Mui-selected .MuiListItemText-primary": { fontWeight: 600 },
 };
 
-function NavItem({ title, icon: Icon, url, active, depth = 0, onNavigate }) {
+function NavLeaf({ title, icon: Icon, url, active, depth = 0, onNavigate }) {
   const selected = active === url;
 
   return (
@@ -70,102 +72,155 @@ function NavItem({ title, icon: Icon, url, active, depth = 0, onNavigate }) {
       selected={selected}
       aria-current={selected ? "page" : undefined}
       onClick={onNavigate}
-      sx={{ ...itemSx, pl: 2 + depth * 2 }}
+      sx={{ ...navItemSx, pl: 1.75 + depth * 2 }}
     >
       {Icon && (
-        <ListItemIcon sx={{ minWidth: 38 }}>
+        <ListItemIcon sx={{ minWidth: 34 }}>
           <Icon fontSize="small" />
         </ListItemIcon>
       )}
-      <ListItemText primary={title} />
+      <ListItemText primary={title} slotProps={{ primary: { sx: { fontSize: 14 } } }} />
     </ListItemButton>
   );
 }
 
-/** Entradas de un módulo; un grupo pinta su título y sus hijas sangradas. */
-function NavEntries({ entries, active, depth = 0, onNavigate }) {
-  return entries.map((entry) =>
-    entry.children ? (
-      <Box key={entry.url} component="li" sx={{ listStyle: "none" }}>
-        <Typography variant="caption" color="textSecondary" component="p" sx={{ pl: 3 + depth * 2, pt: 1, pb: 0.5, fontWeight: 700 }}>
-          {entry.title}
-        </Typography>
+function NavGroup({ entry, active, depth = 0, onNavigate }) {
+  const containsActive = leafUrls(entry.children).includes(active);
+  const [open, setOpen] = useState(containsActive);
+
+  // Si se navega desde fuera a una hija del grupo, se abre al instante sin efecto.
+  const [prevContains, setPrevContains] = useState(containsActive);
+  if (containsActive !== prevContains) {
+    setPrevContains(containsActive);
+    if (containsActive) setOpen(true);
+  }
+
+  const Icon = entry.icon;
+
+  return (
+    <Box component="li" sx={{ listStyle: "none" }}>
+      <ListItemButton
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        sx={{ ...navItemSx, pl: 1.75 + depth * 2 }}
+      >
+        {Icon && (
+          <ListItemIcon sx={{ minWidth: 34 }}>
+            <Icon fontSize="small" />
+          </ListItemIcon>
+        )}
+        <ListItemText
+          primary={entry.title}
+          slotProps={{ primary: { sx: { fontSize: 14, fontWeight: containsActive ? 600 : 500 } } }}
+        />
+        {open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+      </ListItemButton>
+      <Collapse in={open} timeout="auto" unmountOnExit>
         <List disablePadding>
           <NavEntries entries={entry.children} active={active} depth={depth + 1} onNavigate={onNavigate} />
         </List>
-      </Box>
+      </Collapse>
+    </Box>
+  );
+}
+
+function NavEntries({ entries, active, depth = 0, onNavigate }) {
+  return entries.map((entry) =>
+    entry.children ? (
+      <NavGroup key={entry.url} entry={entry} active={active} depth={depth} onNavigate={onNavigate} />
     ) : (
-      <NavItem key={entry.url} {...entry} active={active} depth={depth} onNavigate={onNavigate} />
+      <NavLeaf key={entry.url} {...entry} active={active} depth={depth} onNavigate={onNavigate} />
     ),
   );
 }
 
 /**
- * Menú del panel: SIEMPRE temporal (en todos los anchos). Se abre con el botón
- * del AppBar y se cierra al elegir una sección, con Escape o tocando fuera.
- * Sale de apps/registry.js filtrado por permisos (usePanelMenu): cada
- * módulo es un bloque con sus entradas.
+ * Cajón de navegación contextual del panel:
+ * - Escritorio (`md+`): lateral izquierdo de 264px con logo animado.
+ * - Móvil (`< md`): hoja inferior deslizable (`SwipeableDrawer` con asa).
+ *
+ * Muestra arriba «Cambiar módulo» y, debajo del filete, SOLO las subrutas del
+ * módulo activo para que el menú nunca se sature al crecer el roadmap.
  */
-export default function PanelDrawer({ open, onClose }) {
+export default function PanelDrawer({ open, onOpen, onClose }) {
+  const isDesktop = useIsDesktop();
   const { pathname } = useLocation();
   const menu = usePanelMenu();
-  const active = activeUrl(pathname, menu);
+
+  const currentKey = moduleKeyOf(pathname);
+  const currentModule = menu.find((mod) => mod.key === currentKey && !mod.disabled);
+  const active = currentModule ? activeUrlIn(pathname, currentModule.entries) : undefined;
 
   return (
-    <Drawer
+    <SwipeableDrawer
       id={PANEL_DRAWER_ID}
-      variant="temporary"
+      anchor={isDesktop ? "left" : "bottom"}
       open={open}
+      onOpen={onOpen}
       onClose={onClose}
-      slotProps={{ paper: { sx: { width: DRAWER_WIDTH, maxWidth: "85vw", pt: "env(safe-area-inset-top)" } } }}
+      slotProps={{
+        paper: {
+          sx: {
+            ...bottomSheetPaperSx,
+            width: isDesktop ? DRAWER_WIDTH : "100%",
+            maxHeight: isDesktop ? "100%" : "82vh",
+            pt: isDesktop ? "env(safe-area-inset-top)" : 0,
+            pb: isDesktop ? 0 : "env(safe-area-inset-bottom)",
+            pl: "env(safe-area-inset-left)",
+            pr: "env(safe-area-inset-right)",
+            bgcolor: "background.surface",
+          },
+        },
+      }}
     >
-      <Stack direction="row" sx={{ alignItems: "center", pl: 2, pr: 1, minHeight: 72, flexShrink: 0, gap: 1.25 }}>
-        <Crest height={40} decorative />
-        <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-          <GedureLogo height={24} />
-          <Typography variant="caption" color="textSecondary" noWrap component="p" sx={{ mt: 0.25 }}>
-            {SCHOOL.shortName}
-          </Typography>
+      <Box sx={{ display: "flex", flexDirection: "column", height: "100%", p: 2 }}>
+        {!isDesktop && (
+          <Stack direction="row" sx={{ justifyContent: "center", pb: 1.5 }}>
+            <Box aria-hidden sx={{ width: 42, height: 4, borderRadius: 99, bgcolor: "text.disabled", opacity: 0.55 }} />
+          </Stack>
+        )}
+
+        <Stack spacing={1.5} sx={{ mb: 2, flexShrink: 0 }}>
+          {isDesktop && (
+            <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+              <GedureLogo animated height={26} />
+              <IconButton size="small" aria-label="Cerrar menú" onClick={onClose}>
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </Stack>
+          )}
+
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              Cambiar de módulo
+            </Typography>
+            <Typography variant="caption" color="textSecondary" component="p">
+              Accede a todos los módulos disponibles
+            </Typography>
+          </Box>
+
+          <ChangeModule onNavigate={onClose} />
+        </Stack>
+
+        <Divider sx={{ borderColor: "text.primary", flexShrink: 0 }} />
+
+        <Box component="nav" aria-label="Menú del panel" sx={{ flexGrow: 1, overflowY: "auto", pt: 1.75 }}>
+          {currentModule ? (
+            <>
+              <SectionLabel sx={{ px: 1.5, mb: 1 }}>{currentModule.title}</SectionLabel>
+              <List disablePadding>
+                <NavEntries entries={currentModule.entries} active={active} onNavigate={onClose} />
+              </List>
+            </>
+          ) : (
+            <Typography variant="body2" color="textSecondary" sx={{ px: 1, pt: 0.5, fontSize: 13.5, lineHeight: 1.6 }}>
+              {menu.length > 0
+                ? "Elige un módulo en «Cambiar módulo» para ver sus secciones aquí."
+                : "Aún no hay módulos disponibles para tu cuenta."}
+            </Typography>
+          )}
         </Box>
-        <IconButton aria-label="Cerrar menú" onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
-      </Stack>
-      <Divider />
-      <Box component="nav" aria-label="Menú del panel" sx={{ flexGrow: 1, overflowY: "auto", py: 1 }}>
-        <List disablePadding>
-          <NavItem title="Inicio" icon={HomeOutlinedIcon} url={PANEL_PATH} active={active} onNavigate={onClose} />
-        </List>
-        {menu.map((mod) => (
-          <List
-            key={mod.key}
-            disablePadding
-            sx={{ mt: 1 }}
-            subheader={
-              <ListSubheader
-                disableSticky
-                sx={{ bgcolor: "transparent", lineHeight: "32px", fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" }}
-              >
-                {mod.title}
-              </ListSubheader>
-            }
-          >
-            {mod.disabled ? (
-              <ListItem sx={{ mx: 1, width: "auto", minHeight: 46, color: "text.disabled" }} aria-disabled="true">
-                {mod.icon && (
-                  <ListItemIcon sx={{ minWidth: 38, color: "inherit" }}>
-                    <mod.icon fontSize="small" />
-                  </ListItemIcon>
-                )}
-                <ListItemText primary={mod.title} />
-                <Chip label="Próximamente" size="small" variant="outlined" />
-              </ListItem>
-            ) : (
-              <NavEntries entries={mod.entries} active={active} onNavigate={onClose} />
-            )}
-          </List>
-        ))}
       </Box>
-    </Drawer>
+    </SwipeableDrawer>
   );
 }

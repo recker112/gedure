@@ -22,7 +22,7 @@ export const userConfigSlice = createSlice({
   initialState,
   reducers: {
     /**
-     * Genérico, como en BluLabel: `notSave` evita reescribir el storage
+     * Genérico: `notSave` evita reescribir el storage
      * cuando el cambio viene de otra pestaña (evento `storage`).
      */
     updateUserConfig: (state, action) => {

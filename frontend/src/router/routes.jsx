@@ -81,7 +81,7 @@ export const routes = [
         ],
       },
       /**
-       * Acceso a Gedure (como /auth en BluLabel): pantallas propias sin el
+       * Acceso a Gedure (`/auth`): pantallas propias sin el
        * layout público. Sin sesión: login y recuperar contraseña (NoSeeAuth).
        * Con sesión (temporal o completa): 2FA y cierre de sesión (AuthProtect).
        * Los loaders (router/sessionLoaders.js) redirigen ANTES de pintar; los

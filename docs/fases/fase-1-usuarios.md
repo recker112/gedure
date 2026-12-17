@@ -1,8 +1,6 @@
 # Fase 1 · Usuarios (documento de diseño)
 
 > **Estado: aprobado (2026-11-15).** Se implementa por PRs según el §8 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
->
-> Referencia estructural: el módulo de usuarios de BluLabel (`blulablel/backend/app/{Http/Controllers,Services,Policies}/Users*`, `routes/api/users.php`, `frontend/src/core/users/**`, `components/users/**`, `store/services/users/**`). Se copia **el flujo y la estructura**, nunca el aspecto ni el dominio (áreas, invitaciones por correo sin cuenta, portadas, avatares, matriz de acceso, presencia, tours: fuera).
 
 ## 1. Objetivo y alcance
 
@@ -36,16 +34,16 @@ Convenciones: dominio en español con `#[Table]` explícita; `User` y sus column
 | `sexo` | `char(1)` nullable (enum `Sexo`: `F`/`M`) | Master: `repre_sexo`, `personal_data_admins.sexo` (`Masculino`/`Femenino`). |
 | `activated_at` | `timestamp` nullable | `null` = cuenta creada por administración que aún no eligió contraseña (estado *pendiente*). Los usuarios del seeder nacen activados. |
 | `last_login_at` | `timestamp` nullable | Lo escribe el canje del 2FA. Se ve en la lista. |
-| `suspended_at`, `suspended_reason` (`string(120)`), `suspended_by` (FK `users`, `nullOnDelete`) | nullable | Bloqueo temporal, como BluLabel. |
+| `suspended_at`, `suspended_reason` (`string(120)`), `suspended_by` (FK `users`, `nullOnDelete`) | nullable | Bloqueo temporal de la cuenta. |
 | `deleted_at` (`SoftDeletes`), `deleted_by` (FK `users`, `nullOnDelete`) | nullable | **Baja**: nunca se borra un usuario. El global scope de SoftDeletes lo saca de Sanctum (401). |
 
-Estado **derivado** (sin columna `estado`, como BluLabel), en `User::estado()`: `baja` (manda) → `suspendido` → `pendiente` (`activated_at` null) → `activo`.
+Estado **derivado** (sin columna `estado`), en `User::estado()`: `baja` (manda) → `suspendido` → `pendiente` (`activated_at` null) → `activo`.
 
 Índices: `suspended_at`, `deleted_at` (filtros); `username` y `email` ya son únicos (las bajas siguen ocupando su cédula y su correo: restaurar no choca).
 
 ### 2.2 `activaciones` (modelo `Usuarios\Activacion`)
 
-Enlace de un solo uso para que una cuenta creada por administración elija su contraseña (equivale a la `Invitation` de BluLabel, pero la cuenta **ya existe**, porque hay que poder vincularle estudiantes desde el primer momento).
+Enlace de un solo uso para que una cuenta creada por administración elija su contraseña (la cuenta **ya existe** desde el alta para poder vincularle estudiantes desde el primer momento).
 
 | Columna | Tipo | Nota |
 |---|---|---|
@@ -106,7 +104,7 @@ Sin `SoftDeletes`: un estudiante **no se borra** si tiene historial (en fase 2+ 
 
 ### 2.5 Bitácora: `actividades` (modelo `Usuarios\Actividad`)
 
-Igual que `user_activities` de BluLabel: solo se crea, el título no se guarda (se calcula desde `tipo` + `meta` con `lang/es/actividad.php`).
+Registro inmutable por usuario: solo se crea y el título no se guarda (se calcula desde `tipo` + `meta` con `lang/es/actividad.php`).
 
 | Columna | Tipo | Nota |
 |---|---|---|
@@ -227,18 +225,18 @@ Todos en `routes/api/usuarios/*.api.php` (salvo §4.6, en `routes/api/mis-estudi
 
 ### 4.1 Piezas del backend
 
-| Pieza | Dónde | Copia de BluLabel |
-|---|---|---|
-| `UsuarioController` (index, show, store, update, suspender, reactivar, destroy, restaurar, cerrarSesiones, reenviarActivacion) | `Http/Controllers/Usuarios/` | `UserController` |
-| `UserAccessController` (roles, permisos, bloque) + `AccessCatalogController` (roles, permisos) | idem | igual |
-| `ActividadController`, `EstudianteController`, `RepresentacionController`, `ImportacionController`, `PlantillaImportacionController`, `Auth\ActivacionController` | idem | — |
-| `MisEstudiantesController` + `MiEstudianteResource` | `Http/Controllers/MisEstudiantes/`, `Http/Resources/MisEstudiantes/` | — |
-| `UsuarioTargetRequest` (404 con `withTrashed` + `UserPolicy::manage`), `EstudianteTargetRequest`, `ImportacionTargetRequest` | `Http/Requests/Usuarios/` | `UserTargetRequest` |
-| `UserPolicy` (`manage`: a un owner solo lo gestiona un owner; `changeOwnerRole`) | `Policies/Usuarios/` | igual |
-| `UsuarioService` (alta, datos, correo), `EstadoCuentaService` (suspender, reactivar, baja, restaurar), `UserAccessService` (roles, permisos, bloque, `BULK_MAX = 200`), `ActivacionService`, `EstudianteService`, `RepresentacionService`, `ImportacionService`, `Bitacora` | `Services/Usuarios/` | `UserService`, `UserStatusService`, `UserAccessService`, `ActivityLog` |
-| `UsuarioResource`, `EstudianteResource`, `RepresentanteResource` (vínculo visto desde el estudiante), `ActividadResource`, `ImportacionResource`, `ImportacionFilaResource` | `Http/Resources/Usuarios/` | `UserResource` |
-| `EnsureAccountActive` (alias `account.active`, dentro del grupo `auth.full`) | `Http/Middleware/` | igual |
-| Regla `Cedula` | `app/Rules/` | — |
+| Pieza | Dónde |
+|---|---|
+| `UsuarioController` (index, show, store, update, suspender, reactivar, destroy, restaurar, cerrarSesiones, reenviarActivacion) | `Http/Controllers/Usuarios/` |
+| `UserAccessController` (roles, permisos, bloque) + `AccessCatalogController` (roles, permisos) | idem |
+| `ActividadController`, `EstudianteController`, `RepresentacionController`, `ImportacionController`, `PlantillaImportacionController`, `Auth\ActivacionController` | idem |
+| `MisEstudiantesController` + `MiEstudianteResource` | `Http/Controllers/MisEstudiantes/`, `Http/Resources/MisEstudiantes/` |
+| `UsuarioTargetRequest` (404 con `withTrashed` + `UserPolicy::manage`), `EstudianteTargetRequest`, `ImportacionTargetRequest` | `Http/Requests/Usuarios/` |
+| `UserPolicy` (`manage`: a un owner solo lo gestiona un owner; `changeOwnerRole`) | `Policies/Usuarios/` |
+| `UsuarioService` (alta, datos, correo), `EstadoCuentaService` (suspender, reactivar, baja, restaurar), `UserAccessService` (roles, permisos, bloque, `BULK_MAX = 200`), `ActivacionService`, `EstudianteService`, `RepresentacionService`, `ImportacionService`, `Bitacora` | `Services/Usuarios/` |
+| `UsuarioResource`, `EstudianteResource`, `RepresentanteResource` (vínculo visto desde el estudiante), `ActividadResource`, `ImportacionResource`, `ImportacionFilaResource` | `Http/Resources/Usuarios/` |
+| `EnsureAccountActive` (alias `account.active`, dentro del grupo `auth.full`) | `Http/Middleware/` |
+| Regla `Cedula` | `app/Rules/` |
 
 Todos los Services de escritura: `DB::transaction` + fila releída con `lockForUpdate`; 422 de dominio `{status, msg}` con textos de `lang/es/usuarios.php`; reglas que también valen para el owner (uno mismo, baja, último owner) como 422 en el Service.
 
@@ -254,7 +252,7 @@ Todos los Services de escritura: `DB::transaction` + fila releída con `lockForU
 | `POST /usuarios/{id}/suspender` | `usuario.update` | `{motivo?: string(120)}` | `{status, msg, data}` | 422: uno mismo, ya suspendida, baja. Revoca todos sus tokens. |
 | `POST /usuarios/{id}/reactivar` | `usuario.update` | — | idem | 422: no suspendida, baja. |
 | `DELETE /usuarios/{id}/sesiones` | `usuario.update` | — | `{status, msg}` | **Cerrar todas sus sesiones** (sin listado de dispositivos). 404 → Policy → 422: uno mismo, baja. Revoca todos sus tokens de Sanctum y, cuando existan (fase 7), sus suscripciones push; bitácora `sesiones_cerradas` (`meta.tokens`). |
-| `DELETE /usuarios/{id}` | `usuario.destroy` | — | `{status, msg, data}` | **Baja** (SoftDeletes + `deleted_by`), revoca tokens. 422: uno mismo, ya de baja, **último owner** (bloqueando antes las filas de los owners, como BluLabel). |
+| `DELETE /usuarios/{id}` | `usuario.destroy` | — | `{status, msg, data}` | **Baja** (SoftDeletes + `deleted_by`), revoca tokens. 422: uno mismo, ya de baja, **último owner** (bloqueando antes las filas de los owners con `lockForUpdate`). |
 | `POST /usuarios/{id}/restaurar` | `usuario.destroy` | — | idem | 422 si no está de baja. Limpia también la suspensión. |
 | `GET /usuarios/{id}/actividad` | `usuario.show` | `tipo?`, `cursor` | `{status, data: Actividad[], next_cursor}` (`cursorPaginate`, 20 por página, `created_at desc, id desc`; también de bajas). `Actividad`: `{id, tipo, titulo, actor: {id,name}|null, meta, created_at}`; `titulo` se calcula desde `tipo` + `meta` | 404 |
 | `GET /usuarios/{id}/estudiantes` | `usuario.show` | — | `{status, data: [{estudiante, parentesco, principal}]}` | 404 |
@@ -273,7 +271,7 @@ Todos los Services de escritura: `DB::transaction` + fila releída con `lockForU
 | `PUT /usuarios/{id}/permisos` | `permiso.update` | `{permissions: string[]}` (solo directos) | idem |
 | `POST /usuarios/roles/bloque` | `rol.update` | `{user_ids (máx. 200), add?, remove?}` (nunca `owner`; no ambos vacíos; un rol no en los dos) | 200 `{status, msg, data: {updated: Usuario[], failed: [{id, status, msg}]}}` |
 
-Reglas (todas como en BluLabel `UserAccessService`):
+Reglas (`UserAccessService`):
 
 - `UserPolicy::manage` (403): un owner solo lo gestiona otro owner. `changeOwnerRole` (403): dar o quitar `owner` solo un owner.
 - 422: uno mismo no cambia sus roles ni permisos; cuenta de baja; quitar `owner` al último owner activo (las suspendidas cuentan).
@@ -408,7 +406,7 @@ modules/mis-estudiantes/
 
 Activación (pública, sin sesión): `core/activar/ActivarPage` en `/auth/activar/:token` bajo `LoginLayout` con `NoSeeAuth` (es acceso, así que va en `core/`, como `forgot`).
 
-### 5.3 Personas (flujo de BluLabel)
+### 5.3 Personas
 
 - **Listado:** `PageHeader` con "Nuevo usuario" (`usuario.create`). Búsqueda (con `useDeferredValue` y *debounce* hacia el servidor), filtros rol y estado en `?q=&rol=&estado=` (URL, `replace`). Tabla en escritorio (nombre, cédula, correo, roles "primero +N", estado con chip, último acceso) y tarjetas en móvil. Paginación en servidor (`TablePagination`, 25). Estados: esqueleto, `LoadError` con Reintentar, `EmptyState` (con y sin filtros).
 - **Ficha** (`ResponsivePanel`, siempre montado; contenido con `key={user.id}`), pestañas:
@@ -459,7 +457,7 @@ Tags nuevos en `store/services/baseApi.js`: `Usuario`, `Rol`, `Permiso`, `Activi
 
 ## 6. Notificaciones y correos
 
-Se sigue BluLabel: **la persona elige su contraseña con un enlace**, nunca una contraseña temporal por correo.
+**La persona elige su contraseña con un enlace**, nunca con una contraseña temporal enviada por correo.
 
 | Correo (`app/Mail/Usuarios/`) | Cola | Cuándo |
 |---|---|---|
@@ -468,7 +466,7 @@ Se sigue BluLabel: **la persona elige su contraseña con un enlace**, nunca una 
 | `PasswordChangedMail` (ya existe) | `emails` | Al activar no se envía (es la primera contraseña) |
 
 - Todos con `Mail::to()->queue()` y `afterCommit()`. Suspender **no** envía correo (§9, decisión 4).
-- Login de una cuenta **pendiente**: la contraseña aleatoria nunca se comunica, así que nadie entra; "¿Olvidaste tu contraseña?" sí funciona y además activa la cuenta con la contraseña nueva (si el código llega a su correo, el correo es suyo): `activated_at`, `email_verified_at`, activación pendiente dada por usada, tokens revocados, bitácora `cuenta_activada`, sin `PasswordChangedMail`. Login de una **suspendida**: 403 `{status, msg: "Tu cuenta está suspendida"}` tras validar la contraseña (como BluLabel), nunca 401. Baja: credenciales incorrectas (no existe para Sanctum).
+- Login de una cuenta **pendiente**: la contraseña aleatoria nunca se comunica, así que nadie entra; "¿Olvidaste tu contraseña?" sí funciona y además activa la cuenta con la contraseña nueva (si el código llega a su correo, el correo es suyo): `activated_at`, `email_verified_at`, activación pendiente dada por usada, tokens revocados, bitácora `cuenta_activada`, sin `PasswordChangedMail`. Login de una **suspendida**: 403 `{status, msg: "Tu cuenta está suspendida"}` tras validar la contraseña, nunca 401. Baja: credenciales incorrectas (no existe para Sanctum).
 - `PermissionsUpdated` en tiempo real ya sale (fase 0); el cliente lo escuchará cuando haya Echo (fase 7 o antes, pregunta 10 del roadmap). Sin Echo, los permisos nuevos se ven al siguiente relogin.
 
 ## 7. Tests
@@ -532,7 +530,7 @@ Se sigue BluLabel: **la persona elige su contraseña con un enlace**, nunca una 
 1. **Formato de la cédula** (en `username` y en `estudiantes.cedula`): solo dígitos para venezolanos (`12345678`, como el seed actual y como master, que la guardaba como número) y prefijo `E` para extranjeros; el login y la importación aceptan `V-12.345.678` y lo normalizan.
 2. **Representantes sin correo:** el correo es obligatorio para tener cuenta; en la importación, una fila sin correo crea el estudiante pero la fila queda con error ("sin correo") para completar el representante a mano.
 3. **Representante principal:** como mucho uno por estudiante, opcional en fase 1 (aviso "sin principal" en la lista); obligatorio en la fase 5 para generar deudas.
-4. **Suspensión:** como BluLabel (bloquea el acceso, revoca sesiones, con motivo, reversible; los vínculos con estudiantes se conservan), **sin** correo de aviso a la persona suspendida.
+4. **Suspensión:** bloquea el acceso, revoca sesiones, admite motivo y es reversible (los vínculos con estudiantes se conservan), **sin** correo de aviso a la persona suspendida.
 5. **Activación de cuentas:** enlace de un solo uso por correo (7 días), nunca contraseña temporal; desde la importación solo se envían enlaces si quien confirma marca la casilla. Sin bitácora de cambios del estudiante en fase 1.
 6. **Sin auto-registro** de representantes hasta la fase 8 (preselección); las cuentas las crea la administración o la importación.
 7. **Listado de personas:** paginado en el servidor (25 por página); la asignación en bloque trabaja sobre la página visible (máx. 200).

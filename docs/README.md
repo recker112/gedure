@@ -2,7 +2,7 @@
 
 Convenciones técnicas y plan de la reescritura. Puesta en marcha (Docker, frontend, HTTPS) en el [README raíz](../README.md) y en [frontend/README.md](../frontend/README.md).
 
-La estructura sigue la de BluLabel (`oplaics-proyects/blulablel/docs/`) como **referencia estructural**: capas, Redux/RTK Query, router con loaders, colas, tests, autenticación y sistema de permisos. El diseño visual y el dominio son propios de Gedure.
+Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RTK Query, router con loaders, colas, tests, autenticación, sistema de permisos, diseño visual y dominio escolar de Gedure.
 
 ## Por dónde empezar
 

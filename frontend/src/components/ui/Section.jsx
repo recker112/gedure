@@ -18,7 +18,7 @@ const BACKGROUNDS = {
 
 /**
  * Bloque editorial de página: <section> con cabecera con filete `1px solid
- * text.primary` (estética BluLabel), antetítulo, h2 y acción opcional a la
+ * text.primary`, antetítulo, h2 y acción opcional a la
  * derecha.
  */
 export default function Section({

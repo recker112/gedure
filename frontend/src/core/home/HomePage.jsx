@@ -350,6 +350,11 @@ export default function HomePage() {
             <Typography color="textSecondary" sx={{ fontSize: 15 }}>
               Consulta boletas, verificación de pagos, avisos institucionales y gestión escolar desde tu cuenta en Gedure.
             </Typography>
+            {session.status === "member" && session.name && (
+              <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: 1, fontWeight: 500 }}>
+                Sesión activa como <strong>{session.name}</strong>.
+              </Typography>
+            )}
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25}>
             <Button
@@ -358,9 +363,10 @@ export default function HomePage() {
               variant="contained"
               size="large"
               startIcon={<GedureLogo iconOnly variant="en-boton" height={17} decorative />}
+              endIcon={<ArrowForwardIcon />}
+              sx={{ whiteSpace: "nowrap" }}
             >
               {gedureLabel}
-              {session.status === "member" && session.name ? ` · ${session.name}` : ""}
             </Button>
             <Button component={Link} to="/contactanos" variant="outlined" size="large">
               Escríbenos
