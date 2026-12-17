@@ -4,6 +4,7 @@ namespace App\Services\Usuarios;
 
 use App\Enums\Usuarios\TipoActividad;
 use App\Mail\Usuarios\ActivacionCuentaMail;
+use App\Mail\Usuarios\ActivacionImportacionMail;
 use App\Models\User;
 use App\Models\Usuarios\Activacion;
 use App\Services\Usuarios\Concerns\ReglasDeCuenta;
@@ -57,9 +58,10 @@ class ActivacionService
     /**
      * Crea o rota la activación de `$user` (ya bloqueada por quien llama, dentro
      * de su transacción), escribe `activacion_enviada` con el actor y encola
-     * `ActivacionCuentaMail` tras el commit.
+     * `ActivacionCuentaMail` (cola `high`) o `ActivacionImportacionMail` (cola
+     * `emails`, si `$masiva` es true) tras el commit.
      */
-    public function emitir(User $user, ?User $actor): void
+    public function emitir(User $user, ?User $actor, bool $masiva = false): void
     {
         $token = Str::random(Activacion::TOKEN_LENGTH);
         $dias = (int) config('usuarios.activacion.dias');
@@ -75,7 +77,9 @@ class ActivacionService
 
         $this->bitacora->registrar($user, TipoActividad::ActivacionEnviada, $actor);
 
-        Mail::to($user->email)->queue((new ActivacionCuentaMail(
+        $clase = $masiva ? ActivacionImportacionMail::class : ActivacionCuentaMail::class;
+
+        Mail::to($user->email)->queue((new $clase(
             url: self::url($token),
             name: $user->name,
             username: $user->username,

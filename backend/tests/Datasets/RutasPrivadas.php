@@ -65,6 +65,16 @@ function rutasPrivadas(): array
         'GET /mis-estudiantes' => ['GET', '/api/v1/mis-estudiantes', $con(Permission::MisEstudiantesEstudianteShow)],
         'GET /mis-estudiantes/{id}' => ['GET', '/api/v1/mis-estudiantes/1', $con(Permission::MisEstudiantesEstudianteShow)],
 
+        // Importaciones (routes/api/usuarios/importaciones.api.php)
+        'GET /importaciones/plantilla' => ['GET', '/api/v1/importaciones/plantilla?tipo=personal', $con(Permission::UsuariosUsuarioImportar)],
+        'GET /importaciones' => ['GET', '/api/v1/importaciones', $con(Permission::UsuariosUsuarioImportar)],
+        'POST /importaciones' => ['POST', '/api/v1/importaciones', $con(Permission::UsuariosUsuarioImportar)],
+        'GET /importaciones/{id}' => ['GET', '/api/v1/importaciones/1', $con(Permission::UsuariosUsuarioImportar)],
+        'GET /importaciones/{id}/filas' => ['GET', '/api/v1/importaciones/1/filas', $con(Permission::UsuariosUsuarioImportar)],
+        'POST /importaciones/{id}/confirmar' => ['POST', '/api/v1/importaciones/1/confirmar', $con(Permission::UsuariosUsuarioImportar)],
+        'DELETE /importaciones/{id}' => ['DELETE', '/api/v1/importaciones/1', $con(Permission::UsuariosUsuarioImportar)],
+        'GET /importaciones/{id}/errores' => ['GET', '/api/v1/importaciones/1/errores', $con(Permission::UsuariosUsuarioImportar)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
