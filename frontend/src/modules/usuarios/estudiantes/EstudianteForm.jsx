@@ -69,7 +69,7 @@ function SelectField({ name, label, options, emptyLabel, required = false, disab
   const labelId = `estudiante-${name}-label`;
 
   return (
-    <FormControl size="small" fullWidth error={invalid} disabled={disabled}>
+    <FormControl size="small" fullWidth error={invalid} disabled={disabled} required={required}>
       <InputLabel id={labelId}>{label}</InputLabel>
       <Select labelId={labelId} label={label} {...field} value={field.value ?? ""}>
         {emptyLabel !== undefined && <MenuItem value="">{emptyLabel}</MenuItem>}

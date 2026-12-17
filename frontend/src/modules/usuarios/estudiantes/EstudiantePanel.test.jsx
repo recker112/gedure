@@ -24,11 +24,14 @@ describe("EstudiantePanel y vínculos", () => {
     await user.click(screen.getByRole("button", { name: "Nuevo estudiante" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Nuevo estudiante" });
-    await user.type(within(dialog).getByLabelText("Cédula o cédula escolar"), "V-114.234.567.890");
-    await user.type(within(dialog).getByLabelText("Nombres"), "Camila");
-    await user.type(within(dialog).getByLabelText("Apellidos"), "Salazar");
-    await user.type(within(dialog).getByLabelText("Fecha de nacimiento"), "2015-04-12");
-    await user.click(within(dialog).getByLabelText("Sexo"));
+    const cedulaInput = within(dialog).getByLabelText(/^Cédula o cédula escolar/);
+    expect(cedulaInput).toBeRequired();
+    expect(within(dialog).getByLabelText(/^Dirección/)).not.toBeRequired();
+    await user.type(cedulaInput, "V-114.234.567.890");
+    await user.type(within(dialog).getByLabelText(/^Nombres/), "Camila");
+    await user.type(within(dialog).getByLabelText(/^Apellidos/), "Salazar");
+    await user.type(within(dialog).getByLabelText(/^Fecha de nacimiento/), "2015-04-12");
+    await user.click(within(dialog).getByLabelText(/^Sexo/));
     await user.click(await screen.findByRole("option", { name: "Femenino" }));
 
     await user.click(within(dialog).getByRole("button", { name: "Registrar estudiante" }));
@@ -57,7 +60,7 @@ describe("EstudiantePanel y vínculos", () => {
     renderRoute("/gedure/usuarios/estudiantes?id=10");
 
     const dialog = await screen.findByRole("dialog", { name: "Sofía Ramírez" }, TIMEOUT);
-    const nombresInput = within(dialog).getByLabelText("Nombres");
+    const nombresInput = within(dialog).getByLabelText(/^Nombres/);
     await user.clear(nombresInput);
     await user.type(nombresInput, "Sofía Elena");
 
@@ -73,7 +76,7 @@ describe("EstudiantePanel y vínculos", () => {
     await user.click(within(dialog).getByRole("tab", { name: /Representantes/ }));
     expect(within(dialog).getByText("María Gómez")).toBeInTheDocument();
 
-    const searchInput = within(dialog).getByLabelText("Buscar representante");
+    const searchInput = within(dialog).getByLabelText(/^Buscar representante/);
     await user.click(searchInput);
     const option = await screen.findByRole("option", { name: /Lucía Rojas/ });
     await user.click(option);
@@ -107,7 +110,7 @@ describe("EstudiantePanel y vínculos", () => {
 
     expect(await within(dialog).findByText("Sofía Ramírez")).toBeInTheDocument();
 
-    const searchInput = within(dialog).getByLabelText("Buscar estudiante");
+    const searchInput = within(dialog).getByLabelText(/^Buscar estudiante/);
     await user.click(searchInput);
     const option = await screen.findByRole("option", { name: /Mateo Castro/ });
     await user.click(option);
