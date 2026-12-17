@@ -36,6 +36,7 @@ class UsuarioResource extends JsonResource
             'estado' => $this->estado()->value,
             'roles' => $this->roles->pluck('name')->values(),
             'direct_permissions' => $this->permissions->pluck('name')->values(),
+            'estudiantes_count' => (int) ($this->estudiantes_count ?? 0),
             'last_login_at' => $this->last_login_at?->toJSON(),
             'activated_at' => $this->activated_at?->toJSON(),
             'created_at' => $this->created_at?->toJSON(),
