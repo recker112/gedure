@@ -21,14 +21,14 @@ import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 /**
  * Components
  */
-import EmptyState from "../../../components/ui/EmptyState";
-import LoadError from "../../../components/ui/LoadError";
+import EmptyState from "../../../../components/ui/EmptyState";
+import LoadError from "../../../../components/ui/LoadError";
 
 /**
  * Module
  */
-import { useGetActividadInfiniteQuery } from "../usuariosApi";
-import { TIPO_ACTIVIDAD_OPTIONS, formatDateTime } from "../permissionLabels";
+import { useGetActividadInfiniteQuery } from "../../usuariosApi";
+import { TIPO_ACTIVIDAD_OPTIONS, formatDateTime } from "../../permisos/permissionLabels";
 
 /**
  * Pestaña Historial de la ficha: bitácora por cursor filtrable por tipo.
