@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\MisEstudiantes;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\MisEstudiantes\MiEstudianteResource;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Vista de solo lectura de los estudiantes vinculados a la persona en sesión
+ * (`GET /mis-estudiantes` y `GET /mis-estudiantes/{id}`,
+ * docs/fases/fase-1-usuarios.md §4.6).
+ *
+ * Consulta siempre acotada a `$request->user()->estudiantes()`: un estudiante
+ * ajeno responde 404 (no revela su existencia).
+ */
+class MisEstudiantesController extends Controller
+{
+    /** `GET /mis-estudiantes`: lista sin paginar de los estudiantes propios. */
+    public function index(Request $request): JsonResponse
+    {
+        $estudiantes = $request->user()
+            ->estudiantes()
+            ->with('representantes')
+            ->get();
+
+        return response()->json([
+            'status' => 200,
+            'data' => MiEstudianteResource::collection($estudiantes)->resolve(),
+        ]);
+    }
+
+    /** `GET /mis-estudiantes/{id}`: ficha reducida si es suyo; 404 si no. */
+    public function show(Request $request, int $id): JsonResponse
+    {
+        $estudiante = $request->user()
+            ->estudiantes()
+            ->with('representantes')
+            ->whereKey($id)
+            ->first() ?? abort(response()->json([
+                'status' => 404,
+                'msg' => __('usuarios.estudiante_no_encontrado'),
+            ], 404));
+
+        return response()->json([
+            'status' => 200,
+            'data' => MiEstudianteResource::make($estudiante)->resolve(),
+        ]);
+    }
+}
