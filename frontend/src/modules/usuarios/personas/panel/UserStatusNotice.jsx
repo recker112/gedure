@@ -7,7 +7,7 @@ import AlertTitle from "@mui/material/AlertTitle";
 /**
  * Module
  */
-import { formatDateTime } from "../permissionLabels";
+import { formatDateTime } from "../../permisos/permissionLabels";
 
 /**
  * Resumen contextual del estado actual de la cuenta en la pestaña Seguridad.

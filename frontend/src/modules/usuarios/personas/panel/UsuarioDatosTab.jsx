@@ -20,13 +20,13 @@ import Typography from "@mui/material/Typography";
 /**
  * Components
  */
-import { InputHook } from "../../../components/form/inputs/InputHook";
+import { InputHook } from "../../../../components/form/inputs/InputHook";
 
 /**
  * Module
  */
-import { SEXO_LABELS, formatDateTime } from "../permissionLabels";
-import { direccionRules, emailRules, nameRules, requiresCedula, telefonoRules, usernameRules } from "../rules";
+import { SEXO_LABELS, formatDateTime } from "../../permisos/permissionLabels";
+import { direccionRules, emailRules, nameRules, requiresCedula, telefonoRules, usernameRules } from "../../rules";
 
 function ReadOnlyRow({ label, value }) {
   return (

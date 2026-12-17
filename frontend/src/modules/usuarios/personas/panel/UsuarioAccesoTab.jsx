@@ -14,15 +14,15 @@ import Stack from "@mui/material/Stack";
 /**
  * Components
  */
-import SectionLabel from "../../../components/ui/SectionLabel";
+import SectionLabel from "../../../../components/ui/SectionLabel";
 
 /**
  * Module
  */
-import { useGrantLock } from "../hooks/useGrantLock";
-import { OWNER_ROLE, roleToggleBlockReason } from "../userRules";
-import PermissionEditor from "./PermissionEditor";
-import RolesChecklist from "./RolesChecklist";
+import { useGrantLock } from "../../permisos/useGrantLock";
+import { OWNER_ROLE, roleToggleBlockReason } from "../../userRules";
+import PermissionEditor from "../../permisos/PermissionEditor";
+import RolesChecklist from "../../permisos/RolesChecklist";
 
 /**
  * Pestaña Acceso de la ficha: selector de roles + editor aditivo de permisos
