@@ -3,7 +3,7 @@
  * `config.js` y su `routes.js` en ./routes.js (docs/frontend/modulos.md).
  * modules/_plantilla NO se registra.
  */
-// import academico from "../modules/academico/config";
+import usuarios from "../modules/usuarios/config";
 
 /**
  * Registro de módulos: fuente única del menú del panel, de la URL
@@ -26,7 +26,7 @@
  * moduleRoute lo importa a su vez (si importara rutas habría un ciclo).
  */
 const registro = [
-  // academico,
+  usuarios,
 ];
 
 /** Segmentos de /gedure que ya usa el panel: ningún módulo puede llamarse así. */

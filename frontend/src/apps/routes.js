@@ -5,10 +5,10 @@
  *
  * Importar este archivo no descarga pantallas: cada una va en un `lazy`.
  */
-// import * as academico from "../modules/academico/routes";
+import * as usuarios from "../modules/usuarios/routes";
 
 const enabled = [
-  // academico,
+  usuarios,
 ];
 
 /**
