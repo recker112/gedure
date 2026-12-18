@@ -22,6 +22,14 @@ import {
   publicarBoletasSeccion,
 } from "./api/boletas/publicarBoletas";
 import { descargarBoletaPdf, descargarBoletasZip } from "./api/boletas/descargarBoletas";
+import { getDocumentosOficiales } from "./api/oficiales/getDocumentosOficiales";
+import { getDocumentoOficial } from "./api/oficiales/getDocumentoOficial";
+import {
+  emitirConstanciaEstudios,
+  emitirNotasCertificadas,
+  emitirResumenFinal,
+} from "./api/oficiales/emitirDocumentosOficiales";
+import { descargarDocumentoOficial } from "./api/oficiales/descargarDocumentoOficial";
 
 /**
  * API del módulo Documentos (`/documentos/*`), inyectada sobre la única
@@ -54,6 +62,13 @@ export const documentosApi = baseApi.injectEndpoints({
     despublicarBoleta: despublicarBoleta(builder),
     descargarBoletaPdf: descargarBoletaPdf(builder),
     descargarBoletasZip: descargarBoletasZip(builder),
+    // Documentos oficiales (.docx) del MPPE
+    getDocumentosOficiales: getDocumentosOficiales(builder),
+    getDocumentoOficial: getDocumentoOficial(builder),
+    emitirResumenFinal: emitirResumenFinal(builder),
+    emitirNotasCertificadas: emitirNotasCertificadas(builder),
+    emitirConstanciaEstudios: emitirConstanciaEstudios(builder),
+    descargarDocumentoOficial: descargarDocumentoOficial(builder),
   }),
 });
 
@@ -80,4 +95,10 @@ export const {
   useDespublicarBoletaMutation,
   useDescargarBoletaPdfMutation,
   useDescargarBoletasZipMutation,
+  useGetDocumentosOficialesQuery,
+  useGetDocumentoOficialQuery,
+  useEmitirResumenFinalMutation,
+  useEmitirNotasCertificadasMutation,
+  useEmitirConstanciaEstudiosMutation,
+  useDescargarDocumentoOficialMutation,
 } = documentosApi;
