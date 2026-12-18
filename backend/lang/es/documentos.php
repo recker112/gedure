@@ -6,4 +6,22 @@ return [
     'escudo_restaurado' => 'Escudo institucional restaurado al predeterminado.',
     'escudo_no_disponible' => 'No hay ningún escudo disponible para mostrar.',
     'escudo_invalido' => 'No se pudo procesar la imagen enviada. Usa un archivo PNG, JPG o WebP válido.',
+
+    // Boletas PDF
+    'sin_acceso_boletas_seccion' => 'No tienes acceso a las boletas de esta sección.',
+    'seccion_sin_inscripciones' => 'La sección no tiene estudiantes inscritos activos para generar boletas.',
+    'periodo_sin_inscripciones' => 'El periodo escolar no tiene secciones con inscripciones activas.',
+    'lote_ya_en_curso' => 'Ya existe un lote de generación de boletas en curso para esta sección.',
+    'lote_encolado' => 'Lote de generación de boletas encolado correctamente.',
+    'lotes_periodo_encolados' => 'Se encolaron :creados lotes de boletas para el periodo escolar.',
+    'lote_no_encontrado' => 'No se encontró el lote de boletas solicitado.',
+    'lote_sin_actor' => 'No se encontró el usuario solicitante del lote.',
+    'boleta_no_encontrada' => 'No se encontró la boleta solicitada.',
+    'boleta_archivo_no_encontrado' => 'El archivo PDF de la boleta no está disponible; vuelve a generarla.',
+    'boleta_generada' => 'Boleta generada correctamente.',
+    'boleta_publicada' => 'Boleta publicada para el representante.',
+    'boleta_despublicada' => 'Boleta devuelta a borrador.',
+    'boletas_publicadas' => 'Boletas publicadas (:cantidad).',
+    'boletas_despublicadas' => 'Boletas devueltas a borrador (:cantidad).',
+    'seccion_sin_boletas_zip' => 'No hay boletas generadas en esta sección para descargar en ZIP.',
 ];

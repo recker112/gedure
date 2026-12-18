@@ -155,6 +155,21 @@ function rutasPrivadas(): array
         'POST /documentos/plantel/escudo' => ['POST', '/api/v1/documentos/plantel/escudo', $con(Permission::DocumentosPlantelUpdate)],
         'DELETE /documentos/plantel/escudo' => ['DELETE', '/api/v1/documentos/plantel/escudo', $con(Permission::DocumentosPlantelUpdate)],
 
+        // Documentos — Boletas PDF (routes/api/documentos/boletas.api.php)
+        'GET /documentos/boletas/secciones/{seccionId}' => ['GET', '/api/v1/documentos/boletas/secciones/1', $con(Permission::DocumentosBoletaShow)],
+        'POST /documentos/boletas/secciones/{seccionId}/lotes' => ['POST', '/api/v1/documentos/boletas/secciones/1/lotes', $con(Permission::DocumentosBoletaGenerar)],
+        'POST /documentos/boletas/periodos/{periodoId}/lotes' => ['POST', '/api/v1/documentos/boletas/periodos/1/lotes', $con(Permission::DocumentosBoletaGenerar)],
+        'GET /documentos/boletas/lotes/{loteId}' => ['GET', '/api/v1/documentos/boletas/lotes/1', $con(Permission::DocumentosBoletaShow)],
+        'POST /documentos/boletas/inscripciones/{inscripcionId}' => ['POST', '/api/v1/documentos/boletas/inscripciones/1', $con(Permission::DocumentosBoletaGenerar)],
+        'POST /documentos/boletas/secciones/{seccionId}/publicar' => ['POST', '/api/v1/documentos/boletas/secciones/1/publicar', $con(Permission::DocumentosBoletaPublicar)],
+        'POST /documentos/boletas/secciones/{seccionId}/despublicar' => ['POST', '/api/v1/documentos/boletas/secciones/1/despublicar', $con(Permission::DocumentosBoletaPublicar)],
+        'POST /documentos/boletas/periodos/{periodoId}/publicar' => ['POST', '/api/v1/documentos/boletas/periodos/1/publicar', $con(Permission::DocumentosBoletaPublicar)],
+        'POST /documentos/boletas/periodos/{periodoId}/despublicar' => ['POST', '/api/v1/documentos/boletas/periodos/1/despublicar', $con(Permission::DocumentosBoletaPublicar)],
+        'POST /documentos/boletas/{boletaId}/publicar' => ['POST', '/api/v1/documentos/boletas/1/publicar', $con(Permission::DocumentosBoletaPublicar)],
+        'POST /documentos/boletas/{boletaId}/despublicar' => ['POST', '/api/v1/documentos/boletas/1/despublicar', $con(Permission::DocumentosBoletaPublicar)],
+        'GET /documentos/boletas/{boletaId}/descargar' => ['GET', '/api/v1/documentos/boletas/1/descargar', $con(Permission::DocumentosBoletaShow)],
+        'GET /documentos/boletas/secciones/{seccionId}/zip' => ['GET', '/api/v1/documentos/boletas/secciones/1/zip', $con(Permission::DocumentosBoletaShow)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
