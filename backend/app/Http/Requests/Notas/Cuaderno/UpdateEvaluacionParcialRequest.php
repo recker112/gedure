@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cuaderno;
 
 /**
  * `PATCH /notas/cuaderno/evaluaciones/{id}`.

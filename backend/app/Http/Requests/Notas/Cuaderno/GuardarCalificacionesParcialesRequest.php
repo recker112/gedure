@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cuaderno;
 
 /**
  * `PUT /notas/cuaderno/evaluaciones/{id}/calificaciones`.

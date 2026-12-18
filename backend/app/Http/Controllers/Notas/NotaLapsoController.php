@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Notas;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Notas\CorregirEnPlanillaRequest;
-use App\Http\Requests\Notas\CorregirNotaLapsoRequest;
-use App\Http\Requests\Notas\GuardarNotasLapsoRequest;
-use App\Http\Requests\Notas\IndexHistorialNotasRequest;
+use App\Http\Requests\Notas\Carga\CorregirEnPlanillaRequest;
+use App\Http\Requests\Notas\Carga\CorregirNotaLapsoRequest;
+use App\Http\Requests\Notas\Carga\GuardarNotasLapsoRequest;
+use App\Http\Requests\Notas\Carga\IndexHistorialNotasRequest;
 use App\Http\Requests\Notas\PlanillaTargetRequest;
 use App\Http\Resources\Notas\NotaHistorialResource;
 use App\Http\Resources\Notas\NotaLapsoResource;

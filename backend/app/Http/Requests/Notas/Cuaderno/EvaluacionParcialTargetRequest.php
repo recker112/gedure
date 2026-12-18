@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cuaderno;
 
 use App\Models\Notas\EvaluacionParcial;
 use Illuminate\Foundation\Http\FormRequest;

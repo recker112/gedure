@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Carga;
 
 use App\Enums\Notas\NotaLiteral;
 use Illuminate\Validation\Rule;
 
 /**
- * `POST /notas/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/corregir`:
- * alta o corrección administrativa post-cierre para un estudiante de la planilla.
+ * `PATCH /notas/lapso/{id}/corregir`: corrección post-cierre con motivo obligatorio.
  */
-class CorregirEnPlanillaRequest extends PlanillaTargetRequest
+class CorregirNotaLapsoRequest extends NotaLapsoTargetRequest
 {
     protected function prepareForValidation(): void
     {
@@ -22,7 +21,6 @@ class CorregirEnPlanillaRequest extends PlanillaTargetRequest
     public function rules(): array
     {
         return [
-            'inscripcion_id' => ['required', 'integer', 'min:1'],
             'nota_numerica' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:20'],
             'nota_literal' => ['sometimes', 'nullable', 'string', Rule::enum(NotaLiteral::class)],
             'descripcion' => ['sometimes', 'nullable', 'string', 'max:2000'],

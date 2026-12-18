@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cuaderno;
+
+use App\Http\Requests\Notas\PlanillaTargetRequest;
 
 /**
  * `POST /notas/cuaderno/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/evaluaciones`.

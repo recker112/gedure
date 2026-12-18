@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Carga;
 
 use App\Enums\Notas\NotaLiteral;
+use App\Http\Requests\Notas\PlanillaTargetRequest;
 use Illuminate\Validation\Rule;
 
 /**

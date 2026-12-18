@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Carga;
 
 use App\Models\Notas\NotaLapso;
 use Illuminate\Foundation\Http\FormRequest;

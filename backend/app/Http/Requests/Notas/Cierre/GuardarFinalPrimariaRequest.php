@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cierre;
 
 use App\Enums\Notas\NotaLiteral;
+use App\Http\Requests\Notas\SeccionNotasTargetRequest;
 use Illuminate\Validation\Rule;
 
 /**

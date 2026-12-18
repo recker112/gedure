@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Notas;
+namespace App\Http\Requests\Notas\Cierre;
 
 use App\Http\Requests\Academico\Inscripciones\MateriaPendienteTargetRequest;
 
