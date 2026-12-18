@@ -87,4 +87,20 @@ describe("SeccionesPage (/gedure/academico/secciones)", () => {
     await screen.findByRole("heading", { level: 1, name: /1\.er Año B · Telemática/ }, TIMEOUT);
     expect(router.state.location.pathname).toMatch(/^\/gedure\/academico\/secciones\/\d+$/);
   });
+
+  test("permite copiar secciones desde el periodo activo hacia un periodo borrador", async () => {
+    serveAcademico();
+    signIn(ADMIN_SECCIONES);
+    const user = userEvent.setup();
+
+    renderRoute("/gedure/academico/secciones?periodo=3");
+
+    await screen.findByText("No hay secciones para este filtro", {}, TIMEOUT);
+    await user.click(screen.getAllByRole("button", { name: "Copiar de otro periodo" })[0]);
+
+    const dialog = await screen.findByRole("dialog", { name: /Copiar secciones hacia 2027-2028/ });
+    await user.click(within(dialog).getByRole("button", { name: "Copiar secciones" }));
+
+    expect(await screen.findByRole("heading", { level: 2, name: "1.er Año A" }, TIMEOUT)).toBeInTheDocument();
+  });
 });

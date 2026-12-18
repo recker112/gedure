@@ -323,11 +323,11 @@ export default function InscripcionesTab({ seccion }) {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="¿Eliminar inscripción?"
-        description="Esta acción elimina el registro de inscripción. Úsala solo para corregir una inscripción hecha por error."
+        text="Esta acción elimina el registro de inscripción. Úsala solo para corregir una inscripción hecha por error."
         confirmLabel="Eliminar"
-        confirmColor="error"
+        color="error"
         loading={deleting}
-        onCancel={() => setDeleteTarget(null)}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />
     </Stack>
