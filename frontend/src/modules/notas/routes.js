@@ -11,4 +11,8 @@ export default moduleRoute(notas.key, [
     path: "secciones/:seccionId/materias/:materiaId",
     lazy: lazyPage(() => import("./carga/PlanillaCargaPage")),
   },
+  {
+    path: "secciones/:seccionId/sabana",
+    lazy: lazyPage(() => import("./sabana/SabanaPage")),
+  },
 ]);
