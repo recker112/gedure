@@ -1,6 +1,7 @@
-export function createPeriodosRoutes({ periodos }) {
+export function createPeriodosRoutes({ periodos, secciones = [] }) {
   let nextPeriodoId = 100;
   let nextLapsoId = 1000;
+  let nextSeccionId = 800;
 
   // path = "/academico/periodos/2" o "/academico/periodos/2/activar" -> índice 3
   const idFromPath = (path) => Number.parseInt(path.split("/")[3], 10);
@@ -85,6 +86,52 @@ export function createPeriodosRoutes({ periodos }) {
       p.estado = "cerrado";
       p.cerrado_at = "2027-07-15T12:00:00Z";
       return { body: { status: 200, msg: "Periodo escolar cerrado", data: p } };
+    },
+
+    "POST /academico/periodos/{id}/copiar-secciones": ({ path, body }) => {
+      const destino = periodos.find((item) => item.id === idFromPath(path));
+      const origen = periodos.find((item) => item.id === body.periodo_origen_id);
+      if (!destino || !origen) {
+        return { status: 404, body: { status: 404, msg: "El periodo escolar no existe" } };
+      }
+
+      const origenSecciones = secciones.filter((s) => s.periodo_escolar_id === origen.id && s.activa);
+      let created = 0;
+      let skipped = 0;
+      let asignaciones_copiadas = 0;
+
+      for (const sec of origenSecciones) {
+        const exists = secciones.some(
+          (s) => s.periodo_escolar_id === destino.id && s.grado_id === sec.grado_id && s.letra === sec.letra,
+        );
+        if (exists) {
+          skipped++;
+          continue;
+        }
+        const copy = {
+          ...sec,
+          id: nextSeccionId++,
+          periodo_escolar_id: destino.id,
+          periodo_escolar: { id: destino.id, nombre: destino.nombre, estado: destino.estado },
+          docente_guia_id: body.incluir_docente_guia === false ? null : sec.docente_guia_id,
+          docente_guia: body.incluir_docente_guia === false ? null : sec.docente_guia,
+          asignaciones: body.incluir_asignaciones === false ? [] : sec.asignaciones.map((a) => ({ ...a })),
+          inscripciones: [],
+          inscripciones_count: 0,
+        };
+        secciones.push(copy);
+        created++;
+        asignaciones_copiadas += copy.asignaciones.length;
+      }
+
+      destino.secciones_count = secciones.filter((s) => s.periodo_escolar_id === destino.id).length;
+      return {
+        body: {
+          status: 200,
+          msg: created > 0 ? `Se copiaron ${created} secciones` : `Todas las secciones ya existían (${skipped} omitidas)`,
+          data: { created, skipped, asignaciones_copiadas },
+        },
+      };
     },
 
     "PATCH /academico/lapsos/{id}": ({ path, body }) => {

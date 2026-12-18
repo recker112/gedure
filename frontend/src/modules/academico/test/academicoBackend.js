@@ -61,7 +61,7 @@ export function serveAcademico(overrides = {}) {
   }));
 
   return serveAuth({
-    ...createPeriodosRoutes({ periodos }),
+    ...createPeriodosRoutes({ periodos, secciones }),
     ...createPlanesRoutes({ planes, materias }),
     ...createSeccionesRoutes({ periodos, planes, materias, secciones, profesores, estudiantes }),
     ...overrides,
