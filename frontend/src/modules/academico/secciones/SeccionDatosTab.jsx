@@ -226,11 +226,11 @@ export default function SeccionDatosTab({ seccion }) {
       <ConfirmDialog
         open={confirmDelete}
         title="¿Eliminar esta sección?"
-        description="Esta acción no se puede deshacer."
+        text="Esta acción no se puede deshacer."
         confirmLabel="Eliminar"
-        confirmColor="error"
+        color="error"
         loading={deleting}
-        onCancel={() => setConfirmDelete(false)}
+        onClose={() => setConfirmDelete(false)}
         onConfirm={handleDelete}
       />
     </Stack>

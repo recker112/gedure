@@ -85,6 +85,7 @@ function rutasPrivadas(): array
         'POST /academico/periodos/{id}/cerrar' => ['POST', '/api/v1/academico/periodos/1/cerrar', $con(Permission::AcademicoPeriodoUpdate)],
         'GET /academico/periodos/{id}/transicion' => ['GET', '/api/v1/academico/periodos/1/transicion', $con(Permission::AcademicoPeriodoUpdate)],
         'POST /academico/periodos/{id}/transicion' => ['POST', '/api/v1/academico/periodos/1/transicion', $con(Permission::AcademicoPeriodoUpdate)],
+        'POST /academico/periodos/{id}/copiar-secciones' => ['POST', '/api/v1/academico/periodos/1/copiar-secciones', $con(Permission::AcademicoSeccionCreate)],
         'PATCH /academico/lapsos/{id}' => ['PATCH', '/api/v1/academico/lapsos/1', $con(Permission::AcademicoPeriodoUpdate)],
         'POST /academico/lapsos/{id}/activar' => ['POST', '/api/v1/academico/lapsos/1/activar', $con(Permission::AcademicoLapsoAbrir)],
         'POST /academico/lapsos/{id}/abrir-carga' => ['POST', '/api/v1/academico/lapsos/1/abrir-carga', $con(Permission::AcademicoLapsoAbrir)],

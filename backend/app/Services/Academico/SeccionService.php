@@ -105,6 +105,139 @@ class SeccionService
         });
     }
 
+    /**
+     * `POST /academico/periodos/{id}/copiar-secciones`: copia de forma idempotente
+     * las secciones activas de `$origen` (de planes activos) hacia `$destino`.
+     *
+     * @return array{created: int, skipped: int, asignaciones_copiadas: int, msg: string}
+     */
+    public function copiarDesdePeriodo(
+        PeriodoEscolar $destino,
+        PeriodoEscolar $origen,
+        bool $incluirDocenteGuia = true,
+        bool $incluirAsignaciones = true,
+    ): array {
+        return DB::transaction(function () use ($destino, $origen, $incluirDocenteGuia, $incluirAsignaciones) {
+            $destino = PeriodoEscolar::query()->whereKey($destino->id)->lockForUpdate()->firstOrFail();
+
+            if ($destino->id === $origen->id) {
+                $this->fallar('academico.copiar_secciones_mismo_periodo');
+            }
+
+            if ($destino->estado === EstadoPeriodo::Cerrado) {
+                $this->fallar('academico.seccion_periodo_cerrado');
+            }
+
+            $origenSecciones = Seccion::query()
+                ->where('periodo_escolar_id', $origen->id)
+                ->where('activa', true)
+                ->whereHas('grado.planEstudio', fn ($q) => $q->where('activo', true))
+                ->with([
+                    'grado.pensum',
+                    'docenteGuia.roles',
+                    'asignaciones.profesor.roles',
+                ])
+                ->orderBy('grado_id')
+                ->orderBy('letra')
+                ->get();
+
+            $existentes = Seccion::query()
+                ->where('periodo_escolar_id', $destino->id)
+                ->get(['grado_id', 'letra', 'codigo']);
+
+            $paresExistentes = $existentes
+                ->map(fn (Seccion $s) => $s->grado_id.'|'.$s->letra)
+                ->flip();
+
+            $codigosExistentes = $existentes
+                ->pluck('codigo')
+                ->filter(fn ($c) => $c !== null && $c !== '')
+                ->flip();
+
+            $created = 0;
+            $skipped = 0;
+            $asignacionesCopiadas = 0;
+
+            foreach ($origenSecciones as $secOrigen) {
+                $par = $secOrigen->grado_id.'|'.$secOrigen->letra;
+                $codigoOcupado = $secOrigen->codigo !== null && $codigosExistentes->has($secOrigen->codigo);
+
+                if ($paresExistentes->has($par) || $codigoOcupado) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                $docenteGuiaId = null;
+                if (
+                    $incluirDocenteGuia
+                    && $secOrigen->docenteGuia !== null
+                    && ! $secOrigen->docenteGuia->trashed()
+                    && $secOrigen->docenteGuia->hasRole(Role::Profesor)
+                ) {
+                    $docenteGuiaId = $secOrigen->docenteGuia->id;
+                }
+
+                $nueva = Seccion::create([
+                    'periodo_escolar_id' => $destino->id,
+                    'grado_id' => $secOrigen->grado_id,
+                    'letra' => $secOrigen->letra,
+                    'codigo' => $secOrigen->codigo,
+                    'capacidad' => $secOrigen->capacidad,
+                    'docente_guia_id' => $docenteGuiaId,
+                    'activa' => true,
+                ]);
+
+                $paresExistentes->put($par, true);
+                if ($secOrigen->codigo !== null && $secOrigen->codigo !== '') {
+                    $codigosExistentes->put($secOrigen->codigo, true);
+                }
+
+                $created++;
+
+                if ($incluirAsignaciones) {
+                    $materiasPensum = $secOrigen->grado->pensum->pluck('materia_id')->flip();
+
+                    foreach ($secOrigen->asignaciones as $asig) {
+                        if (! $materiasPensum->has($asig->materia_id)) {
+                            continue;
+                        }
+                        if (
+                            $asig->profesor === null
+                            || $asig->profesor->trashed()
+                            || ! $asig->profesor->hasRole(Role::Profesor)
+                        ) {
+                            continue;
+                        }
+
+                        $nueva->asignaciones()->create([
+                            'materia_id' => $asig->materia_id,
+                            'profesor_id' => $asig->profesor->id,
+                        ]);
+                        $asignacionesCopiadas++;
+                    }
+                }
+            }
+
+            $msg = match (true) {
+                $created === 0 && $skipped === 0 => __('academico.copiar_secciones_vacio'),
+                $created === 0 => __('academico.copiar_secciones_omitidas', ['omitidas' => $skipped]),
+                $skipped > 0 => trans_choice('academico.copiar_secciones_parcial', $created, [
+                    'creadas' => $created,
+                    'omitidas' => $skipped,
+                ]),
+                default => trans_choice('academico.copiar_secciones_creadas', $created, ['count' => $created]),
+            };
+
+            return [
+                'created' => $created,
+                'skipped' => $skipped,
+                'asignaciones_copiadas' => $asignacionesCopiadas,
+                'msg' => $msg,
+            ];
+        });
+    }
+
     private function exigirUnicidad(int $periodoId, int $gradoId, string $letra, ?string $codigo, ?int $ignorarId = null): void
     {
         $letraExiste = Seccion::query()

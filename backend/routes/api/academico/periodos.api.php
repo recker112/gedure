@@ -29,3 +29,7 @@ Route::middleware('permission:'.Permission::AcademicoPeriodoUpdate->value)->grou
 Route::middleware('permission:'.Permission::AcademicoPeriodoDestroy->value)->group(function () {
     Route::delete('/periodos/{id}', [PeriodoEscolarController::class, 'destroy'])->whereNumber('id')->name('academico.periodos.destroy');
 });
+
+Route::middleware('permission:'.Permission::AcademicoSeccionCreate->value)->group(function () {
+    Route::post('/periodos/{id}/copiar-secciones', [PeriodoEscolarController::class, 'copiarSecciones'])->whereNumber('id')->name('academico.periodos.copiar-secciones');
+});

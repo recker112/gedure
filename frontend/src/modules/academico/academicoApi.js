@@ -11,6 +11,9 @@ import { activarLapso } from "./api/periodos/activarLapso";
 import { abrirCargaLapso } from "./api/periodos/abrirCargaLapso";
 import { cerrarCargaLapso } from "./api/periodos/cerrarCargaLapso";
 import { cerrarLapso } from "./api/periodos/cerrarLapso";
+import { copiarSeccionesPeriodo } from "./api/periodos/copiarSeccionesPeriodo";
+import { getTransicionPeriodo } from "./api/periodos/getTransicionPeriodo";
+import { ejecutarTransicionPeriodo } from "./api/periodos/ejecutarTransicionPeriodo";
 import { getPlanes } from "./api/planes/getPlanes";
 import { getPlan } from "./api/planes/getPlan";
 import { createPlan } from "./api/planes/createPlan";
@@ -59,6 +62,9 @@ export const academicoApi = baseApi.injectEndpoints({
     abrirCargaLapso: abrirCargaLapso(builder),
     cerrarCargaLapso: cerrarCargaLapso(builder),
     cerrarLapso: cerrarLapso(builder),
+    copiarSeccionesPeriodo: copiarSeccionesPeriodo(builder),
+    getTransicionPeriodo: getTransicionPeriodo(builder),
+    ejecutarTransicionPeriodo: ejecutarTransicionPeriodo(builder),
     // Planes, grados, pensum y materias
     getPlanes: getPlanes(builder),
     getPlan: getPlan(builder),
@@ -105,6 +111,9 @@ export const {
   useAbrirCargaLapsoMutation,
   useCerrarCargaLapsoMutation,
   useCerrarLapsoMutation,
+  useCopiarSeccionesPeriodoMutation,
+  useGetTransicionPeriodoQuery,
+  useEjecutarTransicionPeriodoMutation,
   useGetPlanesQuery,
   useGetPlanQuery,
   useCreatePlanMutation,

@@ -366,3 +366,125 @@ describe('bloqueos 422 en entidades padre cuando existen secciones', function ()
             ->assertJsonPath('msg', __('academico.grado_en_uso_no_eliminable'));
     });
 });
+
+describe('copiar secciones desde otro periodo', function () {
+    test('copia secciones activas con docente guía y asignaciones de forma idempotente', function () {
+        $admin = usuarioCon(Role::Admin);
+        $profActivo = usuarioCon(Role::Profesor);
+        $profBaja = usuarioCon(Role::Profesor);
+
+        $origen = PeriodoEscolar::factory()->activo()->create();
+        $destino = PeriodoEscolar::factory()->conLapsos()->create();
+
+        $planActivo = PlanEstudio::factory()->conGradosPlantilla()->create();
+        $grado1 = $planActivo->grados()->orderBy('orden')->firstOrFail();
+        $grado2 = $planActivo->grados()->orderBy('orden')->skip(1)->firstOrFail();
+
+        $planInactivo = PlanEstudio::factory()->conGradosPlantilla()->create(['activo' => false]);
+        $gradoInactivo = $planInactivo->grados()->firstOrFail();
+
+        $m1 = Materia::factory()->create();
+        $m2 = Materia::factory()->create();
+        PensumMateria::factory()->create(['grado_id' => $grado1->id, 'materia_id' => $m1->id]);
+        PensumMateria::factory()->create(['grado_id' => $grado1->id, 'materia_id' => $m2->id]);
+
+        $sec1 = Seccion::factory()->create([
+            'periodo_escolar_id' => $origen->id,
+            'grado_id' => $grado1->id,
+            'letra' => 'A',
+            'codigo' => '1A-TEL',
+            'capacidad' => 35,
+            'docente_guia_id' => $profActivo->id,
+        ]);
+        Asignacion::factory()->create(['seccion_id' => $sec1->id, 'materia_id' => $m1->id, 'profesor_id' => $profActivo->id]);
+        Asignacion::factory()->create(['seccion_id' => $sec1->id, 'materia_id' => $m2->id, 'profesor_id' => $profBaja->id]);
+
+        // Esta sección usa un profesor luego dado de baja (debe copiarse con docente_guia_id = null)
+        Seccion::factory()->create([
+            'periodo_escolar_id' => $origen->id,
+            'grado_id' => $grado2->id,
+            'letra' => 'A',
+            'codigo' => '2A-TEL',
+            'docente_guia_id' => $profBaja->id,
+        ]);
+        // Sección inactiva y sección de plan inactivo: no se copian
+        Seccion::factory()->create(['periodo_escolar_id' => $origen->id, 'grado_id' => $grado2->id, 'letra' => 'B', 'activa' => false]);
+        Seccion::factory()->create(['periodo_escolar_id' => $origen->id, 'grado_id' => $gradoInactivo->id, 'letra' => 'A']);
+
+        $profBaja->delete();
+
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.copiar-secciones', $destino->id), [
+                'periodo_origen_id' => $origen->id,
+                'incluir_docente_guia' => true,
+                'incluir_asignaciones' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.created', 2)
+            ->assertJsonPath('data.skipped', 0)
+            ->assertJsonPath('data.asignaciones_copiadas', 1);
+
+        $copia1 = Seccion::where('periodo_escolar_id', $destino->id)->where('grado_id', $grado1->id)->firstOrFail();
+        $copia2 = Seccion::where('periodo_escolar_id', $destino->id)->where('grado_id', $grado2->id)->firstOrFail();
+
+        expect($copia1->docente_guia_id)->toBe($profActivo->id)
+            ->and($copia1->codigo)->toBe('1A-TEL')
+            ->and($copia1->asignaciones()->count())->toBe(1)
+            ->and($copia2->docente_guia_id)->toBeNull();
+
+        // Segunda ejecución: idempotente, no duplica
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.copiar-secciones', $destino->id), [
+                'periodo_origen_id' => $origen->id,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.created', 0)
+            ->assertJsonPath('data.skipped', 2)
+            ->assertJsonPath('data.asignaciones_copiadas', 0);
+    });
+
+    test('respeta switches incluir_docente_guia=false e incluir_asignaciones=false y bloquea 422 en destino cerrado o mismo periodo', function () {
+        $admin = usuarioCon(Role::Admin);
+        $prof = usuarioCon(Role::Profesor);
+        $origen = PeriodoEscolar::factory()->activo()->create();
+        $destino = PeriodoEscolar::factory()->conLapsos()->create();
+        $cerrado = PeriodoEscolar::factory()->cerrado()->create();
+
+        $plan = PlanEstudio::factory()->conGradosPlantilla()->create();
+        $grado = $plan->grados()->firstOrFail();
+        $materia = Materia::factory()->create();
+        PensumMateria::factory()->create(['grado_id' => $grado->id, 'materia_id' => $materia->id]);
+
+        $sec = Seccion::factory()->create([
+            'periodo_escolar_id' => $origen->id,
+            'grado_id' => $grado->id,
+            'letra' => 'A',
+            'docente_guia_id' => $prof->id,
+        ]);
+        Asignacion::factory()->create(['seccion_id' => $sec->id, 'materia_id' => $materia->id, 'profesor_id' => $prof->id]);
+
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.copiar-secciones', $destino->id), [
+                'periodo_origen_id' => $origen->id,
+                'incluir_docente_guia' => false,
+                'incluir_asignaciones' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.created', 1)
+            ->assertJsonPath('data.asignaciones_copiadas', 0);
+
+        $copia = Seccion::where('periodo_escolar_id', $destino->id)->firstOrFail();
+        expect($copia->docente_guia_id)->toBeNull()
+            ->and($copia->asignaciones()->count())->toBe(0);
+
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.copiar-secciones', $origen->id), ['periodo_origen_id' => $origen->id])
+            ->assertUnprocessable()
+            ->assertJsonPath('msg', __('academico.copiar_secciones_mismo_periodo'));
+
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.copiar-secciones', $cerrado->id), ['periodo_origen_id' => $origen->id])
+            ->assertUnprocessable()
+            ->assertJsonPath('msg', __('academico.seccion_periodo_cerrado'));
+    });
+});

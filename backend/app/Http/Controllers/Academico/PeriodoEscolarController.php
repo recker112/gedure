@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Academico;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Academico\Periodos\CopiarSeccionesRequest;
 use App\Http\Requests\Academico\Periodos\IndexPeriodosRequest;
 use App\Http\Requests\Academico\Periodos\PeriodoTargetRequest;
 use App\Http\Requests\Academico\Periodos\StorePeriodoRequest;
@@ -10,6 +11,7 @@ use App\Http\Requests\Academico\Periodos\UpdatePeriodoRequest;
 use App\Http\Resources\Academico\PeriodoEscolarResource;
 use App\Models\Academico\PeriodoEscolar;
 use App\Services\Academico\PeriodoService;
+use App\Services\Academico\SeccionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
@@ -19,7 +21,10 @@ use Illuminate\Http\JsonResponse;
  */
 class PeriodoEscolarController extends Controller
 {
-    public function __construct(private readonly PeriodoService $periodos) {}
+    public function __construct(
+        private readonly PeriodoService $periodos,
+        private readonly SeccionService $secciones,
+    ) {}
 
     /** `GET /academico/periodos`: lista todos los periodos con sus 3 lapsos, más reciente primero. */
     public function index(IndexPeriodosRequest $request): JsonResponse
@@ -113,6 +118,29 @@ class PeriodoEscolarController extends Controller
             'status' => 200,
             'msg' => __('academico.periodo_cerrado'),
             'data' => PeriodoEscolarResource::make($periodo->load(PeriodoEscolarResource::RELACIONES))->resolve(),
+        ]);
+    }
+
+    /** `POST /academico/periodos/{id}/copiar-secciones`. */
+    public function copiarSecciones(CopiarSeccionesRequest $request): JsonResponse
+    {
+        $origen = PeriodoEscolar::findOrFail($request->integer('periodo_origen_id'));
+
+        $resultado = $this->secciones->copiarDesdePeriodo(
+            $request->target(),
+            $origen,
+            $request->boolean('incluir_docente_guia', true),
+            $request->boolean('incluir_asignaciones', true),
+        );
+
+        return response()->json([
+            'status' => 200,
+            'msg' => $resultado['msg'],
+            'data' => [
+                'created' => $resultado['created'],
+                'skipped' => $resultado['skipped'],
+                'asignaciones_copiadas' => $resultado['asignaciones_copiadas'],
+            ],
         ]);
     }
 }

@@ -18,6 +18,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 
 /**
@@ -33,6 +34,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
  * Module
  */
 import { useGetPeriodosQuery, useGetPlanesQuery, useGetSeccionesQuery } from "../academicoApi";
+import CopiarSeccionesDialog from "./CopiarSeccionesDialog";
 import NuevaSeccionPanel from "./NuevaSeccionPanel";
 import SeccionesGrid from "./SeccionesGrid";
 import SeccionesToolbar from "./SeccionesToolbar";
@@ -47,6 +49,7 @@ export default function SeccionesPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [openCreate, setOpenCreate] = useState(false);
+  const [openCopy, setOpenCopy] = useState(false);
 
   const can = useCanAccess();
   const canCreate = can({ permission: "academico.seccion.create" });
@@ -63,6 +66,9 @@ export default function SeccionesPage() {
 
   const defaultPeriodoId = periodos.find((p) => p.estado === "activo")?.id ?? periodos[0]?.id ?? null;
   const periodoId = canPeriodos ? (paramPeriodo ?? defaultPeriodoId) : null;
+  const selectedPeriodo = periodos.find((p) => p.id === periodoId) ?? null;
+  const canCopyToSelected =
+    canCreate && canPeriodos && Boolean(selectedPeriodo) && selectedPeriodo.estado !== "cerrado" && periodos.length > 1;
 
   const selectedPlan = planes.find((p) => p.id === planId) ?? null;
   const grados = selectedPlan?.grados ?? [];
@@ -107,15 +113,30 @@ export default function SeccionesPage() {
         </Box>
 
         {canCreate && (
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<AddOutlinedIcon />}
-            onClick={() => setOpenCreate(true)}
-            sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0, flexWrap: "wrap", rowGap: 1 }}
           >
-            Nueva sección
-          </Button>
+            {canCopyToSelected && (
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<ContentCopyOutlinedIcon />}
+                onClick={() => setOpenCopy(true)}
+              >
+                Copiar de otro periodo
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<AddOutlinedIcon />}
+              onClick={() => setOpenCreate(true)}
+            >
+              Nueva sección
+            </Button>
+          </Stack>
         )}
       </Stack>
 
@@ -163,14 +184,26 @@ export default function SeccionesPage() {
             }
             action={
               canCreate ? (
-                <Button
-                  variant="contained"
-                  size="small"
-                  startIcon={<AddOutlinedIcon />}
-                  onClick={() => setOpenCreate(true)}
-                >
-                  Nueva sección
-                </Button>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", justifyContent: "center", rowGap: 1 }}>
+                  {canCopyToSelected && (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      startIcon={<ContentCopyOutlinedIcon />}
+                      onClick={() => setOpenCopy(true)}
+                    >
+                      Copiar de otro periodo
+                    </Button>
+                  )}
+                  <Button
+                    variant="contained"
+                    size="small"
+                    startIcon={<AddOutlinedIcon />}
+                    onClick={() => setOpenCreate(true)}
+                  >
+                    Nueva sección
+                  </Button>
+                </Stack>
               ) : undefined
             }
           />
@@ -188,6 +221,15 @@ export default function SeccionesPage() {
           defaultPlanId={planId}
           onClose={() => setOpenCreate(false)}
           onCreated={(created) => navigate(`/gedure/academico/secciones/${created.id}`)}
+        />
+      )}
+
+      {canCopyToSelected && (
+        <CopiarSeccionesDialog
+          open={openCopy}
+          periodoDestino={selectedPeriodo}
+          periodos={periodos}
+          onClose={() => setOpenCopy(false)}
         />
       )}
     </Box>
