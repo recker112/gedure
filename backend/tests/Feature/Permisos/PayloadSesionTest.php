@@ -64,6 +64,7 @@ test('el relogin con el token definitivo junta permisos directos y por rol, orde
         ->and(array_keys($response->json('permissions')))->toBe([
             Permission::AcademicoSeccionShow->value, // por el rol profesor
             Permission::MisEstudiantesEstudianteShow->value, // por el rol representante
+            Permission::NotasNotaUpdate->value, // por el rol profesor
             Permission::UsuariosRolUpdate->value,
             Permission::UsuariosUsuarioShow->value,
         ]);

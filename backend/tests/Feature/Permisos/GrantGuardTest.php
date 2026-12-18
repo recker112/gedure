@@ -29,15 +29,16 @@ test('puede dar un rol cuyos permisos tiene todos', function () {
         Permission::UsuariosRolUpdate,
         Permission::MisEstudiantesEstudianteShow,
         Permission::AcademicoSeccionShow,
+        Permission::NotasNotaUpdate,
     );
 
     expect(GrantGuard::allows($secretaria, roles: [Role::Representante->value, Role::Profesor->value]))->toBeTrue()
         ->and(GrantGuard::allows(usuarioCon(Role::Admin), roles: [Role::Admin->value]))->toBeTrue();
 });
 
-test('el rol profesor solo lo da quien tiene academico.seccion.show', function () {
+test('el rol profesor solo lo da quien tiene academico.seccion.show y notas.nota.update', function () {
     expect(GrantGuard::missing(usuarioCon(Permission::UsuariosRolUpdate), roles: [Role::Profesor->value]))
-        ->toBe([Permission::AcademicoSeccionShow->value]);
+        ->toEqualCanonicalizing([Permission::AcademicoSeccionShow->value, Permission::NotasNotaUpdate->value]);
 });
 
 test('el rol representante solo lo da quien tiene mis-estudiantes.estudiante.show', function () {
