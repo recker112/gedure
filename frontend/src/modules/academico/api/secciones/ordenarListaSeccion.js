@@ -14,6 +14,9 @@ export const ordenarListaSeccion = (builder) =>
         : [
             { type: "Seccion", id: Number(seccionId) },
             { type: "Inscripcion", id: `SECCION_${seccionId}` },
+            "Nota",
+            "Cuaderno",
+            { type: "Sabana", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

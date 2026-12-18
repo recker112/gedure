@@ -10,7 +10,8 @@ export const cerrarCargaLapso = (builder) =>
       url: `/academico/lapsos/${id}/cerrar-carga`,
       method: "POST",
     }),
-    invalidatesTags: (_result, error) => (error ? [] : [{ type: "Periodo", id: "LIST" }]),
+    invalidatesTags: (_result, error) =>
+      error ? [] : [{ type: "Periodo", id: "LIST" }, "Nota", "Cuaderno", "Sabana"],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;

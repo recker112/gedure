@@ -17,6 +17,9 @@ export const cerrarPeriodo = (builder) =>
             { type: "Periodo", id },
             { type: "Periodo", id: "LIST" },
             { type: "Seccion", id: "LIST" },
+            "Nota",
+            "Cuaderno",
+            "Sabana",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

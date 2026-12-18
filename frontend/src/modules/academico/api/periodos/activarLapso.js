@@ -10,7 +10,8 @@ export const activarLapso = (builder) =>
       url: `/academico/lapsos/${id}/activar`,
       method: "POST",
     }),
-    invalidatesTags: (_result, error) => (error ? [] : [{ type: "Periodo", id: "LIST" }]),
+    invalidatesTags: (_result, error) =>
+      error ? [] : [{ type: "Periodo", id: "LIST" }, "Nota", "Cuaderno", "Sabana"],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;

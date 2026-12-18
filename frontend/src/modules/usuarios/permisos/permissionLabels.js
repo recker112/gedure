@@ -39,6 +39,8 @@ export const RESOURCE_LABELS = {
   seccion: "Secciones",
   inscripcion: "Inscripciones",
   nota: "Notas",
+  revision: "Revisiones y pendientes",
+  sabana: "Sábana digital",
   deuda: "Deudas",
   pago: "Pagos",
 };
@@ -50,6 +52,7 @@ export const ACTION_LABELS = {
   destroy: "Dar de baja / eliminar",
   importar: "Importar masivamente",
   exportar: "Exportar",
+  corregir: "Corregir post-cierre",
   abrir: "Abrir",
   cerrar: "Cerrar",
   verificar: "Verificar",
@@ -83,8 +86,18 @@ export function resourceLabel(key) {
   return RESOURCE_LABELS[key] ?? key;
 }
 
+export const PERMISSION_ACTION_OVERRIDES = {
+  "notas.nota.show": "Ver notas de todo el plantel",
+  "notas.nota.update": "Ver y cargar notas (sus materias)",
+  "notas.nota.corregir": "Corregir post-cierre (todo el plantel)",
+  "notas.revision.update": "Registrar revisiones y pendientes",
+  "notas.sabana.exportar": "Exportar sábana a Excel",
+};
+
 export function permissionActionLabel(permission) {
-  const parts = String(permission).split(".");
+  const key = String(permission);
+  if (PERMISSION_ACTION_OVERRIDES[key]) return PERMISSION_ACTION_OVERRIDES[key];
+  const parts = key.split(".");
   const action = parts.slice(2).join(".");
   return ACTION_LABELS[action] ?? permission;
 }

@@ -88,6 +88,7 @@ Diseño detallado en [fases/fase-2-academico.md](fases/fase-2-academico.md).
 - **Comunicados** con audiencia por plan / grado / sección (y por rol).
 - **Noticias** públicas (web del colegio, hoy con datos fijos en `core/news`) y privadas.
 - **Notificaciones en tiempo real** con Reverb + Echo (y persistentes en BD). El **Web Push** y la PWA van juntos en la fase 9. Convención en [backend/notificaciones.md](backend/notificaciones.md) y [frontend/notificaciones.md](frontend/notificaciones.md).
+- **Auditoría de caché RTK Query y sincronización en tiempo real:** revisar el mapa de invalidación entre módulos y definir con cuidado qué cambios remotos refrescan automáticamente (ej. apertura/cierre de carga de notas, permisos, estados de periodo) vs cuáles muestran aviso para no pisar borradores en edición.
 - **Ayuda / soporte** (avisos de errores de la versión anterior) y **tours guiados cortos por rol** (3–5 pasos para representante, profesor y administración en el primer ingreso, repetibles desde Ayuda).
 
 ### Fase 8 · Preselección
