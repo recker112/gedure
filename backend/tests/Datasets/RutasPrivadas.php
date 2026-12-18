@@ -138,6 +138,11 @@ function rutasPrivadas(): array
         'DELETE /notas/cuaderno/evaluaciones/{id}' => ['DELETE', '/api/v1/notas/cuaderno/evaluaciones/1', $con(Permission::NotasNotaUpdate)],
         'PUT /notas/cuaderno/evaluaciones/{id}/calificaciones' => ['PUT', '/api/v1/notas/cuaderno/evaluaciones/1/calificaciones', $con(Permission::NotasNotaUpdate)],
         'POST /notas/cuaderno/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/volcar' => ['POST', '/api/v1/notas/cuaderno/secciones/1/materias/1/lapsos/1/volcar', $con(Permission::NotasNotaUpdate)],
+        'GET /notas/secciones/{seccionId}/revisiones' => ['GET', '/api/v1/notas/secciones/1/revisiones', $con(Permission::NotasNotaShow)],
+        'PUT /notas/inscripciones/{inscripcionId}/materias/{materiaId}/revision' => ['PUT', '/api/v1/notas/inscripciones/1/materias/1/revision', $con(Permission::NotasRevisionUpdate)],
+        'POST /notas/materias-pendientes/{id}/evaluaciones' => ['POST', '/api/v1/notas/materias-pendientes/1/evaluaciones', $con(Permission::NotasRevisionUpdate)],
+        'GET /notas/secciones/{seccionId}/final-primaria' => ['GET', '/api/v1/notas/secciones/1/final-primaria', $con(Permission::NotasNotaShow)],
+        'PUT /notas/secciones/{seccionId}/final-primaria' => ['PUT', '/api/v1/notas/secciones/1/final-primaria', $con(Permission::NotasNotaUpdate)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
