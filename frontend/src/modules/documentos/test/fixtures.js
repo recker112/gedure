@@ -119,3 +119,109 @@ export const PLANTILLAS_FIXTURE = [
     updated_at: "2026-12-18T12:00:00.000Z",
   },
 ];
+
+export const PERIODOS_BOLETAS_FIXTURE = [
+  { id: 1, nombre: "2025-2026", estado: "activo" },
+];
+
+export const SECCIONES_BOLETAS_FIXTURE = [
+  {
+    id: 10,
+    periodo_escolar_id: 1,
+    letra: "A",
+    codigo: "1A-TEL",
+    periodo_escolar: { id: 1, nombre: "2025-2026", estado: "activo" },
+    grado: { id: 1, nombre: "1.er Año" },
+    plan: { id: 1, nombre: "Telemática", nivel: "media_tecnica", escala: "numerica" },
+  },
+];
+
+export const BOLETAS_SECCION_FIXTURE = {
+  seccion: {
+    id: 10,
+    letra: "A",
+    codigo: "1A-TEL",
+    grado: "1.er Año",
+    plan: "Telemática",
+    escala: "numerica",
+    periodo_escolar_id: 1,
+    periodo_nombre: "2025-2026",
+    docente_guia: "Carlos Mendoza",
+  },
+  lapsos: [
+    { id: 101, numero: 1, estado: "cerrado", carga_abierta: false },
+    { id: 102, numero: 2, estado: "activo", carga_abierta: true },
+    { id: 103, numero: 3, estado: "pendiente", carga_abierta: false },
+  ],
+  lapso_sugerido: 1,
+  lote_activo: null,
+  resumen: {
+    total_estudiantes: 3,
+    generadas: 2,
+    publicadas: 1,
+    desactualizadas: 1,
+  },
+  estudiantes: [
+    {
+      inscripcion_id: 1001,
+      numero_lista: 1,
+      estudiante: {
+        id: 10,
+        cedula: "31234567",
+        nacionalidad: "V",
+        nombres: "Sofía",
+        apellidos: "Ramírez",
+        nombre_completo: "Ramírez, Sofía",
+      },
+      boleta: null,
+    },
+    {
+      inscripcion_id: 1002,
+      numero_lista: 2,
+      estudiante: {
+        id: 11,
+        cedula: "31234568",
+        nacionalidad: "V",
+        nombres: "Lucas",
+        apellidos: "Torres",
+        nombre_completo: "Torres, Lucas",
+      },
+      boleta: {
+        id: 501,
+        inscripcion_id: 1002,
+        seccion_id: 10,
+        periodo_escolar_id: 1,
+        lapso_hasta: 1,
+        estado: "borrador",
+        observacion: null,
+        desactualizada: false,
+        generada_at: "2026-12-18T14:00:00.000Z",
+        publicada_at: null,
+      },
+    },
+    {
+      inscripcion_id: 1003,
+      numero_lista: 3,
+      estudiante: {
+        id: 12,
+        cedula: "31234569",
+        nacionalidad: "V",
+        nombres: "Valentina",
+        apellidos: "Díaz",
+        nombre_completo: "Díaz, Valentina",
+      },
+      boleta: {
+        id: 502,
+        inscripcion_id: 1003,
+        seccion_id: 10,
+        periodo_escolar_id: 1,
+        lapso_hasta: 2,
+        estado: "publicada",
+        observacion: "Buen rendimiento.",
+        desactualizada: true,
+        generada_at: "2026-12-18T13:00:00.000Z",
+        publicada_at: "2026-12-18T13:15:00.000Z",
+      },
+    },
+  ],
+};
