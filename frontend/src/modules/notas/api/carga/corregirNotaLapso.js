@@ -29,8 +29,9 @@ export const corregirNotaLapso = (builder) =>
               ? [
                   { type: "Nota", id: `HISTORIAL-${seccionId}` },
                   { type: "Sabana", id: Number(seccionId) },
+                  { type: "Boleta", id: Number(seccionId) },
                 ]
-              : []),
+              : [{ type: "Boleta", id: "LIST" }]),
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
