@@ -1,6 +1,6 @@
 # Fase 3 · Carga de notas (documento de diseño)
 
-> **Estado: aprobado (2026-12-17).** Se implementa por PRs según el §7 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
+> **Estado: implementada (2026-12-18).** Todos los PRs del §7 están implementados y verificados (backend Pest + Pint y frontend Vitest + Oxlint). Ver [roadmap.md](../roadmap.md#fase-3--carga-de-notas-hecha).
 
 ## 1. Objetivo y alcance
 
