@@ -22,7 +22,7 @@ Referencia práctica para mantener consistencia en código, estructura de carpet
 - **Patrón visual del panel («Marbete Escolar»):**
   - **Cabecera de listado:** `SectionLabel` contextual (`Administración · <Módulo>` o `Docencia · <Módulo>`), `Typography variant="h4" component="h1"`, subtítulo en `textSecondary`, acciones a la derecha y `<Divider sx={{ my: 3, borderColor: "text.primary" }} />`.
   - **Barra de filtros:** **sin caja ni `Paper` envolvente** — los `Select` y `TextField` van directos sobre `background.default` (los propios inputs ya llevan superficie clara).
-  - **Tarjetas, paneles y tablas de datos:** `border: 1`, `borderColor: "divider"`, `borderRadius: 1.5`, `bgcolor: "background.surface"`.
+  - **Tarjetas, tablas y responsive ([diseno-ui.md](diseno-ui.md)):** tarjetas de contenido y matrices densas (inputs, `sticky` o scroll horizontal) en `border: 1, borderColor: "divider", borderRadius: 1.5, bgcolor: "background.surface"`; listados/directorios editoriales (4–6 columnas) **sin caja** directos sobre `background.default` con cabecera en versalitas. En móvil: grids con `minmax(0, 1fr)`, `minWidth: 0` en hijos flex y `<Tabs>` scrollables.
   - **Colores:** solo tokens del tema (`primary.main`, `error.main`, `alpha(theme.palette.error.main, 0.06)`), nunca hex/rgba hardcodeados.
   - **Fechas y formularios:** usar siempre `{ DateHook }` (import nombrado) para fechas y marcar `required` en todos los campos obligatorios (muestra `*`).
   - **React Compiler:** evitar `setState` síncrono en `useEffect` (preferir remontaje con `key` e inicialización en `useState(() => ...)`).
