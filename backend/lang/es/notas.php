@@ -54,4 +54,17 @@ return [
     'cuaderno_porcentaje_excedido' => 'La suma de porcentajes de las evaluaciones no puede superar 100 %',
     'cuaderno_requiere_100' => 'Las evaluaciones del cuaderno deben sumar exactamente 100 % antes de volcar al lapso',
     'cuaderno_sin_calificaciones_volcar' => 'Ningún estudiante tiene todas las evaluaciones calificadas para volcar',
+
+    // Revisión, materias pendientes y final de Primaria
+    'revision_solo_numerica' => 'Las evaluaciones de revisión solo aplican a Media Técnica (escala numérica)',
+    'revision_requiere_3_lapsos' => 'Deben estar cargados los 3 lapsos antes de registrar una evaluación de revisión',
+    'revision_materia_ya_aprobada' => 'La materia ya está aprobada por promedio y no requiere revisión',
+    'revision_requiere_forma_1' => 'Debes registrar primero la 1.ª forma de revisión antes de la 2.ª forma',
+    'revision_forma_1_aprobada' => 'La materia ya fue aprobada en la 1.ª forma de revisión',
+    'revision_guardada' => 'Evaluación de revisión registrada correctamente',
+    'pendiente_ya_aprobada' => 'Esta materia pendiente ya fue aprobada',
+    'pendiente_momento_duplicado' => 'Ya existe una evaluación registrada para ese momento',
+    'pendiente_evaluacion_registrada' => 'Evaluación de materia pendiente registrada correctamente',
+    'final_primaria_solo_literal' => 'La calificación final anual cualitativa solo aplica a Educación Primaria',
+    'final_primaria_guardada' => 'Calificaciones finales de Primaria guardadas correctamente',
 ];
