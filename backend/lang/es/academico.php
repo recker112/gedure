@@ -112,6 +112,11 @@ return [
     'asignaciones_actualizadas' => 'Asignaciones de profesores actualizadas',
     'asignacion_periodo_cerrado' => 'No se pueden modificar asignaciones en un periodo escolar cerrado',
     'asignacion_materia_fuera_pensum' => 'Todas las materias asignadas deben pertenecer al pensum de este grado',
+    'copiar_secciones_mismo_periodo' => 'El periodo de origen debe ser distinto al periodo de destino',
+    'copiar_secciones_vacio' => 'El periodo de origen no tiene secciones activas para copiar',
+    'copiar_secciones_omitidas' => 'Todas las secciones ya existían en este periodo (:omitidas omitidas)',
+    'copiar_secciones_creadas' => 'Se copió :count sección|Se copiaron :count secciones',
+    'copiar_secciones_parcial' => 'Se copió :creadas sección (:omitidas omitidas)|Se copiaron :creadas secciones (:omitidas omitidas)',
 
     // Inscripciones y materias pendientes
     'inscripcion_no_encontrada' => 'La inscripción no existe',
