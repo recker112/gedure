@@ -19,6 +19,7 @@ export const saveRevisionFinal = (builder) =>
             { type: "Sabana", id: Number(seccionId) },
             { type: "Sabana", id: `REV-${seccionId}` },
             { type: "Nota", id: `HISTORIAL-${seccionId}` },
+            { type: "Boleta", id: Number(seccionId) },
           ],
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
