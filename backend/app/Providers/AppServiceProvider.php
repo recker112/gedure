@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\Auth\PersonalAccessToken;
+use App\Models\Documentos\Boleta;
 use App\Models\Notas\NotaLapso;
+use App\Policies\Documentos\BoletaPolicy;
 use App\Policies\Notas\NotaPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureTokenExpiration();
         $this->configureOwner();
         Gate::policy(NotaLapso::class, NotaPolicy::class);
+        Gate::policy(Boleta::class, BoletaPolicy::class);
     }
 
     /**
