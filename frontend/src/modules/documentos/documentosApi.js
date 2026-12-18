@@ -8,6 +8,20 @@ import { getPlantillas } from "./api/plantillas/getPlantillas";
 import { subirPlantillaArchivo } from "./api/plantillas/subirPlantillaArchivo";
 import { restaurarPlantillaBase } from "./api/plantillas/restaurarPlantillaBase";
 import { descargarPlantilla } from "./api/plantillas/descargarPlantilla";
+import { getBoletasSeccion } from "./api/boletas/getBoletasSeccion";
+import { getBoletaLote } from "./api/boletas/getBoletaLote";
+import { encolarLoteSeccion } from "./api/boletas/encolarLoteSeccion";
+import { encolarLotesPeriodo } from "./api/boletas/encolarLotesPeriodo";
+import { generarBoletaIndividual } from "./api/boletas/generarBoletaIndividual";
+import {
+  despublicarBoleta,
+  despublicarBoletasPeriodo,
+  despublicarBoletasSeccion,
+  publicarBoleta,
+  publicarBoletasPeriodo,
+  publicarBoletasSeccion,
+} from "./api/boletas/publicarBoletas";
+import { descargarBoletaPdf, descargarBoletasZip } from "./api/boletas/descargarBoletas";
 
 /**
  * API del módulo Documentos (`/documentos/*`), inyectada sobre la única
@@ -26,6 +40,20 @@ export const documentosApi = baseApi.injectEndpoints({
     subirPlantillaArchivo: subirPlantillaArchivo(builder),
     restaurarPlantillaBase: restaurarPlantillaBase(builder),
     descargarPlantilla: descargarPlantilla(builder),
+    // Boletas PDF acumulativas
+    getBoletasSeccion: getBoletasSeccion(builder),
+    getBoletaLote: getBoletaLote(builder),
+    encolarLoteSeccion: encolarLoteSeccion(builder),
+    encolarLotesPeriodo: encolarLotesPeriodo(builder),
+    generarBoletaIndividual: generarBoletaIndividual(builder),
+    publicarBoletasSeccion: publicarBoletasSeccion(builder),
+    despublicarBoletasSeccion: despublicarBoletasSeccion(builder),
+    publicarBoletasPeriodo: publicarBoletasPeriodo(builder),
+    despublicarBoletasPeriodo: despublicarBoletasPeriodo(builder),
+    publicarBoleta: publicarBoleta(builder),
+    despublicarBoleta: despublicarBoleta(builder),
+    descargarBoletaPdf: descargarBoletaPdf(builder),
+    descargarBoletasZip: descargarBoletasZip(builder),
   }),
 });
 
@@ -39,4 +67,17 @@ export const {
   useSubirPlantillaArchivoMutation,
   useRestaurarPlantillaBaseMutation,
   useDescargarPlantillaMutation,
+  useGetBoletasSeccionQuery,
+  useGetBoletaLoteQuery,
+  useEncolarLoteSeccionMutation,
+  useEncolarLotesPeriodoMutation,
+  useGenerarBoletaIndividualMutation,
+  usePublicarBoletasSeccionMutation,
+  useDespublicarBoletasSeccionMutation,
+  usePublicarBoletasPeriodoMutation,
+  useDespublicarBoletasPeriodoMutation,
+  usePublicarBoletaMutation,
+  useDespublicarBoletaMutation,
+  useDescargarBoletaPdfMutation,
+  useDescargarBoletasZipMutation,
 } = documentosApi;

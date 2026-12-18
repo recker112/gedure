@@ -24,6 +24,7 @@ export const volcarCuadernoLapso = (builder) =>
             { type: "Nota", id: `PLANILLA-${seccionId}-${materiaId}-${lapsoId}` },
             { type: "Nota", id: `HISTORIAL-${seccionId}` },
             { type: "Sabana", id: Number(seccionId) },
+            { type: "Boleta", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

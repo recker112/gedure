@@ -21,6 +21,7 @@ export const createEvaluacionPendiente = (builder) =>
             { type: "Nota", id: `HISTORIAL-${seccionId}` },
             { type: "Seccion", id: Number(seccionId) },
             { type: "Inscripcion", id: `SECCION_${seccionId}` },
+            { type: "Boleta", id: Number(seccionId) },
           ],
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {

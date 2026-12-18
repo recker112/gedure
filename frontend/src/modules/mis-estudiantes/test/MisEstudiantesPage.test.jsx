@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test } from "vitest";
-import { screen } from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { renderRoute } from "../../../test/renderRoute";
@@ -50,7 +50,7 @@ function serveMisEstudiantes(overrides = {}) {
       body: {
         status: 200,
         data: {
-          periodos: [{ id: 1, nombre: "2026-2027", estado: "activo" }],
+          periodos: [{ id: 1, nombre: "2026-2027", estado: "activo", boleta_publicada: true, lapso_hasta: 3 }],
           inscripcion: {
             id: 1001,
             periodo_escolar_id: 1,
@@ -61,6 +61,12 @@ function serveMisEstudiantes(overrides = {}) {
             nivel: "media_tecnica",
             escala: "numerica",
             estado: "activa",
+          },
+          boleta_publicada: {
+            id: 700,
+            lapso_hasta: 3,
+            generada_at: "2026-12-18T14:00:00.000Z",
+            publicada_at: "2026-12-18T14:15:00.000Z",
           },
           materias: [
             {
@@ -82,6 +88,31 @@ function serveMisEstudiantes(overrides = {}) {
         },
       },
     },
+    "GET /mis-estudiantes/{id}/boletas": {
+      body: {
+        status: 200,
+        data: [
+          {
+            id: 700,
+            inscripcion_id: 1001,
+            lapso_hasta: 3,
+            observacion: "Excelente desempeño.",
+            descargable: true,
+            generada_at: "2026-12-18T14:00:00.000Z",
+            publicada_at: "2026-12-18T14:15:00.000Z",
+            periodo: { id: 1, nombre: "2026-2027", estado: "activo" },
+            grado: "1.er Año",
+            letra: "A",
+            plan: "Telemática",
+            escala: "numerica",
+          },
+        ],
+      },
+    },
+    "GET /mis-estudiantes/{id}/boletas/{boletaId}/descargar": () => ({
+      status: 200,
+      body: "PDF",
+    }),
     ...overrides,
   });
 }
@@ -89,6 +120,7 @@ function serveMisEstudiantes(overrides = {}) {
 describe("Módulo mis-estudiantes (vista del representante)", () => {
   afterEach(() => {
     resetAuth();
+    vi.restoreAllMocks();
   });
 
   test("sin permiso redirige a /gedure/no-perm", async () => {
@@ -177,5 +209,77 @@ describe("Módulo mis-estudiantes (vista del representante)", () => {
 
     await screen.findByRole("heading", { name: /Hola, Elena/i }, TIMEOUT);
     expect(screen.getAllByRole("link", { name: /Mis estudiantes/i }).length).toBeGreaterThanOrEqual(1);
+  });
+
+  test("pestaña Boletas lista boletas publicadas y permite descargar el PDF", async () => {
+    const createObjectURL = vi.fn(() => "blob:mock-rep-boleta");
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true, writable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: revokeObjectURL, configurable: true, writable: true });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const { calls } = serveMisEstudiantes();
+    signIn({
+      permissions: { "mis-estudiantes.estudiante.show": true },
+      roles: ["representante"],
+      user: { id: 5, name: "Elena Ramírez", tiene_estudiantes: true },
+    });
+    const user = userEvent.setup();
+    renderRoute("/gedure/mis-estudiantes/10");
+
+    await screen.findByRole("heading", { level: 1, name: "Sofía Ramírez" }, TIMEOUT);
+    await user.click(screen.getByRole("tab", { name: "Boletas" }));
+
+    expect(await screen.findByText("3.º lapso · Final", undefined, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("Excelente desempeño.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Descargar PDF" }));
+    await waitFor(() => {
+      expect(
+        calls.some((c) => c.method === "GET" && c.path === "/mis-estudiantes/10/boletas/700/descargar"),
+      ).toBe(true);
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  test("pestaña Calificaciones oculta notas cuando aún no hay boleta publicada", async () => {
+    serveMisEstudiantes({
+      "GET /mis-estudiantes/{id}/notas": {
+        body: {
+          status: 200,
+          data: {
+            periodos: [{ id: 1, nombre: "2026-2027", estado: "activo", boleta_publicada: false, lapso_hasta: null }],
+            inscripcion: {
+              id: 1001,
+              periodo_escolar_id: 1,
+              periodo_nombre: "2026-2027",
+              grado: "1.er Año",
+              letra: "A",
+              plan: "Telemática",
+              nivel: "media_tecnica",
+              escala: "numerica",
+              estado: "activa",
+            },
+            boleta_publicada: null,
+            materias: [],
+            materias_pendientes: [],
+            final_primaria: null,
+          },
+        },
+      },
+    });
+    signIn({
+      permissions: { "mis-estudiantes.estudiante.show": true },
+      roles: ["representante"],
+      user: { id: 5, name: "Elena Ramírez", tiene_estudiantes: true },
+    });
+    const user = userEvent.setup();
+    renderRoute("/gedure/mis-estudiantes/10");
+
+    await screen.findByRole("heading", { level: 1, name: "Sofía Ramírez" }, TIMEOUT);
+    await user.click(screen.getByRole("tab", { name: "Calificaciones" }));
+
+    expect(await screen.findByText("Calificaciones pendientes de publicación", undefined, TIMEOUT)).toBeInTheDocument();
+    expect(screen.queryByText("Matemática")).not.toBeInTheDocument();
   });
 });

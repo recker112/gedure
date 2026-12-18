@@ -19,6 +19,7 @@ export const saveFinalPrimaria = (builder) =>
             { type: "Sabana", id: Number(seccionId) },
             { type: "Sabana", id: `PRIM-${seccionId}` },
             { type: "Nota", id: `HISTORIAL-${seccionId}` },
+            { type: "Boleta", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

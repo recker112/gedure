@@ -21,6 +21,7 @@ export const saveNotasLapso = (builder) =>
             { type: "Nota", id: `HISTORIAL-${seccionId}` },
             { type: "Cuaderno", id: `CUADERNO-${seccionId}-${materiaId}-${lapsoId}` },
             { type: "Sabana", id: Number(seccionId) },
+            { type: "Boleta", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

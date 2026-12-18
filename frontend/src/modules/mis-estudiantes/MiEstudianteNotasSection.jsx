@@ -18,10 +18,12 @@ import {
   Typography,
 } from "@mui/material";
 import GradingOutlinedIcon from "@mui/icons-material/GradingOutlined";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import EmptyState from "../../components/ui/EmptyState";
 import LoadError from "../../components/ui/LoadError";
 import SectionLabel from "../../components/ui/SectionLabel";
 import { ESTADO_PENDIENTE_META, ESTADO_PERIODO_META } from "../academico/academicoLabels";
+import { LAPSO_HASTA_LABELS } from "../documentos/documentosLabels";
 import { NOTA_LITERAL_META, NOTA_MINIMA_APROBATORIA } from "../notas/notasLabels";
 import { useGetMiEstudianteNotasQuery } from "./misEstudiantesApi";
 
@@ -52,7 +54,14 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
     return <LoadError title="No se pudieron cargar las calificaciones" onRetry={refetch} />;
   }
 
-  const { periodos = [], inscripcion, materias = [], materias_pendientes: pendientes = [], final_primaria: finalPrimaria } = data;
+  const {
+    periodos = [],
+    inscripcion,
+    boleta_publicada: boletaPublicada,
+    materias = [],
+    materias_pendientes: pendientes = [],
+    final_primaria: finalPrimaria,
+  } = data;
 
   if (!inscripcion) {
     return (
@@ -75,13 +84,23 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
       >
         <Box>
           <SectionLabel sx={{ mb: 0.25 }}>Periodo y sección</SectionLabel>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            {inscripcion.grado} {inscripcion.letra} · {inscripcion.plan}
-          </Typography>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              {inscripcion.grado} {inscripcion.letra} · {inscripcion.plan}
+            </Typography>
+            {boletaPublicada && (
+              <Chip
+                size="small"
+                color="success"
+                variant="outlined"
+                label={`Publicado hasta ${LAPSO_HASTA_LABELS[boletaPublicada.lapso_hasta] ?? `${boletaPublicada.lapso_hasta}.º lapso`}`}
+              />
+            )}
+          </Stack>
         </Box>
 
         {periodos.length > 0 && (
-          <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 210 } }}>
+          <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 230 } }}>
             <InputLabel id="mi-est-periodo-label">Periodo escolar</InputLabel>
             <Select
               labelId="mi-est-periodo-label"
@@ -91,7 +110,8 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
             >
               {periodos.map((p) => (
                 <MenuItem key={p.id} value={p.id}>
-                  {p.nombre} ({ESTADO_PERIODO_META[p.estado]?.label ?? p.estado})
+                  {p.nombre} ({ESTADO_PERIODO_META[p.estado]?.label ?? p.estado}
+                  {p.boleta_publicada === false ? " · Sin publicar" : ""})
                 </MenuItem>
               ))}
             </Select>
@@ -99,7 +119,13 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
         )}
       </Stack>
 
-      {esNumerica ? (
+      {boletaPublicada === null ? (
+        <EmptyState
+          icon={PictureAsPdfOutlinedIcon}
+          title="Calificaciones pendientes de publicación"
+          text="Las calificaciones de este periodo estarán disponibles en cuanto el plantel publique la boleta."
+        />
+      ) : esNumerica ? (
         <TableContainer
           sx={{
             border: 1,
@@ -237,7 +263,7 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
         </Stack>
       )}
 
-      {pendientes.length > 0 && (
+      {boletaPublicada !== null && pendientes.length > 0 && (
         <Box>
           <SectionLabel sx={{ mb: 1 }}>Materias pendientes</SectionLabel>
           <Stack spacing={1.25}>
