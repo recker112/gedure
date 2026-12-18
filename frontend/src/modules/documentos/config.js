@@ -4,11 +4,22 @@
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
+
+/**
+ * Permisos que habilitan el acceso a la gestión de boletas PDF (basta uno).
+ */
+export const BOLETAS_PERMISSIONS = [
+  "documentos.boleta.show",
+  "documentos.boleta.generar",
+  "documentos.boleta.publicar",
+];
 
 /**
  * Permisos que habilitan el acceso al módulo de Documentos (basta uno).
  */
 export const DOCUMENTOS_MODULE_PERMISSIONS = [
+  ...BOLETAS_PERMISSIONS,
   "documentos.plantilla.update",
   "documentos.plantel.update",
 ];
@@ -24,6 +35,12 @@ const documentos = {
   icon: DescriptionOutlinedIcon,
   permission: DOCUMENTOS_MODULE_PERMISSIONS,
   menu: [
+    {
+      title: "Boletas",
+      icon: PictureAsPdfOutlinedIcon,
+      index: true,
+      permission: BOLETAS_PERMISSIONS,
+    },
     {
       title: "Plantillas Word",
       icon: ArticleOutlinedIcon,
