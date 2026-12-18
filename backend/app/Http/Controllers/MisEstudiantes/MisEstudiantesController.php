@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MisEstudiantes;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MisEstudiantes\MiEstudianteResource;
+use App\Services\Notas\SabanaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,8 @@ use Illuminate\Http\Request;
  */
 class MisEstudiantesController extends Controller
 {
+    public function __construct(private readonly SabanaService $sabanas) {}
+
     private const RELACIONES = [
         'representantes',
         'inscripcionActual.seccion.grado.planEstudio',
@@ -52,6 +55,30 @@ class MisEstudiantesController extends Controller
         return response()->json([
             'status' => 200,
             'data' => MiEstudianteResource::make($estudiante)->resolve(),
+        ]);
+    }
+
+    /** `GET /mis-estudiantes/{id}/notas`: calificaciones del estudiante vinculado (404 si es ajeno). */
+    public function notas(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'periodo_escolar_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+        ]);
+
+        $estudiante = $request->user()
+            ->estudiantes()
+            ->whereKey($id)
+            ->first() ?? abort(response()->json([
+                'status' => 404,
+                'msg' => __('usuarios.estudiante_no_encontrado'),
+            ], 404));
+
+        return response()->json([
+            'status' => 200,
+            'data' => $this->sabanas->notasEstudiante(
+                $estudiante,
+                isset($validated['periodo_escolar_id']) ? (int) $validated['periodo_escolar_id'] : null,
+            ),
         ]);
     }
 }
