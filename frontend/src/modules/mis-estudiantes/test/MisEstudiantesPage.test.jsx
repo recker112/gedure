@@ -46,6 +46,42 @@ function serveMisEstudiantes(overrides = {}) {
       if (!found) return { status: 404, body: { status: 404, msg: "El estudiante no existe" } };
       return { body: { status: 200, data: found } };
     },
+    "GET /mis-estudiantes/{id}/notas": {
+      body: {
+        status: 200,
+        data: {
+          periodos: [{ id: 1, nombre: "2026-2027", estado: "activo" }],
+          inscripcion: {
+            id: 1001,
+            periodo_escolar_id: 1,
+            periodo_nombre: "2026-2027",
+            grado: "1.er Año",
+            letra: "A",
+            plan: "Telemática",
+            nivel: "media_tecnica",
+            escala: "numerica",
+            estado: "activa",
+          },
+          materias: [
+            {
+              id: 50,
+              codigo: "MAT1",
+              nombre: "Matemática",
+              nombre_corto: "Mat",
+              es_pasantia: false,
+              lapsos: { 1: 16, 2: 18, 3: 17 },
+              promedio_final: 17,
+              revision_1: null,
+              revision_2: null,
+              definitiva: 17,
+              aprobada: true,
+            },
+          ],
+          materias_pendientes: [],
+          final_primaria: null,
+        },
+      },
+    },
     ...overrides,
   });
 }
@@ -86,6 +122,11 @@ describe("Módulo mis-estudiantes (vista del representante)", () => {
     expect(screen.getByText("Urb. La Montaña, Calle 3, Casa 12")).toBeInTheDocument();
     expect(screen.getByText("Carlos Ramírez")).toBeInTheDocument();
     expect(screen.getByText("Padre")).toBeInTheDocument();
+
+    // Pestaña Calificaciones del representante
+    await user.click(screen.getByRole("tab", { name: "Calificaciones" }));
+    expect(await screen.findByText("Matemática", {}, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getAllByText("17").length).toBeGreaterThanOrEqual(2);
   });
 
   test("un estudiante ajeno o inexistente muestra estado 404", async () => {
