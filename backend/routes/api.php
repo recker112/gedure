@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/notas/notas.api.php';
             require __DIR__.'/api/notas/cuaderno.api.php';
             require __DIR__.'/api/notas/cierre.api.php';
+            require __DIR__.'/api/notas/sabana.api.php';
         });
     });
 });

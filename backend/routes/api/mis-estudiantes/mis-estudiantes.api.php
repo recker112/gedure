@@ -11,4 +11,5 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('permission:'.Permission::MisEstudiantesEstudianteShow->value)->group(function () {
     Route::get('/mis-estudiantes', [MisEstudiantesController::class, 'index'])->name('mis-estudiantes.estudiante.index');
     Route::get('/mis-estudiantes/{id}', [MisEstudiantesController::class, 'show'])->whereNumber('id')->name('mis-estudiantes.estudiante.show');
+    Route::get('/mis-estudiantes/{id}/notas', [MisEstudiantesController::class, 'notas'])->whereNumber('id')->name('mis-estudiantes.estudiante.notas');
 });
