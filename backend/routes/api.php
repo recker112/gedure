@@ -63,6 +63,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('documentos')->group(function () {
             require __DIR__.'/api/documentos/plantel.api.php';
             require __DIR__.'/api/documentos/boletas.api.php';
+            require __DIR__.'/api/documentos/plantillas.api.php';
+            require __DIR__.'/api/documentos/oficiales.api.php';
         });
     });
 });
