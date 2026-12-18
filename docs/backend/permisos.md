@@ -1,6 +1,6 @@
 # Permisos y roles
 
-**Convención de Gedure**, adaptada al dominio escolar. **Fases 0 y 1 (hechas):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión, evento en tiempo real, endpoints de administración, delegación (`GrantGuard`) y reglas de owner. La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
+**Convención de Gedure**, adaptada al dominio escolar. **Fases 0, 1 y 2 (hechas):** paquete, catálogo, roles, `permissions:sync`, `Gate::before`, payload de sesión, evento en tiempo real, endpoints de administración, delegación (`GrantGuard`), reglas de owner y visibilidad acotada de profesores (`SeccionPolicy`). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
 
 **Aprobado:** owner por `Gate::before` (solo un owner da el rol y siempre queda uno), `admin` como rol editable con todo el catálogo, nombres `modulo.recurso.accion` y administración en `modules/usuarios/`.
 
@@ -85,10 +85,13 @@ Orden resultante: **middleware 403 → 404 → Policy 403 → `rules()` 422 → 
 
 `GrantGuard::missing($actor, $roles, $permissions)` junta los permisos **actuales en BD** de cada rol que se añade y los directos que se añaden, y descarta los que pasan `$actor->can(...)`. Si falta algo: 403 `{status, msg: "No puedes conceder permisos que no tienes"}` antes de escribir. Quitar no se restringe. Es la regla única de: asignar roles, asignar permisos directos, asignación en bloque y (si llega) invitaciones. Así alguien con solo `usuarios.rol.update` (p. ej. una secretaria que asigna el rol `representante`) no puede hacerse ni hacer a nadie `admin`.
 
-## Estado actual (fases 0 y 1)
+## Estado actual (fases 0, 1 y 2)
 
-- **Catálogo:** 13 permisos en dos módulos. `usuarios` (12): `usuario.{show,create,update,destroy,importar}`, `rol.update`, `permiso.update`, `estudiante.{show,create,update,destroy,exportar}`. `mis-estudiantes` (1): `estudiante.show` (solo los propios, por pertenencia → 404). Los demás del ejemplo de arriba llegan con sus módulos.
-- **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluido `mis-estudiantes.estudiante.show`, necesario para que `GrantGuard` le deje conceder el rol representante); `representante` solo `mis-estudiantes.estudiante.show`; `profesor` ninguno hasta que existan sus módulos. Que el menú "Mis estudiantes" aparezca solo con estudiantes vinculados se decide en el cliente con `user.tiene_estudiantes`, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
+- **Catálogo:** 31 permisos en tres módulos.
+  - `usuarios` (12): `usuario.{show,create,update,destroy,importar}`, `rol.update`, `permiso.update`, `estudiante.{show,create,update,destroy,exportar}`.
+  - `mis-estudiantes` (1): `estudiante.show` (solo los propios, por pertenencia → 404).
+  - `academico` (18): `periodo.{show,create,update,destroy}`, `lapso.{abrir,cerrar}`, `plan.{show,create,update,destroy}`, `seccion.{show,create,update,destroy}`, `inscripcion.{show,create,update,destroy}` ([fase 2](../fases/fase-2-academico.md)).
+- **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluido `mis-estudiantes.estudiante.show`, necesario para que `GrantGuard` le deje conceder el rol representante); `representante` solo `mis-estudiantes.estudiante.show`; `profesor` `academico.seccion.show` (acotado por `SeccionPolicy` a sus secciones asignadas o guiadas; `notas.nota.update` llega en la fase 3). Que el menú "Mis estudiantes" aparezca solo con estudiantes vinculados se decide en el cliente con `user.tiene_estudiantes`, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
 - **`permissions:sync`** lo ejecutan los entrypoints (`docker/dev` y `docker/prod`) tras `migrate`.
 - **Aviso en tiempo real:** `PermissionsUpdated` por el canal **privado** `App.Models.User.{id}` (sin canal de presencia).
 - **`GrantGuard`** lo usan los endpoints de roles, permisos, asignación en bloque, alta de usuarios (`POST /usuarios`) y confirmación de importaciones (`POST /importaciones/{id}/confirmar`).
