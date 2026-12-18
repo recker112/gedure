@@ -234,7 +234,7 @@ export default function DocumentosOficialesPage() {
       </Stack>
 
       <ResumenFinalDialog
-        key={resumenDlg.openKey}
+        key={`resumen-${resumenDlg.openKey}`}
         open={resumenDlg.open}
         periodos={periodos}
         defaultPeriodoId={defaultPeriodoId}
@@ -244,7 +244,7 @@ export default function DocumentosOficialesPage() {
       />
 
       <NotasCertificadasDialog
-        key={notasDlg.openKey}
+        key={`notas-${notasDlg.openKey}`}
         open={notasDlg.open}
         periodos={periodos}
         initialStudent={estudianteParam}
@@ -254,7 +254,7 @@ export default function DocumentosOficialesPage() {
       />
 
       <ConstanciaEstudiosDialog
-        key={constanciaDlg.openKey}
+        key={`constancia-${constanciaDlg.openKey}`}
         open={constanciaDlg.open}
         periodos={periodos}
         defaultPeriodoId={defaultPeriodoId}
