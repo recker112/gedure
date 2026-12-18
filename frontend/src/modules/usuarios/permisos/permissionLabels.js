@@ -41,6 +41,10 @@ export const RESOURCE_LABELS = {
   nota: "Notas",
   revision: "Revisiones y pendientes",
   sabana: "Sábana digital",
+  boleta: "Boletas",
+  oficial: "Documentos oficiales",
+  plantilla: "Plantillas Word",
+  plantel: "Datos del plantel",
   deuda: "Deudas",
   pago: "Pagos",
 };
@@ -55,6 +59,8 @@ export const ACTION_LABELS = {
   corregir: "Corregir post-cierre",
   abrir: "Abrir",
   cerrar: "Cerrar",
+  generar: "Generar",
+  publicar: "Publicar",
   verificar: "Verificar",
   conciliar: "Conciliar",
 };
@@ -92,6 +98,13 @@ export const PERMISSION_ACTION_OVERRIDES = {
   "notas.nota.corregir": "Corregir post-cierre (todo el plantel)",
   "notas.revision.update": "Registrar revisiones y pendientes",
   "notas.sabana.exportar": "Exportar sábana a Excel",
+  "documentos.boleta.show": "Ver, listar y descargar boletas",
+  "documentos.boleta.generar": "Generar y actualizar boletas",
+  "documentos.boleta.publicar": "Publicar y despublicar boletas",
+  "documentos.oficial.show": "Ver historial y descargar documentos oficiales",
+  "documentos.oficial.generar": "Emitir documentos oficiales (.docx)",
+  "documentos.plantilla.update": "Gestionar plantillas Word (.docx)",
+  "documentos.plantel.update": "Ver y editar datos del plantel y escudo",
 };
 
 export function permissionActionLabel(permission) {

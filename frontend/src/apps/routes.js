@@ -8,12 +8,14 @@
 import * as usuarios from "../modules/usuarios/routes";
 import * as academico from "../modules/academico/routes";
 import * as notas from "../modules/notas/routes";
+import * as documentos from "../modules/documentos/routes";
 import * as misEstudiantes from "../modules/mis-estudiantes/routes";
 
 const enabled = [
   usuarios,
   academico,
   notas,
+  documentos,
   misEstudiantes,
 ];
 
