@@ -1,20 +1,12 @@
-import {
-  Box,
-  Button,
-  Chip,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import EmptyState from "../../../components/ui/EmptyState";
@@ -129,42 +121,68 @@ export default function DocumentosHistorialTable({
         />
       ) : (
         <Box>
-          <TableContainer
-            sx={{
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 1.5,
-              bgcolor: "background.surface",
-              overflowX: "auto",
-            }}
-          >
-            <Table size="small" aria-label="Historial de documentos oficiales">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Documento</TableCell>
-                  <TableCell>Destinatario / Alcance</TableCell>
-                  <TableCell>Estado</TableCell>
-                  <TableCell>Emitido</TableCell>
-                  <TableCell align="right">Acción</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+          <Box sx={{ overflowX: "auto" }}>
+            <Box
+              component="table"
+              aria-label="Historial de documentos oficiales"
+              sx={{
+                width: "100%",
+                borderCollapse: "collapse",
+                textAlign: "left",
+                "& th": {
+                  px: 1.5,
+                  py: 1.25,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                  borderBottom: 1,
+                  borderColor: "text.primary",
+                  whiteSpace: "nowrap",
+                },
+                "& td": {
+                  px: 1.5,
+                  py: 1.4,
+                  borderBottom: 1,
+                  borderColor: "divider",
+                  verticalAlign: "middle",
+                },
+                "& tbody tr:hover": {
+                  bgcolor: "action.hover",
+                },
+              }}
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Documento</th>
+                  <th scope="col">Destinatario / Alcance</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Emitido</th>
+                  <th scope="col" style={{ textAlign: "right" }}>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
                 {items.map((doc) => {
                   const estadoMeta = ESTADO_LOTE_META[doc.estado] ?? { label: doc.estado, color: "default" };
                   return (
-                    <TableRow key={doc.id} hover>
-                      <TableCell>
+                    <tr key={doc.id}>
+                      <td>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {doc.tipo_label ?? TIPO_DOCUMENTO_LABELS[doc.tipo] ?? doc.tipo}
                         </Typography>
-                        <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
+                        <Typography
+                          variant="caption"
+                          color="textSecondary"
+                          sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}
+                        >
                           {doc.nombre_descarga}
                         </Typography>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td>
                         <Typography variant="body2">{alcanceDe(doc)}</Typography>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td>
                         <Chip
                           size="small"
                           label={estadoMeta.label}
@@ -176,9 +194,9 @@ export default function DocumentosHistorialTable({
                             {doc.error}
                           </Typography>
                         )}
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
+                      </td>
+                      <td>
+                        <Typography variant="caption" color="textSecondary" sx={{ display: "block", whiteSpace: "nowrap" }}>
                           {formatDateTime(doc.emitido_at ?? doc.created_at)}
                         </Typography>
                         {doc.emitido_por?.name && (
@@ -186,8 +204,8 @@ export default function DocumentosHistorialTable({
                             {doc.emitido_por.name}
                           </Typography>
                         )}
-                      </TableCell>
-                      <TableCell align="right">
+                      </td>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <Button
                           size="small"
                           variant="outlined"
@@ -198,13 +216,13 @@ export default function DocumentosHistorialTable({
                         >
                           Descargar .docx
                         </Button>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                   );
                 })}
-              </TableBody>
-            </Table>
-          </TableContainer>
+              </tbody>
+            </Box>
+          </Box>
 
           <PaginationBar
             meta={meta}
