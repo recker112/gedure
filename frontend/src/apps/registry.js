@@ -5,6 +5,7 @@
  */
 import usuarios from "../modules/usuarios/config";
 import academico from "../modules/academico/config";
+import notas from "../modules/notas/config";
 import misEstudiantes from "../modules/mis-estudiantes/config";
 
 /**
@@ -30,6 +31,7 @@ import misEstudiantes from "../modules/mis-estudiantes/config";
 const registro = [
   usuarios,
   academico,
+  notas,
   misEstudiantes,
 ];
 
