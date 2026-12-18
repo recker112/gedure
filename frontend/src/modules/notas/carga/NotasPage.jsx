@@ -205,6 +205,7 @@ export default function NotasPage() {
                 <NotasSeccionCard
                   key={sec.id}
                   seccion={sec}
+                  periodoId={periodo.id}
                   lapso={lapsoSeleccionado}
                   canEdit={canEditLapso}
                 />

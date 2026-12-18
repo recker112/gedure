@@ -16,7 +16,10 @@ import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
+import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+import { BOLETAS_PERMISSIONS } from "../../documentos/config";
 
 /**
  * Modules
@@ -27,7 +30,10 @@ import { ESCALA_EVALUACION_META, NIVEL_EDUCATIVO_META } from "../../academico/ac
  * Tarjeta de una sección dentro del Hub de Notas: muestra el grado, plan,
  * escala y la lista de materias accesibles con progreso de carga.
  */
-export default function NotasSeccionCard({ seccion, lapso, canEdit }) {
+export default function NotasSeccionCard({ seccion, periodoId, lapso, canEdit }) {
+  const can = useCanAccess();
+  const canBoletas = can({ permission: BOLETAS_PERMISSIONS });
+  const boletasPeriodoId = seccion.periodo_escolar_id ?? periodoId;
   const nivelMeta = NIVEL_EDUCATIVO_META[seccion.nivel] ?? { label: seccion.nivel, color: "default" };
   const escalaMeta = ESCALA_EVALUACION_META[seccion.escala] ?? { label: seccion.escala };
   const materias = seccion.materias ?? [];
@@ -77,6 +83,17 @@ export default function NotasSeccionCard({ seccion, lapso, canEdit }) {
             >
               Sábana
             </Button>
+            {canBoletas && (
+              <Button
+                component={RouterLink}
+                to={`/gedure/documentos?${boletasPeriodoId ? `periodo_id=${boletasPeriodoId}&` : ""}seccion_id=${seccion.id}`}
+                variant="outlined"
+                size="small"
+                startIcon={<PictureAsPdfOutlinedIcon />}
+              >
+                Boletas
+              </Button>
+            )}
           </Stack>
         </Stack>
       </Box>
