@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Academico\EstadoLapso;
+use App\Enums\Documentos\EstadoBoleta;
 use App\Enums\Notas\NotaLiteral;
 use App\Enums\Role;
 use App\Enums\Usuarios\Parentesco;
@@ -11,6 +12,7 @@ use App\Models\Academico\PensumMateria;
 use App\Models\Academico\PeriodoEscolar;
 use App\Models\Academico\PlanEstudio;
 use App\Models\Academico\Seccion;
+use App\Models\Documentos\Boleta;
 use App\Models\Notas\CalificacionFinalPrimaria;
 use App\Models\Notas\NotaLapso;
 use App\Models\Notas\RevisionFinal;
@@ -189,10 +191,25 @@ describe('consulta de notas del representante (GET /mis-estudiantes/{id}/notas)'
             'confirmada_at' => now(),
         ]);
 
+        Boleta::query()->create([
+            'inscripcion_id' => $insc->id,
+            'seccion_id' => $seccion->id,
+            'periodo_escolar_id' => $periodo->id,
+            'lapso_hasta' => 3,
+            'estado' => EstadoBoleta::Publicada,
+            'archivo' => 'documentos/boletas/demo.pdf',
+            'hash_datos' => str_repeat('a', 64),
+            'generada_por' => $admin->id,
+            'generada_at' => now(),
+            'publicada_por' => $admin->id,
+            'publicada_at' => now(),
+        ]);
+
         comoUsuario($rep)
             ->getJson(route('mis-estudiantes.estudiante.notas', $est->id))
             ->assertOk()
             ->assertJsonPath('data.inscripcion.escala', 'literal')
+            ->assertJsonPath('data.boleta_publicada.lapso_hasta', 3)
             ->assertJsonPath('data.materias.0.lapsos.1.nota_literal', 'A')
             ->assertJsonPath('data.final_primaria.nota_literal', 'A');
 

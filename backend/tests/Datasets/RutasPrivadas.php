@@ -65,6 +65,8 @@ function rutasPrivadas(): array
         'GET /mis-estudiantes' => ['GET', '/api/v1/mis-estudiantes', $con(Permission::MisEstudiantesEstudianteShow)],
         'GET /mis-estudiantes/{id}' => ['GET', '/api/v1/mis-estudiantes/1', $con(Permission::MisEstudiantesEstudianteShow)],
         'GET /mis-estudiantes/{id}/notas' => ['GET', '/api/v1/mis-estudiantes/1/notas', $con(Permission::MisEstudiantesEstudianteShow)],
+        'GET /mis-estudiantes/{id}/boletas' => ['GET', '/api/v1/mis-estudiantes/1/boletas', $con(Permission::MisEstudiantesEstudianteShow)],
+        'GET /mis-estudiantes/{id}/boletas/{boletaId}/descargar' => ['GET', '/api/v1/mis-estudiantes/1/boletas/1/descargar', $con(Permission::MisEstudiantesEstudianteShow)],
 
         // Importaciones (routes/api/usuarios/importaciones.api.php)
         'GET /importaciones/plantilla' => ['GET', '/api/v1/importaciones/plantilla?tipo=personal', $con(Permission::UsuariosUsuarioImportar)],
