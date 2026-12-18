@@ -1,7 +1,7 @@
 /**
  * React Router
  */
-import { Link as RouterLink, useParams } from "react-router-dom";
+import { Link as RouterLink, useParams, useSearchParams } from "react-router-dom";
 
 /**
  * MUI
@@ -13,6 +13,8 @@ import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
@@ -32,6 +34,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
  */
 import { formatInscripcionActual } from "../academico/academicoLabels";
 import { useGetMiEstudianteQuery } from "./misEstudiantesApi";
+import MiEstudianteNotasSection from "./MiEstudianteNotasSection";
 import {
   CONDICION_VIVIENDA_LABELS,
   ESTADO_ESTUDIANTE_CONFIG,
@@ -88,8 +91,17 @@ function DetailList({ title, rows }) {
  */
 export default function MiEstudiantePage() {
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const numericId = Number(id);
   const validId = Number.isInteger(numericId) && numericId > 0;
+  const tab = searchParams.get("tab") === "calificaciones" ? "calificaciones" : "ficha";
+
+  const handleTabChange = (_e, nextTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === "ficha") next.delete("tab");
+    else next.set("tab", nextTab);
+    setSearchParams(next, { replace: true });
+  };
 
   const { data: estudiante, isLoading, isError, error, refetch } = useGetMiEstudianteQuery(numericId, {
     skip: !validId,
@@ -191,9 +203,19 @@ export default function MiEstudiantePage() {
             </Box>
           </Stack>
 
-          <Divider sx={{ my: 3, borderColor: "text.primary" }} />
+          <Tabs
+            value={tab}
+            onChange={handleTabChange}
+            sx={{ mt: 2.5, mb: 3, borderBottom: 1, borderColor: "divider" }}
+          >
+            <Tab label="Ficha" value="ficha" />
+            <Tab label="Calificaciones" value="calificaciones" />
+          </Tabs>
 
-          <Stack spacing={4}>
+          {tab === "calificaciones" ? (
+            <MiEstudianteNotasSection estudianteId={numericId} />
+          ) : (
+            <Stack spacing={4}>
             {estudiante.inscripcion_actual && (
               <DetailList
                 title="Inscripción actual"
@@ -279,6 +301,7 @@ export default function MiEstudiantePage() {
               )}
             </Box>
           </Stack>
+          )}
         </>
       )}
     </Box>

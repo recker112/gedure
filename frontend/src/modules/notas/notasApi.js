@@ -11,6 +11,13 @@ import { updateEvaluacionParcial } from "./api/cuaderno/updateEvaluacionParcial"
 import { deleteEvaluacionParcial } from "./api/cuaderno/deleteEvaluacionParcial";
 import { saveCalificacionesParciales } from "./api/cuaderno/saveCalificacionesParciales";
 import { volcarCuadernoLapso } from "./api/cuaderno/volcarCuadernoLapso";
+import { getSabanaSeccion } from "./api/sabana/getSabanaSeccion";
+import { exportarSabanaSeccion } from "./api/sabana/exportarSabanaSeccion";
+import { getRevisionesSeccion } from "./api/cierre/getRevisionesSeccion";
+import { saveRevisionFinal } from "./api/cierre/saveRevisionFinal";
+import { createEvaluacionPendiente } from "./api/cierre/createEvaluacionPendiente";
+import { getFinalPrimaria } from "./api/cierre/getFinalPrimaria";
+import { saveFinalPrimaria } from "./api/cierre/saveFinalPrimaria";
 
 /**
  * API del módulo Notas (`/notas/*`), inyectada sobre la única `baseApi`
@@ -32,6 +39,14 @@ export const notasApi = baseApi.injectEndpoints({
     deleteEvaluacionParcial: deleteEvaluacionParcial(builder),
     saveCalificacionesParciales: saveCalificacionesParciales(builder),
     volcarCuadernoLapso: volcarCuadernoLapso(builder),
+    // Sábana y cierre académico
+    getSabanaSeccion: getSabanaSeccion(builder),
+    exportarSabanaSeccion: exportarSabanaSeccion(builder),
+    getRevisionesSeccion: getRevisionesSeccion(builder),
+    saveRevisionFinal: saveRevisionFinal(builder),
+    createEvaluacionPendiente: createEvaluacionPendiente(builder),
+    getFinalPrimaria: getFinalPrimaria(builder),
+    saveFinalPrimaria: saveFinalPrimaria(builder),
   }),
 });
 
@@ -48,4 +63,11 @@ export const {
   useDeleteEvaluacionParcialMutation,
   useSaveCalificacionesParcialesMutation,
   useVolcarCuadernoLapsoMutation,
+  useGetSabanaSeccionQuery,
+  useExportarSabanaSeccionMutation,
+  useGetRevisionesSeccionQuery,
+  useSaveRevisionFinalMutation,
+  useCreateEvaluacionPendienteMutation,
+  useGetFinalPrimariaQuery,
+  useSaveFinalPrimariaMutation,
 } = notasApi;

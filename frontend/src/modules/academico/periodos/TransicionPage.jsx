@@ -54,12 +54,23 @@ function buildInitialDecisiones(preview) {
   for (const sec of preview?.secciones_origen ?? []) {
     for (const insc of sec.inscripciones) {
       if (insc.ya_inscrito_destino) continue;
-      const resultado = insc.accion_sugerida === "egresada" ? "egresada" : "promovida";
+      const resultado =
+        insc.accion_sugerida === "egresada"
+          ? "egresada"
+          : insc.accion_sugerida === "repitiente"
+            ? "repitiente"
+            : "promovida";
+      const sugeridas = Array.isArray(insc.materias_pendientes_sugeridas)
+        ? insc.materias_pendientes_sugeridas.map((m) => (typeof m === "object" ? m.id : m)).filter(Boolean)
+        : [];
       map[insc.inscripcion_id] = {
         inscripcion_id: insc.inscripcion_id,
         resultado,
-        seccion_destino_id: resultado === "promovida" ? (insc.seccion_destino_sugerida_id ?? null) : null,
-        materias_pendientes: [],
+        seccion_destino_id:
+          resultado === "promovida" || resultado === "repitiente"
+            ? (insc.seccion_destino_sugerida_id ?? null)
+            : null,
+        materias_pendientes: resultado === "promovida" ? sugeridas : [],
       };
     }
   }

@@ -18,6 +18,7 @@ import Typography from "@mui/material/Typography";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 
 /**
  * Components
@@ -31,6 +32,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
 /**
  * Module
  */
+import { NOTAS_MODULE_PERMISSIONS } from "../../notas/config";
 import { useGetSeccionQuery } from "../academicoApi";
 import { ESTADO_PERIODO_META, NIVEL_EDUCATIVO_META, formatSeccionTitulo } from "../academicoLabels";
 import AsignacionesTab from "./AsignacionesTab";
@@ -49,6 +51,7 @@ export default function SeccionPage() {
 
   const can = useCanAccess();
   const canManageDatos = can({ permission: ["academico.seccion.update", "academico.seccion.destroy"] });
+  const canNotas = can({ permission: NOTAS_MODULE_PERMISSIONS });
 
   const { data: seccion, isLoading, isError, error, refetch } = useGetSeccionQuery(numericId, {
     skip: !validId,
@@ -132,36 +135,55 @@ export default function SeccionPage() {
 
       {!isLoading && seccion && (
         <>
-          <Box>
-            <SectionLabel sx={{ mb: 0.5 }}>
-              {seccion.periodo_escolar?.nombre ?? "Periodo"} · {nivelMeta.label}
-            </SectionLabel>
-            <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 24, md: 30 }, lineHeight: 1.15 }}>
-              {titulo}
-            </Typography>
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mt: 1, rowGap: 0.75 }}>
-              <Chip label={`${seccion.periodo_escolar?.nombre} · ${periodoMeta.label}`} color={periodoMeta.color} size="small" />
-              {seccion.codigo && (
-                <Chip label={seccion.codigo} size="small" variant="outlined" sx={{ fontFamily: "monospace" }} />
-              )}
-              {!seccion.activa && <Chip label="Inactiva" size="small" variant="outlined" />}
-              <Chip
-                size="small"
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
+            sx={{ alignItems: { sm: "flex-start" }, justifyContent: "space-between" }}
+          >
+            <Box>
+              <SectionLabel sx={{ mb: 0.5 }}>
+                {seccion.periodo_escolar?.nombre ?? "Periodo"} · {nivelMeta.label}
+              </SectionLabel>
+              <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 24, md: 30 }, lineHeight: 1.15 }}>
+                {titulo}
+              </Typography>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mt: 1, rowGap: 0.75 }}>
+                <Chip label={`${seccion.periodo_escolar?.nombre} · ${periodoMeta.label}`} color={periodoMeta.color} size="small" />
+                {seccion.codigo && (
+                  <Chip label={seccion.codigo} size="small" variant="outlined" sx={{ fontFamily: "monospace" }} />
+                )}
+                {!seccion.activa && <Chip label="Inactiva" size="small" variant="outlined" />}
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  color={excesoCupo ? "warning" : "default"}
+                  label={
+                    seccion.capacidad
+                      ? `${seccion.inscripciones_count} / ${seccion.capacidad} estudiantes`
+                      : `${seccion.inscripciones_count} estudiantes`
+                  }
+                />
+                {seccion.docente_guia && (
+                  <Typography variant="caption" color="textSecondary">
+                    Profesor guía: <strong>{seccion.docente_guia.name}</strong>
+                  </Typography>
+                )}
+              </Stack>
+            </Box>
+
+            {canNotas && (
+              <Button
+                component={RouterLink}
+                to={`/gedure/notas/secciones/${seccion.id}/sabana`}
                 variant="outlined"
-                color={excesoCupo ? "warning" : "default"}
-                label={
-                  seccion.capacidad
-                    ? `${seccion.inscripciones_count} / ${seccion.capacidad} estudiantes`
-                    : `${seccion.inscripciones_count} estudiantes`
-                }
-              />
-              {seccion.docente_guia && (
-                <Typography variant="caption" color="textSecondary">
-                  Profesor guía: <strong>{seccion.docente_guia.name}</strong>
-                </Typography>
-              )}
-            </Stack>
-          </Box>
+                size="small"
+                startIcon={<TableChartOutlinedIcon />}
+                sx={{ alignSelf: { xs: "flex-start", sm: "flex-start" }, flexShrink: 0 }}
+              >
+                Sábana de notas
+              </Button>
+            )}
+          </Stack>
 
           {excesoCupo && (
             <Alert severity="warning" sx={{ mt: 2 }}>
