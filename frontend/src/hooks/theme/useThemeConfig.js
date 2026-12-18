@@ -145,10 +145,12 @@ export const createAppTheme = (variant, mode) =>
                 padding: "10px 16px 12px",
                 color: c.dark,
                 "& .MuiAlert-message": {
+                  minWidth: 0,
                   padding: 0,
                   fontSize: 13.5,
                   lineHeight: 1.55,
                   color: theme.palette.text.secondary,
+                  overflowWrap: "anywhere",
                 },
                 "& .MuiAlertTitle-root, & .MuiAlert-message strong": {
                   color: c.dark,
@@ -209,6 +211,12 @@ export const createAppTheme = (variant, mode) =>
               borderRadius: 8,
               backgroundColor: theme.palette.background.surface ?? theme.palette.background.paper,
             }),
+          },
+        },
+        MuiChip: {
+          styleOverrides: {
+            root: { maxWidth: "100%" },
+            label: { overflow: "hidden", textOverflow: "ellipsis" },
           },
         },
         MuiLink: {

@@ -90,7 +90,7 @@ export default function InscripcionesTab({ seccion }) {
         spacing={1.5}
         sx={{ alignItems: { sm: "center" }, justifyContent: "space-between", flexWrap: "wrap" }}
       >
-        <FormControl size="small" sx={{ minWidth: 180 }}>
+        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 180 } }}>
           <InputLabel id="inscripciones-filtro-estado">Mostrar</InputLabel>
           <Select
             labelId="inscripciones-filtro-estado"

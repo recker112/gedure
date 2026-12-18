@@ -59,7 +59,17 @@ export default function SabanaTable({ sabana }) {
           <TableRow>
             <TableCell
               rowSpan={2}
-              sx={{ ...stickyBase, left: 0, width: 44, zIndex: 4 }}
+              sx={{
+                ...stickyBase,
+                left: 0,
+                width: 44,
+                zIndex: 4,
+                fontSize: 11.5,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+              }}
             >
               #
             </TableCell>
@@ -72,6 +82,11 @@ export default function SabanaTable({ sabana }) {
                 borderRight: 1,
                 borderColor: "divider",
                 zIndex: 4,
+                fontSize: 11.5,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "text.secondary",
               }}
             >
               Estudiante
@@ -88,7 +103,18 @@ export default function SabanaTable({ sabana }) {
                 </Tooltip>
               </TableCell>
             ))}
-            <TableCell rowSpan={2} align="center" sx={{ minWidth: 140, fontWeight: 700 }}>
+            <TableCell
+              rowSpan={2}
+              align="center"
+              sx={{
+                minWidth: 140,
+                fontSize: 11.5,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+              }}
+            >
               {esNumerica ? "Resumen" : "Final anual"}
             </TableCell>
           </TableRow>

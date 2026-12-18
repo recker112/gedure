@@ -113,7 +113,18 @@ export default function PlanillaNumericaTable({
         }}
       >
         <Table size="small" aria-label="Planilla numérica de notas">
-          <TableHead>
+          <TableHead
+            sx={{
+              "& th": {
+                fontSize: 11.5,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+                whiteSpace: "nowrap",
+              },
+            }}
+          >
             <TableRow>
               <TableCell sx={{ width: 56 }}>#</TableCell>
               <TableCell>Estudiante</TableCell>

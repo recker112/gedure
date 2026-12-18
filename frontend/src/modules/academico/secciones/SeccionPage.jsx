@@ -208,7 +208,14 @@ export default function SeccionPage() {
             </Alert>
           )}
 
-          <Tabs value={tab} onChange={handleTabChange} sx={{ mt: 2.5, borderBottom: 1, borderColor: "divider" }}>
+          <Tabs
+            value={tab}
+            onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+            sx={{ mt: 2.5, borderBottom: 1, borderColor: "divider" }}
+          >
             <Tab label={`Estudiantes (${seccion.inscripciones_count ?? 0})`} value="estudiantes" />
             <Tab label={`Profesores (${seccion.asignaciones?.length ?? 0}/${seccion.pensum?.length ?? 0})`} value="profesores" />
             {canManageDatos && <Tab label="Datos" value="datos" />}

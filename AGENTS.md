@@ -2,7 +2,7 @@
 
 Aplicación web de gestión educativa para **U.E.P. A.P.E.P. «La Candelaria»** (Turmero, Edo. Aragua, Venezuela). Monorepo con backend **Laravel 13** (FrankenPHP + PHP 8.5, Sanctum, Reverb, Spatie Permissions, MariaDB 11.4) en `backend/` y SPA **React 19** (JavaScript sin TypeScript, React Compiler vía `oxc`, Vite 8, MUI 9, Redux Toolkit / RTK Query, React Router 7, react-hook-form, Sonner) en `frontend/`.
 
-> **Documentación detallada:** consulta siempre `docs/README.md`, `docs/guias/codigo-commits-prs.md` y el documento específico de `docs/` antes de diseñar o modificar una capa.
+> **Documentación detallada:** consulta siempre `docs/README.md`, `docs/guias/codigo-commits-prs.md`, `docs/guias/diseno-ui.md` y el documento específico de `docs/` antes de diseñar o modificar una capa.
 
 ---
 
@@ -74,7 +74,7 @@ npm run build     # compila a backend/public/assets y backend/resources/views/ap
   - `localStorage`/`sessionStorage` solo vía `src/components/utils/storage.js` (prefijo `gd.`).
   - **Notificaciones/Toasts:** solo vía `src/components/notify/notify.jsx` (nadie más importa `sonner`, salvo `<Toaster />` en `App.jsx`).
   - **Formularios y fechas:** usar siempre `{ DateHook }` (import nombrado) para campos de fecha y marcar `required` en todos los campos obligatorios (muestra `*`).
-  - **Barra de filtros vs tarjetas:** en pantallas de listado, los filtros van directos sobre `background.default` (sin caja/paper envolvente), precedidos por `<Divider sx={{ my: 3, borderColor: "text.primary" }} />`; las tarjetas y tablas de datos usan `bgcolor: "background.surface"` y `border: 1, borderColor: "divider"`.
+  - **Diseño UI y responsive (`docs/guias/diseno-ui.md`):** filtros siempre directos sobre `background.default` (sin caja) tras `<Divider sx={{ my: 3, borderColor: "text.primary" }} />`. **Listados editoriales** (4–6 columnas) sin caja/Paper y cabecera en versalitas; **matrices densas** (inputs, columnas `sticky` o scroll horizontal) en `background.surface` con borde `divider`; **tarjetas de contenido** en `background.surface` (`background.paper` reservado a navegación/paneles). En móvil (375 px): grids con `minmax(0, 1fr)`, `minWidth: 0` en hijos flex, `overflowWrap: "anywhere"` en textos largos y `<Tabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>`.
 
 ---
 

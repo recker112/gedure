@@ -180,7 +180,7 @@ export default function PlanillaCargaPage() {
 
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
               {lapsos.length > 0 && (
-                <FormControl size="small" sx={{ minWidth: 190 }}>
+                <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 190 } }}>
                   <InputLabel id="planilla-lapso-label">Lapso</InputLabel>
                   <Select
                     labelId="planilla-lapso-label"

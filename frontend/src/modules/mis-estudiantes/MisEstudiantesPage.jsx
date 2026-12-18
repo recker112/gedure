@@ -38,7 +38,7 @@ function CardsSkeleton() {
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },
         gap: 2,
       }}
     >
@@ -114,7 +114,7 @@ export default function MisEstudiantesPage() {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },
             gap: 2,
           }}
         >
@@ -133,6 +133,7 @@ export default function MisEstudiantesPage() {
                   display: "flex",
                   flexDirection: "column",
                   gap: 1.75,
+                  minWidth: 0,
                   p: 2.5,
                   textDecoration: "none",
                   color: "inherit",
@@ -141,7 +142,7 @@ export default function MisEstudiantesPage() {
                   borderLeftWidth: 3,
                   borderLeftColor: estudiante.principal ? "primary.main" : "divider",
                   borderRadius: 1.5,
-                  bgcolor: "background.default",
+                  bgcolor: "background.surface",
                   transition: "border-color 0.15s ease, background-color 0.15s ease",
                   "&:hover": {
                     bgcolor: "action.hover",
@@ -187,12 +188,12 @@ export default function MisEstudiantesPage() {
                     <Chip size="small" label={seccionActual} color="primary" variant="outlined" />
                   )}
                   {parentesco && (
-                    <MarbeteTag color="default" variant="soft" holeColor="background.default">
+                    <MarbeteTag color="default" variant="soft" holeColor="background.surface">
                       {parentesco}
                     </MarbeteTag>
                   )}
                   {estudiante.principal && (
-                    <MarbeteTag color="primary" variant="solid" holeColor="background.default">
+                    <MarbeteTag color="primary" variant="solid" holeColor="background.surface">
                       Principal
                     </MarbeteTag>
                   )}

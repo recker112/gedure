@@ -71,6 +71,8 @@ function DetailList({ title, rows }) {
                 component="dd"
                 sx={{
                   m: 0,
+                  minWidth: 0,
+                  overflowWrap: "anywhere",
                   fontWeight: row.value ? 500 : 400,
                   color: row.value ? "text.primary" : "text.secondary",
                   textAlign: { sm: "right" },
@@ -131,7 +133,7 @@ export default function MiEstudiantePage() {
 
       {isLoading && (
         <Stack spacing={2.5}>
-          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center", minWidth: 0 }}>
             <Skeleton variant="circular" width={52} height={52} />
             <Box sx={{ flexGrow: 1 }}>
               <Skeleton width={220} height={32} />
@@ -160,7 +162,7 @@ export default function MiEstudiantePage() {
 
       {!isLoading && estudiante && (
         <>
-          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center", minWidth: 0 }}>
             <Avatar
               aria-hidden
               sx={{
@@ -209,6 +211,9 @@ export default function MiEstudiantePage() {
           <Tabs
             value={tab}
             onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{ mt: 2.5, mb: 3, borderBottom: 1, borderColor: "divider" }}
           >
             <Tab label="Ficha" value="ficha" />

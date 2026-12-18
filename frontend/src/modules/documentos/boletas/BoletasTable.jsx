@@ -1,17 +1,9 @@
-import {
-  Box,
-  Chip,
-  IconButton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
@@ -32,27 +24,49 @@ export default function BoletasTable({
   onDescargarPdf,
 }) {
   return (
-    <TableContainer
-      sx={{
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 1.5,
-        bgcolor: "background.surface",
-        overflowX: "auto",
-      }}
-    >
-      <Table size="small" aria-label="Boletas de la sección">
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ width: 56 }}>N.º</TableCell>
-            <TableCell>Estudiante</TableCell>
-            <TableCell>Consolidado hasta</TableCell>
-            <TableCell>Estado</TableCell>
-            <TableCell>Última generación</TableCell>
-            <TableCell align="right">Acciones</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
+    <Box sx={{ overflowX: "auto" }}>
+      <Box
+        component="table"
+        aria-label="Boletas de la sección"
+        sx={{
+          width: "100%",
+          borderCollapse: "collapse",
+          textAlign: "left",
+          "& th": {
+            px: 1.5,
+            py: 1.25,
+            fontSize: 11.5,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "text.secondary",
+            borderBottom: 1,
+            borderColor: "text.primary",
+            whiteSpace: "nowrap",
+          },
+          "& td": {
+            px: 1.5,
+            py: 1.4,
+            borderBottom: 1,
+            borderColor: "divider",
+            verticalAlign: "middle",
+          },
+          "& tbody tr:hover": {
+            bgcolor: "action.hover",
+          },
+        }}
+      >
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: 56 }}>N.º</th>
+            <th scope="col">Estudiante</th>
+            <th scope="col">Consolidado hasta</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Última generación</th>
+            <th scope="col" style={{ textAlign: "right" }}>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
           {filas.map((fila) => {
             const { inscripcion_id: inscId, numero_lista: num, estudiante, boleta } = fila;
             const estadoKey = boleta?.estado ?? "sin_generar";
@@ -61,21 +75,21 @@ export default function BoletasTable({
             const isBusy = busyId === inscId || (boleta && busyId === boleta.id);
 
             return (
-              <TableRow key={inscId} hover>
-                <TableCell sx={{ fontVariantNumeric: "tabular-nums", color: "text.secondary" }}>
-                  {num ?? "—"}
-                </TableCell>
-                <TableCell>
-                  <Box>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {estudiante.nombre_completo}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
-                      {estudiante.nacionalidad}-{estudiante.cedula}
-                    </Typography>
-                  </Box>
-                </TableCell>
-                <TableCell>
+              <tr key={inscId}>
+                <td style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <Typography variant="body2" color="textSecondary" sx={{ fontFamily: "monospace", fontWeight: 600 }}>
+                    {num ?? "—"}
+                  </Typography>
+                </td>
+                <td>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {estudiante.nombre_completo}
+                  </Typography>
+                  <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
+                    {estudiante.nacionalidad}-{estudiante.cedula}
+                  </Typography>
+                </td>
+                <td>
                   {boleta ? (
                     <Typography variant="body2">
                       {LAPSO_HASTA_LABELS[boleta.lapso_hasta] ?? `${boleta.lapso_hasta}.º lapso`}
@@ -85,8 +99,8 @@ export default function BoletasTable({
                       —
                     </Typography>
                   )}
-                </TableCell>
-                <TableCell>
+                </td>
+                <td>
                   <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", rowGap: 0.5 }}>
                     <Chip
                       size="small"
@@ -98,13 +112,13 @@ export default function BoletasTable({
                       <Chip size="small" label="Desactualizada" color="warning" variant="outlined" />
                     )}
                   </Stack>
-                </TableCell>
-                <TableCell>
+                </td>
+                <td>
                   <Typography variant="caption" color="textSecondary">
                     {boleta?.generada_at ? formatDateTime(boleta.generada_at) : "—"}
                   </Typography>
-                </TableCell>
-                <TableCell align="right">
+                </td>
+                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                   <Stack direction="row" spacing={0.5} sx={{ justifyContent: "flex-end" }}>
                     {canGenerar && (
                       <Tooltip title={boleta ? "Actualizar boleta" : "Generar boleta"}>
@@ -170,12 +184,12 @@ export default function BoletasTable({
                       </>
                     )}
                   </Stack>
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             );
           })}
-        </TableBody>
-      </Table>
-    </TableContainer>
+        </tbody>
+      </Box>
+    </Box>
   );
 }

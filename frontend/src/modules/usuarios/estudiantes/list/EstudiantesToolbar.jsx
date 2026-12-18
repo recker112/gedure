@@ -57,7 +57,7 @@ export default function EstudiantesToolbar({ filters, onChange, onReset }) {
       sx={{
         display: "grid",
         gridTemplateColumns: {
-          xs: "1fr",
+          xs: "minmax(0, 1fr)",
           sm: "repeat(2, minmax(0, 1fr))",
           lg: "minmax(260px, 1.5fr) minmax(160px, 0.7fr) auto auto",
         },
