@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Academico;
 
+use App\Enums\Academico\EstadoInscripcion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Academico\Periodos\CopiarSeccionesRequest;
 use App\Http\Requests\Academico\Periodos\IndexPeriodosRequest;
@@ -34,7 +35,11 @@ class PeriodoEscolarController extends Controller
         $periodos = PeriodoEscolar::query()
             ->when($estado !== null && $estado !== '', fn (Builder $q) => $q->where('estado', $estado))
             ->with(PeriodoEscolarResource::RELACIONES)
-            ->withCount(['secciones', 'inscripciones'])
+            ->withCount([
+                'secciones',
+                'inscripciones',
+                'inscripciones as inscripciones_activas_count' => fn (Builder $q) => $q->where('estado', EstadoInscripcion::Activa),
+            ])
             ->orderByDesc('fecha_inicio')
             ->orderByDesc('id')
             ->get();
@@ -50,7 +55,11 @@ class PeriodoEscolarController extends Controller
     {
         $periodo = PeriodoEscolar::query()
             ->with(PeriodoEscolarResource::RELACIONES)
-            ->withCount(['secciones', 'inscripciones'])
+            ->withCount([
+                'secciones',
+                'inscripciones',
+                'inscripciones as inscripciones_activas_count' => fn (Builder $q) => $q->where('estado', EstadoInscripcion::Activa),
+            ])
             ->find($id) ?? abort(response()->json([
                 'status' => 404,
                 'msg' => __('academico.periodo_no_encontrado'),
