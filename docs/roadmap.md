@@ -51,18 +51,17 @@ Diseño detallado en [fases/fase-2-academico.md](fases/fase-2-academico.md).
 - **Secciones** por grado y periodo, con **copia idempotente desde otro periodo** (incluyendo opcionalmente profesor guía y asignaciones) y **vista acotada para profesores** (`academico.seccion.show` + `SeccionPolicy`).
 - **Asignación profesor–materia–sección** y **inscripción** individual/en bloque (más columna opcional `seccion`/`curso` en importación masiva y resumen de sección actual en ficha de estudiante y `mis-estudiantes`).
 
-### Fase 3 · Carga de notas
+### Fase 3 · Carga de notas (hecha)
 
-- El profesor carga **solo la nota final por estudiante y lapso** como dato obligatorio (sin fricción), en las secciones/materias asignadas y mientras la carga esté abierta.
-- **Cuaderno de evaluaciones opcional (enfoque híbrido):** el profesor que lo desee puede llevar sus evaluaciones parciales del lapso en el sistema para calcular y volcar automáticamente la definitiva del lapso, sin obligar a quienes cargan la definitiva directa.
-- **Sábana digital por sección:** vista consolidada de estudiantes × materias × lapsos (exportable si se requiere respaldo impreso).
-- 3 lapsos; **nota final de la materia = promedio** de los lapsos (regla de redondeo a confirmar en el diseño).
-- **Recuperación** y **materias pendientes**.
-- **Primaria:** literal **A–E** más una descripción; **nunca números**.
-- **Media Técnica (menciones):** escala **1–20**.
-- **6.º año de mención:** una única materia, **pasantía profesional**, evaluada con número como cualquier otra.
-- **Cierre y bloqueo** por admin/owner (permisos `notas.*`); corregir una nota cerrada es una acción con permiso propio.
-- **Registro de cambios** de cada nota (quién, cuándo, valor anterior y nuevo).
+Diseño detallado en [fases/fase-3-notas.md](fases/fase-3-notas.md).
+
+- El profesor carga **solo la nota final por estudiante y lapso** como dato obligatorio (sin fricción), en las secciones/materias asignadas (`NotaPolicy`) y mientras la carga esté abierta.
+- **Cuaderno de evaluaciones opcional (enfoque híbrido):** evaluaciones parciales ponderadas por porcentaje (suma `100%`, nota `0–20`) con proyección en vivo y volcado en un clic a las definitivas del lapso (`origen = cuaderno`), sin obligar a quienes cargan la definitiva directa.
+- **Sábana digital por sección:** vista consolidada de estudiantes × materias × lapsos (L1, L2, L3, Promedio, Revisión, Definitiva) con exportación `.xlsx` en streaming (OpenSpout).
+- **Media Técnica (menciones, escala `1–20`, 6.º año = pasantía profesional):** mínima aprobatoria `10`, promedio anual de los 3 lapsos redondeado con `≥ 0,5` hacia arriba (`PHP_ROUND_HALF_UP`), hasta **2 formas de revisión** (sustituyendo la definitiva anual sin perder el promedio original) y hasta **4 momentos** para **materias pendientes** (actualizando estado automáticamente).
+- **Primaria:** literal **A–E** más descripción cualitativa obligatoria (**nunca números**) y confirmación de calificación final anual + apreciación descriptiva por el docente guía a partir de un literal sugerido.
+- **Cierre, corrección y auditoría:** permisos `notas.*`, corrección post-cierre con `notas.nota.corregir` + motivo obligatorio y bitácora inmutable (`notas_historial`).
+- **Integración:** pestaña **Calificaciones** para representantes en `mis-estudiantes`, bloqueo 422 al borrar inscripciones/pensum con notas y sugerencia automática de materias reprobadas/pendientes en la transición de periodo (exigiendo los 3 lapsos cerrados).
 
 ### Fase 4 · Boletas y documentos oficiales
 
@@ -114,14 +113,12 @@ Diseño detallado en [fases/fase-2-academico.md](fases/fase-2-academico.md).
 - **Una sola API base de RTK Query** (`baseApi`) con `injectEndpoints` por módulo ([frontend/estado-y-api.md](frontend/estado-y-api.md)).
 - **Representantes, estado de cuenta e importación (fase 1):** vínculo N:M con hasta un representante principal por estudiante (obligatorio en fase 5 para cobros), middleware `account.active` con suspensión/baja/cierre de sesiones y plantillas descargables `.xlsx`/`.csv` ([fases/fase-1-usuarios.md](fases/fase-1-usuarios.md#9-decisiones-aprobadas)).
 - **Estructura académica y fechas (fase 2):** grados editables con plantilla 1.º–6.º, materias pendientes solo en Media Técnica con tope orientativo de 2, vista acotada del profesor (`SeccionPolicy`), copia idempotente de secciones entre periodos, ciclo de vida manual de periodos/lapsos y `SCHOOL_TIMEZONE=America/Caracas` con `timestamps` en `UTC` ([fases/fase-2-academico.md](fases/fase-2-academico.md#8-decisiones-aprobadas)).
+- **Evaluación y carga de notas (fase 3):** Media Técnica `1–20` con mínima aprobatoria `10` y redondeo MPPE `≥ 0,5` sube (`PHP_ROUND_HALF_UP`), hasta 2 formas de revisión y 4 momentos de materias pendientes; Primaria exclusivamente literal `A–E` + descripción y cierre anual por docente guía; cuaderno de evaluaciones parciales opcional por porcentaje (suma `100%`) con volcado al lapso; auditoría inmutable en `notas_historial` y corrección post-cierre con motivo obligatorio ([fases/fase-3-notas.md](fases/fase-3-notas.md#8-decisiones-aprobadas)).
 - **PWA y Web Push al final** (fase 9).
 
 ## Preguntas abiertas
 
 1. **Conciliación (fase 6):** ¿qué banco(s) y qué formato de estado de cuenta (CSV, Excel, TXT, PDF)? ¿Qué campos permiten emparejar (referencia completa o últimos dígitos, monto, fecha)? El Gedure anterior solo verificaba Banco Bicentenario.
 2. **Plantillas del ministerio (fase 4):** ¿cuáles hacen falta exactamente (resumen final, notas certificadas, otras) y en qué versión? Se necesitan los `.docx` originales.
-3. Redondeo de la nota final (¿promedio con decimales, redondeo a entero, ≥ 0,5 sube?) y nota mínima aprobatoria (¿10?).
-4. Recuperación: ¿cuántas oportunidades, cómo se registra y si sustituye la nota final o un lapso?
-5. Literal de primaria: ¿la nota final del año es otro literal, y cómo se calcula (o la decide el docente)?
-6. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
-7. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.
+3. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
+4. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.

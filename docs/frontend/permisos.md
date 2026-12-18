@@ -1,6 +1,6 @@
 # Permisos en el frontend y administración de roles
 
-**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente (fase 0), administración de usuarios (`modules/usuarios/` y `modules/mis-estudiantes/`, fase 1) y el módulo académico (`modules/academico/`, fase 2) están **implementados**.
+**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente (fase 0), administración de usuarios (`modules/usuarios/` y `modules/mis-estudiantes/`, fase 1), el módulo académico (`modules/academico/`, fase 2) y el módulo de notas (`modules/notas/`, fase 3) están **implementados**.
 
 ## Autorización en el cliente
 
@@ -29,6 +29,7 @@ Rutas protegidas desde `modules/usuarios/config.js` y `routes.js` (`usuariosApi`
 - `/gedure/usuarios/importar` y `/gedure/usuarios/importar/:id` (`usuarios.usuario.importar`): **Importar** (`importar/`).
 - Módulo propio `/gedure/mis-estudiantes` y `/gedure/mis-estudiantes/:id` (`mis-estudiantes.estudiante.show`, `modules/mis-estudiantes/`): vista de solo lectura del representante.
 - Módulo **`academico`** (`modules/academico/`, fase 2): `/gedure/academico` (`academico.periodo.show`), `/gedure/academico/periodos/:id/transicion` (`academico.periodo.update`), `/gedure/academico/planes` (`academico.plan.show`) y `/gedure/academico/secciones` + `:id` (`academico.seccion.show`, vista acotada para profesores).
+- Módulo **`notas`** (`modules/notas/`, fase 3): `/gedure/notas`, `/gedure/notas/secciones/:seccionId/materias/:materiaId` y `/gedure/notas/secciones/:seccionId/sabana` (`notas.nota.show`, `notas.nota.update` o `notas.nota.corregir`). El profesor con solo `notas.nota.update` ve únicamente sus materias asignadas o su sección guiada; la corrección post-cierre requiere `notas.nota.corregir`, las revisiones/pendientes `notas.revision.update` y la exportación `.xlsx` `notas.sabana.exportar`.
 
 ### Flujo
 
