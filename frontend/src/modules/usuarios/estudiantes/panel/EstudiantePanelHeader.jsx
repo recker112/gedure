@@ -1,17 +1,21 @@
 /**
  * MUI
  */
+import { Link as RouterLink } from "react-router-dom";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 /**
  * Components
  */
+import { useCanAccess } from "../../../../hooks/auth/useCanAccess";
 import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 
 /**
@@ -25,6 +29,8 @@ import { ESTADO_ESTUDIANTE_BY_VALUE, fullNameOf } from "../estudianteLabels";
  * cédula, chip de estado y botón para cerrar el panel.
  */
 export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) {
+  const can = useCanAccess();
+  const canEmitir = can({ permission: "documentos.oficial.generar" });
   const nombre = fullNameOf(estudiante);
   const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
   const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
@@ -63,9 +69,24 @@ export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) 
           </Box>
         </Stack>
 
-        <IconButton size="small" aria-label="Cerrar ficha" onClick={onClose}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+          {canEmitir && (
+            <Button
+              component={RouterLink}
+              to={`/gedure/documentos/oficiales?estudiante_id=${estudiante.id}`}
+              variant="outlined"
+              size="small"
+              startIcon={<DescriptionOutlinedIcon />}
+              onClick={onClose}
+              sx={{ display: { xs: "none", sm: "inline-flex" } }}
+            >
+              Emitir documento
+            </Button>
+          )}
+          <IconButton size="small" aria-label="Cerrar ficha" onClick={onClose}>
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Stack>
       </Stack>
     </Box>
   );
