@@ -43,9 +43,9 @@ import SubirPlantillaDialog from "./SubirPlantillaDialog";
 export default function PlantillasPage() {
   useTitleHook("Plantillas Word");
 
-  const [marcadoresTarget, setMarcadoresTarget] = useState(null);
-  const [subirTarget, setSubirTarget] = useState(null);
-  const [restaurarTarget, setRestaurarTarget] = useState(null);
+  const [marcadoresDialog, setMarcadoresDialog] = useState({ open: false, plantilla: null });
+  const [subirDialog, setSubirDialog] = useState({ open: false, plantilla: null });
+  const [restaurarDialog, setRestaurarDialog] = useState({ open: false, plantilla: null });
   const [downloading, setDownloading] = useState(null);
 
   const { data: plantillas = [], isLoading, isError, refetch } = useGetPlantillasQuery();
@@ -68,15 +68,15 @@ export default function PlantillasPage() {
   };
 
   const handleUpload = async (archivo) => {
-    if (!subirTarget || !archivo) return;
-    const res = await subirArchivo({ plantillaId: subirTarget.id, archivo });
-    if (!res.error) setSubirTarget(null);
+    if (!subirDialog.plantilla || !archivo) return;
+    const res = await subirArchivo({ plantillaId: subirDialog.plantilla.id, archivo });
+    if (!res.error) setSubirDialog((prev) => ({ ...prev, open: false }));
   };
 
   const handleConfirmRestore = async () => {
-    if (!restaurarTarget) return;
-    const res = await restaurarBase(restaurarTarget.id);
-    if (!res.error) setRestaurarTarget(null);
+    if (!restaurarDialog.plantilla) return;
+    const res = await restaurarBase(restaurarDialog.plantilla.id);
+    if (!res.error) setRestaurarDialog((prev) => ({ ...prev, open: false }));
   };
 
   return (
@@ -128,38 +128,43 @@ export default function PlantillasPage() {
               plantilla={plantilla}
               downloadingActual={downloading?.id === plantilla.id && !downloading?.base}
               downloadingBase={downloading?.id === plantilla.id && Boolean(downloading?.base)}
-              onUpload={() => setSubirTarget(plantilla)}
-              onViewMarkers={() => setMarcadoresTarget(plantilla)}
+              onUpload={() => setSubirDialog({ open: true, plantilla })}
+              onViewMarkers={() => setMarcadoresDialog({ open: true, plantilla })}
               onDownloadActual={() => handleDownload(plantilla, false)}
               onDownloadBase={() => handleDownload(plantilla, true)}
-              onRestore={() => setRestaurarTarget(plantilla)}
+              onRestore={() => setRestaurarDialog({ open: true, plantilla })}
             />
           ))}
         </Box>
       )}
 
       <SubirPlantillaDialog
-        plantilla={subirTarget}
+        open={subirDialog.open}
+        plantilla={subirDialog.plantilla}
         loading={subiendo}
         onSubmit={handleUpload}
-        onClose={() => setSubirTarget(null)}
+        onClose={() => setSubirDialog((prev) => ({ ...prev, open: false }))}
       />
 
-      <MarcadoresDialog plantilla={marcadoresTarget} onClose={() => setMarcadoresTarget(null)} />
+      <MarcadoresDialog
+        open={marcadoresDialog.open}
+        plantilla={marcadoresDialog.plantilla}
+        onClose={() => setMarcadoresDialog((prev) => ({ ...prev, open: false }))}
+      />
 
       <ConfirmDialog
-        open={Boolean(restaurarTarget)}
+        open={restaurarDialog.open}
         title="Restaurar plantilla base"
         text={
-          restaurarTarget
-            ? `Se eliminará la versión personalizada de «${restaurarTarget.nombre}» y volverá a utilizarse la plantilla base del sistema.`
+          restaurarDialog.plantilla
+            ? `Se eliminará la versión personalizada de «${restaurarDialog.plantilla.nombre}» y volverá a utilizarse la plantilla base del sistema.`
             : ""
         }
         confirmLabel="Restaurar base"
         color="warning"
         loading={restaurando}
         onConfirm={handleConfirmRestore}
-        onClose={() => setRestaurarTarget(null)}
+        onClose={() => setRestaurarDialog((prev) => ({ ...prev, open: false }))}
       />
     </Box>
   );

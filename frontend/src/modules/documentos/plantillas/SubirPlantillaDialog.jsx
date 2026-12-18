@@ -22,7 +22,7 @@ import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 /**
  * Diálogo para cargar o reemplazar el archivo `.docx` oficial de una plantilla.
  */
-export default function SubirPlantillaDialog({ plantilla, loading = false, onSubmit, onClose }) {
+export default function SubirPlantillaDialog({ open, plantilla, loading = false, onSubmit, onClose }) {
   const [archivo, setArchivo] = useState(null);
 
   const handleClose = () => {
@@ -39,7 +39,7 @@ export default function SubirPlantillaDialog({ plantilla, loading = false, onSub
 
   return (
     <ResponsiveDialog
-      open={Boolean(plantilla)}
+      open={open}
       onClose={loading ? undefined : handleClose}
       aria-labelledby="subir-plantilla-dialog-title"
       maxWidth="sm"

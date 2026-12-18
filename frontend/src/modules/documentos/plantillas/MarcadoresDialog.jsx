@@ -23,7 +23,7 @@ import SectionLabel from "../../../components/ui/SectionLabel";
  * Catálogo de marcadores `${...}` soportados por la plantilla seleccionada, con
  * copia rápida al portapapeles e indicador de variables detectadas/desconocidas.
  */
-export default function MarcadoresDialog({ plantilla, onClose }) {
+export default function MarcadoresDialog({ open, plantilla, onClose }) {
   const detectadas = new Set(plantilla?.variables_detectadas ?? []);
   const desconocidas = plantilla?.variables_desconocidas ?? [];
   const grupos = plantilla?.marcadores_disponibles ?? [];
@@ -39,7 +39,7 @@ export default function MarcadoresDialog({ plantilla, onClose }) {
 
   return (
     <ResponsiveDialog
-      open={Boolean(plantilla)}
+      open={open}
       onClose={onClose}
       variant="fullScreen"
       maxWidth="md"
