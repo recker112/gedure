@@ -20,14 +20,12 @@ describe("registro de módulos (el real)", () => {
     expect([...paths].sort()).toEqual([...enabled].sort());
   });
 
-  test("los módulos usuarios, academico, notas y mis-estudiantes están registrados con sus rutas", () => {
-    expect(modules).toHaveProperty("usuarios");
-    expect(modules).toHaveProperty("academico");
-    expect(modules).toHaveProperty("notas");
-    expect(modules).toHaveProperty("mis-estudiantes");
+  test("los módulos usuarios, academico, notas, documentos y mis-estudiantes están registrados en orden", () => {
+    expect(Object.keys(modules)).toEqual(["usuarios", "academico", "notas", "documentos", "mis-estudiantes"]);
     expect(moduleRoutes.map((route) => route.path)).toContain("usuarios");
     expect(moduleRoutes.map((route) => route.path)).toContain("academico");
     expect(moduleRoutes.map((route) => route.path)).toContain("notas");
+    expect(moduleRoutes.map((route) => route.path)).toContain("documentos");
     expect(moduleRoutes.map((route) => route.path)).toContain("mis-estudiantes");
     expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: false })).toBe(false);
     expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: true })).toBe(true);
