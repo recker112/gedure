@@ -13,8 +13,12 @@ import { useSearchParams } from "react-router-dom";
  */
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
@@ -22,7 +26,10 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import CloseIcon from "@mui/icons-material/Close";
+import FilterAltOffOutlinedIcon from "@mui/icons-material/FilterAltOffOutlined";
 import GradingOutlinedIcon from "@mui/icons-material/GradingOutlined";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 
 /**
  * Components
@@ -59,6 +66,7 @@ export default function NotasPage() {
 
   const can = useCanAccess();
   const canUpdate = can({ permission: "notas.nota.update" });
+  const hasGlobalView = can({ permission: ["notas.nota.show", "notas.nota.corregir"] });
 
   const { data: panel, isLoading, isFetching, isError, refetch } = useGetPanelNotasQuery({
     ...(periodoParam ? { periodo_escolar_id: periodoParam } : {}),
@@ -109,6 +117,7 @@ export default function NotasPage() {
     setSearchParams(next, { replace: true });
   };
 
+  const hasLocalFilters = Boolean(planFilter || search.trim());
   const banner = estadoCargaBanner(periodo, lapsoSeleccionado);
   const canEditLapso =
     canUpdate &&
@@ -118,19 +127,38 @@ export default function NotasPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <SectionLabel sx={{ mb: 0.5 }}>Notas</SectionLabel>
-        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 26, md: 32 }, lineHeight: 1.15 }}>
-          Carga de notas
-        </Typography>
-        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.75, maxWidth: 680 }}>
-          Selecciona una materia para registrar las calificaciones definitivas del lapso o consultar su historial.
-        </Typography>
-      </Box>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        sx={{ alignItems: { sm: "flex-end" }, justifyContent: "space-between" }}
+      >
+        <Box>
+          <SectionLabel sx={{ mb: 0.5 }}>
+            {hasGlobalView ? "Administración · Notas" : "Docencia · Notas"}
+          </SectionLabel>
+          <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 26, md: 32 }, lineHeight: 1.15 }}>
+            Carga de notas
+          </Typography>
+          <Typography color="textSecondary" sx={{ mt: 0.5, fontSize: 15 }}>
+            Selecciona una materia para registrar las calificaciones definitivas del lapso o consultar su historial.
+          </Typography>
+        </Box>
+
+        {lapsoSeleccionado && (
+          <Chip
+            size="small"
+            color={canEditLapso ? "success" : "default"}
+            label={canEditLapso ? "Carga abierta" : "Solo lectura"}
+            sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}
+          />
+        )}
+      </Stack>
+
+      <Divider sx={{ my: 3, borderColor: "text.primary" }} />
 
       {isLoading && (
         <Stack spacing={2}>
-          <Skeleton variant="rounded" height={72} />
+          <Skeleton variant="rounded" height={44} />
           <Skeleton variant="rounded" height={160} />
           <Skeleton variant="rounded" height={160} />
         </Stack>
@@ -150,96 +178,108 @@ export default function NotasPage() {
 
       {!isLoading && !isError && periodo && (
         <Stack spacing={2.5} sx={{ opacity: isFetching ? 0.75 : 1, transition: "opacity 150ms ease" }}>
-          <Box
-            sx={{
-              p: 2,
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 1.5,
-              bgcolor: "background.surface",
-            }}
-          >
-            <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ alignItems: { md: "center" } }}>
-              <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 210 } }}>
-                <InputLabel id="notas-periodo-label">Periodo escolar</InputLabel>
+          <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ alignItems: { md: "center" } }}>
+            <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 205 } }}>
+              <InputLabel id="notas-periodo-label">Periodo escolar</InputLabel>
+              <Select
+                labelId="notas-periodo-label"
+                label="Periodo escolar"
+                value={periodo.id}
+                onChange={handlePeriodoChange}
+              >
+                {periodos.map((p) => {
+                  const meta = ESTADO_PERIODO_META[p.estado] ?? { label: p.estado };
+                  return (
+                    <MenuItem key={p.id} value={p.id}>
+                      {p.nombre} ({meta.label})
+                    </MenuItem>
+                  );
+                })}
+              </Select>
+            </FormControl>
+
+            {lapsos.length > 0 && (
+              <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 205 } }}>
+                <InputLabel id="notas-lapso-label">Lapso</InputLabel>
                 <Select
-                  labelId="notas-periodo-label"
-                  label="Periodo escolar"
-                  value={periodo.id}
-                  onChange={handlePeriodoChange}
+                  labelId="notas-lapso-label"
+                  label="Lapso"
+                  value={lapsoSeleccionado?.id ?? ""}
+                  onChange={handleLapsoChange}
                 >
-                  {periodos.map((p) => {
-                    const meta = ESTADO_PERIODO_META[p.estado] ?? { label: p.estado };
+                  {lapsos.map((l) => {
+                    const meta = ESTADO_LAPSO_META[l.estado] ?? { label: l.estado };
                     return (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.nombre} ({meta.label})
+                      <MenuItem key={l.id} value={l.id}>
+                        {l.nombre} ({meta.label})
                       </MenuItem>
                     );
                   })}
                 </Select>
               </FormControl>
+            )}
 
-              {lapsos.length > 0 && (
-                <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 210 } }}>
-                  <InputLabel id="notas-lapso-label">Lapso</InputLabel>
-                  <Select
-                    labelId="notas-lapso-label"
-                    label="Lapso"
-                    value={lapsoSeleccionado?.id ?? ""}
-                    onChange={handleLapsoChange}
-                  >
-                    {lapsos.map((l) => {
-                      const meta = ESTADO_LAPSO_META[l.estado] ?? { label: l.estado };
-                      return (
-                        <MenuItem key={l.id} value={l.id}>
-                          {l.nombre} ({meta.label})
-                        </MenuItem>
-                      );
-                    })}
-                  </Select>
-                </FormControl>
-              )}
+            {planesDisponibles.length > 1 && (
+              <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 190 } }}>
+                <InputLabel id="notas-plan-label">Plan de estudio</InputLabel>
+                <Select
+                  labelId="notas-plan-label"
+                  label="Plan de estudio"
+                  value={planFilter}
+                  onChange={(e) => setPlanFilter(e.target.value)}
+                >
+                  <MenuItem value="">Todos los planes</MenuItem>
+                  {planesDisponibles.map((plan) => (
+                    <MenuItem key={plan} value={plan}>
+                      {plan}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
 
-              {planesDisponibles.length > 1 && (
-                <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 190 } }}>
-                  <InputLabel id="notas-plan-label">Plan</InputLabel>
-                  <Select
-                    labelId="notas-plan-label"
-                    label="Plan"
-                    value={planFilter}
-                    onChange={(e) => setPlanFilter(e.target.value)}
-                  >
-                    <MenuItem value="">Todos los planes</MenuItem>
-                    {planesDisponibles.map((plan) => (
-                      <MenuItem key={plan} value={plan}>
-                        {plan}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
+            {secciones.length > 1 && (
+              <TextField
+                size="small"
+                placeholder="Buscar sección, materia o profesor…"
+                aria-label="Buscar sección o materia"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                sx={{ flex: 1, minWidth: { xs: "100%", md: 220 } }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchOutlinedIcon fontSize="small" color="action" />
+                      </InputAdornment>
+                    ),
+                    endAdornment: search ? (
+                      <InputAdornment position="end">
+                        <IconButton size="small" aria-label="Limpiar búsqueda" onClick={() => setSearch("")}>
+                          <CloseIcon fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
+                  },
+                }}
+              />
+            )}
 
-              {secciones.length > 1 && (
-                <TextField
-                  size="small"
-                  label="Buscar sección o materia"
-                  placeholder="Ej. Matemática, 1.er Año…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  sx={{ flex: 1, minWidth: { xs: "100%", md: 200 } }}
-                />
-              )}
-
-              {lapsoSeleccionado && (
-                <Chip
-                  size="small"
-                  color={canEditLapso ? "success" : "default"}
-                  label={canEditLapso ? "Carga abierta" : "Solo lectura"}
-                  sx={{ alignSelf: { xs: "flex-start", md: "center" } }}
-                />
-              )}
-            </Stack>
-          </Box>
+            {hasLocalFilters && (
+              <Button
+                size="small"
+                variant="text"
+                startIcon={<FilterAltOffOutlinedIcon fontSize="small" />}
+                onClick={() => {
+                  setPlanFilter("");
+                  setSearch("");
+                }}
+                sx={{ alignSelf: { xs: "flex-start", md: "center" }, whiteSpace: "nowrap" }}
+              >
+                Limpiar filtros
+              </Button>
+            )}
+          </Stack>
 
           {banner && <Alert severity={banner.severity}>{banner.text}</Alert>}
 
