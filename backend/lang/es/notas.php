@@ -41,4 +41,17 @@ return [
     'notas_guardadas' => 'Notas guardadas correctamente',
     'notas_sin_cambios' => 'No había cambios pendientes por guardar',
     'nota_corregida' => 'Nota corregida correctamente',
+
+    // Cuaderno de evaluaciones opcional
+    'evaluacion_no_encontrada' => 'La evaluación parcial no existe',
+    'evaluacion_creada' => 'Evaluación parcial creada',
+    'evaluacion_actualizada' => 'Evaluación parcial actualizada',
+    'evaluacion_eliminada' => 'Evaluación parcial eliminada',
+    'calificaciones_guardadas' => 'Calificaciones parciales guardadas',
+    'cuaderno_volcado' => 'Notas volcadas al lapso desde el cuaderno',
+    'cuaderno_solo_numerica' => 'El cuaderno de evaluaciones ponderadas solo aplica a escala numérica (Media Técnica)',
+    'cuaderno_lapso_cerrado' => 'No se puede modificar el cuaderno de un lapso cerrado',
+    'cuaderno_porcentaje_excedido' => 'La suma de porcentajes de las evaluaciones no puede superar 100 %',
+    'cuaderno_requiere_100' => 'Las evaluaciones del cuaderno deben sumar exactamente 100 % antes de volcar al lapso',
+    'cuaderno_sin_calificaciones_volcar' => 'Ningún estudiante tiene todas las evaluaciones calificadas para volcar',
 ];

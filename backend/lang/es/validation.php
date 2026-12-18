@@ -286,6 +286,16 @@ return [
         'nota_numerica' => 'nota numérica',
         'nota_literal' => 'nota literal',
         'descripcion' => 'descripción',
+        'titulo' => 'título',
+        'fecha' => 'fecha',
+        'porcentaje' => 'porcentaje',
+        'calificaciones' => 'calificaciones',
+        'calificaciones.*.inscripcion_id' => 'inscripción',
+        'calificaciones.*.nota_numerica' => 'nota numérica',
+        'calificaciones.*.observacion' => 'observación',
+        'inscripcion_ids' => 'inscripciones',
+        'inscripcion_ids.*' => 'inscripción',
+        'tratar_vacias_como_cero' => 'tratar vacías como cero',
     ],
 
 ];
