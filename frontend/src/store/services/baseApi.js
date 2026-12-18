@@ -30,6 +30,9 @@ export const baseApi = createApi({
     "Materia",
     "Seccion",
     "Inscripcion",
+    "Nota",
+    "Cuaderno",
+    "Sabana",
   ],
   endpoints: () => ({}),
 });
