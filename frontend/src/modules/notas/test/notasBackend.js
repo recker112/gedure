@@ -1,5 +1,6 @@
 import { serveAuth } from "../../../test/authBackend";
 import { createCuadernoRoutes } from "./cuadernoRoutes";
+import { createSabanaRoutes } from "./sabanaRoutes";
 import {
   ESTUDIANTES_POR_SECCION_FIXTURE,
   HISTORIAL_INICIAL_FIXTURE,
@@ -389,6 +390,13 @@ export function serveNotas(overrides = {}, options = {}) {
         nota: () => nextNotaId++,
         historial: () => nextHistorialId++,
       },
+    }),
+
+    ...createSabanaRoutes({
+      periodos,
+      secciones,
+      notas,
+      puedeEditar,
     }),
 
     ...overrides,
