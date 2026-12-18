@@ -1,6 +1,8 @@
 import { serveAuth } from "../../../test/authBackend";
 import {
   BOLETAS_SECCION_FIXTURE,
+  DOCUMENTOS_OFICIALES_FIXTURE,
+  ESTUDIANTES_OFICIALES_FIXTURE,
   PERIODOS_BOLETAS_FIXTURE,
   PLANTEL_FIXTURE,
   PLANTILLAS_FIXTURE,
@@ -9,6 +11,8 @@ import {
 
 export {
   BOLETAS_SECCION_FIXTURE,
+  DOCUMENTOS_OFICIALES_FIXTURE,
+  ESTUDIANTES_OFICIALES_FIXTURE,
   PERIODOS_BOLETAS_FIXTURE,
   PLANTEL_FIXTURE,
   PLANTILLAS_FIXTURE,
@@ -57,6 +61,9 @@ export function serveDocumentos(overrides = {}) {
   let nextBoletaId = 600;
   let nextLoteId = 900;
   let lotePollCount = 0;
+  const oficiales = DOCUMENTOS_OFICIALES_FIXTURE.map((d) => ({ ...d }));
+  let nextOficialId = 810;
+  let oficialPollCount = 0;
 
   const plantillas = PLANTILLAS_FIXTURE.map((p) => ({
     ...p,
@@ -343,6 +350,134 @@ export function serveDocumentos(overrides = {}) {
     "GET /documentos/boletas/secciones/{seccionId}/zip": () => ({
       status: 200,
       body: "ZIP",
+    }),
+
+    "GET /estudiantes": ({ search }) => {
+      const q = (search.get("q") ?? "").trim().toLowerCase();
+      const items = q
+        ? ESTUDIANTES_OFICIALES_FIXTURE.filter(
+            (e) =>
+              e.nombre_completo.toLowerCase().includes(q) ||
+              e.cedula.includes(q),
+          )
+        : ESTUDIANTES_OFICIALES_FIXTURE;
+      return {
+        body: {
+          status: 200,
+          data: items,
+          meta: { current_page: 1, last_page: 1, per_page: 10, total: items.length, from: items.length ? 1 : 0, to: items.length },
+        },
+      };
+    },
+
+    "GET /estudiantes/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[2], 10);
+      const found = ESTUDIANTES_OFICIALES_FIXTURE.find((e) => e.id === id);
+      if (!found) return { status: 404, body: { status: 404, msg: "No encontrado." } };
+      return { body: { status: 200, data: found } };
+    },
+
+    "GET /documentos/oficiales": ({ search }) => {
+      const tipo = search.get("tipo") ?? "";
+      const estado = search.get("estado") ?? "";
+      const filtered = oficiales.filter((d) => (!tipo || d.tipo === tipo) && (!estado || d.estado === estado));
+      return {
+        body: {
+          status: 200,
+          data: filtered,
+          meta: { current_page: 1, last_page: 1, per_page: 20, total: filtered.length },
+        },
+      };
+    },
+
+    "GET /documentos/oficiales/{id}": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[3], 10);
+      const doc = oficiales.find((d) => d.id === id);
+      if (!doc) return { status: 404, body: { status: 404, msg: "No encontrado." } };
+      if (doc.en_curso) {
+        oficialPollCount += 1;
+        if (oficialPollCount >= 2) {
+          doc.estado = "completado";
+          doc.en_curso = false;
+          doc.descargable = true;
+          doc.emitido_at = new Date().toISOString();
+        }
+      }
+      return { body: { status: 200, data: { ...doc } } };
+    },
+
+    "POST /documentos/oficiales/resumen-final": ({ body }) => {
+      oficialPollCount = 0;
+      const doc = {
+        id: nextOficialId++,
+        tipo: "resumen_final",
+        tipo_label: "Resumen Final de Evaluación",
+        estado: "procesando",
+        en_curso: true,
+        descargable: false,
+        nombre_descarga: "resumen-final-1er-ano-a-2025-2026.docx",
+        parametros: body,
+        error: null,
+        periodo: { id: 1, nombre: "2025-2026" },
+        seccion: { id: body?.seccion_id ?? 10, letra: "A", grado: "1.er Año" },
+        estudiante: null,
+        emitido_por: { id: 1, name: "Administrador" },
+        emitido_at: null,
+        created_at: new Date().toISOString(),
+      };
+      oficiales.unshift(doc);
+      return { status: 202, body: { status: 202, msg: "Resumen Final encolado.", data: { ...doc } } };
+    },
+
+    "POST /documentos/oficiales/notas-certificadas": ({ body }) => {
+      const est = ESTUDIANTES_OFICIALES_FIXTURE.find((e) => e.id === body?.estudiante_id);
+      const doc = {
+        id: nextOficialId++,
+        tipo: "notas_certificadas",
+        tipo_label: "Notas Certificadas",
+        estado: "completado",
+        en_curso: false,
+        descargable: true,
+        nombre_descarga: `notas-certificadas-${est?.cedula ?? "est"}.docx`,
+        parametros: body,
+        error: null,
+        periodo: null,
+        seccion: null,
+        estudiante: est ?? null,
+        emitido_por: { id: 1, name: "Administrador" },
+        emitido_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      };
+      oficiales.unshift(doc);
+      return { status: 201, body: { status: 201, msg: "Notas Certificadas emitidas.", data: { ...doc } } };
+    },
+
+    "POST /documentos/oficiales/constancia-estudios": ({ body }) => {
+      const est = ESTUDIANTES_OFICIALES_FIXTURE.find((e) => e.id === body?.estudiante_id);
+      const doc = {
+        id: nextOficialId++,
+        tipo: "constancia_estudios",
+        tipo_label: "Constancia de Estudios",
+        estado: "completado",
+        en_curso: false,
+        descargable: true,
+        nombre_descarga: `constancia-estudios-${est?.cedula ?? "est"}.docx`,
+        parametros: body,
+        error: null,
+        periodo: { id: body?.periodo_escolar_id ?? 1, nombre: "2025-2026" },
+        seccion: { id: 10, letra: "A", grado: "1.er Año" },
+        estudiante: est ?? null,
+        emitido_por: { id: 1, name: "Administrador" },
+        emitido_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      };
+      oficiales.unshift(doc);
+      return { status: 201, body: { status: 201, msg: "Constancia de Estudios emitida.", data: { ...doc } } };
+    },
+
+    "GET /documentos/oficiales/{id}/descargar": () => ({
+      status: 200,
+      body: "DOCX",
     }),
 
     ...overrides,

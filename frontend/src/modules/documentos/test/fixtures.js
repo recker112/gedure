@@ -225,3 +225,42 @@ export const BOLETAS_SECCION_FIXTURE = {
     },
   ],
 };
+
+export const ESTUDIANTES_OFICIALES_FIXTURE = [
+  {
+    id: 10,
+    cedula: "31234567",
+    nacionalidad: "V",
+    nombres: "Sofía",
+    apellidos: "Ramírez",
+    nombre_completo: "Ramírez, Sofía",
+  },
+  {
+    id: 11,
+    cedula: "31234568",
+    nacionalidad: "V",
+    nombres: "Lucas",
+    apellidos: "Torres",
+    nombre_completo: "Torres, Lucas",
+  },
+];
+
+export const DOCUMENTOS_OFICIALES_FIXTURE = [
+  {
+    id: 801,
+    tipo: "constancia_estudios",
+    tipo_label: "Constancia de Estudios",
+    estado: "completado",
+    en_curso: false,
+    descargable: true,
+    nombre_descarga: "constancia-estudios-31234567-ramirez-2025-2026.docx",
+    parametros: { destinatario: "A quien pueda interesar" },
+    error: null,
+    periodo: { id: 1, nombre: "2025-2026" },
+    seccion: { id: 10, letra: "A", grado: "1.er Año" },
+    estudiante: { id: 10, cedula: "31234567", nacionalidad: "V", nombre_completo: "Ramírez, Sofía" },
+    emitido_por: { id: 1, name: "Administrador" },
+    emitido_at: "2026-12-18T15:00:00.000Z",
+    created_at: "2026-12-18T15:00:00.000Z",
+  },
+];
