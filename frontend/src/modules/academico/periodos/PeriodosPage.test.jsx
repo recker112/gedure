@@ -34,15 +34,71 @@ describe("PeriodosPage (/gedure/academico)", () => {
     expect(router.state.location.pathname).toBe("/gedure/no-perm");
   });
 
-  test("muestra el periodo activo arriba con sus 3 lapsos y los borradores debajo", async () => {
-    serveAcademico();
+  test("muestra activo, luego borradores y por último cerrados colapsados por defecto", async () => {
+    const cerradoFixture = {
+      id: 1,
+      nombre: "2025-2026",
+      fecha_inicio: "2025-09-15",
+      fecha_fin: "2026-07-15",
+      estado: "cerrado",
+      cerrado_at: "2026-07-20T12:00:00.000Z",
+      secciones_count: 2,
+      inscripciones_count: 10,
+      lapsos: [
+        { id: 11, numero: 1, nombre: "1.er Lapso", estado: "cerrado", carga_abierta: false, fecha_inicio: "2025-09-15", fecha_fin: "2025-12-15" },
+        { id: 12, numero: 2, nombre: "2.º Lapso", estado: "cerrado", carga_abierta: false, fecha_inicio: "2026-01-10", fecha_fin: "2026-04-01" },
+        { id: 13, numero: 3, nombre: "3.er Lapso", estado: "cerrado", carga_abierta: false, fecha_inicio: "2026-04-15", fecha_fin: "2026-07-15" },
+      ],
+    };
+
+    serveAcademico({
+      "GET /academico/periodos": () => ({
+        body: {
+          status: 200,
+          data: [
+            cerradoFixture,
+            {
+              id: 2,
+              nombre: "2026-2027",
+              fecha_inicio: "2026-09-15",
+              fecha_fin: "2027-07-15",
+              estado: "activo",
+              secciones_count: 1,
+              inscripciones_count: 5,
+              lapsos: [
+                { id: 21, numero: 1, nombre: "1.er Lapso", estado: "pendiente", carga_abierta: false, fecha_inicio: "2026-09-15", fecha_fin: "2026-12-15" },
+              ],
+            },
+            {
+              id: 3,
+              nombre: "2027-2028",
+              fecha_inicio: "2027-09-15",
+              fecha_fin: "2028-07-15",
+              estado: "borrador",
+              secciones_count: 0,
+              inscripciones_count: 0,
+              lapsos: [
+                { id: 31, numero: 1, nombre: "1.er Lapso", estado: "pendiente", carga_abierta: false, fecha_inicio: "2027-09-15", fecha_fin: "2027-12-15" },
+              ],
+            },
+          ],
+        },
+      }),
+    });
     signIn(ADMIN_PERIODOS);
+    const user = userEvent.setup();
     renderRoute("/gedure/academico");
 
     await screen.findByRole("heading", { level: 1, name: "Periodos y lapsos" }, TIMEOUT);
-    expect(await screen.findByRole("heading", { level: 2, name: "2026-2027" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "2027-2028" })).toBeInTheDocument();
+    const headings = await screen.findAllByRole("heading", { level: 2 });
+    // Orden garantizado: Activo -> Borrador -> Cerrado
+    expect(headings.map((h) => h.textContent)).toEqual(["2026-2027", "2027-2028", "2025-2026"]);
+    // El cerrado inicia colapsado (solo se ven 2 "1.er Lapso": activo y borrador)
     expect(screen.getAllByText("1.er Lapso")).toHaveLength(2);
+
+    // Al desplegar el cerrado aparecen sus lapsos
+    await user.click(screen.getByRole("button", { name: "Ver lapsos de 2025-2026" }));
+    expect(await screen.findAllByText("1.er Lapso")).toHaveLength(3);
   });
 
   test("permite crear un nuevo periodo escolar en borrador", async () => {
