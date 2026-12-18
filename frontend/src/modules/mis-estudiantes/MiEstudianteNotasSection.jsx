@@ -136,7 +136,18 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
           }}
         >
           <Table size="small" aria-label="Calificaciones del estudiante">
-            <TableHead>
+            <TableHead
+              sx={{
+                "& th": {
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                  whiteSpace: "nowrap",
+                },
+              }}
+            >
               <TableRow>
                 <TableCell>Materia</TableCell>
                 <TableCell align="center" sx={{ width: 72 }}>L1</TableCell>

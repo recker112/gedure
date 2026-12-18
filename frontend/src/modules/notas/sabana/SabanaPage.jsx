@@ -189,6 +189,9 @@ export default function SabanaPage() {
           <Tabs
             value={tab}
             onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
             <Tab label="Sábana digital" value="sabana" />

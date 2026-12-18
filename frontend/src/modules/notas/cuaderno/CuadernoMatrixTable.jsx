@@ -145,8 +145,30 @@ export default function CuadernoMatrixTable({
         <Table size="small" aria-label="Cuaderno de evaluaciones parciales">
           <TableHead>
             <TableRow>
-              <TableCell sx={{ width: 48 }}>#</TableCell>
-              <TableCell sx={{ minWidth: 200 }}>Estudiante</TableCell>
+              <TableCell
+                sx={{
+                  width: 48,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                }}
+              >
+                #
+              </TableCell>
+              <TableCell
+                sx={{
+                  minWidth: 200,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                }}
+              >
+                Estudiante
+              </TableCell>
               {evaluaciones.map((ev) => (
                 <TableCell key={ev.id} align="center" sx={{ minWidth: 132, verticalAlign: "top" }}>
                   <Stack spacing={0.25} sx={{ alignItems: "center" }}>
@@ -187,9 +209,23 @@ export default function CuadernoMatrixTable({
                   </Stack>
                 </TableCell>
               ))}
-              <TableCell align="center" sx={{ width: 96 }}>Acum.</TableCell>
-              <TableCell align="center" sx={{ width: 104 }}>Proyectada</TableCell>
-              <TableCell align="center" sx={{ width: 92 }}>Oficial</TableCell>
+              {["Acum.", "Proyectada", "Oficial"].map((label, idx) => (
+                <TableCell
+                  key={label}
+                  align="center"
+                  sx={{
+                    width: idx === 1 ? 104 : idx === 0 ? 96 : 92,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "text.secondary",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {label}
+                </TableCell>
+              ))}
             </TableRow>
           </TableHead>
           <TableBody>
