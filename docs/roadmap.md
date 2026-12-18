@@ -63,11 +63,14 @@ Diseño detallado en [fases/fase-3-notas.md](fases/fase-3-notas.md).
 - **Cierre, corrección y auditoría:** permisos `notas.*`, corrección post-cierre con `notas.nota.corregir` + motivo obligatorio y bitácora inmutable (`notas_historial`).
 - **Integración:** pestaña **Calificaciones** para representantes en `mis-estudiantes`, bloqueo 422 al borrar inscripciones/pensum con notas y sugerencia automática de materias reprobadas/pendientes en la transición de periodo (exigiendo los 3 lapsos cerrados).
 
-### Fase 4 · Boletas y documentos oficiales
+### Fase 4 · Boletas y documentos oficiales (hecha)
 
-- **Boleta PDF** con diseño libre (propio de Gedure), por estudiante y por sección (en cola); el representante la ve y descarga desde su panel.
-- **Resumen final** y **notas certificadas** rellenando las **plantillas Word del ministerio** (p. ej. `PhpWord` `TemplateProcessor`), con conversión a PDF si hace falta.
-- Publicación de boletas controlada por admin/owner.
+Diseño detallado en [fases/fase-4-documentos.md](fases/fase-4-documentos.md).
+
+- **Configuración institucional del plantel:** registro editable (`configuracion_plantel`) con datos de identificación, ubicación, autoridades firmantes y escudo institucional optimizado a PNG.
+- **Boleta PDF acumulativa pre-generada en cola:** una sola boleta por estudiante y periodo escolar (`UNIQUE (inscripcion_id)`) que se actualiza según el avance (`lapso_hasta`: `1` → `2` → `3` con revisiones/cierre anual), generada en cola `default` por sección o periodo completo, descarga individual (`?inline=1`), ZIP armado desde disco y detección automática de boletas `desactualizada` por hash canónico.
+- **Publicación y sincronización en `mis-estudiantes`:** representantes solo consultan y descargan boletas `publicada` de sus estudiantes vinculados (`404` ante acceso ajeno o borrador), y la pestaña **Calificaciones** se sincroniza estrictamente con `boleta.lapso_hasta` publicada.
+- **Documentos oficiales del MPPE en `.docx`:** 4 plantillas `.docx` base incluidas y gestionables desde el panel (descarga actual/base, subida validada con `TemplateProcessor`, marcadores `${...}` copiables y restauración a base), más emisión e historial paginado de **Resumen Final** (Media Técnica y Primaria, en cola `default`), **Notas Certificadas** (Media Técnica) y **Constancia de Estudios**.
 
 ### Fase 5 · Finanzas
 
@@ -87,7 +90,7 @@ Diseño detallado en [fases/fase-3-notas.md](fases/fase-3-notas.md).
 - **Comunicados** con audiencia por plan / grado / sección (y por rol).
 - **Noticias** públicas (web del colegio, hoy con datos fijos en `core/news`) y privadas.
 - **Notificaciones en tiempo real** con Reverb + Echo (y persistentes en BD). El **Web Push** y la PWA van juntos en la fase 9. Convención en [backend/notificaciones.md](backend/notificaciones.md) y [frontend/notificaciones.md](frontend/notificaciones.md).
-- **Auditoría de caché RTK Query y sincronización en tiempo real:** revisar el mapa de invalidación entre módulos y definir con cuidado qué cambios remotos refrescan automáticamente (ej. apertura/cierre de carga de notas, permisos, estados de periodo) vs cuáles muestran aviso para no pisar borradores en edición.
+- **Auditoría de caché RTK Query y sincronización en tiempo real:** revisar el mapa de invalidación entre módulos y definir con cuidado qué cambios remotos refrescan automáticamente (ej. apertura/cierre de carga de notas, permisos, estados de periodo) vs cuáles muestran aviso para no pisar borradores en edición. También reemplazar el sondeo de 2 s (importaciones, lotes de boletas y Resumen Final en cola) por eventos de Reverb en vivo, dejando el polling solo como respaldo si se desconecta el socket.
 - **Ayuda / soporte** (avisos de errores de la versión anterior) y **tours guiados cortos por rol** (3–5 pasos para representante, profesor y administración en el primer ingreso, repetibles desde Ayuda).
 
 ### Fase 8 · Preselección
@@ -114,11 +117,11 @@ Diseño detallado en [fases/fase-3-notas.md](fases/fase-3-notas.md).
 - **Representantes, estado de cuenta e importación (fase 1):** vínculo N:M con hasta un representante principal por estudiante (obligatorio en fase 5 para cobros), middleware `account.active` con suspensión/baja/cierre de sesiones y plantillas descargables `.xlsx`/`.csv` ([fases/fase-1-usuarios.md](fases/fase-1-usuarios.md#9-decisiones-aprobadas)).
 - **Estructura académica y fechas (fase 2):** grados editables con plantilla 1.º–6.º, materias pendientes solo en Media Técnica con tope orientativo de 2, vista acotada del profesor (`SeccionPolicy`), copia idempotente de secciones entre periodos, ciclo de vida manual de periodos/lapsos y `SCHOOL_TIMEZONE=America/Caracas` con `timestamps` en `UTC` ([fases/fase-2-academico.md](fases/fase-2-academico.md#8-decisiones-aprobadas)).
 - **Evaluación y carga de notas (fase 3):** Media Técnica `1–20` con mínima aprobatoria `10` y redondeo MPPE `≥ 0,5` sube (`PHP_ROUND_HALF_UP`), hasta 2 formas de revisión y 4 momentos de materias pendientes; Primaria exclusivamente literal `A–E` + descripción y cierre anual por docente guía; cuaderno de evaluaciones parciales opcional por porcentaje (suma `100%`) con volcado al lapso; auditoría inmutable en `notas_historial` y corrección post-cierre con motivo obligatorio ([fases/fase-3-notas.md](fases/fase-3-notas.md#8-decisiones-aprobadas)).
+- **Boletas y documentos oficiales (fase 4):** documentos oficiales del MPPE entregados en `.docx` (sin LibreOffice en Docker) con 4 plantillas base editables desde el panel; una sola boleta PDF acumulativa por estudiante y periodo (`UNIQUE (inscripcion_id)`) pre-generada en cola `default` con ZIP desde disco y detección de `desactualizada`; configuración editable del plantel y escudo; `mis-estudiantes` sincronizado con la boleta publicada (control único para el bloqueo por morosidad de Fase 5) ([fases/fase-4-documentos.md](fases/fase-4-documentos.md#10-decisiones-aprobadas)).
 - **PWA y Web Push al final** (fase 9).
 
 ## Preguntas abiertas
 
 1. **Conciliación (fase 6):** ¿qué banco(s) y qué formato de estado de cuenta (CSV, Excel, TXT, PDF)? ¿Qué campos permiten emparejar (referencia completa o últimos dígitos, monto, fecha)? El Gedure anterior solo verificaba Banco Bicentenario.
-2. **Plantillas del ministerio (fase 4):** ¿cuáles hacen falta exactamente (resumen final, notas certificadas, otras) y en qué versión? Se necesitan los `.docx` originales.
-3. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
-4. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.
+2. Moneda de las deudas (USD referencial + Bs. a tasa BCV del día del pago?) y política de mora.
+3. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.
