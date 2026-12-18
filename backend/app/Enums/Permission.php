@@ -61,6 +61,15 @@ enum Permission: string
     case NotasRevisionUpdate = 'notas.revision.update'; // registrar revisiones finales y momentos de materias pendientes
     case NotasSabanaExportar = 'notas.sabana.exportar'; // exportar sábana digital por sección a Excel
 
+    // ── Documentos ───────────────────────────────────────────────────────
+    case DocumentosBoletaShow = 'documentos.boleta.show'; // listar boletas, lotes y descargar PDFs/ZIPs (acotado a docente guía)
+    case DocumentosBoletaGenerar = 'documentos.boleta.generar'; // generar o actualizar boletas PDF (individual, sección o periodo)
+    case DocumentosBoletaPublicar = 'documentos.boleta.publicar'; // publicar y despublicar boletas para representantes
+    case DocumentosOficialShow = 'documentos.oficial.show'; // ver historial y descargar documentos oficiales emitidos
+    case DocumentosOficialGenerar = 'documentos.oficial.generar'; // emitir resumen final, notas certificadas y constancias
+    case DocumentosPlantillaUpdate = 'documentos.plantilla.update'; // gestionar plantillas Word (.docx) oficiales
+    case DocumentosPlantelUpdate = 'documentos.plantel.update'; // editar datos del plantel, autoridades y escudo
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *
