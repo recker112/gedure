@@ -148,6 +148,13 @@ function rutasPrivadas(): array
         'GET /notas/secciones/{seccionId}/sabana' => ['GET', '/api/v1/notas/secciones/1/sabana', $con(Permission::NotasNotaShow)],
         'GET /notas/secciones/{seccionId}/sabana/exportar' => ['GET', '/api/v1/notas/secciones/1/sabana/exportar', $con(Permission::NotasSabanaExportar)],
 
+        // Documentos — Configuración del plantel (routes/api/documentos/)
+        'GET /documentos/plantel' => ['GET', '/api/v1/documentos/plantel', $con(Permission::DocumentosPlantelUpdate)],
+        'PUT /documentos/plantel' => ['PUT', '/api/v1/documentos/plantel', $con(Permission::DocumentosPlantelUpdate)],
+        'GET /documentos/plantel/escudo' => ['GET', '/api/v1/documentos/plantel/escudo', $con(Permission::DocumentosPlantelUpdate)],
+        'POST /documentos/plantel/escudo' => ['POST', '/api/v1/documentos/plantel/escudo', $con(Permission::DocumentosPlantelUpdate)],
+        'DELETE /documentos/plantel/escudo' => ['DELETE', '/api/v1/documentos/plantel/escudo', $con(Permission::DocumentosPlantelUpdate)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

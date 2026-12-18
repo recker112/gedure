@@ -136,6 +136,18 @@ describe('GET /permisos', function () {
                             'notas.sabana.exportar',
                         ],
                     ],
+                    [
+                        'modulo' => 'documentos',
+                        'permissions' => [
+                            'documentos.boleta.show',
+                            'documentos.boleta.generar',
+                            'documentos.boleta.publicar',
+                            'documentos.oficial.show',
+                            'documentos.oficial.generar',
+                            'documentos.plantilla.update',
+                            'documentos.plantel.update',
+                        ],
+                    ],
                 ],
             ]);
     });

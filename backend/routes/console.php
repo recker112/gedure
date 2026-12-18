@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Auth\SecurityCode;
+use App\Models\Documentos\DocumentoEmitido;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Importacion;
 use Illuminate\Foundation\Inspiring;
@@ -17,5 +18,11 @@ Artisan::command('inspire', function () {
 Schedule::command('auth:prune-idle-tokens')->daily();
 
 // Códigos de seguridad (2FA y restablecimiento) usados o caducados, activaciones
-// usadas o caducadas e importaciones (con sus archivos) de más de 30 días.
-Schedule::command('model:prune', ['--model' => [SecurityCode::class, Activacion::class, Importacion::class]])->daily();
+// usadas o caducadas, importaciones (>30 días) y documentos oficiales emitidos
+// (>90 días) junto con sus archivos privados.
+Schedule::command('model:prune', ['--model' => [
+    SecurityCode::class,
+    Activacion::class,
+    Importacion::class,
+    DocumentoEmitido::class,
+]])->daily();
