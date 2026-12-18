@@ -22,6 +22,9 @@ export const ejecutarTransicionPeriodo = (builder) =>
             { type: "Seccion", id: "LIST" },
             { type: "Estudiante", id: "LIST" },
             { type: "MisEstudiantes", id: "LIST" },
+            "Nota",
+            "Cuaderno",
+            "Sabana",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
