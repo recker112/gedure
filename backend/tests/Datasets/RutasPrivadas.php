@@ -170,6 +170,18 @@ function rutasPrivadas(): array
         'GET /documentos/boletas/{boletaId}/descargar' => ['GET', '/api/v1/documentos/boletas/1/descargar', $con(Permission::DocumentosBoletaShow)],
         'GET /documentos/boletas/secciones/{seccionId}/zip' => ['GET', '/api/v1/documentos/boletas/secciones/1/zip', $con(Permission::DocumentosBoletaShow)],
 
+        // Documentos — Plantillas Word y Documentos Oficiales (routes/api/documentos/)
+        'GET /documentos/plantillas' => ['GET', '/api/v1/documentos/plantillas', $con(Permission::DocumentosPlantillaUpdate)],
+        'POST /documentos/plantillas/{plantillaId}/archivo' => ['POST', '/api/v1/documentos/plantillas/1/archivo', $con(Permission::DocumentosPlantillaUpdate)],
+        'DELETE /documentos/plantillas/{plantillaId}/archivo' => ['DELETE', '/api/v1/documentos/plantillas/1/archivo', $con(Permission::DocumentosPlantillaUpdate)],
+        'GET /documentos/plantillas/{plantillaId}/descargar' => ['GET', '/api/v1/documentos/plantillas/1/descargar', $con(Permission::DocumentosPlantillaUpdate)],
+        'GET /documentos/oficiales' => ['GET', '/api/v1/documentos/oficiales', $con(Permission::DocumentosOficialShow)],
+        'GET /documentos/oficiales/{documentoId}' => ['GET', '/api/v1/documentos/oficiales/1', $con(Permission::DocumentosOficialShow)],
+        'GET /documentos/oficiales/{documentoId}/descargar' => ['GET', '/api/v1/documentos/oficiales/1/descargar', $con(Permission::DocumentosOficialShow)],
+        'POST /documentos/oficiales/resumen-final' => ['POST', '/api/v1/documentos/oficiales/resumen-final', $con(Permission::DocumentosOficialGenerar)],
+        'POST /documentos/oficiales/notas-certificadas' => ['POST', '/api/v1/documentos/oficiales/notas-certificadas', $con(Permission::DocumentosOficialGenerar)],
+        'POST /documentos/oficiales/constancia-estudios' => ['POST', '/api/v1/documentos/oficiales/constancia-estudios', $con(Permission::DocumentosOficialGenerar)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],
