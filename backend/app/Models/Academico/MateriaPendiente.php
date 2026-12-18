@@ -3,6 +3,7 @@
 namespace App\Models\Academico;
 
 use App\Enums\Academico\EstadoMateriaPendiente;
+use App\Models\Notas\EvaluacionPendiente;
 use App\Models\Usuarios\Estudiante;
 use Database\Factories\Academico\MateriaPendienteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Materia pendiente arrastrada por un estudiante en Media Técnica
@@ -61,5 +63,11 @@ class MateriaPendiente extends Model
     public function gradoOrigen(): BelongsTo
     {
         return $this->belongsTo(Grado::class, 'grado_origen_id');
+    }
+
+    /** @return HasMany<EvaluacionPendiente, $this> */
+    public function evaluaciones(): HasMany
+    {
+        return $this->hasMany(EvaluacionPendiente::class, 'materia_pendiente_id')->orderBy('momento');
     }
 }

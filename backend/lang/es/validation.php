@@ -296,6 +296,11 @@ return [
         'inscripcion_ids' => 'inscripciones',
         'inscripcion_ids.*' => 'inscripción',
         'tratar_vacias_como_cero' => 'tratar vacías como cero',
+        'forma' => 'forma de revisión',
+        'momento' => 'momento',
+        'apreciacion_final' => 'apreciación final',
+        'calificaciones.*.nota_literal' => 'nota literal',
+        'calificaciones.*.apreciacion_final' => 'apreciación final',
     ],
 
 ];

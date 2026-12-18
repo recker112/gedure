@@ -3,7 +3,9 @@
 namespace App\Models\Academico;
 
 use App\Enums\Academico\EstadoInscripcion;
+use App\Models\Notas\CalificacionFinalPrimaria;
 use App\Models\Notas\NotaLapso;
+use App\Models\Notas\RevisionFinal;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
 use Database\Factories\Academico\InscripcionFactory;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Inscripción de un estudiante en una sección de un periodo escolar
@@ -80,5 +83,17 @@ class Inscripcion extends Model
     public function notasLapso(): HasMany
     {
         return $this->hasMany(NotaLapso::class, 'inscripcion_id');
+    }
+
+    /** @return HasMany<RevisionFinal, $this> */
+    public function revisionesFinales(): HasMany
+    {
+        return $this->hasMany(RevisionFinal::class, 'inscripcion_id');
+    }
+
+    /** @return HasOne<CalificacionFinalPrimaria, $this> */
+    public function calificacionFinalPrimaria(): HasOne
+    {
+        return $this->hasOne(CalificacionFinalPrimaria::class, 'inscripcion_id');
     }
 }

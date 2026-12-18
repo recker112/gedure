@@ -216,7 +216,12 @@ class InscripcionService
                 $this->fallar('academico.inscripcion_periodo_cerrado');
             }
 
-            if ($inscripcion->materiasPendientes()->exists()) {
+            if (
+                $inscripcion->materiasPendientes()->exists()
+                || $inscripcion->notasLapso()->exists()
+                || $inscripcion->revisionesFinales()->exists()
+                || $inscripcion->calificacionFinalPrimaria()->exists()
+            ) {
                 $this->fallar('academico.inscripcion_con_dependencias_no_eliminable');
             }
 
