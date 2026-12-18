@@ -33,6 +33,10 @@ export const baseApi = createApi({
     "Nota",
     "Cuaderno",
     "Sabana",
+    "Plantel",
+    "Boleta",
+    "PlantillaDocumento",
+    "DocumentoOficial",
   ],
   endpoints: () => ({}),
 });
