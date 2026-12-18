@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Router
+ */
+import { Link as RouterLink } from "react-router-dom";
+
+/**
  * MUI
  */
 import Box from "@mui/material/Box";
@@ -17,6 +22,7 @@ import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
+import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 
 /**
  * Components
@@ -119,6 +125,29 @@ export default function PeriodoCard({
         </Stack>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+          {canUpdate && periodo.estado !== "borrador" && (
+            <Tooltip
+              title={
+                (periodo.inscripciones_count ?? 0) === 0
+                  ? "Inscribe al menos un estudiante en este periodo para ejecutar la transición"
+                  : ""
+              }
+            >
+              <span>
+                <Button
+                  component={RouterLink}
+                  to={`/gedure/academico/periodos/${periodo.id}/transicion`}
+                  size="small"
+                  variant="outlined"
+                  startIcon={<SwapHorizOutlinedIcon />}
+                  disabled={busy || (periodo.inscripciones_count ?? 0) === 0}
+                >
+                  Transición
+                </Button>
+              </span>
+            </Tooltip>
+          )}
+
           {periodo.estado === "borrador" && canUpdate && (
             <Tooltip title={hayOtroActivo ? "Cierra el periodo activo antes de activar este" : ""}>
               <span>
