@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Academico\EstadoInscripcion;
+use App\Enums\Academico\EstadoLapso;
 use App\Enums\Role;
 use App\Enums\Usuarios\EstadoEstudiante;
 use App\Models\Academico\Inscripcion;
@@ -43,6 +44,27 @@ describe('permisos y validaciones de periodo', function () {
             ->getJson(route('academico.periodos.transicion.preview', [$p1->id, 'periodo_destino_id' => $cerrado->id]))
             ->assertUnprocessable()
             ->assertJsonPath('msg', __('academico.transicion_destino_cerrado'));
+    });
+
+    test('rechaza ejecutar transición si el periodo origen tiene lapsos sin cerrar (422)', function () {
+        $admin = usuarioCon(Role::Admin);
+        $origen = PeriodoEscolar::factory()->activo()->conLapsos()->create();
+        $destino = PeriodoEscolar::factory()->create();
+
+        $plan = PlanEstudio::factory()->conGradosPlantilla()->create();
+        $grado = $plan->grados()->where('orden', 1)->firstOrFail();
+        $secOrigen = Seccion::factory()->create(['periodo_escolar_id' => $origen->id, 'grado_id' => $grado->id, 'letra' => 'A']);
+        $insc = Inscripcion::factory()->enSeccion($secOrigen)->create();
+
+        comoUsuario($admin)
+            ->postJson(route('academico.periodos.transicion.ejecutar', $origen->id), [
+                'periodo_destino_id' => $destino->id,
+                'decisiones' => [
+                    ['inscripcion_id' => $insc->id, 'resultado' => 'egresada'],
+                ],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('msg', __('academico.transicion_requiere_lapsos_cerrados'));
     });
 });
 
@@ -97,7 +119,8 @@ describe('previsualización y ejecución de transición de periodo', function ()
 
     test('ejecuta promoción, paso Primaria->mención, repitiente, egreso, retiro, pendientes (>2 avisa) e idempotencia', function () {
         $admin = usuarioCon(Role::Admin);
-        $origen = PeriodoEscolar::factory()->activo()->create(['nombre' => '2025-2026']);
+        $origen = PeriodoEscolar::factory()->activo()->conLapsos()->create(['nombre' => '2025-2026']);
+        $origen->lapsos()->update(['estado' => EstadoLapso::Cerrado->value, 'carga_abierta' => false]);
         $destino = PeriodoEscolar::factory()->create(['nombre' => '2026-2027']);
 
         $primaria = PlanEstudio::factory()->primaria()->conGradosPlantilla()->create(['nombre' => 'Primaria']);

@@ -29,6 +29,7 @@ class PeriodoEscolarResource extends JsonResource
             'cerrado_por' => $this->cerrado_por,
             'secciones_count' => (int) ($this->secciones_count ?? 0),
             'inscripciones_count' => (int) ($this->inscripciones_count ?? 0),
+            'inscripciones_activas_count' => (int) ($this->inscripciones_activas_count ?? 0),
             'lapsos' => $this->whenLoaded(
                 'lapsos',
                 fn () => LapsoResource::collection($this->lapsos)->resolve(),

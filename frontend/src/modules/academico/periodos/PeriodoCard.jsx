@@ -14,6 +14,7 @@ import { Link as RouterLink } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
+import Collapse from "@mui/material/Collapse";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
@@ -21,6 +22,7 @@ import Typography from "@mui/material/Typography";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 
@@ -49,6 +51,8 @@ export default function PeriodoCard({
   periodo,
   hayOtroActivo,
   highlighted = false,
+  collapsible = false,
+  defaultExpanded = true,
   canUpdate,
   canDestroy,
   canAbrirLapso,
@@ -57,6 +61,7 @@ export default function PeriodoCard({
   onEditLapso,
 }) {
   const [confirmAction, setConfirmAction] = useState(null);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   const [activarPeriodo, { isLoading: activando }] = useActivarPeriodoMutation();
   const [cerrarPeriodo, { isLoading: cerrando }] = useCerrarPeriodoMutation();
@@ -67,6 +72,8 @@ export default function PeriodoCard({
   const hayLapsoActivo = lapsos.some((l) => l.estado === "activo");
   const todosLapsosCerrados = lapsos.length === 3 && lapsos.every((l) => l.estado === "cerrado");
   const tieneSecciones = (periodo.secciones_count ?? 0) > 0;
+  const inscripcionesActivas = periodo.inscripciones_activas_count ?? periodo.inscripciones_count ?? 0;
+  const sinPendientesTransicion = (periodo.inscripciones_count ?? 0) > 0 && inscripcionesActivas === 0;
   const busy = activando || cerrando || eliminando;
 
   const puedeActivarLapso = (lapso) => {
@@ -130,7 +137,11 @@ export default function PeriodoCard({
               title={
                 (periodo.inscripciones_count ?? 0) === 0
                   ? "Inscribe al menos un estudiante en este periodo para ejecutar la transición"
-                  : ""
+                  : sinPendientesTransicion
+                    ? "Todos los estudiantes de este periodo ya fueron transicionados"
+                    : !todosLapsosCerrados
+                      ? "Cierra los 3 lapsos de este periodo antes de ejecutar la transición"
+                      : ""
               }
             >
               <span>
@@ -140,9 +151,9 @@ export default function PeriodoCard({
                   size="small"
                   variant="outlined"
                   startIcon={<SwapHorizOutlinedIcon />}
-                  disabled={busy || (periodo.inscripciones_count ?? 0) === 0}
+                  disabled={busy || inscripcionesActivas === 0 || !todosLapsosCerrados}
                 >
-                  Transición
+                  {sinPendientesTransicion ? "Transicionado" : "Transición"}
                 </Button>
               </span>
             </Tooltip>
@@ -209,21 +220,55 @@ export default function PeriodoCard({
               </span>
             </Tooltip>
           )}
+
+          {collapsible && lapsos.length > 0 && (
+            <Tooltip title={expanded ? "Ocultar lapsos" : "Ver lapsos"}>
+              <IconButton
+                size="small"
+                aria-expanded={expanded}
+                aria-label={`${expanded ? "Ocultar" : "Ver"} lapsos de ${periodo.nombre}`}
+                onClick={() => setExpanded((prev) => !prev)}
+                sx={{
+                  transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
+                  transition: "transform 180ms ease",
+                }}
+              >
+                <ExpandMoreIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       </Box>
 
-      {lapsos.map((lapso) => (
-        <LapsoRow
-          key={lapso.id}
-          lapso={lapso}
-          periodoActivo={periodo.estado === "activo"}
-          puedeActivarse={puedeActivarLapso(lapso)}
-          canEdit={canUpdate}
-          canAbrir={canAbrirLapso}
-          canCerrar={canCerrarLapso}
-          onEdit={(target) => onEditLapso(target, periodo)}
-        />
-      ))}
+      {collapsible ? (
+        <Collapse in={expanded} unmountOnExit>
+          {lapsos.map((lapso) => (
+            <LapsoRow
+              key={lapso.id}
+              lapso={lapso}
+              periodoActivo={periodo.estado === "activo"}
+              puedeActivarse={puedeActivarLapso(lapso)}
+              canEdit={canUpdate}
+              canAbrir={canAbrirLapso}
+              canCerrar={canCerrarLapso}
+              onEdit={(target) => onEditLapso(target, periodo)}
+            />
+          ))}
+        </Collapse>
+      ) : (
+        lapsos.map((lapso) => (
+          <LapsoRow
+            key={lapso.id}
+            lapso={lapso}
+            periodoActivo={periodo.estado === "activo"}
+            puedeActivarse={puedeActivarLapso(lapso)}
+            canEdit={canUpdate}
+            canAbrir={canAbrirLapso}
+            canCerrar={canCerrarLapso}
+            onEdit={(target) => onEditLapso(target, periodo)}
+          />
+        ))
+      )}
 
       <ConfirmDialog
         open={confirmAction === "activar"}

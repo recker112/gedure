@@ -53,7 +53,8 @@ export default function PeriodosPage() {
   const { data: periodos = [], isLoading, isError, refetch } = useGetPeriodosQuery();
 
   const activo = periodos.find((p) => p.estado === "activo") ?? null;
-  const otros = periodos.filter((p) => p.estado !== "activo");
+  const borradores = periodos.filter((p) => p.estado === "borrador");
+  const cerrados = periodos.filter((p) => p.estado === "cerrado");
   const hayActivo = Boolean(activo);
 
   return (
@@ -132,15 +133,40 @@ export default function PeriodosPage() {
             </Stack>
           )}
 
-          {otros.length > 0 && (
+          {borradores.length > 0 && (
             <Stack spacing={1.5}>
-              <SectionLabel>{activo ? "Otros periodos" : "Periodos registrados"}</SectionLabel>
+              <SectionLabel>En borrador</SectionLabel>
               <Stack spacing={2}>
-                {otros.map((periodo) => (
+                {borradores.map((periodo) => (
                   <PeriodoCard
                     key={periodo.id}
                     periodo={periodo}
                     hayOtroActivo={hayActivo}
+                    collapsible
+                    defaultExpanded
+                    canUpdate={canUpdate}
+                    canDestroy={canDestroy}
+                    canAbrirLapso={canAbrirLapso}
+                    canCerrarLapso={canCerrarLapso}
+                    onEditPeriodo={(p) => setPanelState({ open: true, periodo: p })}
+                    onEditLapso={(lapso, p) => setLapsoEdit({ open: true, lapso, periodo: p })}
+                  />
+                ))}
+              </Stack>
+            </Stack>
+          )}
+
+          {cerrados.length > 0 && (
+            <Stack spacing={1.5}>
+              <SectionLabel>Historial cerrado ({cerrados.length})</SectionLabel>
+              <Stack spacing={1.5}>
+                {cerrados.map((periodo) => (
+                  <PeriodoCard
+                    key={periodo.id}
+                    periodo={periodo}
+                    hayOtroActivo={hayActivo}
+                    collapsible
+                    defaultExpanded={false}
                     canUpdate={canUpdate}
                     canDestroy={canDestroy}
                     canAbrirLapso={canAbrirLapso}

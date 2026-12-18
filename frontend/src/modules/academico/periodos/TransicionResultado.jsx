@@ -15,11 +15,13 @@ import Typography from "@mui/material/Typography";
 /**
  * Resumen final tras ejecutar `POST /academico/periodos/:id/transicion`.
  */
-export default function TransicionResultado({ resultado, periodoDestino, onReset }) {
+export default function TransicionResultado({ resultado, periodoOrigen, periodoDestino, onReset }) {
   const processed = resultado.processed ?? [];
   const skipped = resultado.skipped ?? [];
   const failed = resultado.failed ?? [];
   const advertencias = resultado.advertencias ?? [];
+  const lapsosSinCerrar = (periodoOrigen?.lapsos ?? []).filter((l) => l.estado !== "cerrado");
+  const mostrarPasosCierre = periodoOrigen?.estado !== "cerrado" || periodoDestino?.estado === "borrador";
 
   const severity = failed.length > 0 ? (processed.length > 0 ? "warning" : "error") : "success";
 
@@ -63,6 +65,32 @@ export default function TransicionResultado({ resultado, periodoDestino, onReset
             ))}
           </Stack>
         </Box>
+      )}
+
+      {mostrarPasosCierre && periodoOrigen && periodoDestino && (
+        <Alert severity="info">
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+            Siguientes pasos para hacer el cambio de periodo
+          </Typography>
+          <Box component="ol" sx={{ m: 0, pl: 2.25 }}>
+            {lapsosSinCerrar.length > 0 && (
+              <Typography component="li" variant="body2">
+                Cierra los lapsos pendientes de <strong>{periodoOrigen.nombre}</strong> (
+                {lapsosSinCerrar.map((l) => l.nombre).join(", ")}).
+              </Typography>
+            )}
+            {periodoOrigen.estado !== "cerrado" && (
+              <Typography component="li" variant="body2">
+                Cierra el periodo <strong>{periodoOrigen.nombre}</strong> desde <em>Periodos y lapsos</em>.
+              </Typography>
+            )}
+            {periodoDestino.estado === "borrador" && (
+              <Typography component="li" variant="body2">
+                Activa <strong>{periodoDestino.nombre}</strong> cuando estés listo para iniciar el nuevo año escolar.
+              </Typography>
+            )}
+          </Box>
+        </Alert>
       )}
 
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1 }}>

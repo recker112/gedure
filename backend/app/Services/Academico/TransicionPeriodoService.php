@@ -3,6 +3,7 @@
 namespace App\Services\Academico;
 
 use App\Enums\Academico\EstadoInscripcion;
+use App\Enums\Academico\EstadoLapso;
 use App\Enums\Academico\EstadoMateriaPendiente;
 use App\Enums\Academico\EstadoPeriodo;
 use App\Enums\Academico\NivelEducativo;
@@ -289,6 +290,17 @@ class TransicionPeriodoService
     public function ejecutar(PeriodoEscolar $origen, PeriodoEscolar $destino, array $decisiones, User $actor): array
     {
         $this->validarPeriodos($origen, $destino);
+
+        $lapsosOrigen = Lapso::query()
+            ->where('periodo_escolar_id', $origen->id)
+            ->get(['estado']);
+
+        if (
+            $lapsosOrigen->count() < 3
+            || $lapsosOrigen->contains(fn (Lapso $l) => $l->estado !== EstadoLapso::Cerrado)
+        ) {
+            $this->fallar('academico.transicion_requiere_lapsos_cerrados');
+        }
 
         $fecha = now(config('app.school_timezone'))->toDateString();
         $processed = [];

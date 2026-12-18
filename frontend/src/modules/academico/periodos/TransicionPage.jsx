@@ -81,6 +81,7 @@ function TransicionWorkspace({
   preview,
   periodoOrigen,
   periodoDestino,
+  lapsosIncompletos,
   canCopySecciones,
   onOpenCopy,
   onExecuted,
@@ -216,11 +217,13 @@ function TransicionWorkspace({
       >
         <Box>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-            {listaDecisiones.length === 0
-              ? "Todos los estudiantes ya fueron inscritos en el periodo destino"
-              : faltantes.length > 0
-                ? `Falta asignar sección destino a ${faltantes.length} estudiante${faltantes.length === 1 ? "" : "s"}`
-                : `Listo para procesar ${listaDecisiones.length} estudiante${listaDecisiones.length === 1 ? "" : "s"}`}
+            {lapsosIncompletos
+              ? `Cierra los 3 lapsos de ${periodoOrigen.nombre} antes de ejecutar la transición`
+              : listaDecisiones.length === 0
+                ? "Todos los estudiantes ya fueron inscritos en el periodo destino"
+                : faltantes.length > 0
+                  ? `Falta asignar sección destino a ${faltantes.length} estudiante${faltantes.length === 1 ? "" : "s"}`
+                  : `Listo para procesar ${listaDecisiones.length} estudiante${listaDecisiones.length === 1 ? "" : "s"}`}
           </Typography>
           <Typography variant="caption" color="textSecondary">
             La operación es idempotente: los estudiantes ya inscritos en {periodoDestino.nombre} se omiten sin duplicar.
@@ -230,7 +233,7 @@ function TransicionWorkspace({
         <Button
           variant="contained"
           startIcon={<SwapHorizOutlinedIcon />}
-          disabled={listaDecisiones.length === 0 || faltantes.length > 0 || executing}
+          disabled={lapsosIncompletos || listaDecisiones.length === 0 || faltantes.length > 0 || executing}
           onClick={() => setConfirmOpen(true)}
           sx={{ flexShrink: 0 }}
         >
@@ -277,6 +280,11 @@ export default function TransicionPage() {
     destinosDisponibles.find((p) => p.estado === "borrador")?.id ?? destinosDisponibles[0]?.id ?? null;
   const destinoId = destinosDisponibles.some((p) => p.id === paramDestino) ? paramDestino : defaultDestinoId;
   const periodoDestino = destinosDisponibles.find((p) => p.id === destinoId) ?? null;
+
+  const lapsosSinCerrar = (periodoOrigen?.lapsos ?? []).filter((l) => l.estado !== "cerrado");
+  const lapsosIncompletos = Boolean(
+    periodoOrigen && ((periodoOrigen.lapsos?.length ?? 0) < 3 || lapsosSinCerrar.length > 0),
+  );
 
   useTitleHook(periodoOrigen ? `Transición · ${periodoOrigen.nombre}` : "Transición de periodo");
 
@@ -366,6 +374,20 @@ export default function TransicionPage() {
         />
       ) : (
         <Stack spacing={3}>
+          {lapsosIncompletos && !resultado && (
+            <Alert severity="warning">
+              <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                Debes cerrar los 3 lapsos de {periodoOrigen.nombre} antes de ejecutar la transición
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.25 }}>
+                {lapsosSinCerrar.length > 0
+                  ? `Todavía hay lapsos sin cerrar (${lapsosSinCerrar.map((l) => l.nombre).join(", ")}). `
+                  : ""}
+                Puedes ir copiando secciones o revisando la vista previa, pero ejecutar la transición permanecerá bloqueado para no retirar a los estudiantes de los lapsos pendientes.
+              </Typography>
+            </Alert>
+          )}
+
           <FormControl size="small" sx={{ maxWidth: 320 }}>
             <InputLabel id="transicion-periodo-destino">Periodo destino</InputLabel>
             <Select
@@ -385,6 +407,7 @@ export default function TransicionPage() {
           {resultado ? (
             <TransicionResultado
               resultado={resultado}
+              periodoOrigen={periodoOrigen}
               periodoDestino={periodoDestino}
               onReset={() => setResultado(null)}
             />
@@ -401,6 +424,7 @@ export default function TransicionPage() {
               preview={preview}
               periodoOrigen={periodoOrigen}
               periodoDestino={periodoDestino}
+              lapsosIncompletos={lapsosIncompletos}
               canCopySecciones={canCopySecciones}
               onOpenCopy={() => setOpenCopy(true)}
               onExecuted={setResultado}

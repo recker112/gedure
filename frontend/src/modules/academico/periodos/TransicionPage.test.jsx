@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { renderRoute } from "../../../test/renderRoute";
 import { resetAuth, signIn } from "../../../test/authBackend";
-import { serveAcademico } from "../test/academicoBackend";
+import { PERIODOS_FIXTURE, serveAcademico } from "../test/academicoBackend";
 
 const TIMEOUT = { timeout: 8000 };
 
@@ -161,14 +161,15 @@ describe("TransicionPage (/gedure/academico/periodos/:id/transicion)", () => {
 
     renderRoute("/gedure/academico/periodos/2/transicion");
 
-    await screen.findByText(/aún no tiene secciones creadas/, {}, TIMEOUT);
-    const alert = screen.getByRole("alert");
+    await screen.findByText(/Debes cerrar los 3 lapsos de 2026-2027 antes de ejecutar la transición/, {}, TIMEOUT);
+    const emptySeccionesText = await screen.findByText(/aún no tiene secciones creadas/, {}, TIMEOUT);
+    const alert = emptySeccionesText.closest("[role='alert']");
     await user.click(within(alert).getByRole("button", { name: "Copiar secciones" }));
 
     const dialog = await screen.findByRole("dialog", { name: /Copiar secciones hacia 2027-2028/ });
     await user.click(within(dialog).getByRole("button", { name: "Copiar secciones" }));
 
-    await screen.findByText(/Falta asignar sección destino a 1 estudiante/, {}, TIMEOUT);
+    expect(await screen.findByRole("button", { name: "Ejecutar transición" }, TIMEOUT)).toBeDisabled();
     expect(screen.queryByText(/aún no tiene secciones creadas/)).not.toBeInTheDocument();
   });
 
@@ -186,7 +187,14 @@ describe("TransicionPage (/gedure/academico/periodos/:id/transicion)", () => {
       },
     }));
 
+    const periodosLapsosCerrados = PERIODOS_FIXTURE.map((p) =>
+      p.id === 2
+        ? { ...p, lapsos: p.lapsos.map((l) => ({ ...l, estado: "cerrado", carga_abierta: false })) }
+        : p,
+    );
+
     serveAcademico({
+      "GET /academico/periodos": () => ({ body: { status: 200, data: periodosLapsosCerrados } }),
       "GET /academico/periodos/{id}/transicion": () => ({
         body: { status: 200, data: createPreviewData({ conSeccionesDestino: true }) },
       }),
