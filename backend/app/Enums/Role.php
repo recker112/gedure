@@ -62,7 +62,7 @@ enum Role: string
         return match ($this) {
             self::Owner => [],
             self::Admin => P::cases(),
-            self::Profesor => [P::AcademicoSeccionShow],
+            self::Profesor => [P::AcademicoSeccionShow, P::NotasNotaUpdate],
             self::Representante => [P::MisEstudiantesEstudianteShow],
         };
     }

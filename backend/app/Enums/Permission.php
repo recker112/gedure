@@ -54,6 +54,13 @@ enum Permission: string
     case AcademicoInscripcionUpdate = 'academico.inscripcion.update'; // cambiar sección, ordenar lista, retirar, resolver pendientes
     case AcademicoInscripcionDestroy = 'academico.inscripcion.destroy'; // borrar una inscripción errónea sin notas
 
+    // ── Notas ────────────────────────────────────────────────────────────
+    case NotasNotaShow = 'notas.nota.show'; // ver todas las notas, cuadernos, sábanas e historial
+    case NotasNotaUpdate = 'notas.nota.update'; // cargar y editar notas en lapsos con carga abierta (acotado al profesor)
+    case NotasNotaCorregir = 'notas.nota.corregir'; // corregir notas con carga o lapso cerrado (con motivo)
+    case NotasRevisionUpdate = 'notas.revision.update'; // registrar revisiones finales y momentos de materias pendientes
+    case NotasSabanaExportar = 'notas.sabana.exportar'; // exportar sábana digital por sección a Excel
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *
