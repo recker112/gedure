@@ -34,6 +34,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
  */
 import { formatInscripcionActual } from "../academico/academicoLabels";
 import { useGetMiEstudianteQuery } from "./misEstudiantesApi";
+import MiEstudianteBoletasSection from "./MiEstudianteBoletasSection";
 import MiEstudianteNotasSection from "./MiEstudianteNotasSection";
 import {
   CONDICION_VIVIENDA_LABELS,
@@ -94,7 +95,9 @@ export default function MiEstudiantePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const numericId = Number(id);
   const validId = Number.isInteger(numericId) && numericId > 0;
-  const tab = searchParams.get("tab") === "calificaciones" ? "calificaciones" : "ficha";
+  const rawTab = searchParams.get("tab");
+  const tab =
+    rawTab === "calificaciones" ? "calificaciones" : rawTab === "boletas" ? "boletas" : "ficha";
 
   const handleTabChange = (_e, nextTab) => {
     const next = new URLSearchParams(searchParams);
@@ -210,10 +213,13 @@ export default function MiEstudiantePage() {
           >
             <Tab label="Ficha" value="ficha" />
             <Tab label="Calificaciones" value="calificaciones" />
+            <Tab label="Boletas" value="boletas" />
           </Tabs>
 
           {tab === "calificaciones" ? (
             <MiEstudianteNotasSection estudianteId={numericId} />
+          ) : tab === "boletas" ? (
+            <MiEstudianteBoletasSection estudianteId={numericId} />
           ) : (
             <Stack spacing={4}>
             {estudiante.inscripcion_actual && (
