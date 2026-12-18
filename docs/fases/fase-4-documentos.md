@@ -1,6 +1,6 @@
 # Fase 4 · Boletas y documentos oficiales (documento de diseño)
 
-> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-4--boletas-y-documentos-oficiales).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-4--boletas-y-documentos-oficiales-hecha).
 
 ## 1. Objetivo y alcance
 
