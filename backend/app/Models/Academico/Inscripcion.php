@@ -3,6 +3,7 @@
 namespace App\Models\Academico;
 
 use App\Enums\Academico\EstadoInscripcion;
+use App\Models\Notas\NotaLapso;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
 use Database\Factories\Academico\InscripcionFactory;
@@ -73,5 +74,11 @@ class Inscripcion extends Model
     public function materiasPendientes(): HasMany
     {
         return $this->hasMany(MateriaPendiente::class, 'inscripcion_id');
+    }
+
+    /** @return HasMany<NotaLapso, $this> */
+    public function notasLapso(): HasMany
+    {
+        return $this->hasMany(NotaLapso::class, 'inscripcion_id');
     }
 }
