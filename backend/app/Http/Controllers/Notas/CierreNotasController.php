@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Notas;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Notas\GuardarFinalPrimariaRequest;
-use App\Http\Requests\Notas\GuardarRevisionRequest;
+use App\Http\Requests\Notas\Cierre\GuardarFinalPrimariaRequest;
+use App\Http\Requests\Notas\Cierre\GuardarRevisionRequest;
+use App\Http\Requests\Notas\Cierre\StoreEvaluacionPendienteRequest;
 use App\Http\Requests\Notas\SeccionNotasTargetRequest;
-use App\Http\Requests\Notas\StoreEvaluacionPendienteRequest;
 use App\Models\Notas\NotaLapso;
-use App\Services\Notas\CierreAcademicoService;
+use App\Services\Notas\Cierre\EvaluacionPendienteService;
+use App\Services\Notas\Cierre\FinalPrimariaService;
+use App\Services\Notas\Cierre\RevisionFinalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -18,21 +20,25 @@ use Illuminate\Support\Facades\Gate;
  */
 class CierreNotasController extends Controller
 {
-    public function __construct(private readonly CierreAcademicoService $cierre) {}
+    public function __construct(
+        private readonly RevisionFinalService $revisiones,
+        private readonly EvaluacionPendienteService $pendientes,
+        private readonly FinalPrimariaService $finalPrimaria,
+    ) {}
 
     /** `GET /notas/secciones/{seccionId}/revisiones` */
     public function revisiones(SeccionNotasTargetRequest $request): JsonResponse
     {
         return response()->json([
             'status' => 200,
-            'data' => $this->cierre->listarRevisiones($request->seccion()),
+            'data' => $this->revisiones->listar($request->seccion()),
         ]);
     }
 
     /** `PUT /notas/inscripciones/{inscripcionId}/materias/{materiaId}/revision` */
     public function guardarRevision(GuardarRevisionRequest $request): JsonResponse
     {
-        $revision = $this->cierre->guardarRevision(
+        $revision = $this->revisiones->guardar(
             $request->user(),
             $request->inscripcion(),
             $request->materia(),
@@ -57,7 +63,7 @@ class CierreNotasController extends Controller
     /** `POST /notas/materias-pendientes/{id}/evaluaciones` (201) */
     public function registrarPendiente(StoreEvaluacionPendienteRequest $request): JsonResponse
     {
-        $res = $this->cierre->registrarEvaluacionPendiente(
+        $res = $this->pendientes->registrar(
             $request->user(),
             $request->target(),
             $request->validated(),
@@ -94,7 +100,7 @@ class CierreNotasController extends Controller
 
         return response()->json([
             'status' => 200,
-            'data' => $this->cierre->listarFinalPrimaria($request->user(), $request->seccion()),
+            'data' => $this->finalPrimaria->listar($request->user(), $request->seccion()),
         ]);
     }
 
@@ -103,7 +109,7 @@ class CierreNotasController extends Controller
     {
         Gate::forUser($request->user())->authorize('confirmarFinalPrimaria', [NotaLapso::class, $request->seccion()]);
 
-        $resumen = $this->cierre->guardarFinalPrimaria(
+        $resumen = $this->finalPrimaria->guardar(
             $request->user(),
             $request->seccion(),
             $request->validated('calificaciones'),

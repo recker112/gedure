@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Notas\SeccionNotasTargetRequest;
 use App\Models\Notas\NotaLapso;
 use App\Services\Notas\ExportarSabana;
+use App\Services\Notas\PanelNotasService;
 use App\Services\Notas\SabanaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SabanaController extends Controller
 {
     public function __construct(
+        private readonly PanelNotasService $panel,
         private readonly SabanaService $sabanas,
         private readonly ExportarSabana $exportador,
     ) {}
@@ -33,7 +35,7 @@ class SabanaController extends Controller
 
         return response()->json([
             'status' => 200,
-            'data' => $this->sabanas->resumenPanel(
+            'data' => $this->panel->resumen(
                 $request->user(),
                 isset($validated['periodo_escolar_id']) ? (int) $validated['periodo_escolar_id'] : null,
                 isset($validated['lapso_id']) ? (int) $validated['lapso_id'] : null,

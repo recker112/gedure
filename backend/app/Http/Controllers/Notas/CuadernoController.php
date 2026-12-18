@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Notas;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Notas\EvaluacionParcialTargetRequest;
-use App\Http\Requests\Notas\GuardarCalificacionesParcialesRequest;
+use App\Http\Requests\Notas\Cuaderno\EvaluacionParcialTargetRequest;
+use App\Http\Requests\Notas\Cuaderno\GuardarCalificacionesParcialesRequest;
+use App\Http\Requests\Notas\Cuaderno\StoreEvaluacionParcialRequest;
+use App\Http\Requests\Notas\Cuaderno\UpdateEvaluacionParcialRequest;
+use App\Http\Requests\Notas\Cuaderno\VolcarCuadernoRequest;
 use App\Http\Requests\Notas\PlanillaTargetRequest;
-use App\Http\Requests\Notas\StoreEvaluacionParcialRequest;
-use App\Http\Requests\Notas\UpdateEvaluacionParcialRequest;
-use App\Http\Requests\Notas\VolcarCuadernoRequest;
 use App\Http\Resources\Notas\EvaluacionParcialResource;
 use App\Models\Notas\NotaLapso;
 use App\Services\Notas\CuadernoService;

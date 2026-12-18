@@ -4,7 +4,7 @@ namespace App\Http\Controllers\MisEstudiantes;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MisEstudiantes\MiEstudianteResource;
-use App\Services\Notas\SabanaService;
+use App\Services\Notas\NotasEstudianteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  */
 class MisEstudiantesController extends Controller
 {
-    public function __construct(private readonly SabanaService $sabanas) {}
+    public function __construct(private readonly NotasEstudianteService $notasEstudiante) {}
 
     private const RELACIONES = [
         'representantes',
@@ -75,7 +75,7 @@ class MisEstudiantesController extends Controller
 
         return response()->json([
             'status' => 200,
-            'data' => $this->sabanas->notasEstudiante(
+            'data' => $this->notasEstudiante->consultar(
                 $estudiante,
                 isset($validated['periodo_escolar_id']) ? (int) $validated['periodo_escolar_id'] : null,
             ),
