@@ -21,11 +21,12 @@ export function downloadBlob(blob, filename) {
 export function openBlobInNewTab(blob, fallbackFilename = "documento.pdf") {
   if (!(blob instanceof Blob)) return false;
   const url = URL.createObjectURL(blob);
-  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  const opened = window.open(url, "_blank");
   if (!opened) {
     URL.revokeObjectURL(url);
     return downloadBlob(blob, fallbackFilename);
   }
+  opened.opener = null;
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return true;
 }
