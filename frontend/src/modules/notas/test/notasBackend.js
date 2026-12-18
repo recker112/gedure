@@ -1,4 +1,5 @@
 import { serveAuth } from "../../../test/authBackend";
+import { createCuadernoRoutes } from "./cuadernoRoutes";
 import {
   ESTUDIANTES_POR_SECCION_FIXTURE,
   HISTORIAL_INICIAL_FIXTURE,
@@ -376,6 +377,19 @@ export function serveNotas(overrides = {}, options = {}) {
         body: { status: 200, data: filtered, next_cursor: null },
       };
     },
+
+    ...createCuadernoRoutes({
+      secciones,
+      notas,
+      historial,
+      findLapso,
+      findEst,
+      puedeEditar,
+      nextIds: {
+        nota: () => nextNotaId++,
+        historial: () => nextHistorialId++,
+      },
+    }),
 
     ...overrides,
   });
