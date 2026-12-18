@@ -62,6 +62,7 @@ Route::prefix('v1')->group(function () {
         /** Módulo `documentos`: plantel, boletas PDF, plantillas Word y documentos oficiales (prefijo `/documentos`). */
         Route::prefix('documentos')->group(function () {
             require __DIR__.'/api/documentos/plantel.api.php';
+            require __DIR__.'/api/documentos/boletas.api.php';
         });
     });
 });
