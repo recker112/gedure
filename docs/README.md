@@ -8,10 +8,11 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 1. [Hoja de ruta](roadmap.md): fases, roles, reglas del dominio escolar, método de trabajo y preguntas abiertas.
 2. [Guía de código, commits y PRs](guias/codigo-commits-prs.md): límites de tamaño, estilo, Conventional Commits y formato de títulos/descripciones de PR.
-3. [Arquitectura del backend](backend/arquitectura.md) y [del frontend](frontend/arquitectura.md).
-4. Antes de añadir un endpoint: [API](backend/api.md) y [permisos](backend/permisos.md).
-5. Antes de añadir una pantalla: [módulos](frontend/modulos.md) y [estado y API](frontend/estado-y-api.md).
-6. Antes de abrir un PR: [tests del backend](backend/tests.md) y [del frontend](frontend/tests.md).
+3. [Guía de diseño UI y responsive](guias/diseno-ui.md): uso de superficies, dos categorías de tabla, diálogos y reglas móviles (desde 375 px).
+4. [Arquitectura del backend](backend/arquitectura.md) y [del frontend](frontend/arquitectura.md).
+5. Antes de añadir un endpoint: [API](backend/api.md) y [permisos](backend/permisos.md).
+6. Antes de añadir una pantalla: [módulos](frontend/modulos.md) y [estado y API](frontend/estado-y-api.md).
+7. Antes de abrir un PR: [tests del backend](backend/tests.md) y [del frontend](frontend/tests.md).
 
 ## Diseño por fase
 
@@ -20,6 +21,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md) | **Implementada** | Personas, activación, roles/permisos, estudiantes, vínculos N:M, `mis-estudiantes`, exportación Excel e importación masiva en cola. |
 | [fases/fase-2-academico.md](fases/fase-2-academico.md) | **Implementada** | Periodos escolares y lapsos, planes de estudio y grados, catálogo de materias y pensum, secciones, asignaciones, inscripciones, materias pendientes y transición de periodo. |
 | [fases/fase-3-notas.md](fases/fase-3-notas.md) | **Implementada** | Carga de notas por lapso (Media Técnica 1–20 y Primaria A–E), cuaderno de evaluaciones opcional, corrección post-cierre, historial, sábana digital + Excel, revisiones, final Primaria y consulta en `mis-estudiantes`. |
+| [fases/fase-4-documentos.md](fases/fase-4-documentos.md) | **Implementada** | Configuración del plantel y escudo, boletas PDF acumulativas en cola + ZIP, 4 plantillas Word del MPPE editables, Resumen Final, Notas Certificadas, Constancia de Estudios y pestaña Boletas en `mis-estudiantes`. |
 
 ## Backend
 
@@ -48,4 +50,4 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 ## Estado
 
-Implementadas **Fases 0, 1, 2 y 3** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica y carga completa de notas + cuaderno + sábana + cierre). Siguiente hito: **Fase 4 · Boletas y documentos oficiales**. Todo lo marcado como "propuesta" o "fase 4–9" aún no está implementado.
+Implementadas **Fases 0, 1, 2, 3 y 4** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre y boletas PDF + documentos oficiales MPPE). Siguiente hito: **Fase 5 · Finanzas**. Todo lo marcado como "propuesta" o "fase 5–9" aún no está implementado.
