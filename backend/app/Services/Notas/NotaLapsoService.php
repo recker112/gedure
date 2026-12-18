@@ -16,6 +16,7 @@ use App\Models\Academico\Materia;
 use App\Models\Academico\PensumMateria;
 use App\Models\Academico\PeriodoEscolar;
 use App\Models\Academico\Seccion;
+use App\Models\Notas\EvaluacionParcial;
 use App\Models\Notas\NotaHistorial;
 use App\Models\Notas\NotaLapso;
 use App\Models\User;
@@ -118,6 +119,13 @@ class NotaLapsoService
             ];
         })->values()->all();
 
+        $tieneCuaderno = $escala === EscalaEvaluacion::Numerica
+            && EvaluacionParcial::query()
+                ->where('seccion_id', $seccion->id)
+                ->where('materia_id', $materia->id)
+                ->where('lapso_id', $lapso->id)
+                ->exists();
+
         return [
             'seccion' => [
                 'id' => $seccion->id,
@@ -149,6 +157,7 @@ class NotaLapsoService
             ],
             'puede_editar' => $puedeEditar,
             'puede_corregir' => $puedeCorregir,
+            'tiene_cuaderno' => $tieneCuaderno,
             'total_estudiantes' => count($filas),
             'total_cargadas' => $notas->count(),
             'estudiantes' => $filas,
