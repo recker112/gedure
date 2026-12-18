@@ -15,6 +15,8 @@ export const syncAsignaciones = (builder) =>
         : [
             { type: "Seccion", id: Number(seccionId) },
             { type: "Seccion", id: "LIST" },
+            "Nota",
+            { type: "Sabana", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

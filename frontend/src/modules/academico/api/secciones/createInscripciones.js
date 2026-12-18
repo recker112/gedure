@@ -25,6 +25,9 @@ export const createInscripciones = (builder) =>
             { type: "Periodo", id: "LIST" },
             { type: "Estudiante", id: "LIST" },
             { type: "MisEstudiantes", id: "LIST" },
+            "Nota",
+            "Cuaderno",
+            { type: "Sabana", id: Number(seccionId) },
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

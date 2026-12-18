@@ -23,6 +23,9 @@ export const deleteInscripcion = (builder) =>
             { type: "Periodo", id: "LIST" },
             { type: "Estudiante", id: "LIST" },
             { type: "MisEstudiantes", id: "LIST" },
+            "Nota",
+            "Cuaderno",
+            "Sabana",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
