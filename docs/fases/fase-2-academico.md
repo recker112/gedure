@@ -1,6 +1,6 @@
 # Fase 2 · Estructura académica (documento de diseño)
 
-> **Estado: aprobado (2026-12-17).** Se implementa por PRs según el §7 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
+> **Estado: implementada (2026-12-17).** Implementada por PRs según el §7 (método de trabajo en [roadmap.md](../roadmap.md#método-de-trabajo-por-fase)).
 
 ## 1. Objetivo y alcance
 
@@ -247,6 +247,7 @@ Todos en `routes/api/academico/*.api.php`, dentro de `auth.full`, con prefijo `/
 | `POST /academico/lapsos/{id}/cerrar` | `lapso.cerrar` | — | `activo` → `cerrado` (`carga_abierta = false`). 422 si no está `activo`. |
 | `GET /academico/periodos/{id}/transicion` | `periodo.update` | `periodo_destino_id` | **Previsualización:** lista las secciones e inscripciones `activa` del periodo origen `{id}` sugiriendo destino (`orden + 1` del mismo plan, `egresada` si `es_egreso`, o `elegir_plan` si es el último grado de Primaria) y las secciones disponibles en `periodo_destino_id`. |
 | `POST /academico/periodos/{id}/transicion` | `periodo.update` | `{periodo_destino_id, decisiones: [{inscripcion_id, resultado: promovida\|repitiente\|egresada\|retirada, seccion_destino_id?, materias_pendientes?: int[]}]}` | Ejecuta la transición en una transacción por inscripción (o lote atómico con `failed[]` como el bloque de roles): actualiza `estado` de la inscripción origen, crea la nueva `Inscripcion` en `periodo_destino_id` (si promueve o repite), marca `Estudiante.estado = egresado` si egresa, y crea `MateriaPendiente` (solo Media Técnica; devuelve `advertencias` si supera 2). Es idempotente: una inscripción que ya fue procesada no se duplica. |
+| `POST /academico/periodos/{id}/copiar-secciones` | `seccion.create` | `{periodo_origen_id, incluir_docente_guia?: bool, incluir_asignaciones?: bool}` | Copia de forma idempotente las secciones activas de planes activos desde `periodo_origen_id` hacia `{id}`, omitiendo las que ya existan (422 si `{id}` está `cerrado` o coincide con `periodo_origen_id`). |
 
 ### 4.2 Planes de estudio, grados, materias y pensum (`planes.api.php`, `materias.api.php`)
 
@@ -374,7 +375,7 @@ Las inscripciones y transiciones también invalidan `Estudiante:LIST` y `MisEstu
 | 6 | `feat(front-academico): registro del módulo, periodos y lapsos` | Helper compartido `components/utils/dates.js`, registro en `apps/registry.js` y `apps/routes.js`, tags en `baseApi.js`, `academicoApi.js`, `PeriodosPage` + ciclo de vida de lapsos + tests. |
 | 7 | `feat(front-academico): planes de estudio, grados, materias y pensum` | `PlanesPage`, `PlanPanel`, plantilla rápida de grados, `PensumEditor`, `MateriasTab` + tests. |
 | 8 | `feat(front-academico): secciones, asignaciones e inscripciones` | `SeccionesPage`, `SeccionPage` (pestañas Estudiantes, Profesores y Datos), inscripción en bloque, materias pendientes, vista acotada del profesor, badge de sección actual en `EstudiantePanel` y `mis-estudiantes` + tests. |
-| 9 | `feat(front-academico): asistente de transición de periodo` | `TransicionPage` con previsualización, elección de mención para 6.º grado, materias pendientes y resumen final + tests. |
+| 9 | `feat(academico): copia de secciones y asistente de transición de periodo` | Endpoint `POST /academico/periodos/{id}/copiar-secciones`, `CopiarSeccionesDialog` y `TransicionPage` con previsualización, elección de mención para 6.º grado, materias pendientes y resumen final + tests. |
 | 10 | `docs: fase 2 implementada` | Actualizar `backend/permisos.md`, `backend/api.md`, `frontend/permisos.md`, `README.md` y `docs/roadmap.md`. |
 
 ## 8. Decisiones aprobadas

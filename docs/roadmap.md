@@ -36,19 +36,20 @@ Diseño detallado en [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md).
 - Exportación a Excel de estudiantes en streaming (OpenSpout).
 - Bitácora por usuario y middleware `account.active`.
 
-### Fase 2 · Estructura académica
+### Fase 2 · Estructura académica (hecha)
 
-- **Periodos escolares y lapsos con ciclo de vida administrado** (por admin/owner):
-  1. Abrir el periodo escolar.
-  2. Activar un lapso (3 por periodo).
-  3. Abrir / cerrar la carga de notas del lapso.
-  4. Cerrar el lapso (bloquea notas).
-  5. **Transición de periodo:** promoción de estudiantes al grado siguiente y registro de **materias pendientes**.
-- **Planes de estudio** con **código del ministerio**: primaria + **N menciones dinámicas** (no un número fijo; se crean desde la administración).
-- **Catálogo único de materias** y **pensum** por plan y grado.
-- **Secciones** por grado y periodo.
-- **Asignación profesor–materia–sección.**
-- **Inscripción** del estudiante en una sección del periodo.
+Diseño detallado en [fases/fase-2-academico.md](fases/fase-2-academico.md).
+
+- **Periodos escolares y lapsos con ciclo de vida manual administrado** (por admin/owner):
+  1. Abrir el periodo escolar (creado con 3 lapsos).
+  2. Activar un lapso en orden secuencial (1 → 2 → 3).
+  3. Abrir / cerrar la carga de notas del lapso activo.
+  4. Cerrar el lapso (bloquea notas) y cerrar el periodo cuando los 3 lapsos estén cerrados.
+  5. **Transición de periodo:** promoción al grado siguiente, elección de mención para egresados de 6.º grado de Primaria, egreso de 6.º año, repitientes y registro de **materias pendientes** (Media Técnica, con tope orientativo de 2).
+- **Planes de estudio** con **código del ministerio**: Primaria (literal A–E) + **N menciones dinámicas de Media Técnica** (numérica 1–20), grados editables con plantilla rápida 1.º–6.º.
+- **Catálogo único de materias** (con marca `es_pasantia`) y **pensum** por plan y grado.
+- **Secciones** por grado y periodo, con **copia idempotente desde otro periodo** (incluyendo opcionalmente profesor guía y asignaciones) y **vista acotada para profesores** (`academico.seccion.show` + `SeccionPolicy`).
+- **Asignación profesor–materia–sección** y **inscripción** individual/en bloque (más columna opcional `seccion`/`curso` en importación masiva y resumen de sección actual en ficha de estudiante y `mis-estudiantes`).
 
 ### Fase 3 · Carga de notas
 
@@ -111,6 +112,7 @@ Diseño detallado en [fases/fase-1-usuarios.md](fases/fase-1-usuarios.md).
 - **Rutas públicas:** un módulo puede exportar `publicRoutes`.
 - **Una sola API base de RTK Query** (`baseApi`) con `injectEndpoints` por módulo ([frontend/estado-y-api.md](frontend/estado-y-api.md)).
 - **Representantes, estado de cuenta e importación (fase 1):** vínculo N:M con hasta un representante principal por estudiante (obligatorio en fase 5 para cobros), middleware `account.active` con suspensión/baja/cierre de sesiones y plantillas descargables `.xlsx`/`.csv` ([fases/fase-1-usuarios.md](fases/fase-1-usuarios.md#9-decisiones-aprobadas)).
+- **Estructura académica y fechas (fase 2):** grados editables con plantilla 1.º–6.º, materias pendientes solo en Media Técnica con tope orientativo de 2, vista acotada del profesor (`SeccionPolicy`), copia idempotente de secciones entre periodos, ciclo de vida manual de periodos/lapsos y `SCHOOL_TIMEZONE=America/Caracas` con `timestamps` en `UTC` ([fases/fase-2-academico.md](fases/fase-2-academico.md#8-decisiones-aprobadas)).
 - **PWA y Web Push al final** (fase 9).
 
 ## Preguntas abiertas
