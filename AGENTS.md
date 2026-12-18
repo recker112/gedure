@@ -2,7 +2,7 @@
 
 Aplicación web de gestión educativa para **U.E.P. A.P.E.P. «La Candelaria»** (Turmero, Edo. Aragua, Venezuela). Monorepo con backend **Laravel 13** (FrankenPHP + PHP 8.5, Sanctum, Reverb, Spatie Permissions, MariaDB 11.4) en `backend/` y SPA **React 19** (JavaScript sin TypeScript, React Compiler vía `oxc`, Vite 8, MUI 9, Redux Toolkit / RTK Query, React Router 7, react-hook-form, Sonner) en `frontend/`.
 
-> **Documentación detallada:** consulta siempre `docs/README.md` y el documento específico de `docs/` antes de diseñar o modificar una capa.
+> **Documentación detallada:** consulta siempre `docs/README.md`, `docs/guias/codigo-commits-prs.md` y el documento específico de `docs/` antes de diseñar o modificar una capa.
 
 ---
 
@@ -73,6 +73,8 @@ npm run build     # compila a backend/public/assets y backend/resources/views/ap
   - Una sola API base RTK Query (`baseApi`) con `injectEndpoints` por módulo. La API usa ruta relativa `/api/v1`.
   - `localStorage`/`sessionStorage` solo vía `src/components/utils/storage.js` (prefijo `gd.`).
   - **Notificaciones/Toasts:** solo vía `src/components/notify/notify.jsx` (nadie más importa `sonner`, salvo `<Toaster />` en `App.jsx`).
+  - **Formularios y fechas:** usar siempre `{ DateHook }` (import nombrado) para campos de fecha y marcar `required` en todos los campos obligatorios (muestra `*`).
+  - **Barra de filtros vs tarjetas:** en pantallas de listado, los filtros van directos sobre `background.default` (sin caja/paper envolvente), precedidos por `<Divider sx={{ my: 3, borderColor: "text.primary" }} />`; las tarjetas y tablas de datos usan `bgcolor: "background.surface"` y `border: 1, borderColor: "divider"`.
 
 ---
 
@@ -89,6 +91,16 @@ npm run build     # compila a backend/public/assets y backend/resources/views/ap
   - **Errores de ruta:** `ErrorFallback` + `components/utils/errorReport.js` (y `version.js`) distinguen fallo sin conexión (`OfflineError`), despliegue nuevo (`ChunkLoadError`) y errores genéricos con detalle técnico desplegable (con query saneada) y botón «Copiar para soporte».
   - **Toasts Sonner y `<Alert>`:** estilizados en `useThemeConfig.js` — superficie oscura `palette.toast` con punto de severidad en `variant="filled"`, filete izquierdo `2px` en `variant="standard"`, y `variant="banner"` para avisos bajo el AppBar.
 - **Animaciones:** CSS puro en `src/scss/main.scss`, siempre respetando `prefers-reduced-motion` y `html[data-motion="reduce"]`.
+
+---
+
+## Commits, PRs y tamaño de archivos (`docs/guias/codigo-commits-prs.md`)
+
+- **Tamaño orientativo:** componentes React `≤ ~250` líneas (dividir si superan `~300`), Services PHP `≤ ~350` líneas (dividir por subdominio si superan `~400`), carpetas con `> ~12` archivos heterogéneos agrupadas por subdominio.
+- **Tipos oficiales (`.github/release.yml`):** `feat`, `fix`, `chore` (incluye refactors y ajustes visuales), `breaking`, `perf`, `security`, `docs`, `test`, `ci`.
+- **Commits:** Conventional Commits en español (`type(scope): descripción en imperativo` o `type: descripción`).
+- **Títulos de PR (obligatorio):** `[type(scope)]: título` (o `[type]: título` si no necesita scope), ej. `[feat(front-notas)]: cuaderno de evaluaciones opcional`, `[chore(notas)]: dividir servicios extensos`, `[docs]: fase 3 implementada`.
+- **Descripción de PR:** sencilla y práctica (`## Resumen`, `### Cambios principales`, `## Verificación`).
 
 ---
 
