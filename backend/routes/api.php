@@ -58,5 +58,10 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/notas/cierre.api.php';
             require __DIR__.'/api/notas/sabana.api.php';
         });
+
+        /** Módulo `documentos`: plantel, boletas PDF, plantillas Word y documentos oficiales (prefijo `/documentos`). */
+        Route::prefix('documentos')->group(function () {
+            require __DIR__.'/api/documentos/plantel.api.php';
+        });
     });
 });

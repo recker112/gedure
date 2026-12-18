@@ -3,6 +3,7 @@
 namespace App\Models\Academico;
 
 use App\Enums\Academico\EstadoInscripcion;
+use App\Models\Documentos\Boleta;
 use App\Models\Notas\CalificacionFinalPrimaria;
 use App\Models\Notas\NotaLapso;
 use App\Models\Notas\RevisionFinal;
@@ -95,5 +96,11 @@ class Inscripcion extends Model
     public function calificacionFinalPrimaria(): HasOne
     {
         return $this->hasOne(CalificacionFinalPrimaria::class, 'inscripcion_id');
+    }
+
+    /** @return HasOne<Boleta, $this> */
+    public function boleta(): HasOne
+    {
+        return $this->hasOne(Boleta::class, 'inscripcion_id');
     }
 }

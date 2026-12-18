@@ -61,7 +61,8 @@ RUN apk add --no-cache su-exec
 #   - pdo_mysql: Eloquent contra MariaDB (drivers mysql/mariadb).
 #   - pcntl: señales de queue:work (--max-time, apagado limpio) y de
 #     reverb:start (parada/reinicio limpios).
-#   - zip: lectura y escritura de archivos .xlsx en streaming con OpenSpout.
+#   - zip: lectura y escritura de archivos .xlsx (OpenSpout) y .docx (PhpWord).
+#   - gd: incrustación de imágenes PNG/JPG/WebP en boletas PDF (DomPDF) y escudo del plantel.
 # Todo lo que exige composer.lock (ctype, curl, dom, fileinfo, filter, hash,
 # iconv, json, mbstring, openssl, pcre, session, tokenizer) ya viene en la base
 # (`composer check-platform-reqs --no-dev` en la etapa vendor lo comprueba).
@@ -69,7 +70,8 @@ RUN apk add --no-cache su-exec
 RUN install-php-extensions \
       pdo_mysql \
       pcntl \
-      zip
+      zip \
+      gd
 
 # ═══════════════════════════════════════════════════════════════════════
 # ETAPA 2: dependencias PHP (Composer solo vive aquí)
