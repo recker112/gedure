@@ -9,9 +9,13 @@ use App\Enums\Academico\NivelEducativo;
 use App\Enums\Usuarios\EstadoEstudiante;
 use App\Models\Academico\Grado;
 use App\Models\Academico\Inscripcion;
+use App\Models\Academico\Lapso;
 use App\Models\Academico\PeriodoEscolar;
 use App\Models\Academico\Seccion;
+use App\Models\Notas\NotaLapso;
+use App\Models\Notas\RevisionFinal;
 use App\Models\User;
+use App\Services\Notas\CalculadorDefinitiva;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -85,6 +89,22 @@ class TransicionPeriodoService
             ->orderBy('secciones.letra')
             ->get();
 
+        $lapsosOrigen = Lapso::query()
+            ->where('periodo_escolar_id', $origen->id)
+            ->orderBy('numero')
+            ->get()
+            ->keyBy('numero');
+
+        $todasInscIds = $seccionesOrigen->flatMap(fn (Seccion $s) => $s->inscripciones->pluck('id'))->all();
+
+        $notasPorInsc = $todasInscIds !== []
+            ? NotaLapso::query()->whereIn('inscripcion_id', $todasInscIds)->get()->groupBy('inscripcion_id')
+            : collect();
+
+        $revisionesPorInsc = $todasInscIds !== []
+            ? RevisionFinal::query()->whereIn('inscripcion_id', $todasInscIds)->get()->groupBy('inscripcion_id')
+            : collect();
+
         $resumen = [
             'total_activas' => 0,
             'a_promover' => 0,
@@ -96,6 +116,9 @@ class TransicionPeriodoService
             $gradosPorPlan,
             $seccionesDestinoPorGrado,
             $yaInscritosDestino,
+            $lapsosOrigen,
+            $notasPorInsc,
+            $revisionesPorInsc,
             &$resumen,
         ) {
             $grado = $seccion->grado;
@@ -123,9 +146,14 @@ class TransicionPeriodoService
 
             $inscripciones = $seccion->inscripciones->map(function (Inscripcion $ins) use (
                 $accion,
+                $plan,
+                $grado,
                 $seccionDestinoSugerida,
                 $seccionRepitienteSugerida,
                 $yaInscritosDestino,
+                $lapsosOrigen,
+                $notasPorInsc,
+                $revisionesPorInsc,
                 &$resumen,
             ) {
                 $resumen['total_activas']++;
@@ -135,6 +163,36 @@ class TransicionPeriodoService
                     $resumen['a_elegir_plan']++;
                 } else {
                     $resumen['a_egresar']++;
+                }
+
+                $materiasReprobadas = [];
+                if ($plan->nivel === NivelEducativo::MediaTecnica) {
+                    $notas = $notasPorInsc->get($ins->id) ?? collect();
+                    $revs = $revisionesPorInsc->get($ins->id) ?? collect();
+
+                    foreach ($grado->pensum as $pm) {
+                        $mat = $pm->materia;
+                        $notasMat = $notas->where('materia_id', $mat->id)->keyBy('lapso_id');
+                        $l1 = $lapsosOrigen->has(1) ? $notasMat->get($lapsosOrigen->get(1)->id)?->nota_numerica : null;
+                        $l2 = $lapsosOrigen->has(2) ? $notasMat->get($lapsosOrigen->get(2)->id)?->nota_numerica : null;
+                        $l3 = $lapsosOrigen->has(3) ? $notasMat->get($lapsosOrigen->get(3)->id)?->nota_numerica : null;
+
+                        $revsMat = $revs->where('materia_id', $mat->id)->keyBy('forma');
+                        $calc = CalculadorDefinitiva::definitivaNumerica(
+                            [$l1, $l2, $l3],
+                            $revsMat->get(1)?->nota_numerica,
+                            $revsMat->get(2)?->nota_numerica,
+                        );
+
+                        if ($calc['aprobada'] === false) {
+                            $materiasReprobadas[] = [
+                                'id' => $mat->id,
+                                'codigo' => $mat->codigo,
+                                'nombre' => $mat->nombre,
+                                'definitiva' => $calc['definitiva'],
+                            ];
+                        }
+                    }
                 }
 
                 return [
@@ -150,6 +208,8 @@ class TransicionPeriodoService
                     'seccion_destino_sugerida_id' => $seccionDestinoSugerida?->id,
                     'seccion_repitiente_sugerida_id' => $seccionRepitienteSugerida?->id,
                     'ya_inscrito_destino' => $yaInscritosDestino->has($ins->estudiante_id),
+                    'materias_reprobadas' => $materiasReprobadas,
+                    'materias_pendientes_sugeridas' => array_column($materiasReprobadas, 'id'),
                 ];
             })->values()->all();
 

@@ -6,6 +6,7 @@ use App\Models\Academico\Asignacion;
 use App\Models\Academico\Grado;
 use App\Models\Academico\PensumMateria;
 use App\Models\Academico\PlanEstudio;
+use App\Models\Notas\NotaLapso;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
@@ -130,7 +131,12 @@ class GradoService
                     ->whereHas('seccion', fn ($q) => $q->where('grado_id', $grado->id))
                     ->exists();
 
-                if ($conAsignaciones) {
+                $conNotas = NotaLapso::query()
+                    ->whereIn('materia_id', $porEliminar->all())
+                    ->whereHas('inscripcion.seccion', fn ($q) => $q->where('grado_id', $grado->id))
+                    ->exists();
+
+                if ($conAsignaciones || $conNotas) {
                     $this->fallar('academico.pensum_materia_en_uso');
                 }
 
