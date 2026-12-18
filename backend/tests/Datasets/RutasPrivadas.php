@@ -64,6 +64,7 @@ function rutasPrivadas(): array
         // Mis estudiantes (routes/api/mis-estudiantes/mis-estudiantes.api.php)
         'GET /mis-estudiantes' => ['GET', '/api/v1/mis-estudiantes', $con(Permission::MisEstudiantesEstudianteShow)],
         'GET /mis-estudiantes/{id}' => ['GET', '/api/v1/mis-estudiantes/1', $con(Permission::MisEstudiantesEstudianteShow)],
+        'GET /mis-estudiantes/{id}/notas' => ['GET', '/api/v1/mis-estudiantes/1/notas', $con(Permission::MisEstudiantesEstudianteShow)],
 
         // Importaciones (routes/api/usuarios/importaciones.api.php)
         'GET /importaciones/plantilla' => ['GET', '/api/v1/importaciones/plantilla?tipo=personal', $con(Permission::UsuariosUsuarioImportar)],
@@ -143,6 +144,9 @@ function rutasPrivadas(): array
         'POST /notas/materias-pendientes/{id}/evaluaciones' => ['POST', '/api/v1/notas/materias-pendientes/1/evaluaciones', $con(Permission::NotasRevisionUpdate)],
         'GET /notas/secciones/{seccionId}/final-primaria' => ['GET', '/api/v1/notas/secciones/1/final-primaria', $con(Permission::NotasNotaShow)],
         'PUT /notas/secciones/{seccionId}/final-primaria' => ['PUT', '/api/v1/notas/secciones/1/final-primaria', $con(Permission::NotasNotaUpdate)],
+        'GET /notas/panel' => ['GET', '/api/v1/notas/panel', $con(Permission::NotasNotaShow)],
+        'GET /notas/secciones/{seccionId}/sabana' => ['GET', '/api/v1/notas/secciones/1/sabana', $con(Permission::NotasNotaShow)],
+        'GET /notas/secciones/{seccionId}/sabana/exportar' => ['GET', '/api/v1/notas/secciones/1/sabana/exportar', $con(Permission::NotasSabanaExportar)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
