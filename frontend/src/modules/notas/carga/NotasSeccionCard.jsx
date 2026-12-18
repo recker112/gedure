@@ -16,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 
 /**
  * Modules
@@ -62,10 +63,21 @@ export default function NotasSeccionCard({ seccion, lapso, canEdit }) {
             </Stack>
           </Box>
 
-          <Typography variant="caption" color="textSecondary" sx={{ flexShrink: 0 }}>
-            {seccion.inscripciones_count}{" "}
-            {seccion.inscripciones_count === 1 ? "estudiante" : "estudiantes"}
-          </Typography>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexShrink: 0 }}>
+            <Typography variant="caption" color="textSecondary">
+              {seccion.inscripciones_count}{" "}
+              {seccion.inscripciones_count === 1 ? "estudiante" : "estudiantes"}
+            </Typography>
+            <Button
+              component={RouterLink}
+              to={`/gedure/notas/secciones/${seccion.id}/sabana`}
+              variant="outlined"
+              size="small"
+              startIcon={<TableChartOutlinedIcon />}
+            >
+              Sábana
+            </Button>
+          </Stack>
         </Stack>
       </Box>
 
