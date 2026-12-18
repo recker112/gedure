@@ -149,6 +149,7 @@ return [
     // Transición de periodo escolar
     'transicion_mismo_periodo' => 'El periodo destino debe ser distinto al periodo de origen',
     'transicion_destino_cerrado' => 'No se puede transicionar hacia un periodo escolar cerrado',
+    'transicion_requiere_lapsos_cerrados' => 'Debes cerrar los 3 lapsos del periodo origen antes de ejecutar la transición',
     'transicion_inscripcion_otro_periodo' => 'La inscripción no pertenece al periodo escolar de origen',
     'transicion_ya_procesada' => 'Esta inscripción ya fue procesada previamente',
     'transicion_seccion_destino_requerida' => 'Debes indicar la sección de destino para promover o repetir',
