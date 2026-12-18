@@ -126,6 +126,13 @@ function rutasPrivadas(): array
         'PATCH /academico/materias-pendientes/{id}' => ['PATCH', '/api/v1/academico/materias-pendientes/1', $con(Permission::AcademicoInscripcionUpdate)],
         'DELETE /academico/materias-pendientes/{id}' => ['DELETE', '/api/v1/academico/materias-pendientes/1', $con(Permission::AcademicoInscripcionDestroy)],
 
+        // Notas — Carga de lapso, correcciones e historial (routes/api/notas/)
+        'GET /notas/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}' => ['GET', '/api/v1/notas/secciones/1/materias/1/lapsos/1', $con(Permission::NotasNotaShow)],
+        'PUT /notas/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}' => ['PUT', '/api/v1/notas/secciones/1/materias/1/lapsos/1', $con(Permission::NotasNotaUpdate)],
+        'PATCH /notas/lapso/{id}/corregir' => ['PATCH', '/api/v1/notas/lapso/1/corregir', $con(Permission::NotasNotaCorregir)],
+        'POST /notas/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/corregir' => ['POST', '/api/v1/notas/secciones/1/materias/1/lapsos/1/corregir', $con(Permission::NotasNotaCorregir)],
+        'GET /notas/secciones/{seccionId}/historial' => ['GET', '/api/v1/notas/secciones/1/historial', $con(Permission::NotasNotaShow)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

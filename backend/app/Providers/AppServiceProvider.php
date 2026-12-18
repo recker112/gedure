@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\Auth\PersonalAccessToken;
+use App\Models\Notas\NotaLapso;
+use App\Policies\Notas\NotaPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         $this->configureTokenExpiration();
         $this->configureOwner();
+        Gate::policy(NotaLapso::class, NotaPolicy::class);
     }
 
     /**

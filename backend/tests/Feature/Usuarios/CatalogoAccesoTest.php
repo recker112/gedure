@@ -36,12 +36,12 @@ describe('GET /roles', function () {
         }
     });
 
-    test('admin trae todo el catálogo, representante mis-estudiantes y profesor academico.seccion.show', function () {
+    test('admin trae todo el catálogo, representante mis-estudiantes y profesor academico.seccion.show + notas.nota.update', function () {
         $data = collect(comoUsuario(usuarioCon(Role::Admin))->getJson(route('usuarios.roles.index'))->json('data'))->keyBy('name');
 
         expect($data['owner']['permissions'])->toBe([])
             ->and($data['admin']['permissions'])->toBe(Permission::values())
-            ->and($data['profesor']['permissions'])->toBe(['academico.seccion.show'])
+            ->and($data['profesor']['permissions'])->toBe(['academico.seccion.show', 'notas.nota.update'])
             ->and($data['representante']['permissions'])->toBe(['mis-estudiantes.estudiante.show']);
     });
 
@@ -56,6 +56,7 @@ describe('GET /roles', function () {
                 'usuarios.usuario.show',
                 'usuarios.estudiante.show',
                 'academico.seccion.show',
+                'notas.nota.update',
             ]);
     });
 
@@ -123,6 +124,16 @@ describe('GET /permisos', function () {
                             'academico.inscripcion.create',
                             'academico.inscripcion.update',
                             'academico.inscripcion.destroy',
+                        ],
+                    ],
+                    [
+                        'modulo' => 'notas',
+                        'permissions' => [
+                            'notas.nota.show',
+                            'notas.nota.update',
+                            'notas.nota.corregir',
+                            'notas.revision.update',
+                            'notas.sabana.exportar',
                         ],
                     ],
                 ],
