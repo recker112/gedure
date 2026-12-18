@@ -54,6 +54,7 @@ Route::prefix('v1')->group(function () {
         /** Módulo `notas`: carga de notas, cuaderno opcional, cierre y sábana (prefijo `/notas`). */
         Route::prefix('notas')->group(function () {
             require __DIR__.'/api/notas/notas.api.php';
+            require __DIR__.'/api/notas/cuaderno.api.php';
         });
     });
 });

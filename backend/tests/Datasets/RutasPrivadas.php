@@ -132,6 +132,12 @@ function rutasPrivadas(): array
         'PATCH /notas/lapso/{id}/corregir' => ['PATCH', '/api/v1/notas/lapso/1/corregir', $con(Permission::NotasNotaCorregir)],
         'POST /notas/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/corregir' => ['POST', '/api/v1/notas/secciones/1/materias/1/lapsos/1/corregir', $con(Permission::NotasNotaCorregir)],
         'GET /notas/secciones/{seccionId}/historial' => ['GET', '/api/v1/notas/secciones/1/historial', $con(Permission::NotasNotaShow)],
+        'GET /notas/cuaderno/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}' => ['GET', '/api/v1/notas/cuaderno/secciones/1/materias/1/lapsos/1', $con(Permission::NotasNotaShow)],
+        'POST /notas/cuaderno/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/evaluaciones' => ['POST', '/api/v1/notas/cuaderno/secciones/1/materias/1/lapsos/1/evaluaciones', $con(Permission::NotasNotaUpdate)],
+        'PATCH /notas/cuaderno/evaluaciones/{id}' => ['PATCH', '/api/v1/notas/cuaderno/evaluaciones/1', $con(Permission::NotasNotaUpdate)],
+        'DELETE /notas/cuaderno/evaluaciones/{id}' => ['DELETE', '/api/v1/notas/cuaderno/evaluaciones/1', $con(Permission::NotasNotaUpdate)],
+        'PUT /notas/cuaderno/evaluaciones/{id}/calificaciones' => ['PUT', '/api/v1/notas/cuaderno/evaluaciones/1/calificaciones', $con(Permission::NotasNotaUpdate)],
+        'POST /notas/cuaderno/secciones/{seccionId}/materias/{materiaId}/lapsos/{lapsoId}/volcar' => ['POST', '/api/v1/notas/cuaderno/secciones/1/materias/1/lapsos/1/volcar', $con(Permission::NotasNotaUpdate)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
