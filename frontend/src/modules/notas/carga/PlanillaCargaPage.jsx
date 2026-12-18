@@ -11,6 +11,8 @@ import {
   Select,
   Skeleton,
   Stack,
+  Tab,
+  Tabs,
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -25,6 +27,7 @@ import { ESCALA_EVALUACION_META, ESTADO_LAPSO_META } from "../../academico/acade
 import { useGetPanelNotasQuery, useGetPlanillaLapsoQuery } from "../notasApi";
 import { estadoCargaBanner } from "../notasLabels";
 import CorregirNotaDialog from "./CorregirNotaDialog";
+import CuadernoTab from "../cuaderno/CuadernoTab";
 import HistorialNotasDrawer from "./HistorialNotasDrawer";
 import PlanillaNumericaTable from "./PlanillaNumericaTable";
 import PlanillaPrimariaList from "./PlanillaPrimariaList";
@@ -80,6 +83,16 @@ export default function PlanillaCargaPage() {
   const handleLapsoChange = (e) => {
     const next = new URLSearchParams(searchParams);
     next.set("lapso", String(e.target.value));
+    setSearchParams(next, { replace: true });
+  };
+
+  const esNumerica = planilla?.seccion?.escala === "numerica";
+  const tab = esNumerica && searchParams.get("tab") === "cuaderno" ? "cuaderno" : "notas";
+
+  const handleTabChange = (_e, nextTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === "notas") next.delete("tab");
+    else next.set("tab", nextTab);
     setSearchParams(next, { replace: true });
   };
 
@@ -198,43 +211,67 @@ export default function PlanillaCargaPage() {
             </Stack>
           </Stack>
 
-          {!planilla.puede_editar && banner && (
-            <Alert severity={banner.severity}>
-              {banner.text}
-              {planilla.puede_corregir
-                ? " Puedes usar el botón Corregir en cada estudiante indicando un motivo."
-                : ""}
-            </Alert>
+          {esNumerica && (
+            <Tabs
+              value={tab}
+              onChange={handleTabChange}
+              sx={{ borderBottom: 1, borderColor: "divider" }}
+            >
+              <Tab label="Notas del lapso" value="notas" />
+              <Tab
+                label={planilla.tiene_cuaderno ? "Cuaderno de evaluaciones · Activo" : "Cuaderno de evaluaciones"}
+                value="cuaderno"
+              />
+            </Tabs>
           )}
 
-          {planilla.estudiantes.length === 0 ? (
-            <EmptyState
-              icon={GradingOutlinedIcon}
-              title="Sin estudiantes inscritos"
-              text="Esta sección no tiene estudiantes activos inscritos para cargar notas."
-            />
-          ) : planilla.seccion.escala === "numerica" ? (
-            <PlanillaNumericaTable
-              key={`num-${seccionId}-${materiaId}-${planilla.lapso.id}-${draftSignature(planilla)}`}
+          {tab === "cuaderno" && esNumerica ? (
+            <CuadernoTab
               seccionId={seccionId}
               materiaId={materiaId}
               lapsoId={planilla.lapso.id}
-              estudiantes={planilla.estudiantes}
-              puedeEditar={planilla.puede_editar}
-              puedeCorregir={planilla.puede_corregir}
-              onCorregir={setCorregirFila}
             />
           ) : (
-            <PlanillaPrimariaList
-              key={`prim-${seccionId}-${materiaId}-${planilla.lapso.id}-${draftSignature(planilla)}`}
-              seccionId={seccionId}
-              materiaId={materiaId}
-              lapsoId={planilla.lapso.id}
-              estudiantes={planilla.estudiantes}
-              puedeEditar={planilla.puede_editar}
-              puedeCorregir={planilla.puede_corregir}
-              onCorregir={setCorregirFila}
-            />
+            <>
+              {!planilla.puede_editar && banner && (
+                <Alert severity={banner.severity}>
+                  {banner.text}
+                  {planilla.puede_corregir
+                    ? " Puedes usar el botón Corregir en cada estudiante indicando un motivo."
+                    : ""}
+                </Alert>
+              )}
+
+              {planilla.estudiantes.length === 0 ? (
+                <EmptyState
+                  icon={GradingOutlinedIcon}
+                  title="Sin estudiantes inscritos"
+                  text="Esta sección no tiene estudiantes activos inscritos para cargar notas."
+                />
+              ) : planilla.seccion.escala === "numerica" ? (
+                <PlanillaNumericaTable
+                  key={`num-${seccionId}-${materiaId}-${planilla.lapso.id}-${draftSignature(planilla)}`}
+                  seccionId={seccionId}
+                  materiaId={materiaId}
+                  lapsoId={planilla.lapso.id}
+                  estudiantes={planilla.estudiantes}
+                  puedeEditar={planilla.puede_editar}
+                  puedeCorregir={planilla.puede_corregir}
+                  onCorregir={setCorregirFila}
+                />
+              ) : (
+                <PlanillaPrimariaList
+                  key={`prim-${seccionId}-${materiaId}-${planilla.lapso.id}-${draftSignature(planilla)}`}
+                  seccionId={seccionId}
+                  materiaId={materiaId}
+                  lapsoId={planilla.lapso.id}
+                  estudiantes={planilla.estudiantes}
+                  puedeEditar={planilla.puede_editar}
+                  puedeCorregir={planilla.puede_corregir}
+                  onCorregir={setCorregirFila}
+                />
+              )}
+            </>
           )}
 
           <CorregirNotaDialog
