@@ -18,6 +18,7 @@ import Typography from "@mui/material/Typography";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 
 /**
@@ -32,6 +33,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
 /**
  * Module
  */
+import { BOLETAS_PERMISSIONS } from "../../documentos/config";
 import { NOTAS_MODULE_PERMISSIONS } from "../../notas/config";
 import { useGetSeccionQuery } from "../academicoApi";
 import { ESTADO_PERIODO_META, NIVEL_EDUCATIVO_META, formatSeccionTitulo } from "../academicoLabels";
@@ -52,6 +54,7 @@ export default function SeccionPage() {
   const can = useCanAccess();
   const canManageDatos = can({ permission: ["academico.seccion.update", "academico.seccion.destroy"] });
   const canNotas = can({ permission: NOTAS_MODULE_PERMISSIONS });
+  const canBoletas = can({ permission: BOLETAS_PERMISSIONS });
 
   const { data: seccion, isLoading, isError, error, refetch } = useGetSeccionQuery(numericId, {
     skip: !validId,
@@ -171,17 +174,31 @@ export default function SeccionPage() {
               </Stack>
             </Box>
 
-            {canNotas && (
-              <Button
-                component={RouterLink}
-                to={`/gedure/notas/secciones/${seccion.id}/sabana`}
-                variant="outlined"
-                size="small"
-                startIcon={<TableChartOutlinedIcon />}
-                sx={{ alignSelf: { xs: "flex-start", sm: "flex-start" }, flexShrink: 0 }}
-              >
-                Sábana de notas
-              </Button>
+            {(canNotas || canBoletas) && (
+              <Stack direction="row" spacing={1} sx={{ flexShrink: 0, flexWrap: "wrap", rowGap: 1 }}>
+                {canNotas && (
+                  <Button
+                    component={RouterLink}
+                    to={`/gedure/notas/secciones/${seccion.id}/sabana`}
+                    variant="outlined"
+                    size="small"
+                    startIcon={<TableChartOutlinedIcon />}
+                  >
+                    Sábana de notas
+                  </Button>
+                )}
+                {canBoletas && (
+                  <Button
+                    component={RouterLink}
+                    to={`/gedure/documentos?periodo_id=${seccion.periodo_escolar_id}&seccion_id=${seccion.id}`}
+                    variant="outlined"
+                    size="small"
+                    startIcon={<PictureAsPdfOutlinedIcon />}
+                  >
+                    Boletas
+                  </Button>
+                )}
+              </Stack>
             )}
           </Stack>
 
