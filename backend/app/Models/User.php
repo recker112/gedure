@@ -7,6 +7,7 @@ use App\Enums\Usuarios\Sexo;
 use App\Models\Academico\Asignacion;
 use App\Models\Academico\Seccion;
 use App\Models\Auth\SecurityCode;
+use App\Models\Finanzas\Monedero;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Actividad;
 use App\Models\Usuarios\Estudiante;
@@ -207,5 +208,15 @@ class User extends Authenticatable
     public function seccionesGuiadas(): HasMany
     {
         return $this->hasMany(Seccion::class, 'docente_guia_id');
+    }
+
+    /**
+     * Monedero de crédito escolar en USD referencial (docs/fases/fase-5-finanzas.md §3.7).
+     *
+     * @return HasOne<Monedero, $this>
+     */
+    public function monedero(): HasOne
+    {
+        return $this->hasOne(Monedero::class, 'user_id');
     }
 }
