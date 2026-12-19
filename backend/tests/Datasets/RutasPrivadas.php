@@ -197,6 +197,17 @@ function rutasPrivadas(): array
         'GET /finanzas/monederos/{userId}' => ['GET', '/api/v1/finanzas/monederos/1', $con(Permission::FinanzasMonederoShow)],
         'POST /finanzas/monederos/{userId}/ajuste' => ['POST', '/api/v1/finanzas/monederos/1/ajuste', $con(Permission::FinanzasMonederoUpdate)],
         'POST /finanzas/monederos/transferir' => ['POST', '/api/v1/finanzas/monederos/transferir', $con(Permission::FinanzasMonederoTransferir)],
+        'GET /finanzas/resumen' => ['GET', '/api/v1/finanzas/resumen', $con(Permission::FinanzasDeudaShow)],
+        'GET /finanzas/deudas' => ['GET', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaShow)],
+        'GET /finanzas/deudas/{id}' => ['GET', '/api/v1/finanzas/deudas/1', $con(Permission::FinanzasDeudaShow)],
+        'POST /finanzas/deudas' => ['POST', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaCreate)],
+        'POST /finanzas/deudas/{id}/abonos' => ['POST', '/api/v1/finanzas/deudas/1/abonos', $con(Permission::FinanzasDeudaUpdate)],
+        'POST /finanzas/deudas/{id}/exonerar' => ['POST', '/api/v1/finanzas/deudas/1/exonerar', $con(Permission::FinanzasDeudaUpdate)],
+        'POST /finanzas/deudas/{id}/anular' => ['POST', '/api/v1/finanzas/deudas/1/anular', $con(Permission::FinanzasDeudaUpdate)],
+        'GET /finanzas/lotes' => ['GET', '/api/v1/finanzas/lotes', $con(Permission::FinanzasDeudaShow)],
+        'GET /finanzas/lotes/{id}' => ['GET', '/api/v1/finanzas/lotes/1', $con(Permission::FinanzasDeudaShow)],
+        'POST /finanzas/lotes/previsualizar' => ['POST', '/api/v1/finanzas/lotes/previsualizar', $con(Permission::FinanzasDeudaCreate)],
+        'POST /finanzas/lotes' => ['POST', '/api/v1/finanzas/lotes', $con(Permission::FinanzasDeudaCreate)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
