@@ -7,6 +7,7 @@ use App\Enums\Usuarios\Sexo;
 use App\Models\Academico\Asignacion;
 use App\Models\Academico\Seccion;
 use App\Models\Auth\SecurityCode;
+use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Actividad;
@@ -218,5 +219,15 @@ class User extends Authenticatable
     public function monedero(): HasOne
     {
         return $this->hasOne(Monedero::class, 'user_id');
+    }
+
+    /**
+     * Deudas asignadas a este representante como responsable de pago.
+     *
+     * @return HasMany<Deuda, $this>
+     */
+    public function deudas(): HasMany
+    {
+        return $this->hasMany(Deuda::class, 'representante_id');
     }
 }

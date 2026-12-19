@@ -13,6 +13,8 @@ use App\Enums\Usuarios\TipoVivienda;
 use App\Enums\Usuarios\Zona;
 use App\Models\Academico\Inscripcion;
 use App\Models\Academico\MateriaPendiente;
+use App\Models\Finanzas\Deuda;
+use App\Models\Finanzas\ExencionMorosidad;
 use App\Models\User;
 use Database\Factories\Usuarios\EstudianteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -133,6 +135,18 @@ class Estudiante extends Model
     public function materiasPendientes(): HasMany
     {
         return $this->hasMany(MateriaPendiente::class, 'estudiante_id');
+    }
+
+    /** @return HasMany<Deuda, $this> */
+    public function deudas(): HasMany
+    {
+        return $this->hasMany(Deuda::class, 'estudiante_id');
+    }
+
+    /** @return HasMany<ExencionMorosidad, $this> */
+    public function exencionesMorosidad(): HasMany
+    {
+        return $this->hasMany(ExencionMorosidad::class, 'estudiante_id');
     }
 
     /**
