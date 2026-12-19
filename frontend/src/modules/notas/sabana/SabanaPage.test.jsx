@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { renderRoute } from "../../../test/renderRoute";
 import { resetAuth, signIn } from "../../../test/authBackend";
 import { serveNotas } from "../test/notasBackend";
+import SabanaTable from "./SabanaTable";
 
 const TIMEOUT = { timeout: 8000 };
 
@@ -93,5 +94,37 @@ describe("SabanaPage (/gedure/notas/secciones/:seccionId/sabana)", () => {
     await user.click(within(saveBar).getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText("Final: A", {}, TIMEOUT)).toBeInTheDocument();
+  });
+
+  test("trunca nombres largos en la columna fija y permite consultar el nombre completo", async () => {
+    const user = userEvent.setup();
+    const nombre = "Apellidos muy extensos, Nombres igualmente extensos";
+
+    render(
+      <SabanaTable
+        sabana={{
+          seccion: { escala: "numerica" },
+          materias: [],
+          estudiantes: [
+            {
+              inscripcion_id: 1,
+              numero_lista: 1,
+              estudiante: { apellidos: "Apellidos muy extensos", nombres: "Nombres igualmente extensos" },
+              resumen: {},
+            },
+          ],
+        }}
+      />,
+    );
+
+    const nombreEstudiante = screen.getByText(nombre);
+    expect(nombreEstudiante).toHaveStyle({
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    });
+
+    await user.hover(nombreEstudiante);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(nombre);
   });
 });

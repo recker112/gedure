@@ -43,6 +43,11 @@ export default function SabanaTable({ sabana }) {
     bgcolor: "background.surface",
     zIndex: 2,
   };
+  const studentColumnSx = {
+    width: { xs: 132, sm: 200 },
+    minWidth: { xs: 132, sm: 200 },
+    maxWidth: { xs: 132, sm: 200 },
+  };
 
   return (
     <TableContainer
@@ -78,7 +83,7 @@ export default function SabanaTable({ sabana }) {
               sx={{
                 ...stickyBase,
                 left: 44,
-                minWidth: 200,
+                ...studentColumnSx,
                 borderRight: 1,
                 borderColor: "divider",
                 zIndex: 4,
@@ -167,13 +172,26 @@ export default function SabanaTable({ sabana }) {
                   sx={{
                     ...stickyBase,
                     left: 44,
+                      ...studentColumnSx,
                     borderRight: 1,
                     borderColor: "divider",
                   }}
                 >
-                  <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                    {nombre}
-                  </Typography>
+                    <Tooltip title={nombre}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          display: "block",
+                          maxWidth: { xs: 108, sm: 176 },
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {nombre}
+                      </Typography>
+                    </Tooltip>
                   <Typography variant="caption" color="textSecondary" sx={{ fontFamily: "monospace" }}>
                     {formatCedula(fila.estudiante)}
                   </Typography>
