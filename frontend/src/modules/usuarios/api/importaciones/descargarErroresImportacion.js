@@ -1,4 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /**
  * `GET /importaciones/{id}/errores` — descarga el `.csv` con las filas `error`
@@ -9,17 +10,7 @@ export const descargarErroresImportacion = (builder) =>
     query: (id) => ({
       url: `/importaciones/${id}/errores`,
       method: "GET",
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          try {
-            return JSON.parse(text);
-          } catch {
-            return { msg: "No se pudo descargar el archivo de errores" };
-          }
-        }
-        return response.blob();
-      },
+      responseHandler: createObjectUrlResponseHandler("No se pudo descargar el archivo de errores"),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

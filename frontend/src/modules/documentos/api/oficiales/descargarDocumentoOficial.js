@@ -1,4 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /** `GET /documentos/oficiales/:documentoId/descargar` — descarga un `.docx` oficial emitido. */
 export const descargarDocumentoOficial = (builder) =>
@@ -6,17 +7,7 @@ export const descargarDocumentoOficial = (builder) =>
     query: (documentoId) => ({
       url: `/documentos/oficiales/${documentoId}/descargar`,
       method: "GET",
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          try {
-            return JSON.parse(text);
-          } catch {
-            return { msg: "No se pudo descargar el documento oficial." };
-          }
-        }
-        return response.blob();
-      },
+      responseHandler: createObjectUrlResponseHandler("No se pudo descargar el documento oficial."),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

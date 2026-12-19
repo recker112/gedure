@@ -1,18 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
-
-function makeBlobResponseHandler(fallbackMsg) {
-  return async (response) => {
-    if (!response.ok) {
-      const text = await response.text();
-      try {
-        return JSON.parse(text);
-      } catch {
-        return { msg: fallbackMsg };
-      }
-    }
-    return response.blob();
-  };
-}
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /** `GET /documentos/boletas/:boletaId/descargar` — descarga o abre inline el PDF de una boleta. */
 export const descargarBoletaPdf = (builder) =>
@@ -20,7 +7,7 @@ export const descargarBoletaPdf = (builder) =>
     query: ({ boletaId, inline = false }) => ({
       url: `/documentos/boletas/${boletaId}/descargar${inline ? "?inline=1" : ""}`,
       method: "GET",
-      responseHandler: makeBlobResponseHandler("No se pudo descargar la boleta."),
+      responseHandler: createObjectUrlResponseHandler("No se pudo descargar la boleta."),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
@@ -37,7 +24,7 @@ export const descargarBoletasZip = (builder) =>
     query: (seccionId) => ({
       url: `/documentos/boletas/secciones/${seccionId}/zip`,
       method: "GET",
-      responseHandler: makeBlobResponseHandler("No se pudo descargar el ZIP de boletas."),
+      responseHandler: createObjectUrlResponseHandler("No se pudo descargar el ZIP de boletas."),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
