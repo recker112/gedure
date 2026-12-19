@@ -32,3 +32,7 @@ Schedule::command('model:prune', ['--model' => [
 $schoolTz = (string) config('app.school_timezone', 'America/Caracas');
 Schedule::command('finanzas:sincronizar-bcv')->weekdays()->dailyAt('09:00')->timezone($schoolTz)->withoutOverlapping();
 Schedule::command('finanzas:sincronizar-bcv')->weekdays()->dailyAt('17:30')->timezone($schoolTz)->withoutOverlapping();
+
+// Generación automática mensual de deudas (idempotente; se recupera al día
+// siguiente si el servidor estuvo caído el día configurado).
+Schedule::command('finanzas:generar-mensualidades')->dailyAt('06:00')->timezone($schoolTz)->withoutOverlapping();

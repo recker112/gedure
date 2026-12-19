@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Jobs\Finanzas;
+
+use App\Enums\Finanzas\EstadoLoteFinanza;
+use App\Enums\QueueName;
+use App\Models\Finanzas\DeudaLote;
+use App\Services\Finanzas\LoteDeudaService;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\Queue;
+use Throwable;
+
+/**
+ * Procesa un lote masivo de deudas en la cola `default`
+ * (docs/fases/fase-5-finanzas.md §4.2 y docs/backend/colas.md).
+ */
+#[Queue(QueueName::Default)]
+class GenerarLoteDeudas implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 300;
+
+    public function __construct(public readonly int $loteId) {}
+
+    public function handle(LoteDeudaService $service): void
+    {
+        $lote = DeudaLote::query()->with('solicitadoPor')->find($this->loteId);
+        if ($lote === null || $lote->estado !== EstadoLoteFinanza::Pendiente) {
+            return;
+        }
+
+        $service->procesarLote($lote);
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        $lote = DeudaLote::query()->find($this->loteId);
+        if ($lote === null) {
+            return;
+        }
+
+        $lote->forceFill([
+            'estado' => EstadoLoteFinanza::Fallido,
+            'error' => $exception->getMessage(),
+            'completado_at' => now(),
+        ])->save();
+    }
+}
