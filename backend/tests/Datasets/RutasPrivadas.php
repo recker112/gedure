@@ -201,6 +201,7 @@ function rutasPrivadas(): array
         'GET /finanzas/deudas' => ['GET', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaShow)],
         'GET /finanzas/deudas/{id}' => ['GET', '/api/v1/finanzas/deudas/1', $con(Permission::FinanzasDeudaShow)],
         'POST /finanzas/deudas' => ['POST', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaCreate)],
+        'GET /finanzas/representantes' => ['GET', '/api/v1/finanzas/representantes?q=Ana', $con(Permission::FinanzasDeudaCreate)],
         'POST /finanzas/deudas/{id}/abonos' => ['POST', '/api/v1/finanzas/deudas/1/abonos', $con(Permission::FinanzasDeudaUpdate)],
         'POST /finanzas/deudas/{id}/exonerar' => ['POST', '/api/v1/finanzas/deudas/1/exonerar', $con(Permission::FinanzasDeudaUpdate)],
         'POST /finanzas/deudas/{id}/anular' => ['POST', '/api/v1/finanzas/deudas/1/anular', $con(Permission::FinanzasDeudaUpdate)],

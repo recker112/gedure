@@ -57,7 +57,16 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
   });
 
   test("crea una deuda individual desde el diálogo", async () => {
-    const { calls } = serveFinanzas();
+    const { calls } = serveFinanzas({
+      "GET /finanzas/representantes": ({ search }) => ({
+        body: {
+          status: 200,
+          data: [{ id: 70, name: "Ana Pérez", username: "15000111" }].filter((rep) =>
+            `${rep.name} ${rep.username}`.toLowerCase().includes((search.get("q") ?? "").toLowerCase()),
+          ),
+        },
+      }),
+    });
     signIn(ADMIN_DEUDAS);
     const user = userEvent.setup();
 
@@ -67,7 +76,9 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
     await user.click(screen.getByRole("button", { name: "Nueva deuda" }));
     const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
 
-    await user.type(within(dialog).getByLabelText(/ID del representante responsable/i), "70");
+    const representante = within(dialog).getByLabelText(/Representante responsable/i);
+    await user.type(representante, "Ana");
+    await user.click(await screen.findByRole("option", { name: "Ana Pérez · 15000111" }, TIMEOUT));
     await user.type(within(dialog).getByLabelText(/Descripción/i), "Laboratorio de Informática");
     await user.type(within(dialog).getByLabelText(/^Monto/i), "15.00");
     await user.click(within(dialog).getByRole("button", { name: "Crear deuda" }));
@@ -81,6 +92,7 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
         moneda: "USD",
       });
     }, TIMEOUT);
+    expect(calls.some((c) => c.method === "GET" && c.path === "/finanzas/representantes" && c.search.get("q") === "Ana")).toBe(true);
 
     expect((await screen.findAllByText("Laboratorio de Informática", undefined, TIMEOUT)).length).toBeGreaterThan(0);
   });

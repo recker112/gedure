@@ -10,6 +10,7 @@ import { updateConcepto } from "./api/conceptos/updateConcepto";
 import { getResumenFinanzas } from "./api/deudas/getResumenFinanzas";
 import { getDeudas } from "./api/deudas/getDeudas";
 import { getDeuda } from "./api/deudas/getDeuda";
+import { getRepresentantesDeuda } from "./api/deudas/getRepresentantesDeuda";
 import { storeDeuda } from "./api/deudas/storeDeuda";
 import { abonarDeuda } from "./api/deudas/abonarDeuda";
 import { exonerarDeuda } from "./api/deudas/exonerarDeuda";
@@ -36,6 +37,7 @@ export const finanzasApi = baseApi.injectEndpoints({
     getResumenFinanzas: getResumenFinanzas(builder),
     getDeudas: getDeudas(builder),
     getDeuda: getDeuda(builder),
+    getRepresentantesDeuda: getRepresentantesDeuda(builder),
     storeDeuda: storeDeuda(builder),
     abonarDeuda: abonarDeuda(builder),
     exonerarDeuda: exonerarDeuda(builder),
@@ -59,6 +61,7 @@ export const {
   useGetResumenFinanzasQuery,
   useGetDeudasQuery,
   useGetDeudaQuery,
+  useGetRepresentantesDeudaQuery,
   useStoreDeudaMutation,
   useAbonarDeudaMutation,
   useExonerarDeudaMutation,

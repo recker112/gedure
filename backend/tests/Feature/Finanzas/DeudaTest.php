@@ -22,9 +22,57 @@ describe('permisos', function () {
         comoUsuario($rep)->getJson(route('finanzas.resumen'))->assertForbidden();
         comoUsuario($rep)->getJson(route('finanzas.deudas.index'))->assertForbidden();
         comoUsuario($rep)->postJson(route('finanzas.deudas.store'), [])->assertForbidden();
+        comoUsuario($rep)->getJson(route('finanzas.representantes.index', ['q' => 'Ana']))->assertForbidden();
         comoUsuario($rep)->postJson(route('finanzas.deudas.abonar', 1), [])->assertForbidden();
         comoUsuario($rep)->postJson(route('finanzas.deudas.exonerar', 1), [])->assertForbidden();
         comoUsuario($rep)->postJson(route('finanzas.deudas.anular', 1), [])->assertForbidden();
+    });
+});
+
+describe('búsqueda de representantes para deudas', function () {
+    test('busca solo representantes por nombre o cédula sin requerir acceso al directorio de usuarios', function () {
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate);
+        $ana = usuarioCon(Role::Representante);
+        $ana->forceFill(['name' => 'Ana Pérez', 'username' => '15123456'])->save();
+        $carlos = usuarioCon(Role::Representante);
+        $carlos->forceFill(['name' => 'Carlos Ruiz', 'username' => '18234567'])->save();
+        User::factory()->create(['name' => 'Ana Administradora', 'username' => '11111111']);
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.representantes.index', ['q' => 'Ana']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $ana->id)
+            ->assertJsonPath('data.0.name', 'Ana Pérez')
+            ->assertJsonStructure(['data' => [['id', 'name', 'username']]]);
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.representantes.index', ['q' => '18234567']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $carlos->id);
+
+        for ($indice = 1; $indice <= 11; $indice++) {
+            $representante = usuarioCon(Role::Representante);
+            $representante->forceFill([
+                'name' => sprintf('Ana %02d', $indice),
+                'username' => sprintf('1555%04d', $indice),
+            ])->save();
+        }
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.representantes.index', ['q' => 'Ana']))
+            ->assertOk()
+            ->assertJsonCount(10, 'data');
+    });
+
+    test('exige al menos dos caracteres para buscar representantes', function () {
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate);
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.representantes.index', ['q' => 'A']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('q');
     });
 });
 
