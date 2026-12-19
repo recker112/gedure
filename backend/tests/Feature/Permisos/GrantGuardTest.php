@@ -28,6 +28,8 @@ test('puede dar un rol cuyos permisos tiene todos', function () {
     $secretaria = usuarioCon(
         Permission::UsuariosRolUpdate,
         Permission::MisEstudiantesEstudianteShow,
+        Permission::MisFinanzasCuentaShow,
+        Permission::MisFinanzasMonederoTransferir,
         Permission::AcademicoSeccionShow,
         Permission::NotasNotaUpdate,
     );
@@ -41,14 +43,23 @@ test('el rol profesor solo lo da quien tiene academico.seccion.show y notas.nota
         ->toEqualCanonicalizing([Permission::AcademicoSeccionShow->value, Permission::NotasNotaUpdate->value]);
 });
 
-test('el rol representante solo lo da quien tiene mis-estudiantes.estudiante.show', function () {
+test('el rol representante solo lo da quien tiene sus permisos iniciales', function () {
     expect(GrantGuard::missing(usuarioCon(Permission::UsuariosRolUpdate), roles: [Role::Representante->value]))
-        ->toBe([Permission::MisEstudiantesEstudianteShow->value]);
+        ->toEqualCanonicalizing([
+            Permission::MisEstudiantesEstudianteShow->value,
+            Permission::MisFinanzasCuentaShow->value,
+            Permission::MisFinanzasMonederoTransferir->value,
+        ]);
 });
 
 test('un rol exige sus permisos actuales en BD, no los iniciales del enum', function () {
     RoleModel::findByName(Role::Representante->value, 'web')->givePermissionTo(Permission::UsuariosPermisoUpdate);
-    $secretaria = usuarioCon(Permission::UsuariosRolUpdate, Permission::MisEstudiantesEstudianteShow);
+    $secretaria = usuarioCon(
+        Permission::UsuariosRolUpdate,
+        Permission::MisEstudiantesEstudianteShow,
+        Permission::MisFinanzasCuentaShow,
+        Permission::MisFinanzasMonederoTransferir,
+    );
 
     expect(GrantGuard::missing($secretaria, roles: [Role::Representante->value]))
         ->toBe([Permission::UsuariosPermisoUpdate->value]);

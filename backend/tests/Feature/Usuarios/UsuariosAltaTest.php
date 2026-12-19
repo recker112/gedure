@@ -188,7 +188,12 @@ describe('autorización', function () {
 
     test('GrantGuard: no puede conceder roles cuyos permisos no tiene (403 tras validar)', function () {
         // Una "secretaria": puede crear y tiene lo del rol representante, pero no lo de admin
-        $secretaria = usuarioCon(Permission::UsuariosUsuarioCreate, Permission::MisEstudiantesEstudianteShow);
+        $secretaria = usuarioCon(
+            Permission::UsuariosUsuarioCreate,
+            Permission::MisEstudiantesEstudianteShow,
+            Permission::MisFinanzasCuentaShow,
+            Permission::MisFinanzasMonederoTransferir,
+        );
 
         comoUsuario($secretaria)
             ->postJson(route('usuarios.usuarios.store'), cuerpoAlta(['roles' => ['admin'], 'username' => 'otro']))
@@ -203,7 +208,12 @@ describe('autorización', function () {
     });
 
     test('GrantGuard: tampoco permisos directos que no tiene', function () {
-        $secretaria = usuarioCon(Permission::UsuariosUsuarioCreate, Permission::MisEstudiantesEstudianteShow);
+        $secretaria = usuarioCon(
+            Permission::UsuariosUsuarioCreate,
+            Permission::MisEstudiantesEstudianteShow,
+            Permission::MisFinanzasCuentaShow,
+            Permission::MisFinanzasMonederoTransferir,
+        );
 
         comoUsuario($secretaria)
             ->postJson(route('usuarios.usuarios.store'), cuerpoAlta(['permissions' => ['usuarios.usuario.destroy']]))

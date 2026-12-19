@@ -42,7 +42,11 @@ describe('GET /roles', function () {
         expect($data['owner']['permissions'])->toBe([])
             ->and($data['admin']['permissions'])->toBe(Permission::values())
             ->and($data['profesor']['permissions'])->toBe(['academico.seccion.show', 'notas.nota.update'])
-            ->and($data['representante']['permissions'])->toBe(['mis-estudiantes.estudiante.show']);
+            ->and($data['representante']['permissions'])->toBe([
+                'mis-estudiantes.estudiante.show',
+                'mis-finanzas.cuenta.show',
+                'mis-finanzas.monedero.transferir',
+            ]);
     });
 
     test('muestra los permisos actuales en BD (no los iniciales), en el orden del enum', function () {
@@ -146,6 +150,27 @@ describe('GET /permisos', function () {
                             'documentos.oficial.generar',
                             'documentos.plantilla.update',
                             'documentos.plantel.update',
+                        ],
+                    ],
+                    [
+                        'modulo' => 'finanzas',
+                        'permissions' => [
+                            'finanzas.deuda.show',
+                            'finanzas.deuda.create',
+                            'finanzas.deuda.update',
+                            'finanzas.concepto.update',
+                            'finanzas.monedero.show',
+                            'finanzas.monedero.update',
+                            'finanzas.monedero.transferir',
+                            'finanzas.tasa.update',
+                            'finanzas.configuracion.update',
+                        ],
+                    ],
+                    [
+                        'modulo' => 'mis-finanzas',
+                        'permissions' => [
+                            'mis-finanzas.cuenta.show',
+                            'mis-finanzas.monedero.transferir',
                         ],
                     ],
                 ],
