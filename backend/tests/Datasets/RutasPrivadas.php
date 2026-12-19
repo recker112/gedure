@@ -193,6 +193,10 @@ function rutasPrivadas(): array
         'GET /finanzas/conceptos' => ['GET', '/api/v1/finanzas/conceptos', $con(Permission::FinanzasConceptoUpdate)],
         'POST /finanzas/conceptos' => ['POST', '/api/v1/finanzas/conceptos', $con(Permission::FinanzasConceptoUpdate)],
         'PUT /finanzas/conceptos/{id}' => ['PUT', '/api/v1/finanzas/conceptos/1', $con(Permission::FinanzasConceptoUpdate)],
+        'GET /finanzas/monederos' => ['GET', '/api/v1/finanzas/monederos', $con(Permission::FinanzasMonederoShow)],
+        'GET /finanzas/monederos/{userId}' => ['GET', '/api/v1/finanzas/monederos/1', $con(Permission::FinanzasMonederoShow)],
+        'POST /finanzas/monederos/{userId}/ajuste' => ['POST', '/api/v1/finanzas/monederos/1/ajuste', $con(Permission::FinanzasMonederoUpdate)],
+        'POST /finanzas/monederos/transferir' => ['POST', '/api/v1/finanzas/monederos/transferir', $con(Permission::FinanzasMonederoTransferir)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],

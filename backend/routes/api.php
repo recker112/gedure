@@ -72,6 +72,7 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/finanzas/configuracion.api.php';
             require __DIR__.'/api/finanzas/tasas.api.php';
             require __DIR__.'/api/finanzas/conceptos.api.php';
+            require __DIR__.'/api/finanzas/monederos.api.php';
         });
     });
 });
