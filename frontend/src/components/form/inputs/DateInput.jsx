@@ -11,24 +11,28 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 /**
  * Components
  */
-import dayjs, { INVALID_DATE, ISO_DATE, parseIsoDate } from "../../utils/dayjs";
+import dayjs, { INVALID_DATE, ISO_DATE, ISO_MONTH, parseIsoDate, parseIsoMonth } from "../../utils/dayjs";
 import DateProvider from "./DateProvider";
 import { pickerPopoverSlotProps } from "./pickerSlotProps";
 
 const BIRTHDATE_VIEWS = ["year", "month", "day"];
+const MONTH_VIEWS = ["year", "month"];
 
 /** Acepta `"YYYY-MM-DD"` o un dayjs (para `minDate`/`maxDate`). */
 const toDayjs = (value) => (dayjs.isDayjs(value) ? value : parseIsoDate(value) ?? undefined);
 
 /**
  * Selector de fecha controlado (`DatePicker` de MUI X) cuyo valor es la cadena
- * `"YYYY-MM-DD"` (o `""` si está vacío): la conversión a/desde dayjs ocurre
- * aquí, en el borde. Mientras la fecha escrita está a medias o no existe,
- * `onChange` recibe `INVALID_DATE` (al salir del campo si está incompleta)
- * para que la validación la rechace sin borrar lo que se escribe.
+ * `"YYYY-MM-DD"` (o `"YYYY-MM"` con `month`, o `""` si está vacío): la
+ * conversión a/desde dayjs ocurre aquí, en el borde. Mientras la fecha escrita
+ * está a medias o no existe, `onChange` recibe `INVALID_DATE` (al salir del
+ * campo si está incompleta) para que la validación la rechace sin borrar lo que
+ * se escribe.
  *
  * `birthdate` lo prepara para fechas de nacimiento (abre en el año, recorre
  * año → mes → día y bloquea fechas futuras).
+ * `month` activa el modo mes/año (`YYYY-MM`, formato `MM/YYYY` y vistas
+ * `year`/`month`).
  */
 export default function DateInput({
   value,
@@ -45,6 +49,7 @@ export default function DateInput({
   autoComplete,
   inputRef,
   birthdate = false,
+  month = false,
   minDate,
   maxDate,
   disableFuture,
@@ -54,14 +59,16 @@ export default function DateInput({
 }) {
   const [draft, setDraft] = useState(null);
   const fieldRef = useRef(null);
-  const pickerValue = value === INVALID_DATE ? draft : parseIsoDate(value);
+  const parseValue = month ? parseIsoMonth : parseIsoDate;
+  const outputFormat = month ? ISO_MONTH : ISO_DATE;
+  const pickerValue = value === INVALID_DATE ? draft : parseValue(value);
 
   const handleChange = (next) => {
     const invalid = Boolean(next) && !next.isValid();
     setDraft(invalid ? next : null);
     if (!next) onChange("");
     else if (invalid) onChange(INVALID_DATE);
-    else onChange(next.format(ISO_DATE));
+    else onChange(next.format(outputFormat));
   };
 
   const handleBlur = (event) => {
@@ -81,11 +88,12 @@ export default function DateInput({
         label={label}
         disabled={disabled}
         inputRef={inputRef}
+        format={month ? "MM/YYYY" : undefined}
         disableFuture={disableFuture ?? birthdate}
         minDate={toDayjs(minDate)}
         maxDate={toDayjs(maxDate)}
-        openTo={openTo ?? (birthdate ? "year" : undefined)}
-        views={views ?? (birthdate ? BIRTHDATE_VIEWS : undefined)}
+        openTo={openTo ?? (month ? "month" : birthdate ? "year" : undefined)}
+        views={views ?? (month ? MONTH_VIEWS : birthdate ? BIRTHDATE_VIEWS : undefined)}
         slotProps={{
           ...pickerPopoverSlotProps,
           field: { fieldRef },
