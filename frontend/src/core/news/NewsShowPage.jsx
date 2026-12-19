@@ -20,9 +20,10 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
  */
 import Fallback from "../../components/routers/Fallback";
 import MarbeteTag from "../../components/ui/MarbeteTag";
+import { formatDateLong } from "../../components/utils/dates";
 import useTitleHook from "../../hooks/utils/useTitleHook";
 import { NewsCover } from "./NewsCard";
-import { categoryColor, findNews, formatNewsDate } from "./newsData";
+import { categoryColor, findNews } from "./newsData";
 
 export default function NewsShowPage() {
   const { slug } = useParams();
@@ -53,7 +54,7 @@ export default function NewsShowPage() {
             {item.category}
           </MarbeteTag>
           <Typography variant="body2" color="textSecondary" component="time" dateTime={item.date}>
-            {formatNewsDate(item.date)}
+            {formatDateLong(item.date)}
           </Typography>
         </Stack>
 

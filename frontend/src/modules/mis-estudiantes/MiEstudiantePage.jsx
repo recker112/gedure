@@ -24,6 +24,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
  */
 import EmptyState from "../../components/ui/EmptyState";
 import LoadError from "../../components/ui/LoadError";
+import { formatDate } from "../../components/utils/dates";
 import MarbeteTag from "../../components/ui/MarbeteTag";
 import SectionLabel from "../../components/ui/SectionLabel";
 import { initialsOf } from "../../hooks/auth/useSessionNav";
@@ -47,7 +48,6 @@ import {
   TIPO_VIVIENDA_LABELS,
   ZONA_LABELS,
   formatBoolean,
-  formatDateOnly,
   fullNameOf,
 } from "./labels";
 
@@ -251,7 +251,7 @@ export default function MiEstudiantePage() {
                 { label: "Nacionalidad", value: NACIONALIDAD_LABELS[estudiante.nacionalidad] ?? estudiante.nacionalidad },
                 {
                   label: "Fecha de nacimiento",
-                  value: `${formatDateOnly(estudiante.fecha_nacimiento)} (${estudiante.edad} años)`,
+                  value: `${formatDate(estudiante.fecha_nacimiento, "No registrada")} (${estudiante.edad} años)`,
                 },
                 { label: "Sexo", value: SEXO_LABELS[estudiante.sexo] ?? estudiante.sexo },
                 ...(estudiante.nacionalidad === "V"

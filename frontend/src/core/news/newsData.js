@@ -75,12 +75,6 @@ export function searchNews(items, query) {
   );
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat("es-VE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-export function formatNewsDate(iso) {
-  return DATE_FORMAT.format(new Date(`${iso}T00:00:00Z`));
-}
-
 const CATEGORY_TONES = {
   Institucional: "primary",
   "Media Técnica": "secondary",

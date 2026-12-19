@@ -22,7 +22,7 @@ import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
 import SectionLabel from "../../../components/ui/SectionLabel";
-import { formatDate } from "../../../components/utils/dates";
+import { formatDate, todayIsoDate } from "../../../components/utils/dates";
 
 /**
  * Module
@@ -64,19 +64,11 @@ const TD_SX = {
   verticalAlign: "middle",
 };
 
-function todayLocalIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 export default function TasaBcvSection() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(15);
   const [tasa, setTasa] = useState("");
-  const [fechaValor, setFechaValor] = useState(todayLocalIso);
+  const [fechaValor, setFechaValor] = useState(todayIsoDate);
   const [observacion, setObservacion] = useState("");
 
   const { data, isLoading, isError, refetch } = useGetTasasQuery({ page, per_page: perPage });

@@ -28,6 +28,7 @@ import { moduleUrl } from "../../../apps/moduleUrl";
 import { notify } from "../../../components/notify/notify";
 import LoadError from "../../../components/ui/LoadError";
 import SectionLabel from "../../../components/ui/SectionLabel";
+import { formatDateTime } from "../../../components/utils/dates";
 import { downloadBlob } from "../../../components/utils/downloadBlob";
 import useTitleHook from "../../../hooks/utils/useTitleHook";
 
@@ -44,7 +45,6 @@ import {
 import {
   ESTADO_IMPORTACION_META,
   TIPO_BY_VALUE,
-  formatImportDate,
   isEstadoEnProceso,
 } from "./importarMeta";
 import ImportacionEstadoBanner from "./ImportacionEstadoBanner";
@@ -180,7 +180,7 @@ export default function ImportacionPage() {
               {importacion.nombre_original}
             </Typography>
             <Typography color="textSecondary" sx={{ mt: 0.5, fontSize: 14 }}>
-              Subida el {formatImportDate(importacion.created_at)}
+              Subida el {formatDateTime(importacion.created_at)}
               {importacion.user?.name ? ` por ${importacion.user.name}` : ""}
             </Typography>
           </Box>

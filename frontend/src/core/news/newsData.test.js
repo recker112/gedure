@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findNews, formatNewsDate, latestNews, news, searchNews } from "./newsData";
+import { findNews, latestNews, news, searchNews } from "./newsData";
 
 describe("newsData", () => {
   test("slugs únicos y aptos para URL", () => {
@@ -25,9 +25,5 @@ describe("newsData", () => {
     expect(searchNews(news, "PASANTÍAS").map((n) => n.slug)).toContain("jornada-de-pasantias");
     expect(searchNews(news, "pastoral")).toHaveLength(1);
     expect(searchNews(news, "  ")).toHaveLength(news.length);
-  });
-
-  test("formatNewsDate en español", () => {
-    expect(formatNewsDate("2026-02-02")).toMatch(/2 de febrero de 2026/);
   });
 });

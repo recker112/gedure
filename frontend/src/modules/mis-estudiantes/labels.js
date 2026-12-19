@@ -73,15 +73,6 @@ export const CONDICION_VIVIENDA_LABELS = {
   otro: "Otro",
 };
 
-const DATE_FORMAT = new Intl.DateTimeFormat("es-VE", { dateStyle: "medium", timeZone: "UTC" });
-
-/** Formatea una fecha `YYYY-MM-DD` sin desfase horario. */
-export function formatDateOnly(iso, empty = "No registrada") {
-  if (!iso) return empty;
-  const date = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? empty : DATE_FORMAT.format(date);
-}
-
 export function formatBoolean(value) {
   if (value === true) return "Sí";
   if (value === false) return "No";

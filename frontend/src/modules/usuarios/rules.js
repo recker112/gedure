@@ -2,6 +2,7 @@
  * Reglas de validación de formulario para personas, equivalentes a
  * `ReglasUsuario.php` y `App\Rules\Cedula` en el backend.
  */
+import { todayIsoDate } from "../../components/utils/dates";
 import { REQUIRED, direccionRules, normalizeTelefono, telefonoRules } from "../../components/form/rules";
 
 export { direccionRules, normalizeTelefono, telefonoRules };
@@ -84,14 +85,6 @@ export const apellidosRules = {
   validate: (v) => String(v ?? "").trim() !== "" || REQUIRED,
   maxLength: { value: 100, message: "Máximo 100 caracteres" },
 };
-
-export function todayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 export const fechaNacimientoRules = {
   required: REQUIRED,

@@ -25,6 +25,7 @@ Referencia práctica para mantener consistencia en código, estructura de carpet
   - **Tarjetas, tablas y responsive ([diseno-ui.md](diseno-ui.md)):** tarjetas de contenido y matrices densas (inputs, `sticky` o scroll horizontal) en `border: 1, borderColor: "divider", borderRadius: 1.5, bgcolor: "background.surface"`; listados/directorios editoriales (4–6 columnas) **sin caja** directos sobre `background.default` con cabecera en versalitas. En móvil: grids con `minmax(0, 1fr)`, `minWidth: 0` en hijos flex y `<Tabs>` scrollables.
   - **Colores:** solo tokens del tema (`primary.main`, `error.main`, `alpha(theme.palette.error.main, 0.06)`), nunca hex/rgba hardcodeados.
   - **Fechas y formularios:** usar siempre `{ DateHook }` (import nombrado) para fechas y marcar `required` en todos los campos obligatorios (muestra `*`).
+  - **Utilidades de fecha:** mostrar fechas siempre con `src/components/utils/dates.js` (`formatDate`, `formatDateTime`, `formatDateRange`, `formatDateLong`, `todayIsoDate`); pickers y parseo estricto con `src/components/utils/dayjs.js` (nunca importar `"dayjs"` directo). No crear helpers de fecha locales en los módulos: si falta un formato, se agrega a `dates.js` con su test.
   - **React Compiler:** evitar `setState` síncrono en `useEffect` (preferir remontaje con `key` e inicialización en `useState(() => ...)`).
 - **RTK Query (`baseApi`):**
   - Un archivo por endpoint dentro de `modules/<m>/api/<subdominio>/`.
