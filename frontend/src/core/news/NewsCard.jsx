@@ -14,7 +14,8 @@ import NewspaperOutlinedIcon from "@mui/icons-material/NewspaperOutlined";
  * Components
  */
 import MarbeteTag from "../../components/ui/MarbeteTag";
-import { categoryColor, formatNewsDate } from "./newsData";
+import { formatDateLong } from "../../components/utils/dates";
+import { categoryColor } from "./newsData";
 
 /**
  * Portada editorial plana de ejemplo hasta que las noticias traigan fotografía.
@@ -89,7 +90,7 @@ export default function NewsCard({ item, headingLevel = "h3" }) {
             {item.category}
           </MarbeteTag>
           <Typography variant="caption" color="textSecondary" component="time" dateTime={item.date} sx={{ fontSize: 12.5 }}>
-            {formatNewsDate(item.date)}
+            {formatDateLong(item.date)}
           </Typography>
         </Box>
 
