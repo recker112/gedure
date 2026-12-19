@@ -63,7 +63,11 @@ enum Role: string
             self::Owner => [],
             self::Admin => P::cases(),
             self::Profesor => [P::AcademicoSeccionShow, P::NotasNotaUpdate],
-            self::Representante => [P::MisEstudiantesEstudianteShow],
+            self::Representante => [
+                P::MisEstudiantesEstudianteShow,
+                P::MisFinanzasCuentaShow,
+                P::MisFinanzasMonederoTransferir,
+            ],
         };
     }
 

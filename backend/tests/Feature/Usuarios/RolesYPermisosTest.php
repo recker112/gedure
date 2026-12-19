@@ -292,7 +292,12 @@ describe('delegación (GrantGuard)', function () {
     });
 
     test('se concede un rol cuyos permisos se tienen', function () {
-        $secretaria = usuarioCon(Permission::UsuariosRolUpdate, Permission::MisEstudiantesEstudianteShow);
+        $secretaria = usuarioCon(
+            Permission::UsuariosRolUpdate,
+            Permission::MisEstudiantesEstudianteShow,
+            Permission::MisFinanzasCuentaShow,
+            Permission::MisFinanzasMonederoTransferir,
+        );
         $user = User::factory()->create();
 
         comoUsuario($secretaria)->putJson(route('usuarios.roles.update', $user->id), ['roles' => ['representante']])
@@ -300,7 +305,12 @@ describe('delegación (GrantGuard)', function () {
     });
 
     test('quitar no se restringe, y mantener un rol que no podría dar tampoco', function () {
-        $secretaria = usuarioCon(Permission::UsuariosRolUpdate, Permission::MisEstudiantesEstudianteShow);
+        $secretaria = usuarioCon(
+            Permission::UsuariosRolUpdate,
+            Permission::MisEstudiantesEstudianteShow,
+            Permission::MisFinanzasCuentaShow,
+            Permission::MisFinanzasMonederoTransferir,
+        );
         $user = usuarioCon(Role::Admin, Role::Profesor);
 
         // Conserva `admin` (no lo concede) y quita `profesor`

@@ -184,6 +184,16 @@ function rutasPrivadas(): array
         'POST /documentos/oficiales/notas-certificadas' => ['POST', '/api/v1/documentos/oficiales/notas-certificadas', $con(Permission::DocumentosOficialGenerar)],
         'POST /documentos/oficiales/constancia-estudios' => ['POST', '/api/v1/documentos/oficiales/constancia-estudios', $con(Permission::DocumentosOficialGenerar)],
 
+        // Finanzas — Configuración, tasa BCV y conceptos (routes/api/finanzas/)
+        'GET /finanzas/configuracion' => ['GET', '/api/v1/finanzas/configuracion', $con(Permission::FinanzasConfiguracionUpdate)],
+        'PUT /finanzas/configuracion' => ['PUT', '/api/v1/finanzas/configuracion', $con(Permission::FinanzasConfiguracionUpdate)],
+        'GET /finanzas/tasas' => ['GET', '/api/v1/finanzas/tasas', $con(Permission::FinanzasTasaUpdate)],
+        'POST /finanzas/tasas' => ['POST', '/api/v1/finanzas/tasas', $con(Permission::FinanzasTasaUpdate)],
+        'POST /finanzas/tasas/sincronizar' => ['POST', '/api/v1/finanzas/tasas/sincronizar', $con(Permission::FinanzasTasaUpdate)],
+        'GET /finanzas/conceptos' => ['GET', '/api/v1/finanzas/conceptos', $con(Permission::FinanzasConceptoUpdate)],
+        'POST /finanzas/conceptos' => ['POST', '/api/v1/finanzas/conceptos', $con(Permission::FinanzasConceptoUpdate)],
+        'PUT /finanzas/conceptos/{id}' => ['PUT', '/api/v1/finanzas/conceptos/1', $con(Permission::FinanzasConceptoUpdate)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

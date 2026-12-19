@@ -70,6 +70,21 @@ enum Permission: string
     case DocumentosPlantillaUpdate = 'documentos.plantilla.update'; // gestionar plantillas Word (.docx) oficiales
     case DocumentosPlantelUpdate = 'documentos.plantel.update'; // editar datos del plantel, autoridades y escudo
 
+    // ── Finanzas ─────────────────────────────────────────────────────────
+    case FinanzasDeudaShow = 'finanzas.deuda.show'; // listar/ver deudas, resumen, lotes y morosidad
+    case FinanzasDeudaCreate = 'finanzas.deuda.create'; // crear deudas individuales y lotes masivos
+    case FinanzasDeudaUpdate = 'finanzas.deuda.update'; // abonar, exonerar, anular deudas y gestionar exenciones
+    case FinanzasConceptoUpdate = 'finanzas.concepto.update'; // gestionar conceptos de cobro y tarifas
+    case FinanzasMonederoShow = 'finanzas.monedero.show'; // listar y ver saldo y movimientos de monederos
+    case FinanzasMonederoUpdate = 'finanzas.monedero.update'; // créditos y débitos manuales en monederos
+    case FinanzasMonederoTransferir = 'finanzas.monedero.transferir'; // transferir saldo entre cuentas desde administración
+    case FinanzasTasaUpdate = 'finanzas.tasa.update'; // sincronizar o registrar la tasa oficial del BCV
+    case FinanzasConfiguracionUpdate = 'finanzas.configuracion.update'; // editar configuración financiera y política de mora
+
+    // ── Mis finanzas (representante) ─────────────────────────────────────
+    case MisFinanzasCuentaShow = 'mis-finanzas.cuenta.show'; // ver saldo, deudas y movimientos propios y pagar con monedero
+    case MisFinanzasMonederoTransferir = 'mis-finanzas.monedero.transferir'; // transferir saldo propio por cédula exacta (si está activo)
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *

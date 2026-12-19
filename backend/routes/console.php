@@ -26,3 +26,9 @@ Schedule::command('model:prune', ['--model' => [
     Importacion::class,
     DocumentoEmitido::class,
 ]])->daily();
+
+// Sincronización automática de la tasa oficial del BCV (lunes a viernes,
+// 09:00 y 17:30 en la zona horaria escolar).
+$schoolTz = (string) config('app.school_timezone', 'America/Caracas');
+Schedule::command('finanzas:sincronizar-bcv')->weekdays()->dailyAt('09:00')->timezone($schoolTz)->withoutOverlapping();
+Schedule::command('finanzas:sincronizar-bcv')->weekdays()->dailyAt('17:30')->timezone($schoolTz)->withoutOverlapping();
