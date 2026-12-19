@@ -15,6 +15,7 @@ test('los valores son estables', function () {
         'correo_cambiado', 'contrasena_cambiada', 'rol_cambiado', 'permiso_agregado', 'permiso_quitado',
         'suspension', 'reactivacion', 'baja', 'restauracion', 'sesiones_cerradas',
         'estudiante_vinculado', 'estudiante_desvinculado', 'importado',
+        'monedero_ajustado', 'monedero_transferencia',
     ]);
 });
 
@@ -32,5 +33,7 @@ test('los títulos usan meta', function (TipoActividad $tipo, array $meta, strin
     'rol sin cambio' => [TipoActividad::RolCambiado, [], 'Roles cambiados'],
     'permiso' => [TipoActividad::PermisoAgregado, ['permiso' => 'usuarios.usuario.show'], 'Permiso usuarios.usuario.show concedido'],
     'estudiante' => [TipoActividad::EstudianteVinculado, ['estudiante_id' => 3, 'nombre' => 'Ana Pérez', 'parentesco' => 'madre'], 'Estudiante Ana Pérez vinculado'],
+    'monedero crédito' => [TipoActividad::MonederoAjustado, ['cambio' => 'credito', 'monto' => '120.00'], 'Crédito manual en monedero por $120.00'],
+    'monedero transferencia' => [TipoActividad::MonederoTransferencia, ['cambio' => 'salida', 'monto' => '25.50', 'contraparte' => 'Luis Gómez'], 'Transferencia enviada por $25.50 a Luis Gómez'],
     'meta no escalar ignorada' => [TipoActividad::DatosActualizados, ['campos' => ['telefono']], 'Datos actualizados'],
 ]);

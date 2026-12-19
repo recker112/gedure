@@ -46,6 +46,8 @@ enum TipoActividad: string
     case EstudianteVinculado = 'estudiante_vinculado';
     case EstudianteDesvinculado = 'estudiante_desvinculado';
     case Importado = 'importado';
+    case MonederoAjustado = 'monedero_ajustado';
+    case MonederoTransferencia = 'monedero_transferencia';
 
     /**
      * Título del evento en español.

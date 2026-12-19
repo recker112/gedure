@@ -4,6 +4,7 @@ namespace App\Models\Finanzas;
 
 use App\Enums\Finanzas\Moneda;
 use App\Models\User;
+use App\Support\Dinero;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,11 @@ class Monedero extends Model
             'moneda' => Moneda::class,
             'saldo_centavos' => 'integer',
         ];
+    }
+
+    public function saldoDecimal(): string
+    {
+        return Dinero::aDecimal($this->saldo_centavos);
     }
 
     /** @return BelongsTo<User, $this> */

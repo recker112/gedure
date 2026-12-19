@@ -14,4 +14,14 @@ return [
     'concepto_no_encontrado' => 'No se encontró el concepto de cobro solicitado.',
     'concepto_nivel_incompatible' => 'El nivel seleccionado no coincide con el nivel del plan de estudio.',
     'monto_invalido' => 'El monto debe ser mayor que cero y tener hasta 2 decimales.',
+
+    'monedero_ajuste_registrado' => 'Ajuste de monedero registrado correctamente.',
+    'monedero_transferencia_realizada' => 'Transferencia realizada correctamente.',
+    'monedero_saldo_insuficiente' => 'Saldo insuficiente en el monedero.',
+    'monedero_cuenta_no_encontrada' => 'No se encontró la cuenta solicitada.',
+    'monedero_cuenta_inactiva' => 'La cuenta seleccionada está suspendida o dada de baja.',
+    'monedero_misma_cuenta' => 'La cuenta de origen y la de destino deben ser distintas.',
+    'monedero_tasa_requerida' => 'Se requiere una tasa BCV vigente o indicada para acreditar montos en bolívares.',
+    'monedero_monto_requerido' => 'Debes indicar el monto a ajustar.',
+    'monedero_ajuste_ves_invalido' => 'En débitos manuales el monto debe expresarse en dólares (USD).',
 ];

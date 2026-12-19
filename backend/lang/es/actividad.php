@@ -26,4 +26,14 @@ return [
     'estudiante_vinculado' => 'Estudiante :nombre vinculado',
     'estudiante_desvinculado' => 'Estudiante :nombre desvinculado',
     'importado' => 'Importado desde un archivo',
+    'monedero_ajustado' => [
+        'credito' => 'Crédito manual en monedero por $:monto',
+        'debito' => 'Débito manual en monedero por $:monto',
+        'default' => 'Ajuste manual en monedero por $:monto',
+    ],
+    'monedero_transferencia' => [
+        'salida' => 'Transferencia enviada por $:monto a :contraparte',
+        'entrada' => 'Transferencia recibida por $:monto de :contraparte',
+        'default' => 'Transferencia de monedero por $:monto',
+    ],
 ];
