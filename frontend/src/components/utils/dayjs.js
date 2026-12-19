@@ -16,6 +16,9 @@ dayjs.locale("es");
 /** Formato de las fechas sin hora ni zona que viajan en formularios y API. */
 export const ISO_DATE = "YYYY-MM-DD";
 
+/** Formato de mes y año que viaja en formularios y API. */
+export const ISO_MONTH = "YYYY-MM";
+
 /**
  * Valor de formulario de una fecha escrita a medias o inexistente (lo emite
  * `DateInput`): no es `"YYYY-MM-DD"`, así que cualquier validación la rechaza.
@@ -26,6 +29,13 @@ export const INVALID_DATE = "invalid-date";
 export function parseIsoDate(value) {
   if (typeof value !== "string" || !value) return null;
   const date = dayjs(value, ISO_DATE, true);
+  return date.isValid() ? date : null;
+}
+
+/** dayjs de una `"YYYY-MM"` en modo estricto; `null` si no es válida. */
+export function parseIsoMonth(value) {
+  if (typeof value !== "string" || !value) return null;
+  const date = dayjs(value, ISO_MONTH, true);
   return date.isValid() ? date : null;
 }
 

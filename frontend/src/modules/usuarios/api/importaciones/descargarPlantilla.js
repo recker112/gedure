@@ -1,4 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /**
  * `GET /importaciones/plantilla?tipo=&formato=` — descarga la plantilla `.xlsx`
@@ -10,17 +11,7 @@ export const descargarPlantilla = (builder) =>
       url: "/importaciones/plantilla",
       method: "GET",
       params: { tipo, formato },
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          try {
-            return JSON.parse(text);
-          } catch {
-            return { msg: "No se pudo descargar la plantilla" };
-          }
-        }
-        return response.blob();
-      },
+      responseHandler: createObjectUrlResponseHandler("No se pudo descargar la plantilla"),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

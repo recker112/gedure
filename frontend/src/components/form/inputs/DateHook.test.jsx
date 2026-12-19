@@ -70,4 +70,14 @@ describe("DateHook (MUI X DatePicker)", () => {
     expect(await screen.findByText("Fecha no válida")).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  test("en modo month muestra MM/YYYY y devuelve YYYY-MM", async () => {
+    const onSubmit = setup({ defaultValue: "2026-10", month: true });
+    expect(dateGroup()).toHaveTextContent("10/2026");
+
+    typeDate("11/2026");
+    submit();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toEqual({ fecha: "2026-11" });
+  });
 });

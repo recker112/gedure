@@ -1,4 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /**
  * `GET /notas/secciones/:seccionId/sabana/exportar` — descarga la sábana
@@ -9,17 +10,7 @@ export const exportarSabanaSeccion = (builder) =>
     query: (seccionId) => ({
       url: `/notas/secciones/${seccionId}/sabana/exportar`,
       method: "GET",
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          try {
-            return JSON.parse(text);
-          } catch {
-            return { msg: "No se pudo exportar la sábana." };
-          }
-        }
-        return response.blob();
-      },
+      responseHandler: createObjectUrlResponseHandler("No se pudo exportar la sábana."),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

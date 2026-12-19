@@ -1,4 +1,5 @@
 import { handleQueryError } from "../../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../../store/services/fileResponse";
 
 /**
  * `GET /estudiantes/exportar` — descarga el `.xlsx` de estudiantes filtrados
@@ -10,17 +11,7 @@ export const exportarEstudiantes = (builder) =>
       url: "/estudiantes/exportar",
       method: "GET",
       params,
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          try {
-            return JSON.parse(text);
-          } catch {
-            return { msg: "No se pudo exportar el archivo" };
-          }
-        }
-        return response.blob();
-      },
+      responseHandler: createObjectUrlResponseHandler("No se pudo exportar el archivo"),
     }),
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

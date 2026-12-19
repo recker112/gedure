@@ -39,4 +39,17 @@ describe("openBlobInNewTab", () => {
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-blocked");
   });
+
+  test("abre una URL de objeto serializable sin crear otra URL", () => {
+    const createObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true, writable: true });
+
+    const popup = { opener: window };
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(popup);
+
+    expect(openBlobInNewTab("blob:stored-pdf", "boleta.pdf")).toBe(true);
+    expect(openSpy).toHaveBeenCalledWith("blob:stored-pdf", "_blank");
+    expect(popup.opener).toBeNull();
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
 });

@@ -86,6 +86,7 @@ Reglas:
 - Cada componente llama a **sus** mutations (el botón "Cerrar lapso" usa `useCerrarLapsoMutation`); la página no reparte handlers por props. Las vistas puras reciben `readOnly`/`disabled`.
 - Optimistas solo donde el usuario lo note (toggles, marcar leído): `updateQueryData` + `undo()` en el `catch`.
 - **Invalidación entre módulos:** al compartir `baseApi`, los tags son comunes: basta que un endpoint de otro módulo los declare en `providesTags`/`invalidatesTags`. Ejemplo: `reportarPago` (módulo `pagos`) invalida `['Pagos', 'EstadoCuenta']` y se refrescan las pantallas de `finanzas` que los proveen. Nada de despachar `util.invalidateTags` a mano.
+- **Respuestas binarias:** no devuelvas `Blob` desde una mutation, porque RTK Query lo conserva en Redux. Usa `createObjectUrlResponseHandler` (`store/services/fileResponse.js`) para devolver una URL serializable y consúmela con `downloadBlob`/`openBlobInNewTab`.
 - Listas largas: `build.infiniteQuery` por cursor o paginación en servidor; listas cortas (secciones de un año) se piden enteras y se filtran en el cliente.
 
 ## Persistencia
