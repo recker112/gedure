@@ -18,11 +18,13 @@ import SyncIcon from "@mui/icons-material/Sync";
 /**
  * Components
  */
+import DateInput from "../../../components/form/inputs/DateInput";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
 import SectionLabel from "../../../components/ui/SectionLabel";
 import { formatDate, todayIsoDate } from "../../../components/utils/dates";
+import { INVALID_DATE } from "../../../components/utils/dayjs";
 
 /**
  * Module
@@ -169,14 +171,13 @@ export default function TasaBcvSection() {
                 onChange={(e) => setTasa(e.target.value)}
                 slotProps={{ htmlInput: { inputMode: "decimal" } }}
               />
-              <TextField
+              <DateInput
                 label="Fecha valor"
-                type="date"
                 size="small"
+                fullWidth
                 required
                 value={fechaValor}
-                onChange={(e) => setFechaValor(e.target.value)}
-                slotProps={{ inputLabel: { shrink: true } }}
+                onChange={setFechaValor}
               />
             </Box>
             <TextField
@@ -186,7 +187,11 @@ export default function TasaBcvSection() {
               onChange={(e) => setObservacion(e.target.value)}
             />
             <Box>
-              <Button type="submit" variant="outlined" disabled={isSaving || !tasa.trim() || !fechaValor}>
+              <Button
+                type="submit"
+                variant="outlined"
+                disabled={isSaving || !tasa.trim() || !fechaValor || fechaValor === INVALID_DATE}
+              >
                 {isSaving ? "Guardando..." : "Guardar tasa"}
               </Button>
             </Box>
