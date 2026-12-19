@@ -1,6 +1,6 @@
 # Fase 5 · Finanzas (documento de diseño)
 
-> **Estado: borrador — pendiente de aprobación final.** Ver [roadmap.md](../roadmap.md#fase-5--finanzas).
+> **Estado: aprobada — lista para implementar.** Ver [roadmap.md](../roadmap.md#fase-5--finanzas).
 
 ## 1. Objetivo y alcance
 
