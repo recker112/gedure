@@ -23,6 +23,7 @@ export const MODULE_LABELS = {
   notas: "Notas",
   documentos: "Documentos",
   finanzas: "Finanzas",
+  "mis-finanzas": "Mis finanzas",
   pagos: "Pagos",
   comunicacion: "Comunicación",
   preseleccion: "Preselección",
@@ -46,6 +47,11 @@ export const RESOURCE_LABELS = {
   plantilla: "Plantillas Word",
   plantel: "Datos del plantel",
   deuda: "Deudas",
+  concepto: "Conceptos y tarifas",
+  monedero: "Monederos",
+  tasa: "Tasa BCV",
+  configuracion: "Configuración financiera",
+  cuenta: "Estado de cuenta",
   pago: "Pagos",
 };
 
@@ -61,6 +67,7 @@ export const ACTION_LABELS = {
   cerrar: "Cerrar",
   generar: "Generar",
   publicar: "Publicar",
+  transferir: "Transferir saldo",
   verificar: "Verificar",
   conciliar: "Conciliar",
 };
@@ -82,6 +89,8 @@ export const TIPO_ACTIVIDAD_OPTIONS = [
   { value: "baja", label: "Baja" },
   { value: "restauracion", label: "Restauración" },
   { value: "sesiones_cerradas", label: "Sesiones cerradas" },
+  { value: "monedero_ajustado", label: "Ajuste manual en monedero" },
+  { value: "monedero_transferencia", label: "Transferencia de monedero" },
 ];
 
 export function moduleLabel(key) {
@@ -105,6 +114,17 @@ export const PERMISSION_ACTION_OVERRIDES = {
   "documentos.oficial.generar": "Emitir documentos oficiales (.docx)",
   "documentos.plantilla.update": "Gestionar plantillas Word (.docx)",
   "documentos.plantel.update": "Ver y editar datos del plantel y escudo",
+  "finanzas.deuda.show": "Ver deudas, resumen, lotes y morosidad",
+  "finanzas.deuda.create": "Crear deudas individuales y lotes",
+  "finanzas.deuda.update": "Registrar abonos, exonerar, anular y exenciones",
+  "finanzas.concepto.update": "Gestionar conceptos de cobro y tarifas",
+  "finanzas.monedero.show": "Ver saldos y movimientos de monederos",
+  "finanzas.monedero.update": "Ajustar saldo de monederos manualmente",
+  "finanzas.monedero.transferir": "Transferir saldo entre cuentas",
+  "finanzas.tasa.update": "Sincronizar y registrar tasa oficial BCV",
+  "finanzas.configuracion.update": "Editar configuración financiera y mora",
+  "mis-finanzas.cuenta.show": "Ver saldo, deudas y pagar con monedero",
+  "mis-finanzas.monedero.transferir": "Transferir saldo propio por cédula exacta",
 };
 
 export function permissionActionLabel(permission) {
