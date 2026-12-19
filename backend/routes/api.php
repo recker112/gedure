@@ -66,5 +66,12 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/documentos/plantillas.api.php';
             require __DIR__.'/api/documentos/oficiales.api.php';
         });
+
+        /** Módulo `finanzas`: configuración, tasa BCV, conceptos, deudas, lotes, monederos y morosidad (prefijo `/finanzas`). */
+        Route::prefix('finanzas')->group(function () {
+            require __DIR__.'/api/finanzas/configuracion.api.php';
+            require __DIR__.'/api/finanzas/tasas.api.php';
+            require __DIR__.'/api/finanzas/conceptos.api.php';
+        });
     });
 });
