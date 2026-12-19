@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionsSeeder::class,
             DocumentosSeeder::class,
+            FinanzasSeeder::class,
         ]);
 
         foreach (self::USERS as $data) {
