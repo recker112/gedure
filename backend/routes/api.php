@@ -75,6 +75,12 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/finanzas/monederos.api.php';
             require __DIR__.'/api/finanzas/deudas.api.php';
             require __DIR__.'/api/finanzas/lotes.api.php';
+            require __DIR__.'/api/finanzas/morosidad.api.php';
+        });
+
+        /** Módulo `mis-finanzas`: autoservicio financiero del representante (prefijo `/mis-finanzas`). */
+        Route::prefix('mis-finanzas')->group(function () {
+            require __DIR__.'/api/mis-finanzas/mis-finanzas.api.php';
         });
     });
 });

@@ -208,6 +208,17 @@ function rutasPrivadas(): array
         'GET /finanzas/lotes/{id}' => ['GET', '/api/v1/finanzas/lotes/1', $con(Permission::FinanzasDeudaShow)],
         'POST /finanzas/lotes/previsualizar' => ['POST', '/api/v1/finanzas/lotes/previsualizar', $con(Permission::FinanzasDeudaCreate)],
         'POST /finanzas/lotes' => ['POST', '/api/v1/finanzas/lotes', $con(Permission::FinanzasDeudaCreate)],
+        'GET /finanzas/morosidad' => ['GET', '/api/v1/finanzas/morosidad', $con(Permission::FinanzasDeudaShow)],
+        'POST /finanzas/exenciones' => ['POST', '/api/v1/finanzas/exenciones', $con(Permission::FinanzasDeudaUpdate)],
+        'DELETE /finanzas/exenciones/{id}' => ['DELETE', '/api/v1/finanzas/exenciones/1', $con(Permission::FinanzasDeudaUpdate)],
+
+        // Mis finanzas (routes/api/mis-finanzas/mis-finanzas.api.php)
+        'GET /mis-finanzas/resumen' => ['GET', '/api/v1/mis-finanzas/resumen', $con(Permission::MisFinanzasCuentaShow)],
+        'GET /mis-finanzas/deudas' => ['GET', '/api/v1/mis-finanzas/deudas', $con(Permission::MisFinanzasCuentaShow)],
+        'POST /mis-finanzas/deudas/{id}/pagar' => ['POST', '/api/v1/mis-finanzas/deudas/1/pagar', $con(Permission::MisFinanzasCuentaShow)],
+        'GET /mis-finanzas/movimientos' => ['GET', '/api/v1/mis-finanzas/movimientos', $con(Permission::MisFinanzasCuentaShow)],
+        'GET /mis-finanzas/transferencias/destinatario' => ['GET', '/api/v1/mis-finanzas/transferencias/destinatario', $con(Permission::MisFinanzasMonederoTransferir)],
+        'POST /mis-finanzas/transferencias' => ['POST', '/api/v1/mis-finanzas/transferencias', $con(Permission::MisFinanzasMonederoTransferir)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],

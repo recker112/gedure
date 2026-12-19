@@ -17,12 +17,15 @@ class SessionUserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $tieneEstudiantes = $this->estudiantes()->exists();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
             'username' => $this->username,
             'email' => $this->email,
-            'tiene_estudiantes' => $this->estudiantes()->exists(),
+            'tiene_estudiantes' => $tieneEstudiantes,
+            'tiene_finanzas' => $tieneEstudiantes || $this->deudas()->exists() || $this->monedero()->exists(),
         ];
     }
 }

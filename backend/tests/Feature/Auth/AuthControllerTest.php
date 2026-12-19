@@ -17,7 +17,7 @@ const RESPUESTA_LOGIN = ['status', 'msg', 'apiKey', 'token_can', 'user', 'permis
 
 const CREDENCIALES_INCORRECTAS = ['status' => 400, 'msg' => 'Usuario o contraseña incorrectos'];
 
-/** `user` solo lleva id, name, username, email y tiene_estudiantes. */
+/** `user` solo lleva id, name, username, email, tiene_estudiantes y tiene_finanzas. */
 function afirmaUsuarioMinimo(TestResponse $response, User $user): void
 {
     expect($response->json('user'))->toBe([
@@ -26,6 +26,7 @@ function afirmaUsuarioMinimo(TestResponse $response, User $user): void
         'username' => $user->username,
         'email' => $user->email,
         'tiene_estudiantes' => false,
+        'tiene_finanzas' => false,
     ]);
     // Sin roles ni permisos (o con el token temporal): objeto y array vacíos.
     // El payload con roles lo prueba Feature/Permisos/PayloadSesionTest.
