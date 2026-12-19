@@ -8,6 +8,7 @@ use App\Models\Academico\Inscripcion;
 use App\Models\Notas\NotaLapso;
 use App\Models\Notas\RevisionFinal;
 use App\Models\Usuarios\Estudiante;
+use App\Services\Finanzas\MorosidadService;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,6 +23,8 @@ use Illuminate\Support\Collection;
  */
 class NotasEstudianteService
 {
+    public function __construct(private readonly MorosidadService $morosidad) {}
+
     /**
      * Devuelve el historial de notas publicadas del estudiante en el periodo
      * seleccionado (por defecto el periodo activo o el más reciente con inscripción).
@@ -30,6 +33,8 @@ class NotasEstudianteService
      */
     public function consultar(Estudiante $estudiante, ?int $periodoId = null): array
     {
+        $bloqueo = $this->morosidad->estadoBloqueo($estudiante);
+
         /** @var Collection<int, Inscripcion> $inscripciones */
         $inscripciones = Inscripcion::query()
             ->where('estudiante_id', $estudiante->id)
@@ -67,6 +72,7 @@ class NotasEstudianteService
                 'periodos' => [],
                 'inscripcion' => null,
                 'boleta_publicada' => null,
+                'bloqueo_morosidad' => $bloqueo,
                 'materias' => [],
                 'materias_pendientes' => [],
                 'final_primaria' => null,
@@ -90,11 +96,17 @@ class NotasEstudianteService
         $boleta = $inscripcion->boleta;
         $boletaPublicada = ($boleta !== null && $boleta->estaPublicada()) ? $boleta : null;
 
-        if ($boletaPublicada === null) {
+        if ($boletaPublicada === null || $bloqueo['bloqueada']) {
             return [
                 'periodos' => $periodosDisponibles,
                 'inscripcion' => $inscripcionInfo,
-                'boleta_publicada' => null,
+                'boleta_publicada' => $boletaPublicada !== null ? [
+                    'id' => $boletaPublicada->id,
+                    'lapso_hasta' => $boletaPublicada->lapso_hasta,
+                    'generada_at' => $boletaPublicada->generada_at?->toJSON(),
+                    'publicada_at' => $boletaPublicada->publicada_at?->toJSON(),
+                ] : null,
+                'bloqueo_morosidad' => $bloqueo,
                 'materias' => [],
                 'materias_pendientes' => [],
                 'final_primaria' => null,
@@ -195,6 +207,7 @@ class NotasEstudianteService
                 'generada_at' => $boletaPublicada->generada_at?->toJSON(),
                 'publicada_at' => $boletaPublicada->publicada_at?->toJSON(),
             ],
+            'bloqueo_morosidad' => $bloqueo,
             'materias' => $materias,
             'materias_pendientes' => $pendientes,
             'final_primaria' => $finalPrimaria !== null ? [

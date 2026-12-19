@@ -17,6 +17,7 @@ use App\Models\Academico\Seccion;
 use App\Models\Documentos\Boleta;
 use App\Models\Documentos\BoletaLote;
 use App\Models\User;
+use App\Services\Finanzas\MorosidadService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ class BoletaService
     public function __construct(
         private readonly BoletaDataBuilder $builder,
         private readonly GeneradorBoletaPdf $generador,
+        private readonly MorosidadService $morosidad,
     ) {}
 
     /**
@@ -84,6 +86,8 @@ class BoletaService
             ->orderBy('estudiantes.nombres')
             ->get();
 
+        $bloqueados = $this->morosidad->bloqueadosParaEstudiantes($inscripciones->pluck('estudiante_id')->all());
+
         $generadas = 0;
         $publicadas = 0;
         $desactualizadas = 0;
@@ -92,6 +96,7 @@ class BoletaService
             $seccion,
             $lapsosPorNumero,
             $materiasPensum,
+            $bloqueados,
             &$generadas,
             &$publicadas,
             &$desactualizadas,
@@ -137,6 +142,7 @@ class BoletaService
                     'nombre_completo' => $insc->estudiante->nombreCompleto(),
                 ],
                 'boleta' => $boletaData,
+                'retenida_morosidad' => (bool) ($bloqueados[$insc->estudiante_id] ?? false),
             ];
         })->values()->all();
 
