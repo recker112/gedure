@@ -47,4 +47,15 @@ return [
     'lote_sin_periodo_activo' => 'No hay un periodo escolar activo para generar mensualidades.',
     'lote_generacion_inactiva' => 'La generación automática mensual está desactivada en configuración.',
     'lote_fuera_de_calendario' => 'Hoy no corresponde ejecutar la generación automática mensual.',
+
+    'boleta_bloqueada_morosidad' => 'Las calificaciones y la boleta están temporalmente retenidas por saldo vencido. Regulariza tu estado de cuenta en Mis finanzas.',
+    'exencion_otorgada' => 'Exención de morosidad otorgada correctamente.',
+    'exencion_revocada' => 'Exención de morosidad revocada correctamente.',
+    'exencion_no_encontrada' => 'No se encontró la exención solicitada.',
+    'exencion_ya_revocada' => 'Esta exención ya fue revocada.',
+    'exencion_fecha_pasada' => 'La fecha límite de la exención no puede ser anterior a hoy.',
+
+    'transferencia_deshabilitada' => 'Las transferencias entre representantes están deshabilitadas temporalmente.',
+    'destinatario_no_encontrado' => 'No se encontró una cuenta activa con esa cédula o usuario exacto.',
+    'deuda_pagada_monedero' => 'Pago aplicado desde tu monedero correctamente.',
 ];
