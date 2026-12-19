@@ -18,6 +18,10 @@ Route::middleware('permission:'.Permission::FinanzasDeudaCreate->value)
     ->post('/deudas', [DeudaController::class, 'store'])
     ->name('finanzas.deudas.store');
 
+Route::middleware('permission:'.Permission::FinanzasDeudaCreate->value)
+    ->get('/representantes', [DeudaController::class, 'representantes'])
+    ->name('finanzas.representantes.index');
+
 Route::middleware('permission:'.Permission::FinanzasDeudaUpdate->value)->group(function () {
     Route::post('/deudas/{id}/abonos', [DeudaController::class, 'abonar'])->whereNumber('id')->name('finanzas.deudas.abonar');
     Route::post('/deudas/{id}/exonerar', [DeudaController::class, 'exonerar'])->whereNumber('id')->name('finanzas.deudas.exonerar');

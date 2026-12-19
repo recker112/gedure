@@ -79,6 +79,7 @@ describe("PlanesPage (/gedure/academico/planes)", () => {
     await user.click(await screen.findByRole("option", { name: /PROG1 · Programación I/ }));
 
     expect(within(editor).getByText("Programación I")).toBeInTheDocument();
+    expect(combo).toHaveValue("");
     await user.click(within(editor).getByRole("button", { name: "Guardar pensum" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /Pensum · 1\.er Año/ })).not.toBeInTheDocument());

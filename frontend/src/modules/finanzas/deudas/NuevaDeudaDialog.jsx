@@ -7,6 +7,7 @@ import { useState } from "react";
  * MUI
  */
 import Alert from "@mui/material/Alert";
+import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -35,7 +36,11 @@ import { useCanAccess } from "../../../hooks/auth/useCanAccess";
  */
 import { useGetPeriodosQuery } from "../../academico/academicoApi";
 import EstudianteSearchField from "../../documentos/oficiales/EstudianteSearchField";
-import { useGetConceptosQuery, useStoreDeudaMutation } from "../finanzasApi";
+import {
+  useGetConceptosQuery,
+  useGetRepresentantesDeudaQuery,
+  useStoreDeudaMutation,
+} from "../finanzasApi";
 import { MONEDA_LABELS, TIPO_CONCEPTO_LABELS } from "../finanzasLabels";
 
 const GRID_2_SX = {
@@ -51,13 +56,16 @@ export default function NuevaDeudaDialog({ open, onClose }) {
   const can = useCanAccess();
   const canPeriodos = can({ permission: "academico.periodo.show" });
   const canEstudiantes = can({ permission: "usuarios.estudiante.show" });
+  const canBuscarRepresentantes = can({ permission: "finanzas.deuda.create" });
 
   const { data: conceptos = [] } = useGetConceptosQuery({ activo: "true" }, { skip: !open });
   const { data: periodos = [] } = useGetPeriodosQuery(undefined, { skip: !open || !canPeriodos });
   const [storeDeuda, { isLoading: isSaving }] = useStoreDeudaMutation();
 
   const [estudiante, setEstudiante] = useState(null);
-  const [representanteId, setRepresentanteId] = useState("");
+  const [representante, setRepresentante] = useState(null);
+  const [representanteInput, setRepresentanteInput] = useState("");
+  const [representanteSearch, setRepresentanteSearch] = useState("");
   const [conceptoId, setConceptoId] = useState("");
   const [periodoId, setPeriodoId] = useState("");
   const [tipo, setTipo] = useState("mensualidad");
@@ -71,6 +79,23 @@ export default function NuevaDeudaDialog({ open, onClose }) {
   const [fechaVencimiento, setFechaVencimiento] = useState(todayIsoDate);
   const [autoCobrar, setAutoCobrar] = useState(false);
 
+  const queryRepresentantes = representanteSearch.trim();
+  const { data: representantes = [], isFetching: isBuscandoRepresentantes } = useGetRepresentantesDeudaQuery(
+    { q: queryRepresentantes },
+    {
+      skip: !open || !canBuscarRepresentantes || Boolean(estudiante) || queryRepresentantes.length < 2,
+    },
+  );
+
+  const handleEstudianteChange = (next) => {
+    setEstudiante(next);
+    if (next) {
+      setRepresentante(null);
+      setRepresentanteInput("");
+      setRepresentanteSearch("");
+    }
+  };
+
   const handleConceptoChange = (nextId) => {
     setConceptoId(nextId);
     const encontrado = conceptos.find((c) => String(c.id) === String(nextId));
@@ -83,7 +108,7 @@ export default function NuevaDeudaDialog({ open, onClose }) {
   };
 
   const hasDescuento = descuento.trim() !== "" && Number(descuento.replace(",", ".")) > 0;
-  const sinDestinatario = !estudiante && !representanteId.trim();
+  const sinDestinatario = !estudiante && !representante;
   const fechaInvalida = !fechaEmision || fechaEmision === INVALID_DATE || !fechaVencimiento || fechaVencimiento === INVALID_DATE;
   const mesInvalido = tipo === "mensualidad" && mesCorrespondiente === INVALID_DATE;
 
@@ -94,7 +119,7 @@ export default function NuevaDeudaDialog({ open, onClose }) {
       concepto_id: conceptoId ? Number(conceptoId) : null,
       periodo_escolar_id: periodoId ? Number(periodoId) : null,
       estudiante_id: estudiante?.id ?? null,
-      representante_id: !estudiante && representanteId.trim() ? Number(representanteId.trim()) : null,
+      representante_id: !estudiante ? representante?.id ?? null : null,
       tipo,
       descripcion: descripcion.trim(),
       mes_correspondiente: tipo === "mensualidad" && mesCorrespondiente ? mesCorrespondiente : null,
@@ -126,13 +151,13 @@ export default function NuevaDeudaDialog({ open, onClose }) {
             {canEstudiantes ? (
               <EstudianteSearchField
                 value={estudiante}
-                onChange={setEstudiante}
+                onChange={handleEstudianteChange}
                 required={false}
                 label="Estudiante (opcional si indicas representante)"
               />
             ) : (
               <Alert severity="info">
-                No tienes permiso para buscar estudiantes. Indica el ID del representante responsable.
+                No tienes permiso para buscar estudiantes. Busca al representante responsable por nombre o cédula.
               </Alert>
             )}
 
@@ -141,13 +166,37 @@ export default function NuevaDeudaDialog({ open, onClose }) {
                 El cargo se asignará automáticamente al representante principal de este estudiante.
               </Alert>
             ) : (
-              <TextField
-                label="ID del representante responsable"
+              <Autocomplete
                 size="small"
-                required={sinDestinatario}
-                value={representanteId}
-                onChange={(e) => setRepresentanteId(e.target.value)}
-                slotProps={{ htmlInput: { inputMode: "numeric" } }}
+                options={representantes}
+                value={representante}
+                inputValue={representanteInput}
+                loading={isBuscandoRepresentantes}
+                disabled={!canBuscarRepresentantes || isSaving}
+                filterOptions={(options) => options}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                getOptionLabel={(option) => `${option.name} · ${option.username}`}
+                noOptionsText={
+                  queryRepresentantes.length < 2
+                    ? "Escribe al menos 2 caracteres"
+                    : "No se encontraron representantes"
+                }
+                onChange={(_event, next) => setRepresentante(next)}
+                onInputChange={(_event, nextInput, reason) => {
+                  setRepresentanteInput(nextInput);
+                  if (reason === "input" || reason === "clear") {
+                    setRepresentanteSearch(nextInput);
+                    if (reason === "input") setRepresentante(null);
+                  }
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Representante responsable"
+                    placeholder="Busca por nombre o cédula…"
+                    required={sinDestinatario}
+                  />
+                )}
               />
             )}
 

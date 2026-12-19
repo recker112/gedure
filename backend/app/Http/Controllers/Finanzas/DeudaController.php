@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Finanzas;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Finanzas\BuscarRepresentantesDeudaRequest;
 use App\Http\Requests\Finanzas\MotivoDeudaRequest;
 use App\Http\Requests\Finanzas\StoreDeudaAbonoRequest;
 use App\Http\Requests\Finanzas\StoreDeudaRequest;
@@ -12,6 +13,7 @@ use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
 use App\Models\Finanzas\TasaCambio;
+use App\Models\User;
 use App\Services\Finanzas\DeudaService;
 use App\Support\Dinero;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +25,18 @@ use Illuminate\Http\Request;
  */
 class DeudaController extends Controller
 {
+    public function representantes(BuscarRepresentantesDeudaRequest $request, DeudaService $service): JsonResponse
+    {
+        $representantes = $service->buscarRepresentantes($request->validated('q'))
+            ->map(fn (User $representante) => [
+                'id' => $representante->id,
+                'name' => $representante->name,
+                'username' => $representante->username,
+            ]);
+
+        return response()->json(['status' => 200, 'data' => $representantes]);
+    }
+
     public function resumen(Request $request, DeudaService $service): JsonResponse
     {
         $periodoId = $request->query('periodo_escolar_id') ? (int) $request->query('periodo_escolar_id') : null;

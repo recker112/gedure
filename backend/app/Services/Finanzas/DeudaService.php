@@ -6,6 +6,7 @@ use App\Enums\Finanzas\EstadoDeuda;
 use App\Enums\Finanzas\Moneda;
 use App\Enums\Finanzas\OrigenAbono;
 use App\Enums\Finanzas\TipoConcepto;
+use App\Enums\Role;
 use App\Models\Finanzas\ConceptoCobro;
 use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\Deuda;
@@ -17,6 +18,8 @@ use App\Models\Usuarios\Estudiante;
 use App\Support\Dinero;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +30,22 @@ use Illuminate\Validation\ValidationException;
 class DeudaService
 {
     public function __construct(private readonly MonederoService $monederos) {}
+
+    /** @return Collection<int, User> */
+    public function buscarRepresentantes(string $busqueda): Collection
+    {
+        $like = '%'.addcslashes(trim($busqueda), '\\%_').'%';
+
+        return User::query()
+            ->whereHas('roles', fn (Builder $query) => $query->where('name', Role::Representante->value))
+            ->where(fn (Builder $query) => $query
+                ->where('name', 'like', $like)
+                ->orWhere('username', 'like', $like))
+            ->orderBy('name')
+            ->orderBy('id')
+            ->limit(10)
+            ->get(['id', 'name', 'username']);
+    }
 
     /** @return array<string, mixed> */
     public function resumen(?int $periodoId = null): array

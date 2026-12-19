@@ -358,6 +358,7 @@ Todas las rutas bajo `/api/v1/...` con `auth.full` (`auth:sanctum` + `tfa.comple
 | `PUT /finanzas/conceptos/{id}` | `finanzas.concepto.update` | Edita concepto de cobro o alterna `activo`. |
 | `GET /finanzas/resumen` | `finanzas.deuda.show` | KPIs: total por cobrar, total vencido, recaudado del mes, estudiantes bloqueados por mora y tasa BCV vigente. |
 | `GET /finanzas/deudas` | `finanzas.deuda.show` | Listado paginado con filtros (`search`, `estado`, `vencidas`, `tipo`, `periodo_escolar_id`, `estudiante_id`, `representante_id`, `mes_correspondiente`). |
+| `GET /finanzas/representantes?q=` | `finanzas.deuda.create` | Busca hasta 10 representantes por nombre o cédula para asignar una deuda individual; solo expone `id`, `name` y `username`. |
 | `POST /finanzas/deudas` | `finanzas.deuda.create` | Crea deuda individual. |
 | `GET /finanzas/deudas/{id}` | `finanzas.deuda.show` | Detalle de la deuda con sus `abonos` y saldo del monedero del representante. |
 | `POST /finanzas/deudas/{id}/abonos` | `finanzas.deuda.update` | Registra abono (`origen`: `taquilla` \| `monedero`). |

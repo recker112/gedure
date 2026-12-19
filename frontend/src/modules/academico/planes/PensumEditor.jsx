@@ -52,7 +52,7 @@ function toDraftRows(grado) {
  */
 export default function PensumEditor({ open, planId, grado, canEdit, onClose }) {
   const [draft, setDraft] = useState(() => toDraftRows(grado));
-  const [pickerValue, setPickerValue] = useState(null);
+  const [pickerInputValue, setPickerInputValue] = useState("");
 
   const { data: catalogo = [] } = useGetMateriasQuery({ activa: true }, { skip: !open });
   const [syncPensum, { isLoading: saving }] = useSyncPensumMutation();
@@ -74,7 +74,7 @@ export default function PensumEditor({ open, planId, grado, canEdit, onClose }) 
         obligatoria: true,
       },
     ]);
-    setPickerValue(null);
+    setPickerInputValue("");
   };
 
   const moveRow = (index, delta) => {
@@ -128,7 +128,9 @@ export default function PensumEditor({ open, planId, grado, canEdit, onClose }) 
           {canEdit && (
             <Autocomplete
               options={disponibles}
-              value={pickerValue}
+              value={null}
+              inputValue={pickerInputValue}
+              onInputChange={(_event, value) => setPickerInputValue(value)}
               onChange={addMateria}
               getOptionLabel={(opt) => `${opt.codigo} · ${opt.nombre}`}
               noOptionsText="No hay más materias activas disponibles"
