@@ -7,6 +7,17 @@ import { sincronizarTasa } from "./api/tasas/sincronizarTasa";
 import { getConceptos } from "./api/conceptos/getConceptos";
 import { storeConcepto } from "./api/conceptos/storeConcepto";
 import { updateConcepto } from "./api/conceptos/updateConcepto";
+import { getResumenFinanzas } from "./api/deudas/getResumenFinanzas";
+import { getDeudas } from "./api/deudas/getDeudas";
+import { getDeuda } from "./api/deudas/getDeuda";
+import { storeDeuda } from "./api/deudas/storeDeuda";
+import { abonarDeuda } from "./api/deudas/abonarDeuda";
+import { exonerarDeuda } from "./api/deudas/exonerarDeuda";
+import { anularDeuda } from "./api/deudas/anularDeuda";
+import { getLotesDeuda } from "./api/lotes/getLotesDeuda";
+import { getLoteDeuda } from "./api/lotes/getLoteDeuda";
+import { previsualizarLoteDeuda } from "./api/lotes/previsualizarLoteDeuda";
+import { storeLoteDeuda } from "./api/lotes/storeLoteDeuda";
 
 /**
  * API del módulo Finanzas (`/finanzas/*`), inyectada sobre la única `baseApi`
@@ -22,6 +33,17 @@ export const finanzasApi = baseApi.injectEndpoints({
     getConceptos: getConceptos(builder),
     storeConcepto: storeConcepto(builder),
     updateConcepto: updateConcepto(builder),
+    getResumenFinanzas: getResumenFinanzas(builder),
+    getDeudas: getDeudas(builder),
+    getDeuda: getDeuda(builder),
+    storeDeuda: storeDeuda(builder),
+    abonarDeuda: abonarDeuda(builder),
+    exonerarDeuda: exonerarDeuda(builder),
+    anularDeuda: anularDeuda(builder),
+    getLotesDeuda: getLotesDeuda(builder),
+    getLoteDeuda: getLoteDeuda(builder),
+    previsualizarLoteDeuda: previsualizarLoteDeuda(builder),
+    storeLoteDeuda: storeLoteDeuda(builder),
   }),
 });
 
@@ -34,4 +56,15 @@ export const {
   useGetConceptosQuery,
   useStoreConceptoMutation,
   useUpdateConceptoMutation,
+  useGetResumenFinanzasQuery,
+  useGetDeudasQuery,
+  useGetDeudaQuery,
+  useStoreDeudaMutation,
+  useAbonarDeudaMutation,
+  useExonerarDeudaMutation,
+  useAnularDeudaMutation,
+  useGetLotesDeudaQuery,
+  useGetLoteDeudaQuery,
+  usePrevisualizarLoteDeudaMutation,
+  useStoreLoteDeudaMutation,
 } = finanzasApi;

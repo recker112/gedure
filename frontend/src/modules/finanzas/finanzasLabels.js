@@ -43,6 +43,39 @@ export const NIVEL_EDUCATIVO_LABELS = {
   media_tecnica: "Media Técnica",
 };
 
+export const ESTADO_DEUDA_META = {
+  pendiente: { label: "Pendiente", color: "warning" },
+  parcial: { label: "Parcial", color: "info" },
+  pagada: { label: "Pagada", color: "success" },
+  exonerada: { label: "Exonerada", color: "default" },
+  anulada: { label: "Anulada", color: "error" },
+};
+
+export const ORIGEN_ABONO_LABELS = {
+  monedero: "Monedero",
+  taquilla: "Taquilla",
+  pago_verificado: "Pago verificado",
+};
+
+export const ESTADO_LOTE_META = {
+  pendiente: { label: "En cola", color: "info" },
+  procesando: { label: "Procesando", color: "info" },
+  completado: { label: "Completado", color: "success" },
+  fallido: { label: "Fallido", color: "error" },
+};
+
+export const ORIGEN_LOTE_LABELS = {
+  manual: "Manual",
+  automatico: "Automático",
+};
+
+export const ALCANCE_LOTE_LABELS = {
+  periodo: "Todo el periodo",
+  plan: "Plan de estudio",
+  grado: "Grado",
+  seccion: "Sección",
+};
+
 /** Formatea una cadena decimal exacta según su moneda (`USD` → `$25.50`, `VES` → `Bs. 500.00`). */
 export function formatMonto(decimal, moneda = "USD") {
   const valor = decimal ?? "0.00";
@@ -52,4 +85,14 @@ export function formatMonto(decimal, moneda = "USD") {
 /** Formatea una tasa decimal (`54.3215` → `Bs. 54.3215 / USD`). */
 export function formatTasa(decimal) {
   return decimal ? `Bs. ${decimal} / USD` : "Sin tasa registrada";
+}
+
+/** Convierte `"YYYY-MM"` a `"Octubre 2026"` usando `MESES_OPTIONS`. */
+export function formatMesCorrespondiente(ym) {
+  if (typeof ym !== "string") return "—";
+  const match = /^(\d{4})-(\d{2})$/.exec(ym.trim());
+  if (!match) return "—";
+  const mes = MESES_OPTIONS.find((m) => m.value === Number(match[2]));
+  if (!mes) return "—";
+  return `${mes.full} ${match[1]}`;
 }
