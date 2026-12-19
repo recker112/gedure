@@ -163,7 +163,7 @@ class MonederoService
         User $usuario,
         Deuda $deuda,
         int $montoUsdCentavos,
-        User $actor,
+        ?User $actor = null,
         ?int $tasaBcvX10000 = null,
         ?string $descripcion = null,
     ): MonederoMovimiento {
@@ -180,7 +180,7 @@ class MonederoService
     }
 
     /** Reversa un abono hecho con monedero al anular una deuda. */
-    public function acreditarReversoDeuda(User $usuario, Deuda $deuda, int $montoUsdCentavos, User $actor, string $descripcion): MonederoMovimiento
+    public function acreditarReversoDeuda(User $usuario, Deuda $deuda, int $montoUsdCentavos, ?User $actor, string $descripcion): MonederoMovimiento
     {
         $monederoRef = $this->obtenerOCrear($usuario);
 
@@ -301,7 +301,7 @@ class MonederoService
         DireccionMovimiento $direccion,
         int $montoCentavos,
         string $descripcion,
-        User $actor,
+        ?User $actor,
         ?Moneda $monedaRecibida = null,
         ?int $montoRecibidoCentavos = null,
         ?int $tasaBcvX10000 = null,
@@ -337,7 +337,7 @@ class MonederoService
             'contraparte_user_id' => $contraparteUserId,
             'referencia' => ($referencia !== null && trim($referencia) !== '') ? trim($referencia) : null,
             'descripcion' => $descripcion,
-            'registrado_por' => $actor->id,
+            'registrado_por' => $actor?->id,
         ]);
     }
 
