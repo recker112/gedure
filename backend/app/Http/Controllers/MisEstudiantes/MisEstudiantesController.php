@@ -8,6 +8,7 @@ use App\Http\Resources\MisEstudiantes\MiEstudianteResource;
 use App\Models\Documentos\Boleta;
 use App\Models\Usuarios\Estudiante;
 use App\Services\Documentos\BoletaService;
+use App\Services\Finanzas\MorosidadService;
 use App\Services\Notas\NotasEstudianteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class MisEstudiantesController extends Controller
     public function __construct(
         private readonly NotasEstudianteService $notasEstudiante,
         private readonly BoletaService $boletas,
+        private readonly MorosidadService $morosidad,
     ) {}
 
     private const RELACIONES = [
@@ -82,6 +84,7 @@ class MisEstudiantesController extends Controller
     public function boletas(Request $request, int $id): JsonResponse
     {
         $estudiante = $this->buscarPropio($request, $id);
+        $bloqueo = $this->morosidad->estadoBloqueo($estudiante);
 
         $boletas = Boleta::query()
             ->select('boletas.*')
@@ -103,7 +106,8 @@ class MisEstudiantesController extends Controller
                 'inscripcion_id' => $b->inscripcion_id,
                 'lapso_hasta' => $b->lapso_hasta,
                 'observacion' => $b->observacion,
-                'descargable' => $b->existeArchivo(),
+                'bloqueada' => $bloqueo['bloqueada'],
+                'descargable' => ! $bloqueo['bloqueada'] && $b->existeArchivo(),
                 'generada_at' => $b->generada_at?->toJSON(),
                 'publicada_at' => $b->publicada_at?->toJSON(),
                 'periodo' => [
@@ -121,11 +125,12 @@ class MisEstudiantesController extends Controller
 
         return response()->json([
             'status' => 200,
+            'bloqueo_morosidad' => $bloqueo,
             'data' => $boletas,
         ]);
     }
 
-    /** `GET /mis-estudiantes/{id}/boletas/{boletaId}/descargar`: sirve PDF pre-generado (404 si ajeno o borrador). */
+    /** `GET /mis-estudiantes/{id}/boletas/{boletaId}/descargar`: sirve PDF pre-generado (404 si ajeno o borrador, 403 si retenida por mora). */
     public function descargarBoleta(Request $request, int $id, int $boletaId): BinaryFileResponse|JsonResponse
     {
         $estudiante = $this->buscarPropio($request, $id);
@@ -138,6 +143,16 @@ class MisEstudiantesController extends Controller
                 'status' => 404,
                 'msg' => __('documentos.boleta_no_encontrada'),
             ], 404));
+
+        $bloqueo = $this->morosidad->estadoBloqueo($estudiante);
+        if ($bloqueo['bloqueada']) {
+            return response()->json([
+                'status' => 403,
+                'code' => 'BOLETA_BLOQUEADA_MOROSIDAD',
+                'msg' => $bloqueo['mensaje'],
+                'bloqueo_morosidad' => $bloqueo,
+            ], 403);
+        }
 
         if (! $boleta->existeArchivo()) {
             return response()->json([
