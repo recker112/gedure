@@ -8,13 +8,17 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 /**
+ * Components
+ */
+import { formatDateTime } from "../../../components/utils/dates";
+
+/**
  * Module
  */
 import {
   ESTADO_IMPORTACION_META,
   TIPO_BY_VALUE,
   formatHistorialResumen,
-  formatImportDate,
 } from "./importarMeta";
 
 /**
@@ -68,7 +72,7 @@ export default function ImportacionesMobileList({ items, onOpen }) {
             </Stack>
 
             <Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.75 }}>
-              {tipoLabel} · {formatImportDate(item.created_at)} · {item.user?.name ?? "Sistema"}
+              {tipoLabel} · {formatDateTime(item.created_at)} · {item.user?.name ?? "Sistema"}
             </Typography>
 
             <Typography

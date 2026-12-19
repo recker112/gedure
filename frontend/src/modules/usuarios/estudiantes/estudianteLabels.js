@@ -74,14 +74,6 @@ export const CONDICION_VIVIENDA_OPTIONS = [
   { value: "otro", label: "Otro" },
 ];
 
-const DATE_FORMAT = new Intl.DateTimeFormat("es-VE", { dateStyle: "medium", timeZone: "UTC" });
-
-export function formatDateOnly(iso, empty = "Sin fecha") {
-  if (!iso) return empty;
-  const date = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? empty : DATE_FORMAT.format(date);
-}
-
 export function fullNameOf(estudiante) {
   return [estudiante?.nombres, estudiante?.apellidos].filter(Boolean).join(" ").trim();
 }

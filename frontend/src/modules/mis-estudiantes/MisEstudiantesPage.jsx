@@ -21,6 +21,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
  */
 import EmptyState from "../../components/ui/EmptyState";
 import LoadError from "../../components/ui/LoadError";
+import { formatDate } from "../../components/utils/dates";
 import MarbeteTag from "../../components/ui/MarbeteTag";
 import SectionLabel from "../../components/ui/SectionLabel";
 import { initialsOf } from "../../hooks/auth/useSessionNav";
@@ -31,7 +32,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
  */
 import { formatInscripcionActual } from "../academico/academicoLabels";
 import { useGetMisEstudiantesQuery } from "./misEstudiantesApi";
-import { ESTADO_ESTUDIANTE_CONFIG, PARENTESCO_LABELS, formatDateOnly, fullNameOf } from "./labels";
+import { ESTADO_ESTUDIANTE_CONFIG, PARENTESCO_LABELS, fullNameOf } from "./labels";
 
 function CardsSkeleton() {
   return (
@@ -200,7 +201,7 @@ export default function MisEstudiantesPage() {
                 </Stack>
 
                 <Typography variant="caption" color="textSecondary">
-                  {estudiante.edad} años · Nacido el {formatDateOnly(estudiante.fecha_nacimiento)}
+                  {estudiante.edad} años · Nacido el {formatDate(estudiante.fecha_nacimiento, "No registrada")}
                 </Typography>
               </Box>
             );

@@ -50,19 +50,6 @@ export const ESTADO_FILA_META = {
 
 export const isEstadoEnProceso = (estado) => estado === "validando" || estado === "aplicando";
 
-export function formatImportDate(iso) {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("es-VE", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 export function formatRowSummary(tipo, datos = {}) {
   if (tipo === "personal") {
     const partes = [datos.cedula, datos.nombre, datos.correo, datos.rol].filter(Boolean);

@@ -7,13 +7,17 @@ import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 
 /**
+ * Components
+ */
+import { formatDateTime } from "../../../components/utils/dates";
+
+/**
  * Module
  */
 import {
   ESTADO_IMPORTACION_META,
   TIPO_BY_VALUE,
   formatHistorialResumen,
-  formatImportDate,
 } from "./importarMeta";
 
 /**
@@ -103,7 +107,7 @@ export default function ImportacionesTable({ items, onOpen }) {
                 </td>
                 <td>
                   <Typography variant="body2" color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
-                    {formatImportDate(item.created_at)}
+                    {formatDateTime(item.created_at)}
                   </Typography>
                 </td>
                 <td>
