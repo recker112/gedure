@@ -45,6 +45,11 @@ export const baseApi = createApi({
     "Monedero",
     "Morosidad",
     "MisFinanzas",
+    "CuentaBancaria",
+    "PagoReportado",
+    "ConciliacionBancaria",
+    "MovimientoBancario",
+    "MisPagos",
   ],
   endpoints: () => ({}),
 });
