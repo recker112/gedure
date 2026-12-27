@@ -76,6 +76,27 @@ export const ALCANCE_LOTE_LABELS = {
   seccion: "Sección",
 };
 
+export const TIPO_MOVIMIENTO_LABELS = {
+  credito_manual: "Crédito manual",
+  debito_manual: "Débito manual",
+  pago_verificado: "Pago verificado",
+  pago_deuda: "Pago de deuda",
+  reverso_pago_deuda: "Reverso de deuda",
+  transferencia_entrada: "Transferencia recibida",
+  transferencia_salida: "Transferencia enviada",
+};
+
+export const DIRECCION_MOVIMIENTO_META = {
+  credito: { label: "Crédito", color: "success", sign: "+" },
+  debito: { label: "Débito", color: "error", sign: "-" },
+};
+
+export const ESTADO_MOROSIDAD_META = {
+  retenida: { label: "Retenida", color: "error" },
+  exenta: { label: "Exenta", color: "info" },
+  al_dia: { label: "Sin bloqueo", color: "default" },
+};
+
 /** Formatea una cadena decimal exacta según su moneda (`USD` → `$25.50`, `VES` → `Bs. 500.00`). */
 export function formatMonto(decimal, moneda = "USD") {
   const valor = decimal ?? "0.00";
