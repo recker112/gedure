@@ -23,6 +23,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
  * Module
  */
 import ConceptosSection from "./ConceptosSection";
+import CuentasBancariasSection from "./CuentasBancariasSection";
 import PoliticaFinanzasSection from "./PoliticaFinanzasSection";
 import TasaBcvSection from "./TasaBcvSection";
 
@@ -30,6 +31,7 @@ const TABS_CONFIG = [
   { value: "bcv", label: "Tasa del BCV", permission: "finanzas.tasa.update" },
   { value: "politica", label: "Política y generación mensual", permission: "finanzas.configuracion.update" },
   { value: "conceptos", label: "Conceptos y tarifas", permission: "finanzas.concepto.update" },
+  { value: "cuentas", label: "Cuentas bancarias", permission: "finanzas.configuracion.update" },
 ];
 
 /**
@@ -87,6 +89,7 @@ export default function FinanzasConfigPage() {
           {activeTab === "bcv" && <TasaBcvSection />}
           {activeTab === "politica" && <PoliticaFinanzasSection />}
           {activeTab === "conceptos" && <ConceptosSection />}
+          {activeTab === "cuentas" && <CuentasBancariasSection />}
         </>
       )}
     </Box>
