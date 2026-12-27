@@ -4,6 +4,7 @@ namespace App\Services\Finanzas\Parsers;
 
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Validation\ValidationException;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 
 /**
@@ -20,6 +21,12 @@ class LectorTablaBancaria
     {
         $ext = strtolower(trim($extension, '.'));
 
+        if ($ext === 'pdf' || $this->esPdf($ruta)) {
+            throw ValidationException::withMessages([
+                'archivo' => [__('finanzas.conciliacion_pdf_no_soportado')],
+            ]);
+        }
+
         if ($this->esTablaHtml($ruta, $ext)) {
             return $this->leerHtml($ruta);
         }
@@ -29,6 +36,13 @@ class LectorTablaBancaria
         }
 
         return $this->leerCsv($ruta, $delimitadorForzado);
+    }
+
+    private function esPdf(string $ruta): bool
+    {
+        $inicio = @file_get_contents($ruta, false, null, 0, 5);
+
+        return is_string($inicio) && str_starts_with($inicio, '%PDF-');
     }
 
     private function esTablaHtml(string $ruta, string $ext): bool

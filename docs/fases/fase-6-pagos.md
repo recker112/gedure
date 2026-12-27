@@ -87,7 +87,7 @@ Cuentas receptoras del plantel visibles al representante y asociadas a un perfil
 | `acepta_pago_movil` | `boolean`, default `false` | |
 | `pago_movil_telefono` | `string(20)`, nullable | Requerido cuando `acepta_pago_movil = true`. |
 | `pago_movil_documento` | `string(20)`, nullable | RIF o cédula vinculada al Pago Móvil. |
-| `parser_formato` | `string(30)` | Enum `FormatoEstadoCuenta`: `bicentenario` \| `generico_csv` \| `generico_xlsx`. El perfil `bicentenario` admite `.xlsx`, `.csv` y `.xls` (tabla HTML). |
+| `parser_formato` | `string(30)` | Enum `FormatoEstadoCuenta`: `bdv` \| `bicentenario` \| `generico_csv` \| `generico_xlsx`. El perfil `bdv` admite `.pdf` digital directo de BDVenlínea y `.xlsx`/`.xls`/`.csv`; `bicentenario` admite `.xlsx`, `.csv` y `.xls` (tabla HTML). |
 | `parser_config` | `json`, nullable | Override opcional de delimitador, fila de encabezado, mapeo de columnas, códigos de crédito o formato de fecha (útil si el banco cambia el archivo). |
 | `activa` | `boolean`, default `true` | Solo las cuentas activas se ofrecen al representante. |
 | `instrucciones` | `string(500)`, nullable | Nota opcional mostrada al representante al reportar un pago. |
@@ -193,8 +193,13 @@ Pagos informados por los representantes desde `mis-finanzas`.
 
 ### 4.2 Parsers de estado de cuenta y previsualización
 
-Se define la interfaz `App\Services\Finanzas\Parsers\EstadoCuentaParser` con dos implementaciones:
+Se define la interfaz `App\Services\Finanzas\Parsers\EstadoCuentaParser` con tres implementaciones:
 
+- **`BdvParser` (Banco de Venezuela — `0102`):** adaptado al estado de cuenta real exportado por **BDVenlínea**:
+  - Soporta **`.pdf` digital** (vía `smalot/pdfparser`, reconstruyendo líneas por coordenadas `(x, y)` para respetar columnas y continuaciones de descripción en la misma página) y también **`.xlsx`**, **`.xls`** y **`.csv`/`.txt`**.
+  - Reconoce las columnas `Referencia | Descripción | Fecha | Mov | Débito | Crédito | Saldo`, omite encabezados repetidos por página, pies legales (`Banco de Venezuela ... RIF ...`), `Pagina: ...`, `SALDO INICIAL` (`SI`) y débitos (`ND`).
+  - Filtra créditos (`NC` por defecto, configurable en `parser_config.codigos_credito`) con monto `> 0`.
+  - Extrae **`banco_origen_codigo`** desde `Descripción`: `PAGO RECIBIDO OTROS BANCOS <01XX>` → `<01XX>`, o mención `BDV` sin `OTROS BANCOS` → código de la propia cuenta (`0102`). Las cédulas del ordenante (`V12345678`) no se tratan como referencia secundaria.
 - **`BicentenarioParser`:** adaptado a la estructura real exportada por **Banco Bicentenario**:
   - Soporta **`.xlsx`**, **`.csv`** (vía `openspout/openspout`) y **`.xls` en formato tabla HTML** (exportado directo del portal bancario, leído con `DOMDocument` nativo de PHP sin dependencias extra).
   - Reconoce las filas previas de metadatos (título del banco, rango de fechas) y detecta dinámicamente la fila de encabezado `Nro. | Fecha | Referencia | Código | Concepto | Débito | Crédito | Saldo` (con alias tolerantes si el banco renombra alguna columna).

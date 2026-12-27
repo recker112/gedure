@@ -98,6 +98,7 @@ export const ESTADO_MOROSIDAD_META = {
 };
 
 export const FORMATO_ESTADO_CUENTA_LABELS = {
+  bdv: "Banco de Venezuela — BDV (.pdf / .xlsx / .csv)",
   bicentenario: "Banco Bicentenario (.xlsx / .csv / .xls)",
   generico_csv: "Plantilla genérica (.csv)",
   generico_xlsx: "Plantilla genérica (.xlsx)",

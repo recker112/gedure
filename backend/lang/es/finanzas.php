@@ -71,6 +71,8 @@ return [
     'conciliacion_archivo_vacio' => 'El archivo no contiene filas con datos para procesar.',
     'conciliacion_cabeceras_no_encontradas' => 'No se encontraron las columnas obligatorias (fecha, referencia y monto/crédito) en el estado de cuenta.',
     'conciliacion_formato_plantilla_invalido' => 'El formato de plantilla solicitado no es válido (usa xlsx o csv).',
+    'conciliacion_pdf_no_soportado' => 'Este formato solo admite archivos .xlsx, .xls o .csv. Para estados de cuenta en PDF usa el formato Banco de Venezuela (BDV).',
+    'conciliacion_pdf_ilegible' => 'No se pudo leer el archivo PDF del estado de cuenta. Asegúrate de que sea un PDF digital generado por el banco (no escaneado).',
     'pago_sin_tasa_bcv' => 'No hay una tasa BCV registrada para la fecha del pago (:fecha).',
     'pago_empate_movimientos' => 'Se encontraron :cantidad movimientos bancarios coincidentes; requiere revisión manual.',
     'pago_disputa_movimiento' => 'Más de un pago reportado coincide con el mismo movimiento bancario; requiere revisión manual.',

@@ -140,12 +140,14 @@ describe("FinanzasConfigPage (/gedure/finanzas/configuracion)", () => {
     const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
     await user.type(within(dialog).getByLabelText(/Titular de la cuenta/i), "U.E.P. La Candelaria");
     await user.type(within(dialog).getByLabelText(/RIF \/ Documento del titular/i), "J-12345678-9");
-    await user.type(within(dialog).getByLabelText(/Número de cuenta/i), "01750001230000999999");
+    await user.type(within(dialog).getByLabelText(/Número de cuenta/i), "01020001230000999999");
     await user.click(within(dialog).getByRole("button", { name: "Crear cuenta" }));
 
     await waitFor(() => {
       const post = calls.find((c) => c.method === "POST" && c.path === "/finanzas/cuentas-bancarias");
-      expect(post?.body.numero_cuenta).toBe("01750001230000999999");
+      expect(post?.body.banco_codigo).toBe("0102");
+      expect(post?.body.parser_formato).toBe("bdv");
+      expect(post?.body.numero_cuenta).toBe("01020001230000999999");
     });
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

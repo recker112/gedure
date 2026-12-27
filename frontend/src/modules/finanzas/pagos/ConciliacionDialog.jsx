@@ -124,11 +124,11 @@ function ConciliacionBody({ cuentas, onClose, onEnqueued, encolar, isSaving }) {
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
             <Button component="label" variant="outlined" startIcon={<UploadFileOutlinedIcon />}>
-              {archivo ? archivo.name : "Seleccionar archivo (.xlsx, .xls, .csv)"}
+              {archivo ? archivo.name : "Seleccionar archivo (.pdf, .xlsx, .xls, .csv)"}
               <input
                 hidden
                 type="file"
-                accept=".xlsx,.xls,.csv,.txt"
+                accept=".pdf,.xlsx,.xls,.csv,.txt"
                 aria-label="Archivo de estado de cuenta"
                 onChange={handleFileChange}
               />
