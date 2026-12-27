@@ -10,25 +10,26 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
+import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
 import PaginationBar from "../../../components/ui/PaginationBar";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate, formatDateTime } from "../../../components/utils/dates";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+const TITLE_ID = "monedero-detalle-panel-title";
 
 /**
  * Module
@@ -53,7 +54,7 @@ const SUMMARY_SX = {
 /**
  * Diálogo de detalle de monedero con libro mayor inmutable y snapshot BCV de cada recarga.
  */
-export default function MonederoDetalleDialog({ open, userId, onClose, onTransferFrom }) {
+function MonederoDetalleBody({ open, userId, onClose, onTransferFrom }) {
   const can = useCanAccess();
   const canAjustar = can({ permission: "finanzas.monedero.update" });
   const canTransferir = can({ permission: "finanzas.monedero.transferir" });
@@ -85,15 +86,8 @@ export default function MonederoDetalleDialog({ open, userId, onClose, onTransfe
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={onClose}
-      variant="fullScreen"
-      fullWidth
-      maxWidth="md"
-    >
-      <DialogTitle>Movimientos del monedero</DialogTitle>
-      <DialogContent dividers>
+    <>
+      <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         {isLoading && (
           <Stack spacing={2}>
             <Skeleton variant="rounded" height={88} />
@@ -293,10 +287,49 @@ export default function MonederoDetalleDialog({ open, userId, onClose, onTransfe
             />
           </Stack>
         )}
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      </Box>
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+      >
         <Button onClick={onClose}>Cerrar</Button>
-      </DialogActions>
-    </ResponsiveDialog>
+      </Stack>
+    </>
+  );
+}
+
+export default function MonederoDetalleDialog({ open, openKey = 0, userId, onClose, onTransferFrom }) {
+  return (
+    <ResponsivePanel open={open} onClose={onClose} labelledBy={TITLE_ID} width={640}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          Movimientos del monedero
+        </Typography>
+        <IconButton onClick={onClose} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
+      <MonederoDetalleBody
+        key={openKey}
+        open={open}
+        userId={userId}
+        onClose={onClose}
+        onTransferFrom={onTransferFrom}
+      />
+    </ResponsivePanel>
   );
 }

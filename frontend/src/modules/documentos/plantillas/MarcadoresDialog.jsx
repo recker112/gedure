@@ -4,8 +4,7 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -16,8 +15,10 @@ import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
  * Components
  */
 import { notify } from "../../../components/notify/notify";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import SectionLabel from "../../../components/ui/SectionLabel";
+
+const TITLE_ID = "marcadores-dialog-title";
 
 /**
  * Catálogo de marcadores `${...}` soportados por la plantilla seleccionada, con
@@ -38,101 +39,100 @@ export default function MarcadoresDialog({ open, plantilla, onClose }) {
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={onClose}
-      variant="fullScreen"
-      maxWidth="md"
-      fullWidth
-      aria-labelledby="marcadores-dialog-title"
-    >
-      <DialogTitle
-        id="marcadores-dialog-title"
-        sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}
+    <ResponsivePanel open={open} onClose={onClose} labelledBy={TITLE_ID} width={600}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
       >
-        <Typography component="span" variant="h6" sx={{ fontWeight: 700 }}>
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
           {plantilla ? `Marcadores · ${plantilla.nombre}` : "Marcadores"}
         </Typography>
         <IconButton onClick={onClose} aria-label="Cerrar marcadores" size="small">
           <CloseOutlinedIcon />
         </IconButton>
-      </DialogTitle>
+      </Box>
+      <Divider />
 
-      <DialogContent dividers>
-        <Stack spacing={3}>
-          {desconocidas.length > 0 && (
-            <Alert severity="warning">
-              La plantilla actual contiene marcadores que no coinciden con el catálogo admitido para este documento:{" "}
-              <strong>{desconocidas.map((v) => `\${${v}}`).join(", ")}</strong>. Revisa la ortografía para evitar que
-              queden sin reemplazar.
-            </Alert>
-          )}
+      <Stack spacing={3} sx={{ p: 3, flex: 1, overflowY: "auto" }}>
+        {desconocidas.length > 0 && (
+          <Alert severity="warning">
+            La plantilla actual contiene marcadores que no coinciden con el catálogo admitido para este documento:{" "}
+            <strong>{desconocidas.map((v) => `\${${v}}`).join(", ")}</strong>. Revisa la ortografía para evitar que
+            queden sin reemplazar.
+          </Alert>
+        )}
 
-          <Typography variant="body2" color="textSecondary">
-            Copia y pega cualquier marcador dentro de tu archivo Word (.docx). Los marcadores que no incluyas en el
-            documento se ignoran sin interrumpir la generación.
-          </Typography>
+        <Typography variant="body2" color="textSecondary">
+          Copia y pega cualquier marcador dentro de tu archivo Word (.docx). Los marcadores que no incluyas en el
+          documento se ignoran sin interrumpir la generación.
+        </Typography>
 
-          {grupos.map((grupo) => (
-            <Box key={grupo.grupo}>
-              <SectionLabel sx={{ mb: 1 }}>{grupo.grupo}</SectionLabel>
-              <Box
-                sx={{
-                  border: 1,
-                  borderColor: "divider",
-                  borderRadius: 1.5,
-                  bgcolor: "background.surface",
-                  overflow: "hidden",
-                }}
-              >
-                {grupo.marcadores.map((item, idx) => {
-                  const token = `\${${item.clave}}`;
-                  const presente = detectadas.has(item.clave);
-                  return (
-                    <Stack
-                      key={item.clave}
-                      direction={{ xs: "column", sm: "row" }}
-                      spacing={1}
-                      sx={{
-                        px: 2,
-                        py: 1.25,
-                        alignItems: { sm: "center" },
-                        justifyContent: "space-between",
-                        borderTop: idx === 0 ? 0 : 1,
-                        borderColor: "divider",
-                      }}
-                    >
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography
-                          variant="body2"
-                          component="code"
-                          sx={{ fontFamily: "monospace", fontWeight: 600 }}
-                        >
-                          {token}
-                        </Typography>
-                        <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
-                          {item.descripcion}
-                        </Typography>
-                      </Box>
+        {grupos.map((grupo) => (
+          <Box key={grupo.grupo}>
+            <SectionLabel sx={{ mb: 1 }}>{grupo.grupo}</SectionLabel>
+            <Box
+              sx={{
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 1.5,
+                bgcolor: "background.surface",
+                overflow: "hidden",
+              }}
+            >
+              {grupo.marcadores.map((item, idx) => {
+                const token = `\${${item.clave}}`;
+                const presente = detectadas.has(item.clave);
+                return (
+                  <Stack
+                    key={item.clave}
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={1}
+                    sx={{
+                      px: 2,
+                      py: 1.25,
+                      alignItems: { sm: "center" },
+                      justifyContent: "space-between",
+                      borderTop: idx === 0 ? 0 : 1,
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        variant="body2"
+                        component="code"
+                        sx={{ fontFamily: "monospace", fontWeight: 600 }}
+                      >
+                        {token}
+                      </Typography>
+                      <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
+                        {item.descripcion}
+                      </Typography>
+                    </Box>
 
-                      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
-                        {presente && <Chip size="small" color="success" variant="outlined" label="En plantilla" />}
-                        <IconButton
-                          size="small"
-                          aria-label={`Copiar ${token}`}
-                          onClick={() => handleCopy(token)}
-                        >
-                          <ContentCopyOutlinedIcon fontSize="small" />
-                        </IconButton>
-                      </Stack>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+                      {presente && <Chip size="small" color="success" variant="outlined" label="En plantilla" />}
+                      <IconButton
+                        size="small"
+                        aria-label={`Copiar ${token}`}
+                        onClick={() => handleCopy(token)}
+                      >
+                        <ContentCopyOutlinedIcon fontSize="small" />
+                      </IconButton>
                     </Stack>
-                  );
-                })}
-              </Box>
+                  </Stack>
+                );
+              })}
             </Box>
-          ))}
-        </Stack>
-      </DialogContent>
-    </ResponsiveDialog>
+          </Box>
+        ))}
+      </Stack>
+    </ResponsivePanel>
   );
 }

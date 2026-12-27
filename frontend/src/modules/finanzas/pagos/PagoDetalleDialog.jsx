@@ -10,11 +10,9 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import Skeleton from "@mui/material/Skeleton";
@@ -22,6 +20,7 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
@@ -29,10 +28,12 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
  * Components
  */
 import LoadError from "../../../components/ui/LoadError";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate, formatDateTime } from "../../../components/utils/dates";
 import { downloadBlob, openBlobInNewTab } from "../../../components/utils/downloadBlob";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+const TITLE_ID = "pago-detalle-panel-title";
 
 /**
  * Module
@@ -101,7 +102,7 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
 
   return (
     <>
-      <DialogContent dividers>
+      <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         <Stack spacing={2.25}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.75 }}>
             <Chip size="small" color={meta.color} variant="outlined" label={meta.label} />
@@ -223,8 +224,13 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
             </>
           )}
         </Stack>
-      </DialogContent>
-      <DialogActions sx={{ flexWrap: "wrap", rowGap: 1 }}>
+      </Box>
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+      >
         <Button onClick={onClose} disabled={isAprobando || isRechazando}>Cerrar</Button>
         {editable && !mostrarRechazo && (
           <Button color="error" onClick={() => setMostrarRechazo(true)} disabled={isAprobando}>
@@ -241,34 +247,75 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
             {isAprobando ? "Aprobando..." : "Aprobar pago"}
           </Button>
         )}
-      </DialogActions>
+      </Stack>
     </>
   );
 }
 
-export default function PagoDetalleDialog({ open, pagoId, onClose }) {
+export default function PagoDetalleDialog({ open, openKey = 0, pagoId, onClose }) {
   const { data, isLoading, isError, refetch } = useGetPagoReportadoQuery(pagoId, {
     skip: !open || !pagoId,
   });
 
   return (
-    <ResponsiveDialog open={open} onClose={onClose} variant="fullScreen" maxWidth="sm" fullWidth>
-      <DialogTitle>Detalle de pago #{pagoId ?? ""}</DialogTitle>
+    <ResponsivePanel open={open} onClose={onClose} labelledBy={TITLE_ID} width={600}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          Detalle de pago #{pagoId ?? ""}
+        </Typography>
+        <IconButton onClick={onClose} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
       {isLoading ? (
-        <DialogContent dividers><Skeleton variant="rounded" height={240} /></DialogContent>
+        <>
+          <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
+            <Skeleton variant="rounded" height={240} />
+          </Box>
+          <Divider />
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+          >
+            <Button onClick={onClose}>Cerrar</Button>
+          </Stack>
+        </>
       ) : isError || !data?.pago ? (
-        <DialogContent dividers>
-          <LoadError title="No se pudo cargar el detalle del pago" onRetry={refetch} />
-        </DialogContent>
+        <>
+          <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
+            <LoadError title="No se pudo cargar el detalle del pago" onRetry={refetch} />
+          </Box>
+          <Divider />
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+          >
+            <Button onClick={onClose}>Cerrar</Button>
+          </Stack>
+        </>
       ) : (
         <PagoDetalleBody
-          key={`${data.pago.id}-${data.pago.estado}`}
+          key={`${openKey}-${data.pago.id}-${data.pago.estado}`}
           pago={data.pago}
           candidatos={data.candidatos}
           tasaSugerida={data.tasa_sugerida}
           onClose={onClose}
         />
       )}
-    </ResponsiveDialog>
+    </ResponsivePanel>
   );
 }

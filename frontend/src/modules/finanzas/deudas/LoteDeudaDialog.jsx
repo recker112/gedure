@@ -10,26 +10,28 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
 import DateInput from "../../../components/form/inputs/DateInput";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { todayIsoDate } from "../../../components/utils/dates";
 import { INVALID_DATE } from "../../../components/utils/dayjs";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+const TITLE_ID = "lote-deuda-panel-title";
 
 /**
  * Module
@@ -55,7 +57,7 @@ const STAT_SX = { p: 1.5, border: 1, borderColor: "divider", borderRadius: 1.25,
 /**
  * Asistente de lote manual en 2 pasos: formulario y previsualización obligatoria.
  */
-export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onClose, onEnqueued }) {
+function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, previsualizar, storeLote, isBusy }) {
   const can = useCanAccess();
   const canPlanes = can({ permission: "academico.plan.show" });
   const canSecciones = can({ permission: "academico.seccion.show" });
@@ -84,11 +86,8 @@ export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onCl
     { periodo_escolar_id: periodoId },
     { skip: !open || !canSecciones || !periodoId },
   );
-  const [previsualizar, { isLoading: isPreviewing }] = usePrevisualizarLoteDeudaMutation();
-  const [storeLote, { isLoading: isEnqueuing }] = useStoreLoteDeudaMutation();
 
   const grados = planes.flatMap((plan) => (plan.grados ?? []).map((g) => ({ ...g, planNombre: plan.nombre })));
-  const isBusy = isPreviewing || isEnqueuing;
   const requiereAlcanceId = alcanceTipo !== "periodo";
 
   const handleConceptoChange = (nextId) => {
@@ -141,9 +140,28 @@ export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onCl
   const mesInvalido = tipo === "mensualidad" && (!mes || mes === INVALID_DATE);
 
   return (
-    <ResponsiveDialog open={open} onClose={isBusy ? undefined : onClose} variant="fullScreen" fullWidth maxWidth="md">
-      <DialogTitle>{preview ? "Previsualización del lote" : "Generar lote manual de deudas"}</DialogTitle>
-      <DialogContent dividers>
+    <>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          {preview ? "Previsualización del lote" : "Generar lote manual de deudas"}
+        </Typography>
+        <IconButton onClick={onClose} disabled={isBusy} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
+      <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         {!preview ? (
           <Box component="form" id="lote-deuda-form" onSubmit={handlePreview}>
             <Stack spacing={2.25} sx={{ pt: 0.5 }}>
@@ -276,8 +294,13 @@ export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onCl
             )}
           </Stack>
         )}
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      </Box>
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+      >
         {!preview ? (
           <>
             <Button onClick={onClose} disabled={isBusy}>Cancelar</Button>
@@ -293,7 +316,29 @@ export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onCl
             </Button>
           </>
         )}
-      </DialogActions>
-    </ResponsiveDialog>
+      </Stack>
+    </>
+  );
+}
+
+export default function LoteDeudaDialog({ open, openKey = 0, periodos, defaultPeriodoId, onClose, onEnqueued }) {
+  const [previsualizar, { isLoading: isPreviewing }] = usePrevisualizarLoteDeudaMutation();
+  const [storeLote, { isLoading: isEnqueuing }] = useStoreLoteDeudaMutation();
+  const isBusy = isPreviewing || isEnqueuing;
+
+  return (
+    <ResponsivePanel open={open} onClose={isBusy ? undefined : onClose} labelledBy={TITLE_ID} width={640}>
+      <LoteDeudaBody
+        key={openKey}
+        open={open}
+        periodos={periodos}
+        defaultPeriodoId={defaultPeriodoId}
+        onClose={onClose}
+        onEnqueued={onEnqueued}
+        previsualizar={previsualizar}
+        storeLote={storeLote}
+        isBusy={isBusy}
+      />
+    </ResponsivePanel>
   );
 }

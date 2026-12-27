@@ -224,7 +224,7 @@ export default function MisMovimientosSection({ resumen }) {
       )}
 
       <TransferirPropioDialog
-        key={`transf-${transfDlg.openKey}`}
+        openKey={transfDlg.openKey}
         open={transfDlg.open}
         saldoMonedero={resumen?.saldo ?? "0.00"}
         onClose={() => setTransfDlg((prev) => ({ ...prev, open: false }))}

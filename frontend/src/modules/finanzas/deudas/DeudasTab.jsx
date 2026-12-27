@@ -158,13 +158,13 @@ export default function DeudasTab({ periodoId, periodos, onPeriodoChange }) {
       )}
 
       <NuevaDeudaDialog
-        key={`nueva-${nuevaDlg.openKey}`}
+        openKey={nuevaDlg.openKey}
         open={nuevaDlg.open}
         onClose={() => setNuevaDlg((prev) => ({ ...prev, open: false }))}
       />
 
       <DeudaDetalleDialog
-        key={`detalle-${detalleDlg.openKey}`}
+        openKey={detalleDlg.openKey}
         open={detalleDlg.open}
         deudaId={detalleDlg.id}
         onClose={() => setDetalleDlg((prev) => ({ ...prev, open: false }))}

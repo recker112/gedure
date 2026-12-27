@@ -59,7 +59,7 @@ export default function MorosidadPage() {
   const [perPage, setPerPage] = useState(25);
 
   const [exencionDlg, setExencionDlg] = useState({ open: false, openKey: 0, estudiante: null });
-  const [revocarDlg, setRevocarDlg] = useState({ open: false, openKey: 0, row: null });
+  const [revocarDlg, setRevocarDlg] = useState({ open: false, row: null });
 
   const { data, isLoading, isError, error, refetch } = useGetMorosidadQuery({
     page,
@@ -173,7 +173,7 @@ export default function MorosidadPage() {
               alcance={politica?.bloquear_alcance}
               canUpdate={canUpdate}
               onOtorgar={(row) => setExencionDlg((prev) => ({ open: true, openKey: prev.openKey + 1, estudiante: row }))}
-              onRevocar={(row) => setRevocarDlg((prev) => ({ open: true, openKey: prev.openKey + 1, row }))}
+              onRevocar={(row) => setRevocarDlg({ open: true, row })}
             />
             <PaginationBar
               meta={data?.meta}
@@ -192,14 +192,13 @@ export default function MorosidadPage() {
       </Stack>
 
       <ExencionDialog
-        key={`exencion-${exencionDlg.openKey}`}
+        openKey={exencionDlg.openKey}
         open={exencionDlg.open}
         estudiante={exencionDlg.estudiante}
         onClose={() => setExencionDlg((prev) => ({ ...prev, open: false }))}
       />
 
       <ConfirmDialog
-        key={`revocar-${revocarDlg.openKey}`}
         open={revocarDlg.open}
         title="Revocar exención de morosidad"
         text={

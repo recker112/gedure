@@ -21,6 +21,8 @@ import TextField from "@mui/material/TextField";
  */
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 
+const TITLE_ID = "transferir-monedero-dialog-title";
+
 /**
  * Module
  */
@@ -71,9 +73,7 @@ function CuentaAutocomplete({ label, value, onChange, disabled = false, open }) 
 /**
  * Diálogo para transferir saldo en USD entre dos monederos desde administración.
  */
-export default function TransferirMonederoDialog({ open, initialOrigen = null, onClose }) {
-  const [transferir, { isLoading: isSaving }] = useTransferirMonederoMutation();
-
+function TransferirMonederoFormBody({ open, initialOrigen, onClose, transferir, isSaving }) {
   const [origen, setOrigen] = useState(initialOrigen);
   const [destino, setDestino] = useState(null);
   const [monto, setMonto] = useState("");
@@ -99,65 +99,80 @@ export default function TransferirMonederoDialog({ open, initialOrigen = null, o
   };
 
   return (
+    <Box component="form" onSubmit={handleSubmit}>
+      <DialogTitle id={TITLE_ID}>Transferir saldo entre monederos</DialogTitle>
+      <DialogContent dividers>
+        <Stack spacing={2.25} sx={{ pt: 0.5 }}>
+          <CuentaAutocomplete
+            label="Cuenta origen"
+            value={origen}
+            onChange={setOrigen}
+            disabled={isSaving}
+            open={open}
+          />
+
+          <CuentaAutocomplete
+            label="Cuenta destino"
+            value={destino}
+            onChange={setDestino}
+            disabled={isSaving}
+            open={open}
+          />
+
+          {mismaCuenta && (
+            <Alert severity="warning">
+              La cuenta origen y la cuenta destino deben ser diferentes.
+            </Alert>
+          )}
+
+          <TextField
+            label="Monto a transferir (USD)"
+            size="small"
+            required
+            value={monto}
+            onChange={(e) => setMonto(e.target.value)}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+          />
+
+          <TextField
+            label="Descripción / motivo (opcional)"
+            size="small"
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button onClick={onClose} disabled={isSaving}>
+          Cancelar
+        </Button>
+        <Button type="submit" variant="contained" disabled={isSaving || invalido}>
+          Confirmar transferencia
+        </Button>
+      </DialogActions>
+    </Box>
+  );
+}
+
+export default function TransferirMonederoDialog({ open, openKey = 0, initialOrigen = null, onClose }) {
+  const [transferir, { isLoading: isSaving }] = useTransferirMonederoMutation();
+
+  return (
     <ResponsiveDialog
       open={open}
       onClose={isSaving ? undefined : onClose}
-      variant="fullScreen"
       fullWidth
       maxWidth="sm"
+      aria-labelledby={TITLE_ID}
     >
-      <Box component="form" onSubmit={handleSubmit}>
-        <DialogTitle>Transferir saldo entre monederos</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2.25} sx={{ pt: 0.5 }}>
-            <CuentaAutocomplete
-              label="Cuenta origen"
-              value={origen}
-              onChange={setOrigen}
-              disabled={isSaving}
-              open={open}
-            />
-
-            <CuentaAutocomplete
-              label="Cuenta destino"
-              value={destino}
-              onChange={setDestino}
-              disabled={isSaving}
-              open={open}
-            />
-
-            {mismaCuenta && (
-              <Alert severity="warning">
-                La cuenta origen y la cuenta destino deben ser diferentes.
-              </Alert>
-            )}
-
-            <TextField
-              label="Monto a transferir (USD)"
-              size="small"
-              required
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
-              slotProps={{ htmlInput: { inputMode: "decimal" } }}
-            />
-
-            <TextField
-              label="Descripción / motivo (opcional)"
-              size="small"
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="contained" disabled={isSaving || invalido}>
-            Confirmar transferencia
-          </Button>
-        </DialogActions>
-      </Box>
+      <TransferirMonederoFormBody
+        key={openKey}
+        open={open}
+        initialOrigen={initialOrigen}
+        onClose={onClose}
+        transferir={transferir}
+        isSaving={isSaving}
+      />
     </ResponsiveDialog>
   );
 }

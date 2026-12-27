@@ -178,7 +178,7 @@ export default function ConceptosSection() {
       )}
 
       <ConceptoDialog
-        key={`concepto-${dialog.openKey}`}
+        openKey={dialog.openKey}
         open={dialog.open}
         concepto={dialog.concepto}
         onClose={closeDialog}

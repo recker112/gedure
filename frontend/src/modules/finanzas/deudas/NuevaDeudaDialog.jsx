@@ -11,25 +11,28 @@ import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
 import DateInput from "../../../components/form/inputs/DateInput";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { todayIsoDate } from "../../../components/utils/dates";
 import { INVALID_DATE } from "../../../components/utils/dayjs";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+const TITLE_ID = "nueva-deuda-panel-title";
 
 /**
  * Module
@@ -51,13 +54,12 @@ const GRID_2_SX = {
 /**
  * Diálogo para registrar una deuda individual (asociada a estudiante o representante).
  */
-export default function NuevaDeudaDialog({ open, onClose }) {
+function NuevaDeudaFormBody({ open, onClose, storeDeuda, isSaving }) {
   const can = useCanAccess();
   const canEstudiantes = can({ permission: "usuarios.estudiante.show" });
   const canBuscarRepresentantes = can({ permission: "finanzas.deuda.create" });
 
   const { data: conceptos = [] } = useGetConceptosQuery({ activo: "true" }, { skip: !open });
-  const [storeDeuda, { isLoading: isSaving }] = useStoreDeudaMutation();
 
   const [estudiante, setEstudiante] = useState(null);
   const [representante, setRepresentante] = useState(null);
@@ -132,17 +134,12 @@ export default function NuevaDeudaDialog({ open, onClose }) {
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={isSaving ? undefined : onClose}
-      variant="fullScreen"
-      fullWidth
-      maxWidth="sm"
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
     >
-      <Box component="form" onSubmit={handleSubmit}>
-        <DialogTitle>Nueva deuda individual</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2.25} sx={{ pt: 0.5 }}>
+        <Stack spacing={2.25} sx={{ p: 3, flex: 1, overflowY: "auto" }}>
             {canEstudiantes ? (
               <EstudianteSearchField
                 value={estudiante}
@@ -319,9 +316,13 @@ export default function NuevaDeudaDialog({ open, onClose }) {
               }
               label="Aplicar saldo disponible del monedero automáticamente"
             />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
+        </Stack>
+        <Divider />
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+        >
           <Button onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
@@ -332,8 +333,48 @@ export default function NuevaDeudaDialog({ open, onClose }) {
           >
             Crear deuda
           </Button>
-        </DialogActions>
+        </Stack>
       </Box>
-    </ResponsiveDialog>
+  );
+}
+
+export default function NuevaDeudaDialog({ open, openKey = 0, onClose }) {
+  const [storeDeuda, { isLoading: isSaving }] = useStoreDeudaMutation();
+
+  return (
+    <ResponsivePanel
+      open={open}
+      onClose={isSaving ? undefined : onClose}
+      labelledBy={TITLE_ID}
+      width={580}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          Nueva deuda individual
+        </Typography>
+        <IconButton onClick={onClose} disabled={isSaving} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
+      <NuevaDeudaFormBody
+        key={openKey}
+        open={open}
+        onClose={onClose}
+        storeDeuda={storeDeuda}
+        isSaving={isSaving}
+      />
+    </ResponsivePanel>
   );
 }

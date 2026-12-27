@@ -20,11 +20,11 @@ const TIPOS_EVALUACION = [
   { value: "materia_pendiente", label: "Materia pendiente" },
 ];
 
-export default function ResumenFinalDialog({
+function ResumenFinalFormBody({
   open,
-  periodos = [],
-  defaultPeriodoId = null,
-  loading = false,
+  periodos,
+  defaultPeriodoId,
+  loading,
   onSubmit,
   onClose,
 }) {
@@ -53,14 +53,7 @@ export default function ResumenFinalDialog({
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="resumen-final-title"
-    >
-      <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit}>
         <DialogTitle id="resumen-final-title">Emitir Resumen Final</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -142,6 +135,35 @@ export default function ResumenFinalDialog({
           </Button>
         </DialogActions>
       </form>
+  );
+}
+
+export default function ResumenFinalDialog({
+  open,
+  openKey = 0,
+  periodos = [],
+  defaultPeriodoId = null,
+  loading = false,
+  onSubmit,
+  onClose,
+}) {
+  return (
+    <ResponsiveDialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="resumen-final-title"
+    >
+      <ResumenFinalFormBody
+        key={openKey}
+        open={open}
+        periodos={periodos}
+        defaultPeriodoId={defaultPeriodoId}
+        loading={loading}
+        onSubmit={onSubmit}
+        onClose={onClose}
+      />
     </ResponsiveDialog>
   );
 }

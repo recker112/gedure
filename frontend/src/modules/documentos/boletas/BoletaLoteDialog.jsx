@@ -22,15 +22,14 @@ const MODE_TITLES = {
 };
 
 /** Diálogo para lanzar la generación de boletas (lote de sección, periodo o individual). */
-export default function BoletaLoteDialog({
-  open,
-  mode = "seccion",
+function BoletaLoteFormBody({
+  mode,
   seccion,
   periodo,
   estudiante,
-  lapsoSugerido = 1,
-  canPublicar = false,
-  loading = false,
+  lapsoSugerido,
+  canPublicar,
+  loading,
   onSubmit,
   onClose,
 }) {
@@ -59,14 +58,7 @@ export default function BoletaLoteDialog({
   }
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="boleta-lote-title"
-    >
-      <form onSubmit={handleConfirm}>
+    <form onSubmit={handleConfirm}>
         <DialogTitle id="boleta-lote-title">{MODE_TITLES[mode] ?? MODE_TITLES.seccion}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -126,6 +118,42 @@ export default function BoletaLoteDialog({
           </Button>
         </DialogActions>
       </form>
+  );
+}
+
+export default function BoletaLoteDialog({
+  open,
+  openKey = 0,
+  mode = "seccion",
+  seccion,
+  periodo,
+  estudiante,
+  lapsoSugerido = 1,
+  canPublicar = false,
+  loading = false,
+  onSubmit,
+  onClose,
+}) {
+  return (
+    <ResponsiveDialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="boleta-lote-title"
+    >
+      <BoletaLoteFormBody
+        key={openKey}
+        mode={mode}
+        seccion={seccion}
+        periodo={periodo}
+        estudiante={estudiante}
+        lapsoSugerido={lapsoSugerido}
+        canPublicar={canPublicar}
+        loading={loading}
+        onSubmit={onSubmit}
+        onClose={onClose}
+      />
     </ResponsiveDialog>
   );
 }

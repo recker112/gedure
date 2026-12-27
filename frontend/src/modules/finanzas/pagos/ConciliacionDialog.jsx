@@ -10,22 +10,24 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
+import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 
 /**
  * Components
  */
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate } from "../../../components/utils/dates";
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+
+const TITLE_ID = "conciliacion-panel-title";
 
 /**
  * Module
@@ -36,7 +38,7 @@ import {
 } from "../finanzasApi";
 import { FORMATO_ESTADO_CUENTA_LABELS, formatMonto } from "../finanzasLabels";
 
-export default function ConciliacionDialog({ open, cuentas, onClose, onEnqueued }) {
+function ConciliacionBody({ cuentas, onClose, onEnqueued, encolar, isSaving }) {
   const [cuentaId, setCuentaId] = useState(cuentas[0] ? String(cuentas[0].id) : "");
   const [formato, setFormato] = useState("");
   const [archivo, setArchivo] = useState(null);
@@ -44,7 +46,6 @@ export default function ConciliacionDialog({ open, cuentas, onClose, onEnqueued 
   const [errorMsg, setErrorMsg] = useState("");
 
   const [previsualizar, { isLoading: isPreviewing }] = usePrevisualizarConciliacionMutation();
-  const [encolar, { isLoading: isSaving }] = useStoreConciliacionMutation();
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] ?? null;
@@ -79,9 +80,8 @@ export default function ConciliacionDialog({ open, cuentas, onClose, onEnqueued 
   };
 
   return (
-    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} variant="fullScreen" maxWidth="md" fullWidth>
-      <DialogTitle>Cargar estado de cuenta bancario</DialogTitle>
-      <DialogContent dividers>
+    <>
+      <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         <Stack spacing={2.5}>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 2 }}>
             <FormControl size="small" fullWidth>
@@ -201,13 +201,55 @@ export default function ConciliacionDialog({ open, cuentas, onClose, onEnqueued 
             </Stack>
           )}
         </Stack>
-      </DialogContent>
-      <DialogActions>
+      </Box>
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+      >
         <Button onClick={onClose} disabled={isSaving}>Cancelar</Button>
         <Button variant="contained" disabled={!preview || isSaving} onClick={handleConfirmar}>
           {isSaving ? "Encolando..." : "Confirmar conciliación"}
         </Button>
-      </DialogActions>
-    </ResponsiveDialog>
+      </Stack>
+    </>
+  );
+}
+
+export default function ConciliacionDialog({ open, openKey = 0, cuentas, onClose, onEnqueued }) {
+  const [encolar, { isLoading: isSaving }] = useStoreConciliacionMutation();
+
+  return (
+    <ResponsivePanel open={open} onClose={isSaving ? undefined : onClose} labelledBy={TITLE_ID} width={640}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          Cargar estado de cuenta bancario
+        </Typography>
+        <IconButton onClick={onClose} disabled={isSaving} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
+      <ConciliacionBody
+        key={openKey}
+        cuentas={cuentas}
+        onClose={onClose}
+        onEnqueued={onEnqueued}
+        encolar={encolar}
+        isSaving={isSaving}
+      />
+    </ResponsivePanel>
   );
 }

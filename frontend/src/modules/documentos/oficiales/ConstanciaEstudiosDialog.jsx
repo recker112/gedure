@@ -21,12 +21,11 @@ const trimOrNull = (val) => {
   return clean === "" ? null : clean;
 };
 
-export default function ConstanciaEstudiosDialog({
-  open,
-  periodos = [],
-  defaultPeriodoId = null,
-  initialStudent = null,
-  loading = false,
+function ConstanciaEstudiosFormBody({
+  periodos,
+  defaultPeriodoId,
+  initialStudent,
+  loading,
   onSubmit,
   onClose,
 }) {
@@ -53,14 +52,7 @@ export default function ConstanciaEstudiosDialog({
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="constancia-estudios-title"
-    >
-      <FormProvider {...methods}>
+    <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(onValid)} noValidate>
           <DialogTitle id="constancia-estudios-title">Emitir Constancia de Estudios</DialogTitle>
           <DialogContent>
@@ -136,6 +128,36 @@ export default function ConstanciaEstudiosDialog({
           </DialogActions>
         </form>
       </FormProvider>
+  );
+}
+
+export default function ConstanciaEstudiosDialog({
+  open,
+  openKey = 0,
+  periodos = [],
+  defaultPeriodoId = null,
+  initialStudent = null,
+  loading = false,
+  onSubmit,
+  onClose,
+}) {
+  return (
+    <ResponsiveDialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="constancia-estudios-title"
+    >
+      <ConstanciaEstudiosFormBody
+        key={openKey}
+        periodos={periodos}
+        defaultPeriodoId={defaultPeriodoId}
+        initialStudent={initialStudent}
+        loading={loading}
+        onSubmit={onSubmit}
+        onClose={onClose}
+      />
     </ResponsiveDialog>
   );
 }
