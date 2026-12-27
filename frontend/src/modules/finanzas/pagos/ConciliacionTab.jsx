@@ -133,7 +133,7 @@ export default function ConciliacionTab() {
       ) : items.length === 0 ? (
         <EmptyState
           title="Aún no hay conciliaciones registradas"
-          text="Sube un estado de cuenta de Banco Bicentenario o usa la plantilla genérica para conciliar pagos automáticamente."
+          text="Sube un estado de cuenta bancario (BDV en PDF/Excel, Bicentenario o plantilla genérica) para conciliar pagos automáticamente."
         />
       ) : (
         <>

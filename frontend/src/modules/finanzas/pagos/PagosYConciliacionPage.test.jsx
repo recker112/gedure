@@ -83,8 +83,10 @@ describe("PagosYConciliacionPage (/gedure/finanzas/pagos)", () => {
 
     await user.click(screen.getByRole("button", { name: "Cargar estado de cuenta" }));
     const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
+    const fileInput = within(dialog).getByLabelText("Archivo de estado de cuenta");
+    expect(fileInput.getAttribute("accept")).toContain(".pdf");
     const file = new File(["Nro.;Fecha;Referencia;Crédito\n1;18-12-2026;29374638;1086,43"], "estado.csv", { type: "text/csv" });
-    await user.upload(within(dialog).getByLabelText("Archivo de estado de cuenta"), file);
+    await user.upload(fileInput, file);
     await user.click(within(dialog).getByRole("button", { name: "Previsualizar" }));
 
     expect(await within(dialog).findByText("Créditos válidos: 1", undefined, TIMEOUT)).toBeInTheDocument();
