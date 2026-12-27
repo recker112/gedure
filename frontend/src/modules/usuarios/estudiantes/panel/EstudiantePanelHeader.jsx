@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 
 /**
  * Components
@@ -31,6 +32,7 @@ import { ESTADO_ESTUDIANTE_BY_VALUE, fullNameOf } from "../estudianteLabels";
 export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) {
   const can = useCanAccess();
   const canEmitir = can({ permission: "documentos.oficial.generar" });
+  const canDeudas = can({ permission: "finanzas.deuda.show" });
   const nombre = fullNameOf(estudiante);
   const estadoCfg = ESTADO_ESTUDIANTE_BY_VALUE[estudiante.estado] ?? { label: estudiante.estado, color: "default" };
   const seccionActual = formatInscripcionActual(estudiante.inscripcion_actual);
@@ -70,6 +72,19 @@ export default function EstudiantePanelHeader({ titleId, estudiante, onClose }) 
         </Stack>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+          {canDeudas && (
+            <Button
+              component={RouterLink}
+              to={`/gedure/finanzas?estudiante_id=${estudiante.id}`}
+              variant="outlined"
+              size="small"
+              startIcon={<ReceiptLongOutlinedIcon />}
+              onClick={onClose}
+              sx={{ display: { xs: "none", sm: "inline-flex" } }}
+            >
+              Deudas
+            </Button>
+          )}
           {canEmitir && (
             <Button
               component={RouterLink}
