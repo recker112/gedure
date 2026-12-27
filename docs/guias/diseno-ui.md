@@ -10,7 +10,7 @@ Usa siempre tokens de paleta; nunca colores hex ni `rgba` hardcodeados en compon
 
 | Token | Uso exclusivo | Ejemplos |
 |---|---|---|
-| `background.default` | Lienzo principal de cada pantalla, barras de filtros (sin caja) y tablas de listado editorial | `UsuariosPage`, `BoletasToolbar`, `EstudiantesTable` |
+| `background.default` | Lienzo principal de cada pantalla, barras de filtros (sin caja), tablas de listado editorial y cuerpo de `ResponsivePanel` | `UsuariosPage`, `BoletasToolbar`, `EstudiantesTable`, `UsuarioPanel` |
 | `background.surface` | Tarjetas de contenido, secciones de formulario y matrices densas con borde | `PeriodoCard`, `SeccionesGrid`, `MisEstudiantesPage`, `PlantelForm`, `SabanaTable` |
 | `background.paper` | Estructura de navegación, AppBar, Drawer y cabeceras de paneles laterales | `PanelAppBar`, `PanelDrawer`, `UsuarioPanel` |
 
@@ -48,7 +48,23 @@ No todas las tablas llevan el mismo envoltorio. Elige según su densidad y neces
 - **Barra de filtros:** siempre directa sobre `background.default`, sin tarjeta, borde ni `Paper` envolvente.
 - **Diálogos y transiciones:**
   - Separa `open` de los datos (`{ open, item }`) para que el contenido no desaparezca de golpe durante el `Fade` de cierre en escritorio.
-  - Si un diálogo se reinicia al abrir con estado interno (sin `useEffect`), usa un `openKey` incremental en el padre y **prefija la `key` cuando haya varios diálogos hermanos** (ej. `key={\`resumen-\${resumenDlg.openKey}\`}`).
+  - Si un diálogo o panel se reinicia al abrir con estado interno (sin `useEffect`), usa un `openKey` incremental en el padre. **Nunca coloques `key={openKey}` sobre `<ResponsivePanel>` ni sobre `<ResponsiveDialog>`**: desmontar el `Drawer`/`Dialog` al abrir anula la animación `Slide` de entrada (solo se ve el *fade* del backdrop). Mantén la carcasa siempre montada, pasa `openKey` como prop y pon `key={openKey}` en el subcomponente interno de contenido.
+
+### Superficies superpuestas (`ResponsivePanel` vs `ResponsiveDialog`)
+
+Usa siempre el componente que corresponde a la densidad del contenido para mantener armonía en toda la app:
+
+| Componente | Escritorio | Móvil | Cuándo usarlo |
+|---|---|---|---|
+| `ResponsivePanel` (`src/components/ui/ResponsivePanel.jsx`) | Panel lateral derecho (`width` típico `480–640 px`) manteniendo el listado visible | Pantalla completa (`fullScreen`) | **Fichas de detalle / inspección** y **formularios medios o largos** (≥ 6 campos, secciones o pasos). Para componentes nuevos, usar sufijo `*Panel.jsx`. |
+| `ResponsiveDialog` (`src/components/ui/ResponsiveDialog.jsx`) | Modal centrado compacto (`xs`/`sm`) | Hoja inferior (`variant="sheet"`, su valor por defecto) | **Acciones puntuales no densas** (1–5 campos, motivos breves, generadores simples). |
+| `ConfirmDialog` (`src/components/ui/ConfirmDialog.jsx`) | Modal centrado `xs` | Hoja inferior (`sheet`) | **Confirmaciones binarias** (eliminar, anular, cancelar, descartar cambios), con o sin campo breve. |
+
+- **Prohibiciones en módulos:** nunca importar `Dialog` directamente desde `@mui/material` ni usar `<ResponsiveDialog variant="fullScreen">` fuera de `ResponsivePanel.jsx`.
+- **Anatomía interna de `ResponsivePanel`:**
+  - **Cabecera** (`flexShrink: 0`): `display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, px: 3, py: 2`, con `<Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>` (mismo `id` en `labelledBy={TITLE_ID}` del panel) e `<IconButton aria-label="Cerrar ..."><CloseOutlinedIcon /></IconButton>`, seguido de `<Divider />`.
+  - **Cuerpo** (`flex: 1, overflowY: "auto", p: 3`): si un `<Box component="form">` envuelve cuerpo y pie, debe llevar `sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}` para no romper el scroll interno ni ocultar el pie.
+  - **Pie fijo** (si aplica): `<Divider />` y `<Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}>`.
 
 ---
 
