@@ -148,12 +148,12 @@ export default function DeudasYLotesPage() {
           </Stack>
 
           <NuevaDeudaDialog
-            key={`nueva-only-${nuevaDlg.openKey}`}
+            openKey={nuevaDlg.openKey}
             open={nuevaDlg.open}
             onClose={() => setNuevaDlg((prev) => ({ ...prev, open: false }))}
           />
           <LoteDeudaDialog
-            key={`lote-only-${loteDlg.openKey}`}
+            openKey={loteDlg.openKey}
             open={loteDlg.open}
             periodos={periodos}
             defaultPeriodoId={defaultPeriodoId}

@@ -10,21 +10,22 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
-import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate, formatDateTime } from "../../../components/utils/dates";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+const TITLE_ID = "deuda-detalle-panel-title";
 
 /**
  * Module
@@ -57,20 +58,17 @@ const SUMMARY_GRID_SX = {
 /**
  * Diálogo de detalle de deuda con abonos, exoneración y anulación.
  */
-export default function DeudaDetalleDialog({ open, deudaId, onClose }) {
+function DeudaDetalleBody({ open, deudaId, onClose, exonerarDeuda, anularDeuda, isBusy }) {
   const can = useCanAccess();
   const canUpdate = can({ permission: "finanzas.deuda.update" });
 
   const { data: deuda, isLoading, isError } = useGetDeudaQuery(deudaId, {
     skip: !open || !deudaId,
   });
-  const [exonerarDeuda, { isLoading: isExonerando }] = useExonerarDeudaMutation();
-  const [anularDeuda, { isLoading: isAnulando }] = useAnularDeudaMutation();
 
   const [actionMode, setActionMode] = useState(null);
   const [motivo, setMotivo] = useState("");
 
-  const isBusy = isExonerando || isAnulando;
   const esAbierta = deuda && (deuda.estado === "pendiente" || deuda.estado === "parcial");
   const estadoMeta = deuda ? (ESTADO_DEUDA_META[deuda.estado] ?? { label: deuda.estado, color: "default" }) : null;
 
@@ -94,15 +92,8 @@ export default function DeudaDetalleDialog({ open, deudaId, onClose }) {
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={isBusy ? undefined : onClose}
-      variant="fullScreen"
-      fullWidth
-      maxWidth="md"
-    >
-      <DialogTitle>Detalle de la deuda</DialogTitle>
-      <DialogContent dividers>
+    <>
+      <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         {isLoading && (
           <Stack spacing={2}>
             <Skeleton variant="rounded" height={60} />
@@ -297,12 +288,62 @@ export default function DeudaDetalleDialog({ open, deudaId, onClose }) {
             </Box>
           </Stack>
         )}
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      </Box>
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+      >
         <Button onClick={onClose} disabled={isBusy}>
           Cerrar
         </Button>
-      </DialogActions>
-    </ResponsiveDialog>
+      </Stack>
+    </>
+  );
+}
+
+export default function DeudaDetalleDialog({ open, openKey = 0, deudaId, onClose }) {
+  const [exonerarDeuda, { isLoading: isExonerando }] = useExonerarDeudaMutation();
+  const [anularDeuda, { isLoading: isAnulando }] = useAnularDeudaMutation();
+  const isBusy = isExonerando || isAnulando;
+
+  return (
+    <ResponsivePanel
+      open={open}
+      onClose={isBusy ? undefined : onClose}
+      labelledBy={TITLE_ID}
+      width={640}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>
+          Detalle de la deuda
+        </Typography>
+        <IconButton onClick={onClose} disabled={isBusy} aria-label="Cerrar panel" size="small">
+          <CloseOutlinedIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+
+      <DeudaDetalleBody
+        key={openKey}
+        open={open}
+        deudaId={deudaId}
+        onClose={onClose}
+        exonerarDeuda={exonerarDeuda}
+        anularDeuda={anularDeuda}
+        isBusy={isBusy}
+      />
+    </ResponsivePanel>
   );
 }
