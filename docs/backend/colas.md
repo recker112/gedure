@@ -39,7 +39,7 @@ class TfaCodeMail extends Mailable implements ShouldQueue { /* ... */ }
 | 1 | Importación masiva CSV/Excel de usuarios | `default` | Job por archivo, informe de filas fallidas; idempotente por cédula. |
 | 4 | Generación de boletas PDF por sección | `default` | Un job por sección (o por lote), resultado en disco; aviso por notificación al terminar. |
 | 4 | Resumen final / notas certificadas (Word) | `default` | Igual. |
-| 5 | Lotes de deuda (mensualidades) | `default` | Una transacción por representante; `failed` como en las operaciones en bloque. |
+| 5 | Lotes de deuda (mensualidades / inscripción) — **implementado** (`GenerarLoteDeudas`) | `default` | Una transacción por estudiante/representante, idempotencia y registro de incidencias en `detalle_incidencias`. |
 | 6 | Conciliación de estado de cuenta | `default` | Lee el archivo, empareja y marca; repetible sin duplicar. |
 | 7 | Envío de comunicados a una audiencia | `events` | `chunkById(200)`, audiencia calculada al ejecutar. |
 
@@ -47,4 +47,7 @@ Si un trabajo largo empieza a retrasar `default`, se valora una cola `reports` p
 
 ## Tareas programadas
 
-`routes/console.php`, contenedor `schedule`: hoy `auth:prune-idle-tokens` y `model:prune` de `SecurityCode` y `Activacion` (activaciones usadas o caducadas, tras 30 días: `usuarios.activacion.conservar_dias`), diarios. Tareas futuras (p. ej. tasa BCV, recordatorios de deuda) van ahí con `withoutOverlapping()`.
+`routes/console.php`, contenedor `schedule` (con `withoutOverlapping()`):
+- Diarios de mantenimiento: `auth:prune-idle-tokens` y `model:prune` de `SecurityCode` y `Activacion` (activaciones usadas o caducadas, tras 30 días: `usuarios.activacion.conservar_dias`).
+- `finanzas:sincronizar-bcv`: lunes a viernes a las `09:00` y `17:30` (`America/Caracas`), sincroniza la tasa oficial del BCV (con respaldo en `rates.dolarvzla.com/bcv/current.json`).
+- `finanzas:generar-mensualidades`: diario a las `06:00` (`America/Caracas`), idempotente; encola `GenerarLoteDeudas` si `generacion_mensual_activa` está encendido, el mes aplica y el día `>= dia_generacion_mensual`.
