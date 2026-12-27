@@ -88,4 +88,13 @@ return [
     'movimiento_restaurado' => 'Movimiento bancario restaurado a disponible.',
     'movimiento_no_ignorable' => 'Solo se pueden ignorar movimientos en estado disponible.',
     'movimiento_no_restaurable' => 'Solo se pueden restaurar movimientos en estado ignorado.',
+
+    'pago_reportado' => 'Pago reportado correctamente. Será verificado al conciliar el estado de cuenta.',
+    'pago_reportado_verificado' => 'Pago reportado y verificado automáticamente. Ya se acreditó a tu monedero.',
+    'pago_duplicado' => 'Ya reportaste un pago con la misma cuenta, referencia, monto y fecha.',
+    'pago_cuenta_inactiva' => 'La cuenta bancaria seleccionada no está disponible para recibir reportes.',
+    'pago_metodo_no_admitido' => 'La cuenta bancaria seleccionada no admite ese método de pago.',
+    'pago_fecha_futura' => 'La fecha del pago no puede ser posterior a hoy.',
+    'pago_cancelado' => 'Reporte de pago cancelado correctamente.',
+    'pago_no_cancelable' => 'Solo puedes cancelar pagos que aún estén pendientes o en revisión.',
 ];
