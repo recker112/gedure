@@ -1,6 +1,6 @@
 # Permisos en el frontend y administración de roles
 
-**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente (fase 0), administración de usuarios (`modules/usuarios/` y `modules/mis-estudiantes/`, fase 1), el módulo académico (`modules/academico/`, fase 2), el módulo de notas (`modules/notas/`, fase 3) y el módulo de documentos (`modules/documentos/`, fase 4) están **implementados**.
+**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `usePermissionsSocket`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente (fase 0), administración de usuarios (`modules/usuarios/` y `modules/mis-estudiantes/`, fase 1), el módulo académico (`modules/academico/`, fase 2), el módulo de notas (`modules/notas/`, fase 3), el módulo de documentos (`modules/documentos/`, fase 4) y los módulos financieros (`modules/finanzas/` y `modules/mis-finanzas/`, fase 5) están **implementados**.
 
 ## Autorización en el cliente
 
@@ -16,7 +16,7 @@
 
 - `hasPermission`, `hasAllPermissions` y `canAccess` son funciones puras exportadas por el mismo archivo; `auth` (Redux) guarda `permissions`, `roles` e `isOwner`.
 - `AuthProtect permission=… allPermissions=…` en rutas (vía `moduleRoute`, [modulos.md](modulos.md)); sin permiso → `/gedure/no-perm`.
-- El menú filtra cada entrada con la misma regla (`config.js` del módulo) y admite además un predicado opcional `visible(user)` (usado por `mis-estudiantes` para mostrarse solo si `user.tiene_estudiantes` es true).
+- El menú filtra cada entrada con la misma regla (`config.js` del módulo) y admite además un predicado opcional `visible(user)` (usado por `mis-estudiantes` con `user.tiene_estudiantes` y por `mis-finanzas` con `user.tiene_finanzas`).
 - **Cada componente pregunta sus propios permisos** (`useCanAccess` o un hook del módulo, p. ej. `useUserPermissions(user)`); la página no pasa `perms` por props. Lo que no se puede hacer se oculta o se deshabilita con una explicación ("No tienes permiso para cerrar el lapso").
 - Esto es comodidad, no seguridad: el backend vuelve a comprobarlo todo.
 - **En caliente:** `usePermissionsSocket` (en `AuthLayout`, cuando exista Echo) escucha `.permissions.updated` en el canal personal y reemplaza `permissions`/`roles`/`isOwner` en el slice; guards y menú se recalculan solos.
@@ -31,6 +31,8 @@ Rutas protegidas desde `modules/usuarios/config.js` y `routes.js` (`usuariosApi`
 - Módulo **`academico`** (`modules/academico/`, fase 2): `/gedure/academico` (`academico.periodo.show`), `/gedure/academico/periodos/:id/transicion` (`academico.periodo.update`), `/gedure/academico/planes` (`academico.plan.show`) y `/gedure/academico/secciones` + `:id` (`academico.seccion.show`, vista acotada para profesores).
 - Módulo **`notas`** (`modules/notas/`, fase 3): `/gedure/notas`, `/gedure/notas/secciones/:seccionId/materias/:materiaId` y `/gedure/notas/secciones/:seccionId/sabana` (`notas.nota.show`, `notas.nota.update` o `notas.nota.corregir`). El profesor con solo `notas.nota.update` ve únicamente sus materias asignadas o su sección guiada; la corrección post-cierre requiere `notas.nota.corregir`, las revisiones/pendientes `notas.revision.update` y la exportación `.xlsx` `notas.sabana.exportar`.
 - Módulo **`documentos`** (`modules/documentos/`, fase 4): `/gedure/documentos` (`documentos.boleta.show`, `documentos.boleta.generar` o `documentos.boleta.publicar`), `/gedure/documentos/oficiales` (`documentos.oficial.show` o `documentos.oficial.generar`), `/gedure/documentos/plantillas` (`documentos.plantilla.update`) y `/gedure/documentos/plantel` (`documentos.plantel.update`), más enlaces contextuales en `SeccionPage`, `NotasSeccionCard` y `EstudiantePanelHeader`.
+- Módulo **`finanzas`** (`modules/finanzas/`, fase 5): `/gedure/finanzas` (**Deudas y lotes**, `finanzas.deuda.{show,create,update}`), `/gedure/finanzas/monederos` (`finanzas.monedero.show`, ajustes con `.update` y transferencias con `.transferir`), `/gedure/finanzas/morosidad` (`finanzas.deuda.show`, exenciones con `.update`) y `/gedure/finanzas/configuracion` (`finanzas.{tasa,configuracion,concepto}.update`). Integraciones: chip *Retenida por mora* en `BoletasTable`, enlace *Deudas* en `EstudiantePanelHeader` y enlace *Monedero* en `UsuarioPanel`.
+- Módulo **`mis-finanzas`** (`modules/mis-finanzas/`, fase 5): `/gedure/mis-finanzas` (`mis-finanzas.cuenta.show`, visible con `user.tiene_finanzas`; transferencias con `mis-finanzas.monedero.transferir` solo si `permitir_transferencia_monedero` está activo), más `MorosidadAvisoCard` en las pestañas *Calificaciones* y *Boletas* de `mis-estudiantes`.
 
 ### Flujo
 
@@ -94,5 +96,6 @@ Lógica pura compartida en `modules/usuarios/permisos/permissions.js`: `effectiv
 - `modules/usuarios/estudiantes/EstudiantesPage.test.jsx` y `EstudiantePanel.test.jsx`: CRUD de estudiantes y vínculos con representantes.
 - `modules/usuarios/importar/ImportacionPage.test.jsx`: descarga de plantillas, subida, sondeo, previsualización, confirmación, CSV de errores y descarte.
 - `modules/documentos/{plantel/PlantelPage,plantillas/PlantillasPage,boletas/BoletasPage,oficiales/DocumentosOficialesPage}.test.jsx`.
+- `modules/finanzas/{configuracion/FinanzasConfigPage,deudas/DeudasYLotesPage,monederos/MonederosPage,morosidad/MorosidadPage}.test.jsx` y `modules/mis-finanzas/MisFinanzasPage.test.jsx`.
 - `modules/mis-estudiantes/test/MisEstudiantesPage.test.jsx` y `core/activar/ActivarPage.test.jsx`.
 - `hooks/auth/useCanAccess.test.jsx` y `components/routers/Routers.test.jsx` (`AuthProtect` con permisos: owner pasa, sin permiso → `/gedure/no-perm`).

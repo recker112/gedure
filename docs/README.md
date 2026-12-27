@@ -22,6 +22,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [fases/fase-2-academico.md](fases/fase-2-academico.md) | **Implementada** | Periodos escolares y lapsos, planes de estudio y grados, catálogo de materias y pensum, secciones, asignaciones, inscripciones, materias pendientes y transición de periodo. |
 | [fases/fase-3-notas.md](fases/fase-3-notas.md) | **Implementada** | Carga de notas por lapso (Media Técnica 1–20 y Primaria A–E), cuaderno de evaluaciones opcional, corrección post-cierre, historial, sábana digital + Excel, revisiones, final Primaria y consulta en `mis-estudiantes`. |
 | [fases/fase-4-documentos.md](fases/fase-4-documentos.md) | **Implementada** | Configuración del plantel y escudo, boletas PDF acumulativas en cola + ZIP, 4 plantillas Word del MPPE editables, Resumen Final, Notas Certificadas, Constancia de Estudios y pestaña Boletas en `mis-estudiantes`. |
+| [fases/fase-5-finanzas.md](fases/fase-5-finanzas.md) | **Implementada** | Configuración y tasa BCV, conceptos y tarifas, deudas individuales y lotes en cola (automáticos y manuales), monederos USD con snapshot BCV original, morosidad/exenciones y portal `mis-finanzas`. |
 
 ## Backend
 
@@ -50,4 +51,4 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 ## Estado
 
-Implementadas **Fases 0, 1, 2, 3 y 4** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre y boletas PDF + documentos oficiales MPPE). Siguiente hito: **Fase 5 · Finanzas**. Todo lo marcado como "propuesta" o "fase 5–9" aún no está implementado.
+Implementadas **Fases 0, 1, 2, 3, 4 y 5** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE y finanzas/monederos/morosidad/`mis-finanzas`). Siguiente hito: **Fase 6 · Pagos**. Todo lo marcado como "propuesta" o "fase 6–9" aún no está implementado.

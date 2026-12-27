@@ -1,6 +1,6 @@
 # Fase 5 · Finanzas (documento de diseño)
 
-> **Estado: aprobada — lista para implementar.** Ver [roadmap.md](../roadmap.md#fase-5--finanzas).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-5--finanzas).
 
 ## 1. Objetivo y alcance
 
@@ -381,8 +381,8 @@ Todas las rutas bajo `/api/v1/...` con `auth.full` (`auth:sanctum` + `tfa.comple
 
 | Método y ruta | Permiso | Descripción |
 |---|---|---|
-| `GET /mis-finanzas/resumen` | `mis-finanzas.cuenta.show` | Saldo del monedero, total pendiente/vencido, tasa BCV vigente, estado de transferencias y `estudiantes_bloqueados`. |
-| `GET /mis-finanzas/deudas` | `mis-finanzas.cuenta.show` | Deudas propias paginadas (filtros: `estado`, `estudiante_id`). |
+| `GET /mis-finanzas/resumen` | `mis-finanzas.cuenta.show` | Saldo del monedero, total pendiente/vencido, tasa BCV vigente, estado de transferencias, `estudiantes` y `estudiantes_bloqueados`. |
+| `GET /mis-finanzas/deudas` | `mis-finanzas.cuenta.show` | Deudas propias paginadas (filtros: `estado` —admite `abiertas` y `cerradas`—, `estudiante_id`, `vencidas`, `mes_correspondiente`). |
 | `POST /mis-finanzas/deudas/{id}/pagar` | `mis-finanzas.cuenta.show` | Paga total o parcialmente una deuda propia desde el monedero (`404` si es ajena). |
 | `GET /mis-finanzas/movimientos` | `mis-finanzas.cuenta.show` | Historial paginado de movimientos del monedero propio. |
 | `GET /mis-finanzas/transferencias/destinatario` | `mis-finanzas.monedero.transferir` (`throttle`) | Busca cuenta destino por `identificador` **exacto** (cédula o username); devuelve `{id, name, username}` o `404`. |
@@ -422,7 +422,7 @@ Para mantener el panel ligero y sin pantallas redundantes, `finanzas` se agrupa 
    - **Tasa del BCV:** tasa vigente, botón *Sincronizar ahora*, formulario de tasa manual e historial paginado.
    - **Política y generación mensual:** moneda por defecto, generación automática mensual (interruptor, día `1`–`28`, meses aplicables, auto-cobro), día de vencimiento, días de gracia, interruptor/umbral/alcance de bloqueo, mensaje personalizado y autoservicio de transferencias (desactivado por defecto).
    - **Conceptos y tarifas:** CRUD en tabla editorial de conceptos de cobro (tipo, moneda, monto, nivel/plan, *aplica a becados*, activo).
-5. **`MisFinanzasPage`** (`/gedure/mis-finanzas`): tarjetas de resumen (saldo del crédito escolar en USD, pendiente/vencido y equivalente referencial en Bs. a tasa BCV vigente), nota transparente indicando que cada recarga guarda la tasa BCV oficial del día y `<Tabs>` desplazables: **Deudas** (separando **Por pagar** —`pendiente`/`parcial` ordenadas de la más antigua a la más reciente, ej. Mayo → Junio → Julio, con filtro/agrupación por estudiante cuando hay varios hijos y etiquetas *Vencida* / *Por vencer*— del **Historial**, con diálogo *Pagar con monedero*) y **Monedero y movimientos** (con botón *Transferir saldo* visible **solo** cuando `permitir_transferencia_monedero === true`). *(Pendiente de revisar otros detalles con el usuario antes de iniciar el PR #8.)*
+5. **`MisFinanzasPage`** (`/gedure/mis-finanzas`): tarjetas de resumen (saldo del crédito escolar en USD, pendiente/vencido y equivalente referencial en Bs. a tasa BCV vigente), nota transparente indicando que cada recarga guarda la tasa BCV oficial del día y `<Tabs>` desplazables: **Deudas** (separando **Por pagar** —`pendiente`/`parcial` ordenadas de la más antigua a la más reciente, ej. Mayo → Junio → Julio, con filtro/agrupación por estudiante cuando hay varios hijos y etiquetas *Vencida* / *Por vencer*— del **Historial**, con diálogo *Pagar con monedero*) y **Monedero y movimientos** (con botón *Transferir saldo* visible **solo** cuando `permitir_transferencia_monedero === true`).
 
 ### 7.3 Integraciones en módulos existentes
 
@@ -461,4 +461,4 @@ Títulos con el formato `[type(scope)]: título` según `.github/release.yml` (v
 4. **Política de mora y retención de boletas:** bloqueo a partir de **1 deuda vencida** (`umbral = 1`, de cualquier tipo: mensualidad, inscripción u otro), con `dias_gracia` configurable (default `5`, editable a `0`) y alcance por defecto *por estudiante*.
 5. **Autoservicio de transferencias entre representantes:** **desactivado por defecto** (`permitir_transferencia_monedero = false`) y activable desde Configuración; cuando está activo, exige búsqueda por cédula o usuario exacto.
 6. **Becados y simplificación del panel:** estudiantes con `estudiantes.becado = true` se omiten por defecto en mensualidades (`aplica_becados = false`, configurable por concepto), y la administración de `finanzas` se agrupa en **4 pantallas** (*Deudas y lotes*, *Monederos*, *Morosidad* y *Configuración y BCV*).
-7. **Seguimiento de deudas y lotes (administración y portal):** en administración (`DeudasYLotesPage`), cada lote expone su avance de cobro (`pagadas`/`abiertas`) y enlace **Ver deudas** (`?lote_id=`), la pestaña *Deudas* arranca en **Abiertas** ordenadas cronológicamente (más antiguas primero) y ofrece la vista agrupada **Por estudiante**. Para el portal del representante (**PR #8 · `mis-finanzas`**), se acuerda separar *Por pagar* (orden antiguo → reciente, agrupación/filtro por hijo y etiqueta *Vencida* / *Por vencer*) del *Historial*; quedan otros aspectos de PR #8 por definir antes de implementarlo.
+7. **Seguimiento de deudas, morosidad y portal `mis-finanzas`:** en administración (`DeudasYLotesPage`), cada lote expone su avance de cobro (`pagadas / total`) y enlace **Ver deudas** (`?lote_id=`), la pestaña *Deudas* arranca en **Abiertas** ordenadas cronológicamente (más antiguas primero) y ofrece la vista agrupada **Por estudiante**. Las deudas directas al representante (`estudiante_id = null`) solo retienen y listan hijos en `/gedure/finanzas/morosidad` cuando `bloquear_alcance = representante`. El portal `/gedure/mis-finanzas` separa *Por pagar* (orden antiguo → reciente, agrupación/filtro por hijo y etiqueta *Vencida* / *Por vencer*) del *Historial*, y su visibilidad en el menú usa `user.tiene_finanzas` expuesto desde `useSessionUser`.
