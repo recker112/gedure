@@ -31,6 +31,9 @@ class UpdateConfiguracionFinanzasRequest extends FormRequest
             'bloquear_alcance' => ['required', Rule::enum(AlcanceBloqueo::class)],
             'mensaje_bloqueo_boleta' => ['nullable', 'string', 'max:500'],
             'permitir_transferencia_monedero' => ['required', 'boolean'],
+            'auto_aplicar_pagos_verificados' => ['sometimes', 'boolean'],
+            'conciliacion_ventana_dias' => ['sometimes', 'integer', 'min:0', 'max:5'],
+            'conciliacion_digitos_referencia' => ['sometimes', 'integer', 'in:0,4,5,6,7,8,9,10,11,12'],
         ];
     }
 }
