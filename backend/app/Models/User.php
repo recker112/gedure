@@ -9,6 +9,7 @@ use App\Models\Academico\Seccion;
 use App\Models\Auth\SecurityCode;
 use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
+use App\Models\Finanzas\PagoReportado;
 use App\Models\Usuarios\Activacion;
 use App\Models\Usuarios\Actividad;
 use App\Models\Usuarios\Estudiante;
@@ -229,5 +230,15 @@ class User extends Authenticatable
     public function deudas(): HasMany
     {
         return $this->hasMany(Deuda::class, 'representante_id');
+    }
+
+    /**
+     * Pagos bancarios reportados por este representante.
+     *
+     * @return HasMany<PagoReportado, $this>
+     */
+    public function pagosReportados(): HasMany
+    {
+        return $this->hasMany(PagoReportado::class, 'representante_id');
     }
 }

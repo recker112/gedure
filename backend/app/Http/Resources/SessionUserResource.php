@@ -25,7 +25,10 @@ class SessionUserResource extends JsonResource
             'username' => $this->username,
             'email' => $this->email,
             'tiene_estudiantes' => $tieneEstudiantes,
-            'tiene_finanzas' => $tieneEstudiantes || $this->deudas()->exists() || $this->monedero()->exists(),
+            'tiene_finanzas' => $tieneEstudiantes
+                || $this->deudas()->exists()
+                || $this->monedero()->exists()
+                || $this->pagosReportados()->exists(),
         ];
     }
 }
