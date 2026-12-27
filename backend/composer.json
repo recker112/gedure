@@ -14,6 +14,7 @@
         "laravel/tinker": "^3.0",
         "openspout/openspout": "^5.16",
         "phpoffice/phpword": "^1.4",
+        "smalot/pdfparser": "^2.15",
         "spatie/laravel-permission": "^8.3"
     },
     "require-dev": {
