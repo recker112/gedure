@@ -1,4 +1,5 @@
 import { serveAuth } from "../../../test/authBackend";
+import { buildMonederoMorosidadRoutes } from "./monederoMorosidadRoutes";
 
 export const CONFIG_FINANZAS_FIXTURE = {
   moneda_defecto: "USD",
@@ -574,6 +575,8 @@ export function serveFinanzas(overrides = {}) {
         meta: { current_page: 1, last_page: 1, per_page: 10, total: ESTUDIANTES_FIXTURE.length },
       },
     }),
+
+    ...buildMonederoMorosidadRoutes(),
 
     ...overrides,
   });
