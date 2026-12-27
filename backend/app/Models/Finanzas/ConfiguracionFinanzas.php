@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'bloquear_alcance',
     'mensaje_bloqueo_boleta',
     'permitir_transferencia_monedero',
+    'auto_aplicar_pagos_verificados',
+    'conciliacion_ventana_dias',
+    'conciliacion_digitos_referencia',
     'actualizada_por',
 ])]
 class ConfiguracionFinanzas extends Model
@@ -49,6 +52,9 @@ class ConfiguracionFinanzas extends Model
             'umbral_deudas_vencidas_bloqueo' => 'integer',
             'bloquear_alcance' => AlcanceBloqueo::class,
             'permitir_transferencia_monedero' => 'boolean',
+            'auto_aplicar_pagos_verificados' => 'boolean',
+            'conciliacion_ventana_dias' => 'integer',
+            'conciliacion_digitos_referencia' => 'integer',
         ];
     }
 
@@ -75,6 +81,9 @@ class ConfiguracionFinanzas extends Model
                 'bloquear_alcance' => $defecto['bloquear_alcance'] ?? AlcanceBloqueo::Estudiante->value,
                 'mensaje_bloqueo_boleta' => $defecto['mensaje_bloqueo_boleta'] ?? null,
                 'permitir_transferencia_monedero' => (bool) ($defecto['permitir_transferencia_monedero'] ?? false),
+                'auto_aplicar_pagos_verificados' => (bool) ($defecto['auto_aplicar_pagos_verificados'] ?? false),
+                'conciliacion_ventana_dias' => (int) ($defecto['conciliacion_ventana_dias'] ?? 1),
+                'conciliacion_digitos_referencia' => (int) ($defecto['conciliacion_digitos_referencia'] ?? 6),
             ],
         );
     }
