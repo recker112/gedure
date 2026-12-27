@@ -64,10 +64,17 @@ function vigenciaLabel(exencion) {
   return exencion.hasta_fecha ? `Hasta ${formatDate(exencion.hasta_fecha)}` : "Sin fecha límite";
 }
 
+function deudasUrl(row, alcance) {
+  if (alcance === "representante" && row.representante?.id) {
+    return `/gedure/finanzas?representante_id=${row.representante.id}`;
+  }
+  return `/gedure/finanzas?estudiante_id=${row.estudiante_id}`;
+}
+
 /**
  * Tabla editorial sin caja (escritorio) y tarjetas compactas (móvil) para morosidad.
  */
-export default function MorosidadTable({ items, canUpdate, onOtorgar, onRevocar }) {
+export default function MorosidadTable({ items, alcance, canUpdate, onOtorgar, onRevocar }) {
   return (
     <>
       <Box sx={{ display: { xs: "none", md: "block" }, overflowX: "auto" }}>
@@ -132,7 +139,7 @@ export default function MorosidadTable({ items, canUpdate, onOtorgar, onRevocar 
                       <Button
                         size="small"
                         component={RouterLink}
-                        to={`/gedure/finanzas?estudiante_id=${row.estudiante_id}`}
+                        to={deudasUrl(row, alcance)}
                       >
                         Ver deudas
                       </Button>
@@ -199,7 +206,7 @@ export default function MorosidadTable({ items, canUpdate, onOtorgar, onRevocar 
                   <Button
                     size="small"
                     component={RouterLink}
-                    to={`/gedure/finanzas?estudiante_id=${row.estudiante_id}`}
+                    to={deudasUrl(row, alcance)}
                   >
                     Ver deudas
                   </Button>

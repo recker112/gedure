@@ -217,4 +217,51 @@ describe('bloqueo de boletas y notas por morosidad', function () {
         $ctx['deuda']->update(['pagado_centavos' => 2500, 'estado' => EstadoDeuda::Pagada, 'pagada_at' => now()]);
         comoUsuario($ctx['rep'])->get("/api/v1/mis-estudiantes/{$ctx['est1']->id}/boletas/{$b1->id}/descargar")->assertOk();
     });
+
+    test('deuda directa al representante no retiene en alcance estudiante pero si en representante y lista ambos hijos', function () {
+        $ctx = crearEscenarioMorosidad();
+        $periodoId = $ctx['deuda']->periodo_escolar_id;
+        $ctx['deuda']->delete();
+
+        $tz = (string) config('app.school_timezone', 'America/Caracas');
+        $vencida = CarbonImmutable::now($tz)->startOfDay()->subDays(10)->toDateString();
+        Deuda::query()->create([
+            'periodo_escolar_id' => $periodoId,
+            'estudiante_id' => null,
+            'representante_id' => $ctx['rep']->id,
+            'tipo' => TipoConcepto::Otro,
+            'descripcion' => 'Cuota familiar',
+            'moneda' => Moneda::Usd,
+            'monto_original_centavos' => 1500,
+            'monto_centavos' => 1500,
+            'estado' => EstadoDeuda::Pendiente,
+            'fecha_emision' => '2026-10-01',
+            'fecha_vencimiento' => $vencida,
+            'creada_por' => $ctx['admin']->id,
+        ]);
+
+        // Alcance estudiante: no retiene ni lista
+        ConfiguracionFinanzas::actual()->update(['bloquear_alcance' => AlcanceBloqueo::Estudiante]);
+        comoUsuario($ctx['rep'])->get("/api/v1/mis-estudiantes/{$ctx['est1']->id}/boletas/{$ctx['boletas'][$ctx['est1']->id]->id}/descargar")->assertOk();
+        comoUsuario($ctx['admin'])->getJson(route('finanzas.morosidad.index'))
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        // Alcance representante: retiene a ambos hijos y ambos aparecen en morosidad
+        ConfiguracionFinanzas::actual()->update(['bloquear_alcance' => AlcanceBloqueo::Representante]);
+        comoUsuario($ctx['rep'])->getJson("/api/v1/mis-estudiantes/{$ctx['est1']->id}/boletas/{$ctx['boletas'][$ctx['est1']->id]->id}/descargar")
+            ->assertForbidden()
+            ->assertJsonPath('code', 'BOLETA_BLOQUEADA_MOROSIDAD');
+        comoUsuario($ctx['rep'])->getJson("/api/v1/mis-estudiantes/{$ctx['est2']->id}/boletas/{$ctx['boletas'][$ctx['est2']->id]->id}/descargar")
+            ->assertForbidden()
+            ->assertJsonPath('code', 'BOLETA_BLOQUEADA_MOROSIDAD');
+
+        comoUsuario($ctx['admin'])->getJson(route('finanzas.morosidad.index'))
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.deudas_vencidas_count', 1)
+            ->assertJsonPath('data.0.monto_vencido_usd', '15.00')
+            ->assertJsonPath('data.1.deudas_vencidas_count', 1)
+            ->assertJsonPath('data.1.monto_vencido_usd', '15.00');
+    });
 });

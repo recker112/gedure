@@ -170,6 +170,7 @@ export default function MorosidadPage() {
           <>
             <MorosidadTable
               items={items}
+              alcance={politica?.bloquear_alcance}
               canUpdate={canUpdate}
               onOtorgar={(row) => setExencionDlg((prev) => ({ open: true, openKey: prev.openKey + 1, estudiante: row }))}
               onRevocar={(row) => setRevocarDlg((prev) => ({ open: true, openKey: prev.openKey + 1, row }))}

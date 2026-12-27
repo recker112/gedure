@@ -179,21 +179,32 @@ class MorosidadService
         $config = ConfiguracionFinanzas::actual();
         $fechaHoy = $this->fechaEscolar();
         $limiteVencida = $fechaHoy->subDays(max(0, $config->dias_gracia_mora))->toDateString();
+        $esPorRepresentante = $config->bloquear_alcance === AlcanceBloqueo::Representante;
 
         $query = Estudiante::query()
-            ->whereHas('deudas', fn ($q) => $q
-                ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
-                ->whereDate('fecha_vencimiento', '<', $limiteVencida))
             ->with([
                 'representantes',
                 'inscripcionActual.seccion.grado.planEstudio',
                 'exencionesMorosidad' => fn ($q) => $q->activas($fechaHoy)->with('otorgadaPor:id,name,username')->orderByDesc('id'),
-                'deudas' => fn ($q) => $q
-                    ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
-                    ->whereDate('fecha_vencimiento', '<', $limiteVencida),
             ])
             ->orderBy('apellidos')
             ->orderBy('nombres');
+
+        if ($esPorRepresentante) {
+            $idsAfectados = $this->estudiantesConRepresentanteMoroso($limiteVencida);
+            $query->when(
+                $idsAfectados === [],
+                fn ($q) => $q->whereRaw('1 = 0'),
+                fn ($q) => $q->whereIn('id', $idsAfectados),
+            );
+        } else {
+            $query->whereHas('deudas', fn ($q) => $q
+                ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
+                ->whereDate('fecha_vencimiento', '<', $limiteVencida))
+                ->with(['deudas' => fn ($q) => $q
+                    ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
+                    ->whereDate('fecha_vencimiento', '<', $limiteVencida)]);
+        }
 
         if (! empty($filtros['search']) && is_string($filtros['search'])) {
             $query->buscar($filtros['search']);
@@ -207,12 +218,19 @@ class MorosidadService
         }
 
         $paginado = $query->paginate($perPage);
+        $deudasPorRep = $esPorRepresentante
+            ? $this->deudasVencidasPorRepresentante($paginado->items(), $limiteVencida)
+            : collect();
         $filas = [];
 
         foreach ($paginado->items() as $est) {
+            $deudasEst = $esPorRepresentante
+                ? $this->deudasEfectivasDeEstudiante($est, $deudasPorRep)
+                : $est->deudas;
+
             $usd = 0;
             $ves = 0;
-            foreach ($est->deudas as $d) {
+            foreach ($deudasEst as $d) {
                 $saldo = max(0, $d->monto_centavos - $d->pagado_centavos);
                 if ($d->moneda->value === 'VES') {
                     $ves += $saldo;
@@ -222,7 +240,7 @@ class MorosidadService
             }
 
             $exencion = $est->exencionesMorosidad->first();
-            $conteo = $est->deudas->count();
+            $conteo = $deudasEst->count();
             $bloqueada = $config->bloquear_boletas_por_mora && $exencion === null && $conteo >= $config->umbral_deudas_vencidas_bloqueo;
             $principal = $est->representantePrincipal();
             $insc = $est->inscripcionActual;
@@ -254,6 +272,87 @@ class MorosidadService
         }
 
         return ['config' => $config, 'paginado' => $paginado, 'filas' => $filas];
+    }
+
+    /** @return list<int> */
+    private function estudiantesConRepresentanteMoroso(string $limiteVencida): array
+    {
+        $repsMorosos = Deuda::query()
+            ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
+            ->whereDate('fecha_vencimiento', '<', $limiteVencida)
+            ->distinct()
+            ->pluck('representante_id')
+            ->map(fn ($v) => (int) $v)
+            ->flip()
+            ->all();
+
+        if ($repsMorosos === []) {
+            return [];
+        }
+
+        $candidatos = DB::table('estudiante_representante')
+            ->whereIn('user_id', array_keys($repsMorosos))
+            ->distinct()
+            ->pluck('estudiante_id')
+            ->all();
+
+        if ($candidatos === []) {
+            return [];
+        }
+
+        $pivotes = DB::table('estudiante_representante')
+            ->whereIn('estudiante_id', $candidatos)
+            ->get(['estudiante_id', 'user_id', 'principal'])
+            ->groupBy('estudiante_id');
+
+        $ids = [];
+        foreach ($pivotes as $estId => $filas) {
+            $principal = $filas->first(fn ($f) => (bool) $f->principal);
+            $efectivos = $principal !== null ? [(int) $principal->user_id] : $filas->pluck('user_id')->map(fn ($v) => (int) $v)->all();
+            foreach ($efectivos as $repId) {
+                if (isset($repsMorosos[$repId])) {
+                    $ids[] = (int) $estId;
+                    break;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    /** @param list<Estudiante> $estudiantes */
+    private function deudasVencidasPorRepresentante(array $estudiantes, string $limiteVencida)
+    {
+        $repIds = [];
+        foreach ($estudiantes as $est) {
+            $principal = $est->representantePrincipal();
+            $efectivos = $principal !== null ? [$principal->id] : $est->representantes->pluck('id')->all();
+            foreach ($efectivos as $repId) {
+                $repIds[$repId] = true;
+            }
+        }
+
+        if ($repIds === []) {
+            return collect();
+        }
+
+        return Deuda::query()
+            ->whereIn('representante_id', array_keys($repIds))
+            ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
+            ->whereDate('fecha_vencimiento', '<', $limiteVencida)
+            ->get(['id', 'representante_id', 'moneda', 'monto_centavos', 'pagado_centavos'])
+            ->groupBy('representante_id');
+    }
+
+    private function deudasEfectivasDeEstudiante(Estudiante $est, $deudasPorRep)
+    {
+        $principal = $est->representantePrincipal();
+        $efectivos = $principal !== null ? [$principal->id] : $est->representantes->pluck('id')->all();
+
+        return collect($efectivos)
+            ->flatMap(fn (int $repId) => $deudasPorRep->get($repId, collect()))
+            ->unique('id')
+            ->values();
     }
 
     public function otorgarExencion(Estudiante $estudiante, ?string $hastaFecha, string $motivo, User $actor): ExencionMorosidad
