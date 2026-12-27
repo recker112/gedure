@@ -298,7 +298,7 @@ export default function MisDeudasSection({ resumen }) {
       )}
 
       <PagarDeudaDialog
-        key={`pagar-${pagarDlg.openKey}`}
+        openKey={pagarDlg.openKey}
         open={pagarDlg.open}
         deuda={pagarDlg.deuda}
         saldoMonedero={resumen?.saldo ?? "0.00"}

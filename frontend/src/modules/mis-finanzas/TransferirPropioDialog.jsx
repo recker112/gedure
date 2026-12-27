@@ -33,9 +33,8 @@ import {
 /**
  * Diálogo de transferencia de saldo propio exigiendo cédula/usuario exacto.
  */
-export default function TransferirPropioDialog({ open, saldoMonedero, onClose }) {
+function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving }) {
   const [buscar, { isFetching: isSearching }] = useLazyBuscarDestinatarioTransferenciaQuery();
-  const [transferir, { isLoading: isSaving }] = useTransferirMiSaldoMutation();
 
   const [identificador, setIdentificador] = useState("");
   const [destinatario, setDestinatario] = useState(null);
@@ -72,8 +71,7 @@ export default function TransferirPropioDialog({ open, saldoMonedero, onClose })
   };
 
   return (
-    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
-      <Box component="form" onSubmit={handleSubmit}>
+    <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle>Transferir saldo</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.25} sx={{ pt: 0.5 }}>
@@ -161,6 +159,21 @@ export default function TransferirPropioDialog({ open, saldoMonedero, onClose })
           </Button>
         </DialogActions>
       </Box>
+  );
+}
+
+export default function TransferirPropioDialog({ open, openKey = 0, saldoMonedero, onClose }) {
+  const [transferir, { isLoading: isSaving }] = useTransferirMiSaldoMutation();
+
+  return (
+    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
+      <TransferirPropioFormBody
+        key={openKey}
+        saldoMonedero={saldoMonedero}
+        onClose={onClose}
+        transferir={transferir}
+        isSaving={isSaving}
+      />
     </ResponsiveDialog>
   );
 }

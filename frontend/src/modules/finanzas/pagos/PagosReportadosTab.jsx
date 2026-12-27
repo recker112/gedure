@@ -244,7 +244,7 @@ export default function PagosReportadosTab() {
       )}
 
       <PagoDetalleDialog
-        key={`pago-${dialog.openKey}`}
+        openKey={dialog.openKey}
         open={dialog.open}
         pagoId={dialog.pagoId}
         onClose={closeDetalle}

@@ -39,14 +39,14 @@ function montoInicial(deuda, saldoMonederoCentavos) {
 /**
  * Diálogo para pagar total o parcialmente una deuda propia con saldo del monedero.
  */
-export default function PagarDeudaDialog({
-  open,
+function PagarDeudaFormBody({
   deuda,
   saldoMonedero,
-  saldoMonederoCentavos = 0,
+  saldoMonederoCentavos,
   onClose,
+  pagarMiDeuda,
+  isSaving,
 }) {
-  const [pagarMiDeuda, { isLoading: isSaving }] = usePagarMiDeudaMutation();
   const [monto, setMonto] = useState(() => montoInicial(deuda, saldoMonederoCentavos));
 
   const sinSaldo = saldoMonederoCentavos <= 0;
@@ -64,8 +64,7 @@ export default function PagarDeudaDialog({
   };
 
   return (
-    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
-      <Box component="form" onSubmit={handleSubmit}>
+    <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle>Pagar con monedero</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -127,6 +126,30 @@ export default function PagarDeudaDialog({
           </Button>
         </DialogActions>
       </Box>
+  );
+}
+
+export default function PagarDeudaDialog({
+  open,
+  openKey = 0,
+  deuda,
+  saldoMonedero,
+  saldoMonederoCentavos = 0,
+  onClose,
+}) {
+  const [pagarMiDeuda, { isLoading: isSaving }] = usePagarMiDeudaMutation();
+
+  return (
+    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
+      <PagarDeudaFormBody
+        key={openKey}
+        deuda={deuda}
+        saldoMonedero={saldoMonedero}
+        saldoMonederoCentavos={saldoMonederoCentavos}
+        onClose={onClose}
+        pagarMiDeuda={pagarMiDeuda}
+        isSaving={isSaving}
+      />
     </ResponsiveDialog>
   );
 }
