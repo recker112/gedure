@@ -111,6 +111,9 @@ export default function BoletasTable({
                     {boleta?.desactualizada && (
                       <Chip size="small" label="Desactualizada" color="warning" variant="outlined" />
                     )}
+                    {fila.retenida_morosidad && (
+                      <Chip size="small" label="Retenida por mora" color="error" variant="outlined" />
+                    )}
                   </Stack>
                 </td>
                 <td>

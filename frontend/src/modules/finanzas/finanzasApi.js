@@ -19,6 +19,13 @@ import { getLotesDeuda } from "./api/lotes/getLotesDeuda";
 import { getLoteDeuda } from "./api/lotes/getLoteDeuda";
 import { previsualizarLoteDeuda } from "./api/lotes/previsualizarLoteDeuda";
 import { storeLoteDeuda } from "./api/lotes/storeLoteDeuda";
+import { getMonederos } from "./api/monederos/getMonederos";
+import { getMonederoDetalle } from "./api/monederos/getMonederoDetalle";
+import { ajustarMonedero } from "./api/monederos/ajustarMonedero";
+import { transferirMonedero } from "./api/monederos/transferirMonedero";
+import { getMorosidad } from "./api/morosidad/getMorosidad";
+import { storeExencion } from "./api/morosidad/storeExencion";
+import { destroyExencion } from "./api/morosidad/destroyExencion";
 
 /**
  * API del módulo Finanzas (`/finanzas/*`), inyectada sobre la única `baseApi`
@@ -46,6 +53,13 @@ export const finanzasApi = baseApi.injectEndpoints({
     getLoteDeuda: getLoteDeuda(builder),
     previsualizarLoteDeuda: previsualizarLoteDeuda(builder),
     storeLoteDeuda: storeLoteDeuda(builder),
+    getMonederos: getMonederos(builder),
+    getMonederoDetalle: getMonederoDetalle(builder),
+    ajustarMonedero: ajustarMonedero(builder),
+    transferirMonedero: transferirMonedero(builder),
+    getMorosidad: getMorosidad(builder),
+    storeExencion: storeExencion(builder),
+    destroyExencion: destroyExencion(builder),
   }),
 });
 
@@ -70,4 +84,11 @@ export const {
   useGetLoteDeudaQuery,
   usePrevisualizarLoteDeudaMutation,
   useStoreLoteDeudaMutation,
+  useGetMonederosQuery,
+  useGetMonederoDetalleQuery,
+  useAjustarMonederoMutation,
+  useTransferirMonederoMutation,
+  useGetMorosidadQuery,
+  useStoreExencionMutation,
+  useDestroyExencionMutation,
 } = finanzasApi;

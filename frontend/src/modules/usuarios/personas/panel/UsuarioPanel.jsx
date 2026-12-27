@@ -11,14 +11,17 @@ import { FormProvider, useForm } from "react-hook-form";
 /**
  * MUI
  */
+import { Link as RouterLink } from "react-router-dom";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
 
@@ -29,6 +32,7 @@ import ConfirmDialog from "../../../../components/ui/ConfirmDialog";
 import EmptyState from "../../../../components/ui/EmptyState";
 import LoadError from "../../../../components/ui/LoadError";
 import ResponsivePanel from "../../../../components/ui/ResponsivePanel";
+import { useCanAccess } from "../../../../hooks/auth/useCanAccess";
 import { initialsOf } from "../../../../hooks/auth/useSessionNav";
 
 /**
@@ -52,6 +56,8 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const perms = useUserPermissions(usuario);
+  const can = useCanAccess();
+  const canMonedero = can({ permission: "finanzas.monedero.show" });
   const methods = useForm({
     defaultValues: usuarioFormValues(usuario),
     mode: "onChange",
@@ -120,9 +126,24 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
               </Box>
             </Stack>
 
-            <IconButton size="small" aria-label="Cerrar ficha" onClick={requestClose}>
-              <CloseIcon fontSize="small" />
-            </IconButton>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+              {canMonedero && (
+                <Button
+                  component={RouterLink}
+                  to={`/gedure/finanzas/monederos?search=${encodeURIComponent(usuario.username)}`}
+                  variant="outlined"
+                  size="small"
+                  startIcon={<AccountBalanceWalletOutlinedIcon />}
+                  onClick={requestClose}
+                  sx={{ display: { xs: "none", sm: "inline-flex" } }}
+                >
+                  Monedero
+                </Button>
+              )}
+              <IconButton size="small" aria-label="Cerrar ficha" onClick={requestClose}>
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </Stack>
           </Stack>
         </Box>
 
