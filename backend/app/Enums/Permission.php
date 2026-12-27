@@ -80,10 +80,14 @@ enum Permission: string
     case FinanzasMonederoTransferir = 'finanzas.monedero.transferir'; // transferir saldo entre cuentas desde administración
     case FinanzasTasaUpdate = 'finanzas.tasa.update'; // sincronizar o registrar la tasa oficial del BCV
     case FinanzasConfiguracionUpdate = 'finanzas.configuracion.update'; // editar configuración financiera y política de mora
+    case FinanzasPagoShow = 'finanzas.pago.show'; // listar y ver pagos reportados, comprobantes, conciliaciones y movimientos bancarios
+    case FinanzasPagoVerificar = 'finanzas.pago.verificar'; // aprobar/rechazar pagos, re-conciliar e ignorar/restaurar movimientos bancarios
+    case FinanzasConciliacionCreate = 'finanzas.conciliacion.create'; // descargar plantilla, previsualizar y cargar estados de cuenta
 
     // ── Mis finanzas (representante) ─────────────────────────────────────
     case MisFinanzasCuentaShow = 'mis-finanzas.cuenta.show'; // ver saldo, deudas y movimientos propios y pagar con monedero
     case MisFinanzasMonederoTransferir = 'mis-finanzas.monedero.transferir'; // transferir saldo propio por cédula exacta (si está activo)
+    case MisFinanzasPagoCreate = 'mis-finanzas.pago.create'; // reportar pagos con comprobante y cancelar pagos propios pendientes o en revisión
 
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
