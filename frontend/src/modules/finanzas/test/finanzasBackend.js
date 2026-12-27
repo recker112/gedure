@@ -236,6 +236,9 @@ export const LOTES_FIXTURE = [
     creadas: 8,
     omitidas: 1,
     fallidas: 1,
+    deudas_pagadas_count: 5,
+    deudas_abiertas_count: 3,
+    deudas_exoneradas_count: 0,
     detalle_incidencias: [
       { estudiante_id: 88, estudiante: "Carlos Mora", motivo: "Sin representante principal asignado." },
     ],
@@ -365,21 +368,98 @@ export function serveFinanzas(overrides = {}) {
       const q = (search.get("search") ?? "").toLowerCase();
       const estado = search.get("estado") ?? "";
       const tipo = search.get("tipo") ?? "";
+      const loteId = search.get("lote_id") ? Number(search.get("lote_id")) : null;
       const vencidas = search.get("vencidas") === "true";
-      const filtradas = deudas.filter((d) => {
-        if (q && !`${d.descripcion} ${d.estudiante?.nombre ?? ""} ${d.representante?.name ?? ""}`.toLowerCase().includes(q)) {
-          return false;
-        }
-        if (estado && d.estado !== estado) return false;
-        if (tipo && d.tipo !== tipo) return false;
-        if (vencidas && !d.vencida) return false;
-        return true;
-      });
+      const filtradas = deudas
+        .filter((d) => {
+          if (q && !`${d.descripcion} ${d.estudiante?.nombre ?? ""} ${d.representante?.name ?? ""}`.toLowerCase().includes(q)) {
+            return false;
+          }
+          if (estado === "abiertas" && !["pendiente", "parcial"].includes(d.estado)) return false;
+          if (estado && estado !== "abiertas" && d.estado !== estado) return false;
+          if (tipo && d.tipo !== tipo) return false;
+          if (loteId && d.lote_id !== loteId) return false;
+          if (vencidas && !d.vencida) return false;
+          return true;
+        })
+        .sort((a, b) =>
+          estado === "abiertas" || vencidas
+            ? a.fecha_vencimiento.localeCompare(b.fecha_vencimiento)
+            : b.fecha_vencimiento.localeCompare(a.fecha_vencimiento),
+        );
       return {
         body: {
           status: 200,
           data: filtradas.map((d) => ({ ...d })),
           meta: { current_page: 1, last_page: 1, per_page: 25, total: filtradas.length },
+        },
+      };
+    },
+
+    "GET /finanzas/deudas/por-estudiante": ({ search }) => {
+      const estado = search.get("estado") ?? "";
+      const filtradas = deudas.filter((d) => {
+        if (estado === "abiertas" && !["pendiente", "parcial"].includes(d.estado)) return false;
+        if (estado && estado !== "abiertas" && d.estado !== estado) return false;
+        return true;
+      });
+      const gruposMap = new Map();
+      for (const d of filtradas) {
+        const clave = d.estudiante_id ? `e-${d.estudiante_id}` : `r-${d.representante_id}`;
+        if (!gruposMap.has(clave)) {
+          gruposMap.set(clave, {
+            clave,
+            estudiante: d.estudiante,
+            representante: d.representante,
+            deudas_count: 0,
+            abiertas_count: 0,
+            vencidas_count: 0,
+            pagadas_count: 0,
+            saldo_pendiente_usd_centavos: 0,
+            saldo_pendiente_ves_centavos: 0,
+            deudas: [],
+          });
+        }
+        const g = gruposMap.get(clave);
+        g.deudas_count += 1;
+        if (["pendiente", "parcial"].includes(d.estado)) {
+          g.abiertas_count += 1;
+          if (d.moneda === "VES") g.saldo_pendiente_ves_centavos += d.saldo_pendiente_centavos;
+          else g.saldo_pendiente_usd_centavos += d.saldo_pendiente_centavos;
+        }
+        if (d.vencida) g.vencidas_count += 1;
+        if (d.estado === "pagada") g.pagadas_count += 1;
+        g.deudas.push({
+          id: d.id,
+          lote_id: d.lote_id,
+          tipo: d.tipo,
+          descripcion: d.descripcion,
+          mes_correspondiente: d.mes_correspondiente,
+          moneda: d.moneda,
+          monto: d.monto,
+          saldo_pendiente: d.saldo_pendiente,
+          saldo_pendiente_centavos: d.saldo_pendiente_centavos,
+          estado: d.estado,
+          vencida: d.vencida,
+          fecha_vencimiento: d.fecha_vencimiento,
+        });
+      }
+      const items = Array.from(gruposMap.values()).map((g) => {
+        g.deudas.sort((a, b) => a.fecha_vencimiento.localeCompare(b.fecha_vencimiento));
+        return {
+          ...g,
+          saldo_pendiente_usd: fromCents(g.saldo_pendiente_usd_centavos),
+          saldo_pendiente_ves: fromCents(g.saldo_pendiente_ves_centavos),
+          equivalente_ves_centavos: null,
+          equivalente_ves: null,
+          primera_vencimiento: g.deudas[0]?.fecha_vencimiento ?? null,
+        };
+      });
+      return {
+        body: {
+          status: 200,
+          data: items,
+          meta: { current_page: 1, last_page: 1, per_page: 25, total: items.length },
         },
       };
     },
@@ -554,6 +634,9 @@ export function serveFinanzas(overrides = {}) {
         creadas: 0,
         omitidas: 0,
         fallidas: 0,
+        deudas_pagadas_count: 0,
+        deudas_abiertas_count: 0,
+        deudas_exoneradas_count: 0,
         detalle_incidencias: [],
         error: null,
         periodo: { id: 1, nombre: "2026-2027" },
