@@ -66,6 +66,7 @@ test('el relogin con el token definitivo junta permisos directos y por rol, orde
             Permission::MisEstudiantesEstudianteShow->value, // por el rol representante
             Permission::MisFinanzasCuentaShow->value, // por el rol representante
             Permission::MisFinanzasMonederoTransferir->value, // por el rol representante
+            Permission::MisFinanzasPagoCreate->value, // por el rol representante
             Permission::NotasNotaUpdate->value, // por el rol profesor
             Permission::UsuariosRolUpdate->value,
             Permission::UsuariosUsuarioShow->value,

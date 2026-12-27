@@ -158,6 +158,68 @@ class MonederoService
         });
     }
 
+    /**
+     * Acredita un pago bancario verificado en bolívares al monedero (crédito
+     * escolar en USD) conservando el snapshot inmutable de Bs. y tasa BCV.
+     *
+     * @return array{monedero: Monedero, movimiento: MonederoMovimiento, monto_usd_centavos: int, abonos_aplicados: list<DeudaAbono>}
+     */
+    public function acreditarPagoVerificado(
+        User $user,
+        int $montoVesCentavos,
+        int $tasaBcvX10000,
+        string $descripcion,
+        ?string $referencia = null,
+        ?User $actor = null,
+        bool $autoAplicarDeudas = false,
+    ): array {
+        if ($montoVesCentavos <= 0) {
+            throw ValidationException::withMessages(['monto' => [__('finanzas.pago_monto_invalido')]]);
+        }
+        if ($tasaBcvX10000 <= 0) {
+            throw ValidationException::withMessages(['tasa_bcv' => [__('finanzas.pago_tasa_requerida')]]);
+        }
+
+        $montoUsd = Dinero::vesAUsd($montoVesCentavos, $tasaBcvX10000);
+        if ($montoUsd <= 0) {
+            throw ValidationException::withMessages(['monto' => [__('finanzas.monto_invalido')]]);
+        }
+
+        $monederoRef = $this->obtenerOCrear($user);
+
+        return DB::transaction(function () use (
+            $monederoRef, $user, $montoVesCentavos, $tasaBcvX10000, $montoUsd, $descripcion, $referencia, $actor, $autoAplicarDeudas,
+        ): array {
+            $monedero = Monedero::query()->whereKey($monederoRef->id)->lockForUpdate()->firstOrFail();
+            $movimiento = $this->registrarMovimientoBloqueado(
+                $monedero,
+                TipoMovimientoMonedero::PagoVerificado,
+                DireccionMovimiento::Credito,
+                $montoUsd,
+                trim($descripcion),
+                $actor,
+                Moneda::Ves,
+                $montoVesCentavos,
+                $tasaBcvX10000,
+                null,
+                null,
+                null,
+                $referencia,
+            );
+
+            $abonos = $autoAplicarDeudas
+                ? $this->autoAplicarDeudasBloqueado($monedero, $user, $actor)
+                : [];
+
+            return [
+                'monedero' => $monedero->fresh(),
+                'movimiento' => $movimiento->load(['contraparte:id,name,username', 'registradoPor:id,name,username']),
+                'monto_usd_centavos' => $montoUsd,
+                'abonos_aplicados' => $abonos,
+            ];
+        });
+    }
+
     /** Debita del monedero para pagar una deuda (invocable dentro o fuera de transacción). */
     public function debitarParaDeuda(
         User $usuario,
@@ -342,7 +404,7 @@ class MonederoService
     }
 
     /** @return list<DeudaAbono> */
-    private function autoAplicarDeudasBloqueado(Monedero $monedero, User $user, User $actor): array
+    private function autoAplicarDeudasBloqueado(Monedero $monedero, User $user, ?User $actor = null): array
     {
         if ($monedero->saldo_centavos <= 0) {
             return [];
@@ -408,7 +470,7 @@ class MonederoService
                 'monto_recibido_centavos' => $debitoUsd,
                 'tasa_bcv_x10000' => $deuda->moneda === Moneda::Ves ? $tasaX10000 : null,
                 'observacion' => 'Aplicado automáticamente al acreditar saldo.',
-                'registrado_por' => $actor->id,
+                'registrado_por' => $actor?->id,
             ]);
         }
 

@@ -67,6 +67,7 @@ enum Role: string
                 P::MisEstudiantesEstudianteShow,
                 P::MisFinanzasCuentaShow,
                 P::MisFinanzasMonederoTransferir,
+                P::MisFinanzasPagoCreate,
             ],
         };
     }

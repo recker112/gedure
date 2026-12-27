@@ -46,6 +46,7 @@ describe('GET /roles', function () {
                 'mis-estudiantes.estudiante.show',
                 'mis-finanzas.cuenta.show',
                 'mis-finanzas.monedero.transferir',
+                'mis-finanzas.pago.create',
             ]);
     });
 
@@ -164,6 +165,9 @@ describe('GET /permisos', function () {
                             'finanzas.monedero.transferir',
                             'finanzas.tasa.update',
                             'finanzas.configuracion.update',
+                            'finanzas.pago.show',
+                            'finanzas.pago.verificar',
+                            'finanzas.conciliacion.create',
                         ],
                     ],
                     [
@@ -171,6 +175,7 @@ describe('GET /permisos', function () {
                         'permissions' => [
                             'mis-finanzas.cuenta.show',
                             'mis-finanzas.monedero.transferir',
+                            'mis-finanzas.pago.create',
                         ],
                     ],
                 ],

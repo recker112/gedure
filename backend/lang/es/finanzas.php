@@ -58,4 +58,11 @@ return [
     'transferencia_deshabilitada' => 'Las transferencias entre representantes están deshabilitadas temporalmente.',
     'destinatario_no_encontrado' => 'No se encontró una cuenta activa con esa cédula o usuario exacto.',
     'deuda_pagada_monedero' => 'Pago aplicado desde tu monedero correctamente.',
+
+    'cuenta_bancaria_creada' => 'Cuenta bancaria registrada correctamente.',
+    'cuenta_bancaria_actualizada' => 'Cuenta bancaria actualizada correctamente.',
+    'cuenta_bancaria_no_encontrada' => 'No se encontró la cuenta bancaria solicitada.',
+    'cuenta_bancaria_metodo_requerido' => 'La cuenta debe aceptar al menos transferencia o Pago Móvil.',
+    'pago_tasa_requerida' => 'Se requiere una tasa BCV válida para acreditar el pago verificado.',
+    'pago_monto_invalido' => 'El monto en bolívares del pago debe ser mayor que cero.',
 ];

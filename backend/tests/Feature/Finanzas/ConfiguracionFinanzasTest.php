@@ -26,7 +26,10 @@ describe('GET /api/v1/finanzas/configuracion', function () {
             ->assertJsonPath('data.bloquear_boletas_por_mora', true)
             ->assertJsonPath('data.umbral_deudas_vencidas_bloqueo', 1)
             ->assertJsonPath('data.bloquear_alcance', 'estudiante')
-            ->assertJsonPath('data.permitir_transferencia_monedero', false);
+            ->assertJsonPath('data.permitir_transferencia_monedero', false)
+            ->assertJsonPath('data.auto_aplicar_pagos_verificados', false)
+            ->assertJsonPath('data.conciliacion_ventana_dias', 1)
+            ->assertJsonPath('data.conciliacion_digitos_referencia', 6);
 
         expect(ConfiguracionFinanzas::count())->toBe(1);
     })->with([
@@ -60,6 +63,9 @@ describe('PUT /api/v1/finanzas/configuracion', function () {
                 'bloquear_alcance' => 'representante',
                 'mensaje_bloqueo_boleta' => 'Acércate a administración para regularizar tu cuenta.',
                 'permitir_transferencia_monedero' => true,
+                'auto_aplicar_pagos_verificados' => true,
+                'conciliacion_ventana_dias' => 3,
+                'conciliacion_digitos_referencia' => 8,
             ])
             ->assertOk()
             ->assertJsonPath('data.dia_vencimiento_mensualidad', 10)
@@ -70,6 +76,9 @@ describe('PUT /api/v1/finanzas/configuracion', function () {
             ->assertJsonPath('data.umbral_deudas_vencidas_bloqueo', 2)
             ->assertJsonPath('data.bloquear_alcance', 'representante')
             ->assertJsonPath('data.permitir_transferencia_monedero', true)
+            ->assertJsonPath('data.auto_aplicar_pagos_verificados', true)
+            ->assertJsonPath('data.conciliacion_ventana_dias', 3)
+            ->assertJsonPath('data.conciliacion_digitos_referencia', 8)
             ->assertJsonPath('data.actualizada_por.id', $admin->id);
     });
 
@@ -87,6 +96,8 @@ describe('PUT /api/v1/finanzas/configuracion', function () {
                 'umbral_deudas_vencidas_bloqueo' => 0,
                 'bloquear_alcance' => 'seccion',
                 'permitir_transferencia_monedero' => false,
+                'conciliacion_ventana_dias' => 6,
+                'conciliacion_digitos_referencia' => 3,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
@@ -97,6 +108,8 @@ describe('PUT /api/v1/finanzas/configuracion', function () {
                 'dias_gracia_mora',
                 'umbral_deudas_vencidas_bloqueo',
                 'bloquear_alcance',
+                'conciliacion_ventana_dias',
+                'conciliacion_digitos_referencia',
             ]);
     });
 });

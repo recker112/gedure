@@ -36,4 +36,10 @@ return [
         'entrada' => 'Transferencia recibida por $:monto de :contraparte',
         'default' => 'Transferencia de monedero por $:monto',
     ],
+    'pago_verificado' => [
+        'automatica' => 'Pago ref. :referencia verificado automáticamente por Bs. :monto',
+        'manual' => 'Pago ref. :referencia verificado manualmente por Bs. :monto',
+        'default' => 'Pago ref. :referencia verificado por Bs. :monto',
+    ],
+    'pago_rechazado' => 'Pago ref. :referencia rechazado',
 ];
