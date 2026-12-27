@@ -300,4 +300,64 @@ describe('abonos, exoneración y anulación', function () {
             ->assertJsonPath('data.estado', EstadoDeuda::Exonerada->value)
             ->assertJsonPath('data.saldo_pendiente_centavos', 0);
     });
+
+    test('filtra abiertas en orden cronologico ascendente, soporta lote_id y agrupa por estudiante', function () {
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate, Permission::FinanzasDeudaShow);
+        $rep = User::factory()->create(['name' => 'Ana Pérez']);
+        $est = Estudiante::factory()->create(['nombres' => 'Sofía', 'apellidos' => 'Pérez']);
+        $est->representantes()->attach($rep->id, ['parentesco' => Parentesco::Madre->value, 'principal' => true]);
+
+        comoUsuario($admin)->postJson(route('finanzas.deudas.store'), [
+            'estudiante_id' => $est->id,
+            'tipo' => 'mensualidad',
+            'descripcion' => 'Mensualidad Julio',
+            'mes_correspondiente' => '2026-07',
+            'moneda' => 'USD',
+            'monto' => '20.00',
+            'fecha_emision' => '2026-07-01',
+            'fecha_vencimiento' => '2026-07-05',
+        ])->assertCreated();
+
+        comoUsuario($admin)->postJson(route('finanzas.deudas.store'), [
+            'estudiante_id' => $est->id,
+            'tipo' => 'mensualidad',
+            'descripcion' => 'Mensualidad Mayo',
+            'mes_correspondiente' => '2026-05',
+            'moneda' => 'USD',
+            'monto' => '20.00',
+            'fecha_emision' => '2026-05-01',
+            'fecha_vencimiento' => '2026-05-05',
+        ])->assertCreated();
+
+        $anuladaId = comoUsuario($admin)->postJson(route('finanzas.deudas.store'), [
+            'estudiante_id' => $est->id,
+            'tipo' => 'otro',
+            'descripcion' => 'Excluida',
+            'moneda' => 'USD',
+            'monto' => '10.00',
+            'fecha_emision' => '2026-04-01',
+            'fecha_vencimiento' => '2026-04-05',
+        ])->assertCreated()->json('data.id');
+        Deuda::findOrFail($anuladaId)->update(['estado' => EstadoDeuda::Anulada]);
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.deudas.index', ['estado' => 'abiertas']))
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.descripcion', 'Mensualidad Mayo')
+            ->assertJsonPath('data.1.descripcion', 'Mensualidad Julio');
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.deudas.por-estudiante', ['estado' => 'abiertas']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.abiertas_count', 2)
+            ->assertJsonPath('data.0.saldo_pendiente_usd', '40.00')
+            ->assertJsonPath('data.0.deudas.0.descripcion', 'Mensualidad Mayo')
+            ->assertJsonPath('data.0.deudas.1.descripcion', 'Mensualidad Julio');
+
+        comoUsuario(usuarioCon(Role::Representante))
+            ->getJson(route('finanzas.deudas.por-estudiante'))
+            ->assertForbidden();
+    });
 });

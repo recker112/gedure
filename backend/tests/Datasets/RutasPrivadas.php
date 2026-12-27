@@ -199,6 +199,7 @@ function rutasPrivadas(): array
         'POST /finanzas/monederos/transferir' => ['POST', '/api/v1/finanzas/monederos/transferir', $con(Permission::FinanzasMonederoTransferir)],
         'GET /finanzas/resumen' => ['GET', '/api/v1/finanzas/resumen', $con(Permission::FinanzasDeudaShow)],
         'GET /finanzas/deudas' => ['GET', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaShow)],
+        'GET /finanzas/deudas/por-estudiante' => ['GET', '/api/v1/finanzas/deudas/por-estudiante', $con(Permission::FinanzasDeudaShow)],
         'GET /finanzas/deudas/{id}' => ['GET', '/api/v1/finanzas/deudas/1', $con(Permission::FinanzasDeudaShow)],
         'POST /finanzas/deudas' => ['POST', '/api/v1/finanzas/deudas', $con(Permission::FinanzasDeudaCreate)],
         'GET /finanzas/representantes' => ['GET', '/api/v1/finanzas/representantes?q=Ana', $con(Permission::FinanzasDeudaCreate)],
