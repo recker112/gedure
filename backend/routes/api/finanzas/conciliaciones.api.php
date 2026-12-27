@@ -29,3 +29,7 @@ Route::middleware('permission:'.$permisoVerConciliaciones)->group(function () {
         ->whereNumber('id')
         ->name('finanzas.conciliaciones.show');
 });
+
+Route::middleware('permission:'.Permission::FinanzasPagoVerificar->value)
+    ->post('/conciliaciones/reconciliar', [ConciliacionBancariaController::class, 'reconciliar'])
+    ->name('finanzas.conciliaciones.reconciliar');

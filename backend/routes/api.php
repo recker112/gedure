@@ -74,6 +74,7 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/finanzas/conceptos.api.php';
             require __DIR__.'/api/finanzas/cuentas_bancarias.api.php';
             require __DIR__.'/api/finanzas/conciliaciones.api.php';
+            require __DIR__.'/api/finanzas/pagos.api.php';
             require __DIR__.'/api/finanzas/monederos.api.php';
             require __DIR__.'/api/finanzas/deudas.api.php';
             require __DIR__.'/api/finanzas/lotes.api.php';
