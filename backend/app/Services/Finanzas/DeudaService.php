@@ -2,11 +2,13 @@
 
 namespace App\Services\Finanzas;
 
+use App\Enums\Academico\EstadoPeriodo;
 use App\Enums\Finanzas\EstadoDeuda;
 use App\Enums\Finanzas\Moneda;
 use App\Enums\Finanzas\OrigenAbono;
 use App\Enums\Finanzas\TipoConcepto;
 use App\Enums\Role;
+use App\Models\Academico\PeriodoEscolar;
 use App\Models\Finanzas\ConceptoCobro;
 use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\Deuda;
@@ -198,12 +200,15 @@ class DeudaService
         }
 
         $autoCobrar = (bool) ($datos['auto_cobrar_monedero'] ?? false);
+        $periodoEscolarId = array_key_exists('periodo_escolar_id', $datos) && $datos['periodo_escolar_id'] !== null
+            ? (int) $datos['periodo_escolar_id']
+            : PeriodoEscolar::query()->where('estado', EstadoPeriodo::Activo)->value('id');
 
-        return DB::transaction(function () use ($datos, $concepto, $estudiante, $representanteId, $montoOriginal, $descuento, $motivoAjuste, $actor, $autoCobrar): Deuda {
+        return DB::transaction(function () use ($datos, $concepto, $estudiante, $representanteId, $montoOriginal, $descuento, $motivoAjuste, $actor, $autoCobrar, $periodoEscolarId): Deuda {
             $deuda = Deuda::query()->create([
                 'lote_id' => $datos['lote_id'] ?? null,
                 'concepto_id' => $concepto?->id,
-                'periodo_escolar_id' => $datos['periodo_escolar_id'] ?? null,
+                'periodo_escolar_id' => $periodoEscolarId,
                 'estudiante_id' => $estudiante?->id,
                 'representante_id' => (int) $representanteId,
                 'tipo' => $datos['tipo'] ?? $concepto?->tipo->value ?? TipoConcepto::Otro->value,

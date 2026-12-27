@@ -75,6 +75,7 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
 
     await user.click(screen.getByRole("button", { name: "Nueva deuda" }));
     const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
+    expect(within(dialog).queryByLabelText(/Periodo escolar/i)).not.toBeInTheDocument();
 
     const representante = within(dialog).getByLabelText(/Representante responsable/i);
     await user.type(representante, "Ana");
@@ -91,6 +92,7 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
         monto: "15.00",
         moneda: "USD",
       });
+      expect(post?.body).not.toHaveProperty("periodo_escolar_id");
     }, TIMEOUT);
     expect(calls.some((c) => c.method === "GET" && c.path === "/finanzas/representantes" && c.search.get("q") === "Ana")).toBe(true);
 

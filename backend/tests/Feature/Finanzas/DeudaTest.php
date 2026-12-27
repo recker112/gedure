@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\Academico\EstadoPeriodo;
 use App\Enums\Finanzas\EstadoDeuda;
 use App\Enums\Finanzas\OrigenTasaCambio;
 use App\Enums\Finanzas\TipoMovimientoMonedero;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Enums\Usuarios\Parentesco;
+use App\Models\Academico\PeriodoEscolar;
 use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
@@ -115,6 +117,30 @@ describe('creación, filtros y resumen', function () {
             ->assertOk()
             ->assertJsonPath('data.monedero_saldo_centavos', 0)
             ->assertJsonCount(1, 'data.abonos');
+    });
+
+    test('asigna automaticamente el periodo escolar activo al crear deuda individual sin periodo', function () {
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate);
+        $rep = User::factory()->create();
+        $periodo = PeriodoEscolar::query()->create([
+            'nombre' => '2026-2027',
+            'fecha_inicio' => '2026-09-15',
+            'fecha_fin' => '2027-07-15',
+            'estado' => EstadoPeriodo::Activo,
+            'abierto_at' => now(),
+        ]);
+
+        comoUsuario($admin)->postJson(route('finanzas.deudas.store'), [
+            'representante_id' => $rep->id,
+            'tipo' => 'otro',
+            'descripcion' => 'Carné estudiantil',
+            'moneda' => 'USD',
+            'monto' => '8.00',
+            'fecha_emision' => '2026-10-01',
+            'fecha_vencimiento' => '2026-10-05',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.periodo_escolar_id', $periodo->id);
     });
 
     test('calcula vencidas y resumen respetando dias_gracia_mora', function () {
