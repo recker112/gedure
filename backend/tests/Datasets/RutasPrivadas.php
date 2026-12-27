@@ -238,6 +238,11 @@ function rutasPrivadas(): array
         'GET /mis-finanzas/movimientos' => ['GET', '/api/v1/mis-finanzas/movimientos', $con(Permission::MisFinanzasCuentaShow)],
         'GET /mis-finanzas/transferencias/destinatario' => ['GET', '/api/v1/mis-finanzas/transferencias/destinatario', $con(Permission::MisFinanzasMonederoTransferir)],
         'POST /mis-finanzas/transferencias' => ['POST', '/api/v1/mis-finanzas/transferencias', $con(Permission::MisFinanzasMonederoTransferir)],
+        'GET /mis-finanzas/cuentas-bancarias' => ['GET', '/api/v1/mis-finanzas/cuentas-bancarias', $con(Permission::MisFinanzasCuentaShow)],
+        'GET /mis-finanzas/pagos' => ['GET', '/api/v1/mis-finanzas/pagos', $con(Permission::MisFinanzasCuentaShow)],
+        'GET /mis-finanzas/pagos/{id}/comprobante' => ['GET', '/api/v1/mis-finanzas/pagos/1/comprobante', $con(Permission::MisFinanzasCuentaShow)],
+        'POST /mis-finanzas/pagos' => ['POST', '/api/v1/mis-finanzas/pagos', $con(Permission::MisFinanzasPagoCreate)],
+        'POST /mis-finanzas/pagos/{id}/cancelar' => ['POST', '/api/v1/mis-finanzas/pagos/1/cancelar', $con(Permission::MisFinanzasPagoCreate)],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
