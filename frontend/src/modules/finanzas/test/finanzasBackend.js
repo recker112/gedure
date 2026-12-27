@@ -1,5 +1,6 @@
 import { serveAuth } from "../../../test/authBackend";
 import { buildMonederoMorosidadRoutes } from "./monederoMorosidadRoutes";
+import { buildPagosRoutes } from "./pagosRoutes";
 
 export const CONFIG_FINANZAS_FIXTURE = {
   moneda_defecto: "USD",
@@ -14,6 +15,9 @@ export const CONFIG_FINANZAS_FIXTURE = {
   bloquear_alcance: "estudiante",
   mensaje_bloqueo_boleta: null,
   permitir_transferencia_monedero: false,
+  auto_aplicar_pagos_verificados: false,
+  conciliacion_ventana_dias: 1,
+  conciliacion_digitos_referencia: 6,
   actualizada_por: null,
   updated_at: "2026-12-18T12:00:00.000Z",
 };
@@ -660,6 +664,7 @@ export function serveFinanzas(overrides = {}) {
     }),
 
     ...buildMonederoMorosidadRoutes(),
+    ...buildPagosRoutes(),
 
     ...overrides,
   });
