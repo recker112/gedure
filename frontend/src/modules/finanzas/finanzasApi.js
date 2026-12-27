@@ -9,6 +9,7 @@ import { storeConcepto } from "./api/conceptos/storeConcepto";
 import { updateConcepto } from "./api/conceptos/updateConcepto";
 import { getResumenFinanzas } from "./api/deudas/getResumenFinanzas";
 import { getDeudas } from "./api/deudas/getDeudas";
+import { getDeudasPorEstudiante } from "./api/deudas/getDeudasPorEstudiante";
 import { getDeuda } from "./api/deudas/getDeuda";
 import { getRepresentantesDeuda } from "./api/deudas/getRepresentantesDeuda";
 import { storeDeuda } from "./api/deudas/storeDeuda";
@@ -43,6 +44,7 @@ export const finanzasApi = baseApi.injectEndpoints({
     updateConcepto: updateConcepto(builder),
     getResumenFinanzas: getResumenFinanzas(builder),
     getDeudas: getDeudas(builder),
+    getDeudasPorEstudiante: getDeudasPorEstudiante(builder),
     getDeuda: getDeuda(builder),
     getRepresentantesDeuda: getRepresentantesDeuda(builder),
     storeDeuda: storeDeuda(builder),
@@ -74,6 +76,7 @@ export const {
   useUpdateConceptoMutation,
   useGetResumenFinanzasQuery,
   useGetDeudasQuery,
+  useGetDeudasPorEstudianteQuery,
   useGetDeudaQuery,
   useGetRepresentantesDeudaQuery,
   useStoreDeudaMutation,
