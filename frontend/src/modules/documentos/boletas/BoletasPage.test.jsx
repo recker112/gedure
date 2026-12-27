@@ -46,6 +46,7 @@ describe("BoletasPage (/gedure/documentos)", () => {
     expect(screen.getByText("Borrador")).toBeInTheDocument();
     expect(screen.getByText("Publicada")).toBeInTheDocument();
     expect(screen.getByText("Desactualizada")).toBeInTheDocument();
+    expect(screen.getByText("Retenida por mora")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Generar / actualizar lote" }));
     const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
