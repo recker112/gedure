@@ -25,6 +25,9 @@ class ConfiguracionFinanzasResource extends JsonResource
             'bloquear_alcance' => $this->bloquear_alcance->value,
             'mensaje_bloqueo_boleta' => $this->mensaje_bloqueo_boleta,
             'permitir_transferencia_monedero' => $this->permitir_transferencia_monedero,
+            'auto_aplicar_pagos_verificados' => $this->auto_aplicar_pagos_verificados,
+            'conciliacion_ventana_dias' => $this->conciliacion_ventana_dias,
+            'conciliacion_digitos_referencia' => $this->conciliacion_digitos_referencia,
             'actualizada_por' => $this->whenLoaded('actualizadaPor', fn () => $this->actualizadaPor ? [
                 'id' => $this->actualizadaPor->id,
                 'name' => $this->actualizadaPor->name,
