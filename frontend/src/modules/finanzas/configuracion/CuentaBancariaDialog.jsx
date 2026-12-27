@@ -43,8 +43,8 @@ const GRID_SX = {
 function CuentaBancariaFormBody({ cuenta, onClose, storeCuenta, updateCuenta, isSaving }) {
   const isEdit = Boolean(cuenta);
 
-  const [bancoCodigo, setBancoCodigo] = useState(cuenta?.banco_codigo ?? "0175");
-  const [bancoNombre, setBancoNombre] = useState(cuenta?.banco_nombre ?? "Banco Bicentenario del Pueblo (BDT)");
+  const [bancoCodigo, setBancoCodigo] = useState(cuenta?.banco_codigo ?? "0102");
+  const [bancoNombre, setBancoNombre] = useState(cuenta?.banco_nombre ?? "Banco de Venezuela");
   const [titular, setTitular] = useState(cuenta?.titular ?? "");
   const [rifTitular, setRifTitular] = useState(cuenta?.rif_titular ?? "");
   const [aceptaTransf, setAceptaTransf] = useState(cuenta ? Boolean(cuenta.acepta_transferencia) : true);
@@ -53,7 +53,7 @@ function CuentaBancariaFormBody({ cuenta, onClose, storeCuenta, updateCuenta, is
   const [aceptaPagoMovil, setAceptaPagoMovil] = useState(Boolean(cuenta?.acepta_pago_movil));
   const [pmTelefono, setPmTelefono] = useState(cuenta?.pago_movil_telefono ?? "");
   const [pmDocumento, setPmDocumento] = useState(cuenta?.pago_movil_documento ?? "");
-  const [parserFormato, setParserFormato] = useState(cuenta?.parser_formato ?? "bicentenario");
+  const [parserFormato, setParserFormato] = useState(cuenta?.parser_formato ?? "bdv");
   const [instrucciones, setInstrucciones] = useState(cuenta?.instrucciones ?? "");
   const [activa, setActiva] = useState(cuenta ? Boolean(cuenta.activa) : true);
   const [delimitador, setDelimitador] = useState(cuenta?.parser_config?.delimitador ?? "");
