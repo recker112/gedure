@@ -14,11 +14,15 @@ import {
   useDescargarMiEstudianteBoletaMutation,
   useGetMiEstudianteBoletasQuery,
 } from "./misEstudiantesApi";
+import MorosidadAvisoCard from "./MorosidadAvisoCard";
 
 export default function MiEstudianteBoletasSection({ estudianteId }) {
   const [busyAction, setBusyAction] = useState(null);
-  const { data: boletas = [], isLoading, isError, refetch } = useGetMiEstudianteBoletasQuery(estudianteId);
+  const { data, isLoading, isError, refetch } = useGetMiEstudianteBoletasQuery(estudianteId);
   const [descargar] = useDescargarMiEstudianteBoletaMutation();
+
+  const boletas = data?.items ?? [];
+  const bloqueo = data?.bloqueo_morosidad ?? null;
 
   const handleOpenOrDownload = async (boleta, inline) => {
     setBusyAction(`${boleta.id}-${inline ? "ver" : "descargar"}`);
@@ -50,19 +54,23 @@ export default function MiEstudianteBoletasSection({ estudianteId }) {
 
   if (boletas.length === 0) {
     return (
-      <EmptyState
-        icon={PictureAsPdfOutlinedIcon}
-        title="Aún no hay boletas publicadas"
-        text="Cuando el plantel publique una boleta escolar podrás verla y descargarla en PDF desde aquí."
-      />
+      <Stack spacing={2}>
+        <MorosidadAvisoCard bloqueo={bloqueo} />
+        <EmptyState
+          icon={PictureAsPdfOutlinedIcon}
+          title="Aún no hay boletas publicadas"
+          text="Cuando el plantel publique una boleta escolar podrás verla y descargarla en PDF desde aquí."
+        />
+      </Stack>
     );
   }
 
   return (
     <Stack spacing={2}>
+      <MorosidadAvisoCard bloqueo={bloqueo} />
       {boletas.map((boleta) => {
         const corte = LAPSO_HASTA_LABELS[boleta.lapso_hasta] ?? `${boleta.lapso_hasta}.º lapso`;
-        const disabled = boleta.descargable === false;
+        const disabled = boleta.descargable === false || Boolean(boleta.bloqueada);
         const loadingVer = busyAction === `${boleta.id}-ver`;
         const loadingDescargar = busyAction === `${boleta.id}-descargar`;
 
@@ -89,6 +97,9 @@ export default function MiEstudianteBoletasSection({ estudianteId }) {
                 </Typography>
                 <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.75, rowGap: 0.5 }}>
                   <Chip size="small" color="success" variant="outlined" label={corte} />
+                  {boleta.bloqueada && (
+                    <Chip size="small" color="error" variant="outlined" label="Retenida por mora" />
+                  )}
                   {boleta.generada_at && (
                     <Typography variant="caption" color="textSecondary">
                       Generada: {formatDateTime(boleta.generada_at)}

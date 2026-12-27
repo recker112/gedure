@@ -26,6 +26,7 @@ import { ESTADO_PENDIENTE_META, ESTADO_PERIODO_META } from "../academico/academi
 import { LAPSO_HASTA_LABELS } from "../documentos/documentosLabels";
 import { NOTA_LITERAL_META, NOTA_MINIMA_APROBATORIA } from "../notas/notasLabels";
 import { useGetMiEstudianteNotasQuery } from "./misEstudiantesApi";
+import MorosidadAvisoCard from "./MorosidadAvisoCard";
 
 const fmtNum = (val) => (val != null ? String(val).padStart(2, "0") : "—");
 
@@ -58,6 +59,7 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
     periodos = [],
     inscripcion,
     boleta_publicada: boletaPublicada,
+    bloqueo_morosidad: bloqueoMorosidad,
     materias = [],
     materias_pendientes: pendientes = [],
     final_primaria: finalPrimaria,
@@ -119,7 +121,9 @@ export default function MiEstudianteNotasSection({ estudianteId }) {
         )}
       </Stack>
 
-      {boletaPublicada === null ? (
+      {bloqueoMorosidad?.bloqueada ? (
+        <MorosidadAvisoCard bloqueo={bloqueoMorosidad} />
+      ) : boletaPublicada === null ? (
         <EmptyState
           icon={PictureAsPdfOutlinedIcon}
           title="Calificaciones pendientes de publicación"

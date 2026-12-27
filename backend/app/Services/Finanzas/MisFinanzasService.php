@@ -92,6 +92,11 @@ class MisFinanzasService
                 'tasa' => $tasa->tasaDecimal(),
                 'fecha_valor' => $tasa->fecha_valor->toDateString(),
             ] : null,
+            'estudiantes' => $estudiantes->map(fn ($est) => [
+                'id' => $est->id,
+                'nombre' => $est->nombreCompleto(),
+                'cedula' => $est->nacionalidad->value.'-'.$est->cedula,
+            ])->values()->all(),
             'estudiantes_bloqueados' => $estudiantesBloqueados,
         ];
     }

@@ -88,9 +88,10 @@ describe('autoservicio de deudas y monedero', function () {
             ->assertJsonPath('data.saldo', '30.00')
             ->assertJsonPath('data.equivalente_ves', '1500.00')
             ->assertJsonPath('data.pendiente_usd', '20.00')
-            ->assertJsonPath('data.permitir_transferencia_monedero', false);
+            ->assertJsonPath('data.permitir_transferencia_monedero', false)
+            ->assertJsonPath('data.estudiantes', []);
 
-        comoUsuario($rep)->getJson(route('mis-finanzas.deudas.index'))
+        comoUsuario($rep)->getJson(route('mis-finanzas.deudas.index', ['estado' => 'abiertas']))
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $propia->id);
@@ -100,6 +101,11 @@ describe('autoservicio de deudas y monedero', function () {
         comoUsuario($rep)->postJson(route('mis-finanzas.deudas.pagar', $propia->id), ['monto' => '20.00'])
             ->assertCreated()
             ->assertJsonPath('data.deuda.estado', EstadoDeuda::Pagada->value);
+
+        comoUsuario($rep)->getJson(route('mis-finanzas.deudas.index', ['estado' => 'cerradas']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $propia->id);
 
         comoUsuario($rep)->getJson(route('mis-finanzas.movimientos.index'))
             ->assertOk()

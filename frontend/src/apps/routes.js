@@ -11,6 +11,7 @@ import * as notas from "../modules/notas/routes";
 import * as documentos from "../modules/documentos/routes";
 import * as finanzas from "../modules/finanzas/routes";
 import * as misEstudiantes from "../modules/mis-estudiantes/routes";
+import * as misFinanzas from "../modules/mis-finanzas/routes";
 
 const enabled = [
   usuarios,
@@ -19,6 +20,7 @@ const enabled = [
   documentos,
   finanzas,
   misEstudiantes,
+  misFinanzas,
 ];
 
 /**

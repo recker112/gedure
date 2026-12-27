@@ -147,6 +147,8 @@ class DeudaService
             $estadoRaw = (string) $filtros['estado'];
             if ($estadoRaw === 'abiertas') {
                 $query->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value]);
+            } elseif ($estadoRaw === 'cerradas') {
+                $query->whereIn('estado', [EstadoDeuda::Pagada->value, EstadoDeuda::Exonerada->value, EstadoDeuda::Anulada->value]);
             } elseif (($estado = EstadoDeuda::tryFrom($estadoRaw)) !== null) {
                 $query->where('estado', $estado->value);
             }
