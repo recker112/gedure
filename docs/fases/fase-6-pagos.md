@@ -1,6 +1,6 @@
 # Fase 6 · Pagos (documento de diseño)
 
-> **Estado: en revisión.** Ver [roadmap.md](../roadmap.md#fase-6--pagos).
+> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-6--pagos).
 
 ## 1. Objetivo y alcance
 
