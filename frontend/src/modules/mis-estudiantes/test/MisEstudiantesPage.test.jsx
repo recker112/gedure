@@ -282,4 +282,84 @@ describe("Módulo mis-estudiantes (vista del representante)", () => {
     expect(await screen.findByText("Calificaciones pendientes de publicación", undefined, TIMEOUT)).toBeInTheDocument();
     expect(screen.queryByText("Matemática")).not.toBeInTheDocument();
   });
+
+  test("muestra aviso de retención por morosidad y enlace a Mis finanzas en Calificaciones y Boletas", async () => {
+    const bloqueo = {
+      bloqueada: true,
+      mensaje: "Presentas deudas vencidas en el plantel.",
+      deudas_vencidas_count: 1,
+      monto_vencido_usd_centavos: 2500,
+      monto_vencido_usd: "25.00",
+      monto_vencido_ves_centavos: 0,
+      monto_vencido_ves: "0.00",
+    };
+
+    serveMisEstudiantes({
+      "GET /mis-estudiantes/{id}/notas": {
+        body: {
+          status: 200,
+          data: {
+            periodos: [{ id: 1, nombre: "2026-2027", estado: "activo", boleta_publicada: true, lapso_hasta: 1 }],
+            inscripcion: {
+              id: 1001,
+              periodo_escolar_id: 1,
+              periodo_nombre: "2026-2027",
+              grado: "1.er Año",
+              letra: "A",
+              plan: "Telemática",
+              nivel: "media_tecnica",
+              escala: "numerica",
+              estado: "activa",
+            },
+            boleta_publicada: { id: 700, lapso_hasta: 1 },
+            bloqueo_morosidad: bloqueo,
+            materias: [],
+            materias_pendientes: [],
+            final_primaria: null,
+          },
+        },
+      },
+      "GET /mis-estudiantes/{id}/boletas": {
+        body: {
+          status: 200,
+          bloqueo_morosidad: bloqueo,
+          data: [
+            {
+              id: 700,
+              inscripcion_id: 1001,
+              lapso_hasta: 1,
+              observacion: null,
+              bloqueada: true,
+              descargable: false,
+              generada_at: "2026-12-18T12:00:00.000Z",
+              periodo: { id: 1, nombre: "2026-2027", estado: "activo" },
+              grado: "1.er Año",
+              letra: "A",
+              plan: "Telemática",
+              escala: "numerica",
+            },
+          ],
+        },
+      },
+    });
+    signIn({
+      permissions: {
+        "mis-estudiantes.estudiante.show": true,
+        "mis-finanzas.cuenta.show": true,
+      },
+      roles: ["representante"],
+      user: { id: 5, name: "Elena Ramírez", tiene_estudiantes: true, tiene_finanzas: true },
+    });
+    const user = userEvent.setup();
+    renderRoute("/gedure/mis-estudiantes/10");
+
+    await screen.findByRole("heading", { level: 1, name: "Sofía Ramírez" }, TIMEOUT);
+    await user.click(screen.getByRole("tab", { name: "Calificaciones" }));
+    expect(await screen.findByText("Acceso retenido por morosidad", undefined, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir a Mis finanzas" })).toHaveAttribute("href", "/gedure/mis-finanzas");
+
+    await user.click(screen.getByRole("tab", { name: "Boletas" }));
+    expect(await screen.findByText("Retenida por mora", undefined, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeDisabled();
+  });
 });
