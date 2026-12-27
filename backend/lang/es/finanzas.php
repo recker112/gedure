@@ -65,4 +65,15 @@ return [
     'cuenta_bancaria_metodo_requerido' => 'La cuenta debe aceptar al menos transferencia o Pago Móvil.',
     'pago_tasa_requerida' => 'Se requiere una tasa BCV válida para acreditar el pago verificado.',
     'pago_monto_invalido' => 'El monto en bolívares del pago debe ser mayor que cero.',
+
+    'conciliacion_encolada' => 'Conciliación bancaria encolada correctamente.',
+    'conciliacion_no_encontrada' => 'No se encontró la conciliación bancaria solicitada.',
+    'conciliacion_archivo_vacio' => 'El archivo no contiene filas con datos para procesar.',
+    'conciliacion_cabeceras_no_encontradas' => 'No se encontraron las columnas obligatorias (fecha, referencia y monto/crédito) en el estado de cuenta.',
+    'conciliacion_formato_plantilla_invalido' => 'El formato de plantilla solicitado no es válido (usa xlsx o csv).',
+    'pago_sin_tasa_bcv' => 'No hay una tasa BCV registrada para la fecha del pago (:fecha).',
+    'pago_empate_movimientos' => 'Se encontraron :cantidad movimientos bancarios coincidentes; requiere revisión manual.',
+    'pago_disputa_movimiento' => 'Más de un pago reportado coincide con el mismo movimiento bancario; requiere revisión manual.',
+    'pago_ya_procesado' => 'Este pago ya no admite verificación en su estado actual.',
+    'movimiento_no_disponible' => 'El movimiento bancario seleccionado no está disponible para conciliar.',
 ];
