@@ -189,7 +189,7 @@ export default function CuentasBancariasSection() {
       )}
 
       <CuentaBancariaDialog
-        key={`cuenta-${dialog.openKey}`}
+        openKey={dialog.openKey}
         open={dialog.open}
         cuenta={dialog.cuenta}
         onClose={closeDialog}
