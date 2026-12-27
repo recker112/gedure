@@ -169,7 +169,7 @@ export default function MonederosPage() {
       </Stack>
 
       <MonederoDetalleDialog
-        key={`detalle-${detalleDlg.openKey}`}
+        openKey={detalleDlg.openKey}
         open={detalleDlg.open}
         userId={detalleDlg.userId}
         onClose={() => setDetalleDlg((prev) => ({ ...prev, open: false }))}
@@ -177,7 +177,7 @@ export default function MonederosPage() {
       />
 
       <TransferirMonederoDialog
-        key={`transf-${transfDlg.openKey}`}
+        openKey={transfDlg.openKey}
         open={transfDlg.open}
         initialOrigen={transfDlg.origen}
         onClose={() => setTransfDlg((prev) => ({ ...prev, open: false }))}
