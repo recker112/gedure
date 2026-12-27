@@ -48,6 +48,8 @@ enum TipoActividad: string
     case Importado = 'importado';
     case MonederoAjustado = 'monedero_ajustado';
     case MonederoTransferencia = 'monedero_transferencia';
+    case PagoVerificado = 'pago_verificado';
+    case PagoRechazado = 'pago_rechazado';
 
     /**
      * Título del evento en español.
