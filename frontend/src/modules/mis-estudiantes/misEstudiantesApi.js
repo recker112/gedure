@@ -35,7 +35,10 @@ export const misEstudiantesApi = baseApi.injectEndpoints({
     }),
     getMiEstudianteBoletas: builder.query({
       query: (id) => `/mis-estudiantes/${id}/boletas`,
-      transformResponse: (res) => res?.data ?? [],
+      transformResponse: (res) => ({
+        items: res?.data ?? [],
+        bloqueo_morosidad: res?.bloqueo_morosidad ?? null,
+      }),
       providesTags: (_result, _error, id) => [
         { type: "MisEstudiantes", id: `BOLETAS-${id}` },
         { type: "Boleta", id: "LIST" },
