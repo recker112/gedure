@@ -23,6 +23,7 @@ use App\Models\Finanzas\PagoReportado;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\Usuarios\Actividad;
 use App\Services\Finanzas\ConciliacionBancariaService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -333,5 +334,87 @@ describe('emparejamiento automático y acreditación', function () {
             ->and($pagoSinTasa->fresh()->motivo_revision)->toContain('tasa BCV')
             ->and(Monedero::count())->toBe(0)
             ->and(MovimientoBancario::where('estado', EstadoMovimientoBancario::Disponible)->count())->toBe(4);
+    });
+
+    test('previsualiza y concilia automáticamente un pago usando un PDF de Banco de Venezuela (BDV)', function () {
+        Storage::fake('local');
+        Queue::fake();
+
+        $admin = usuarioCon(Permission::FinanzasConciliacionCreate);
+        $rep = usuarioCon(Role::Representante);
+
+        $cuentaBdv = CuentaBancaria::query()->create([
+            'banco_codigo' => '0102',
+            'banco_nombre' => 'Banco de Venezuela',
+            'titular' => 'U.E.P. A.P.E.P. La Candelaria',
+            'rif_titular' => 'J-12345678-9',
+            'numero_cuenta' => '01020001230000123456',
+            'tipo_cuenta' => 'corriente',
+            'acepta_transferencia' => true,
+            'acepta_pago_movil' => true,
+            'pago_movil_telefono' => '04141234567',
+            'pago_movil_documento' => 'J-12345678-9',
+            'parser_formato' => FormatoEstadoCuenta::Bdv,
+            'activa' => true,
+        ]);
+
+        TasaCambio::query()->create([
+            'tasa_x10000' => 500000,
+            'fecha_valor' => '2026-09-02',
+            'origen' => OrigenTasaCambio::Manual,
+            'registrado_por' => $admin->id,
+        ]);
+
+        $pago = crearPagoReportadoPrueba($cuentaBdv, $rep->id, [
+            'banco_origen_codigo' => '0191',
+            'banco_origen_nombre' => 'Banco Nacional de Crédito (BNC)',
+            'referencia' => '678902',
+            'referencia_normalizada' => '678902',
+            'monto_ves_centavos' => 100000,
+            'fecha_pago' => '2026-09-02',
+        ]);
+
+        $html = <<<'HTML'
+        <!DOCTYPE html>
+        <html><head><meta charset="utf-8"><style>
+          body { font-family: DejaVu Sans, sans-serif; font-size: 8px; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { text-align: left; padding: 2px 3px; }
+        </style></head><body>
+          <table>
+            <thead><tr><th>Referencia</th><th>Descripción</th><th>Fecha</th><th>Mov</th><th>Débito</th><th>Crédito</th><th>Saldo</th></tr></thead>
+            <tbody>
+              <tr><td></td><td>SALDO INICIAL</td><td>01/09/2026</td><td>SI</td><td>0,00</td><td>0,00</td><td>500,00</td></tr>
+              <tr><td>0012345678902</td><td>PAGO RECIBIDO OTROS BANCOS 0191</td><td>02/09/2026</td><td>NC</td><td>0,00</td><td>1.000,00</td><td>1.500,00</td></tr>
+            </tbody>
+          </table>
+        </body></html>
+        HTML;
+
+        $pdfBytes = Pdf::loadHTML($html)->setPaper('letter', 'landscape')->output();
+        $archivo = UploadedFile::fake()->createWithContent('bdv_estado.pdf', $pdfBytes);
+
+        comoUsuario($admin)->post(route('finanzas.conciliaciones.previsualizar'), [
+            'cuenta_bancaria_id' => $cuentaBdv->id,
+            'archivo' => $archivo,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.formato_usado', 'bdv')
+            ->assertJsonPath('data.creditos_validos', 1)
+            ->assertJsonPath('data.nuevos_estimados', 1);
+
+        $storeRes = comoUsuario($admin)->post(route('finanzas.conciliaciones.store'), [
+            'cuenta_bancaria_id' => $cuentaBdv->id,
+            'archivo' => UploadedFile::fake()->createWithContent('bdv_estado.pdf', $pdfBytes),
+        ])->assertStatus(202);
+
+        $conciliacion = ConciliacionBancaria::query()->findOrFail($storeRes->json('data.id'));
+        app(ConciliacionBancariaService::class)->procesar($conciliacion);
+
+        expect($conciliacion->fresh()->estado)->toBe(EstadoConciliacion::Completado)
+            ->and($conciliacion->fresh()->pagos_conciliados)->toBe(1)
+            ->and($pago->fresh()->estado)->toBe(EstadoPagoReportado::Verificado)
+            ->and($pago->fresh()->tipo_verificacion)->toBe(TipoVerificacionPago::Automatica)
+            ->and(Monedero::query()->where('user_id', $rep->id)->first()?->saldo_centavos)->toBe(2000);
     });
 });
