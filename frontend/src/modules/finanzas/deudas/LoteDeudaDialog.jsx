@@ -60,7 +60,9 @@ export default function LoteDeudaDialog({ open, periodos, defaultPeriodoId, onCl
   const canPlanes = can({ permission: "academico.plan.show" });
   const canSecciones = can({ permission: "academico.seccion.show" });
 
-  const [periodoId, setPeriodoId] = useState(defaultPeriodoId || (periodos[0] ? String(periodos[0].id) : ""));
+  const [periodoId, setPeriodoId] = useState(
+    () => defaultPeriodoId || String(periodos.find((p) => p.estado === "activo")?.id ?? periodos[0]?.id ?? ""),
+  );
   const [conceptoId, setConceptoId] = useState("");
   const [tipo, setTipo] = useState("mensualidad");
   const [mes, setMes] = useState(() => todayIsoDate().slice(0, 7));

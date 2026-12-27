@@ -34,7 +34,6 @@ import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 /**
  * Module
  */
-import { useGetPeriodosQuery } from "../../academico/academicoApi";
 import EstudianteSearchField from "../../documentos/oficiales/EstudianteSearchField";
 import {
   useGetConceptosQuery,
@@ -54,12 +53,10 @@ const GRID_2_SX = {
  */
 export default function NuevaDeudaDialog({ open, onClose }) {
   const can = useCanAccess();
-  const canPeriodos = can({ permission: "academico.periodo.show" });
   const canEstudiantes = can({ permission: "usuarios.estudiante.show" });
   const canBuscarRepresentantes = can({ permission: "finanzas.deuda.create" });
 
   const { data: conceptos = [] } = useGetConceptosQuery({ activo: "true" }, { skip: !open });
-  const { data: periodos = [] } = useGetPeriodosQuery(undefined, { skip: !open || !canPeriodos });
   const [storeDeuda, { isLoading: isSaving }] = useStoreDeudaMutation();
 
   const [estudiante, setEstudiante] = useState(null);
@@ -67,7 +64,6 @@ export default function NuevaDeudaDialog({ open, onClose }) {
   const [representanteInput, setRepresentanteInput] = useState("");
   const [representanteSearch, setRepresentanteSearch] = useState("");
   const [conceptoId, setConceptoId] = useState("");
-  const [periodoId, setPeriodoId] = useState("");
   const [tipo, setTipo] = useState("mensualidad");
   const [mesCorrespondiente, setMesCorrespondiente] = useState(() => todayIsoDate().slice(0, 7));
   const [descripcion, setDescripcion] = useState("");
@@ -117,7 +113,6 @@ export default function NuevaDeudaDialog({ open, onClose }) {
     if (fechaInvalida || mesInvalido) return;
     const body = {
       concepto_id: conceptoId ? Number(conceptoId) : null,
-      periodo_escolar_id: periodoId ? Number(periodoId) : null,
       estudiante_id: estudiante?.id ?? null,
       representante_id: !estudiante ? representante?.id ?? null : null,
       tipo,
@@ -200,43 +195,22 @@ export default function NuevaDeudaDialog({ open, onClose }) {
               />
             )}
 
-            <Box sx={GRID_2_SX}>
-              <FormControl size="small" fullWidth>
-                <InputLabel id="nueva-deuda-concepto-label">Concepto (opcional)</InputLabel>
-                <Select
-                  labelId="nueva-deuda-concepto-label"
-                  label="Concepto (opcional)"
-                  value={conceptoId}
-                  onChange={(e) => handleConceptoChange(e.target.value)}
-                >
-                  <MenuItem value="">Cargo libre</MenuItem>
-                  {conceptos.map((c) => (
-                    <MenuItem key={c.id} value={String(c.id)}>
-                      {c.nombre}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              {canPeriodos && (
-                <FormControl size="small" fullWidth>
-                  <InputLabel id="nueva-deuda-periodo-label">Periodo escolar</InputLabel>
-                  <Select
-                    labelId="nueva-deuda-periodo-label"
-                    label="Periodo escolar"
-                    value={periodoId}
-                    onChange={(e) => setPeriodoId(e.target.value)}
-                  >
-                    <MenuItem value="">Sin periodo</MenuItem>
-                    {periodos.map((p) => (
-                      <MenuItem key={p.id} value={String(p.id)}>
-                        {p.nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-            </Box>
+            <FormControl size="small" fullWidth>
+              <InputLabel id="nueva-deuda-concepto-label">Concepto (opcional)</InputLabel>
+              <Select
+                labelId="nueva-deuda-concepto-label"
+                label="Concepto (opcional)"
+                value={conceptoId}
+                onChange={(e) => handleConceptoChange(e.target.value)}
+              >
+                <MenuItem value="">Cargo libre</MenuItem>
+                {conceptos.map((c) => (
+                  <MenuItem key={c.id} value={String(c.id)}>
+                    {c.nombre}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
             <Box sx={GRID_2_SX}>
               <FormControl size="small" fullWidth>

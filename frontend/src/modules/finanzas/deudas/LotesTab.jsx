@@ -74,7 +74,7 @@ const CARD_SX = {
 /**
  * Pestaña de lotes masivos (manuales y automáticos) con banner de progreso e incidencias.
  */
-export default function LotesTab({ periodoId, periodos, onPeriodoChange }) {
+export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeriodoChange }) {
   const can = useCanAccess();
   const canCreate = can({ permission: "finanzas.deuda.create" });
 
@@ -283,7 +283,7 @@ export default function LotesTab({ periodoId, periodos, onPeriodoChange }) {
         key={`lote-${loteDlg.openKey}`}
         open={loteDlg.open}
         periodos={periodos}
-        defaultPeriodoId={periodoId}
+        defaultPeriodoId={defaultPeriodoId}
         onClose={() => setLoteDlg((prev) => ({ ...prev, open: false }))}
         onEnqueued={(created) => { if (created) setActiveLote(created); refetch(); }}
       />
