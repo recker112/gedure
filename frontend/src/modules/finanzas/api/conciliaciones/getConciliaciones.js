@@ -15,13 +15,20 @@ export const getConciliaciones = (builder) =>
     transformResponse: (res) => {
       const items = res?.data ?? [];
       const raw = res?.meta ?? {};
+      const currentPage = Number(raw.current_page ?? 1);
+      const perPage = Number(raw.per_page ?? 20);
+      const total = Number(raw.total ?? items.length);
+      const from = raw.from != null ? Number(raw.from) : (items.length > 0 ? (currentPage - 1) * perPage + 1 : 0);
+      const to = raw.to != null ? Number(raw.to) : (items.length > 0 ? from + items.length - 1 : 0);
       return {
         items,
         meta: {
-          current_page: Number(raw.current_page ?? 1),
+          current_page: currentPage,
           last_page: Number(raw.last_page ?? 1),
-          per_page: Number(raw.per_page ?? 20),
-          total: Number(raw.total ?? items.length),
+          per_page: perPage,
+          total,
+          from,
+          to,
         },
       };
     },
