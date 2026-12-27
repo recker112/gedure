@@ -97,6 +97,75 @@ export const ESTADO_MOROSIDAD_META = {
   al_dia: { label: "Sin bloqueo", color: "default" },
 };
 
+export const FORMATO_ESTADO_CUENTA_LABELS = {
+  bicentenario: "Banco Bicentenario (.xlsx / .csv / .xls)",
+  generico_csv: "Plantilla genérica (.csv)",
+  generico_xlsx: "Plantilla genérica (.xlsx)",
+};
+
+export const TIPO_CUENTA_LABELS = {
+  corriente: "Corriente",
+  ahorro: "Ahorro",
+};
+
+export const METODO_PAGO_LABELS = {
+  pago_movil: "Pago Móvil",
+  transferencia: "Transferencia",
+};
+
+export const ESTADO_PAGO_META = {
+  pendiente: { label: "Pendiente", color: "warning" },
+  en_revision: { label: "En revisión", color: "info" },
+  verificado: { label: "Verificado", color: "success" },
+  rechazado: { label: "Rechazado", color: "error" },
+  cancelado: { label: "Cancelado", color: "default" },
+};
+
+export const TIPO_VERIFICACION_LABELS = {
+  automatica: "Automática",
+  manual: "Manual",
+};
+
+export const ESTADO_CONCILIACION_META = {
+  pendiente: { label: "En cola", color: "info" },
+  procesando: { label: "Procesando", color: "info" },
+  completado: { label: "Completada", color: "success" },
+  fallido: { label: "Fallida", color: "error" },
+};
+
+export const ESTADO_MOVIMIENTO_BANCARIO_META = {
+  disponible: { label: "Disponible", color: "info" },
+  conciliado: { label: "Conciliado", color: "success" },
+  ignorado: { label: "Ignorado", color: "default" },
+};
+
+export const BANCOS_VE_OPTIONS = [
+  { codigo: "0102", nombre: "Banco de Venezuela" },
+  { codigo: "0104", nombre: "Venezolano de Crédito" },
+  { codigo: "0105", nombre: "Banco Mercantil" },
+  { codigo: "0108", nombre: "BBVA Provincial" },
+  { codigo: "0114", nombre: "Bancaribe" },
+  { codigo: "0115", nombre: "Banco Exterior" },
+  { codigo: "0128", nombre: "Banco Caroní" },
+  { codigo: "0134", nombre: "Banesco" },
+  { codigo: "0137", nombre: "Sofitasa" },
+  { codigo: "0138", nombre: "Banco Plaza" },
+  { codigo: "0151", nombre: "BFC Banco Fondo Común" },
+  { codigo: "0156", nombre: "100% Banco" },
+  { codigo: "0157", nombre: "DelSur" },
+  { codigo: "0163", nombre: "Banco del Tesoro" },
+  { codigo: "0166", nombre: "Banco Agrícola de Venezuela" },
+  { codigo: "0168", nombre: "Bancrecer" },
+  { codigo: "0169", nombre: "R4 Banco Microfinanciero" },
+  { codigo: "0171", nombre: "Banco Activo" },
+  { codigo: "0172", nombre: "Bancamiga" },
+  { codigo: "0174", nombre: "Banplus" },
+  { codigo: "0175", nombre: "Banco Bicentenario del Pueblo (BDT)" },
+  { codigo: "0177", nombre: "Banfanb" },
+  { codigo: "0178", nombre: "N58 Banco Digital" },
+  { codigo: "0191", nombre: "Banco Nacional de Crédito (BNC)" },
+];
+
 /** Formatea una cadena decimal exacta según su moneda (`USD` → `$25.50`, `VES` → `Bs. 500.00`). */
 export function formatMonto(decimal, moneda = "USD") {
   const valor = decimal ?? "0.00";

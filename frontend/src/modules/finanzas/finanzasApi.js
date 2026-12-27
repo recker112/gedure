@@ -27,6 +27,23 @@ import { transferirMonedero } from "./api/monederos/transferirMonedero";
 import { getMorosidad } from "./api/morosidad/getMorosidad";
 import { storeExencion } from "./api/morosidad/storeExencion";
 import { destroyExencion } from "./api/morosidad/destroyExencion";
+import { getCuentasBancarias } from "./api/cuentas/getCuentasBancarias";
+import { storeCuentaBancaria } from "./api/cuentas/storeCuentaBancaria";
+import { updateCuentaBancaria } from "./api/cuentas/updateCuentaBancaria";
+import { getPagosReportados } from "./api/pagos/getPagosReportados";
+import { getPagoReportado } from "./api/pagos/getPagoReportado";
+import { descargarComprobantePago } from "./api/pagos/descargarComprobantePago";
+import { aprobarPago } from "./api/pagos/aprobarPago";
+import { rechazarPago } from "./api/pagos/rechazarPago";
+import { descargarPlantillaConciliacion } from "./api/conciliaciones/descargarPlantillaConciliacion";
+import { previsualizarConciliacion } from "./api/conciliaciones/previsualizarConciliacion";
+import { getConciliaciones } from "./api/conciliaciones/getConciliaciones";
+import { getConciliacion } from "./api/conciliaciones/getConciliacion";
+import { storeConciliacion } from "./api/conciliaciones/storeConciliacion";
+import { reconciliarPagos } from "./api/conciliaciones/reconciliarPagos";
+import { getMovimientosBancarios } from "./api/movimientos/getMovimientosBancarios";
+import { ignorarMovimiento } from "./api/movimientos/ignorarMovimiento";
+import { restaurarMovimiento } from "./api/movimientos/restaurarMovimiento";
 
 /**
  * API del módulo Finanzas (`/finanzas/*`), inyectada sobre la única `baseApi`
@@ -62,6 +79,23 @@ export const finanzasApi = baseApi.injectEndpoints({
     getMorosidad: getMorosidad(builder),
     storeExencion: storeExencion(builder),
     destroyExencion: destroyExencion(builder),
+    getCuentasBancarias: getCuentasBancarias(builder),
+    storeCuentaBancaria: storeCuentaBancaria(builder),
+    updateCuentaBancaria: updateCuentaBancaria(builder),
+    getPagosReportados: getPagosReportados(builder),
+    getPagoReportado: getPagoReportado(builder),
+    descargarComprobantePago: descargarComprobantePago(builder),
+    aprobarPago: aprobarPago(builder),
+    rechazarPago: rechazarPago(builder),
+    descargarPlantillaConciliacion: descargarPlantillaConciliacion(builder),
+    previsualizarConciliacion: previsualizarConciliacion(builder),
+    getConciliaciones: getConciliaciones(builder),
+    getConciliacion: getConciliacion(builder),
+    storeConciliacion: storeConciliacion(builder),
+    reconciliarPagos: reconciliarPagos(builder),
+    getMovimientosBancarios: getMovimientosBancarios(builder),
+    ignorarMovimiento: ignorarMovimiento(builder),
+    restaurarMovimiento: restaurarMovimiento(builder),
   }),
 });
 
@@ -94,4 +128,21 @@ export const {
   useGetMorosidadQuery,
   useStoreExencionMutation,
   useDestroyExencionMutation,
+  useGetCuentasBancariasQuery,
+  useStoreCuentaBancariaMutation,
+  useUpdateCuentaBancariaMutation,
+  useGetPagosReportadosQuery,
+  useGetPagoReportadoQuery,
+  useDescargarComprobantePagoMutation,
+  useAprobarPagoMutation,
+  useRechazarPagoMutation,
+  useDescargarPlantillaConciliacionMutation,
+  usePrevisualizarConciliacionMutation,
+  useGetConciliacionesQuery,
+  useGetConciliacionQuery,
+  useStoreConciliacionMutation,
+  useReconciliarPagosMutation,
+  useGetMovimientosBancariosQuery,
+  useIgnorarMovimientoMutation,
+  useRestaurarMovimientoMutation,
 } = finanzasApi;
