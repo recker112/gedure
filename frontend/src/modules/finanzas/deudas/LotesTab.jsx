@@ -94,7 +94,7 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
   const [perPage, setPerPage] = useState(20);
   const [activeLote, setActiveLote] = useState(null);
   const [loteDlg, setLoteDlg] = useState({ open: false, openKey: 0 });
-  const [incDlg, setIncDlg] = useState({ open: false, openKey: 0, lote: null });
+  const [incDlg, setIncDlg] = useState({ open: false, lote: null });
 
   const { data, isLoading, isError, error, refetch } = useGetLotesDeudaQuery({
     page,
@@ -251,7 +251,7 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
                             </Button>
                           )}
                           {tieneIncidencias && (
-                            <Button size="small" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
+                            <Button size="small" onClick={() => setIncDlg({ open: true, lote })}>
                               Incidencias
                             </Button>
                           )}
@@ -299,7 +299,7 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
                         </Button>
                       )}
                       {tieneIncidencias && (
-                        <Button size="small" variant="outlined" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
+                        <Button size="small" variant="outlined" onClick={() => setIncDlg({ open: true, lote })}>
                           Ver incidencias
                         </Button>
                       )}
@@ -324,7 +324,7 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
       )}
 
       <LoteDeudaDialog
-        key={`lote-${loteDlg.openKey}`}
+        openKey={loteDlg.openKey}
         open={loteDlg.open}
         periodos={periodos}
         defaultPeriodoId={defaultPeriodoId}
@@ -333,7 +333,6 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
       />
 
       <LoteIncidenciasDialog
-        key={`inc-${incDlg.openKey}`}
         open={incDlg.open}
         lote={incDlg.lote}
         onClose={() => setIncDlg((prev) => ({ ...prev, open: false }))}
