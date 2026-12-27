@@ -31,9 +31,7 @@ import { useStoreExencionMutation } from "../finanzasApi";
 /**
  * Diálogo para otorgar una exención temporal de retención por morosidad.
  */
-export default function ExencionDialog({ open, estudiante, onClose }) {
-  const [storeExencion, { isLoading: isSaving }] = useStoreExencionMutation();
-
+function ExencionFormBody({ estudiante, onClose, storeExencion, isSaving }) {
   const [hastaFecha, setHastaFecha] = useState("");
   const [motivo, setMotivo] = useState("");
 
@@ -56,8 +54,7 @@ export default function ExencionDialog({ open, estudiante, onClose }) {
   };
 
   return (
-    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
-      <Box component="form" onSubmit={handleSubmit}>
+    <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle>Otorgar exención de morosidad</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.25} sx={{ pt: 0.5 }}>
@@ -104,6 +101,21 @@ export default function ExencionDialog({ open, estudiante, onClose }) {
           </Button>
         </DialogActions>
       </Box>
+  );
+}
+
+export default function ExencionDialog({ open, openKey = 0, estudiante, onClose }) {
+  const [storeExencion, { isLoading: isSaving }] = useStoreExencionMutation();
+
+  return (
+    <ResponsiveDialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="sm">
+      <ExencionFormBody
+        key={openKey}
+        estudiante={estudiante}
+        onClose={onClose}
+        storeExencion={storeExencion}
+        isSaving={isSaving}
+      />
     </ResponsiveDialog>
   );
 }
