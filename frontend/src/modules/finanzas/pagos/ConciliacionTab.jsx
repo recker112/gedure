@@ -192,7 +192,7 @@ export default function ConciliacionTab() {
       )}
 
       <ConciliacionDialog
-        key={`conc-${dialog.openKey}`}
+        openKey={dialog.openKey}
         open={dialog.open}
         cuentas={cuentas}
         onClose={() => setDialog((prev) => ({ ...prev, open: false }))}
