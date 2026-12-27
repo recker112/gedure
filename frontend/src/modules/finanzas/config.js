@@ -2,7 +2,9 @@
  * MUI
  */
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
 /**
@@ -12,6 +14,20 @@ export const DEUDAS_PERMISSIONS = [
   "finanzas.deuda.show",
   "finanzas.deuda.create",
   "finanzas.deuda.update",
+];
+
+/**
+ * Permisos que habilitan la pantalla Monederos.
+ */
+export const MONEDEROS_PERMISSIONS = [
+  "finanzas.monedero.show",
+];
+
+/**
+ * Permisos que habilitan la pantalla Morosidad.
+ */
+export const MOROSIDAD_PERMISSIONS = [
+  "finanzas.deuda.show",
 ];
 
 /**
@@ -28,6 +44,7 @@ export const CONFIG_BCV_PERMISSIONS = [
  */
 export const FINANZAS_MODULE_PERMISSIONS = [
   ...DEUDAS_PERMISSIONS,
+  ...MONEDEROS_PERMISSIONS,
   ...CONFIG_BCV_PERMISSIONS,
 ];
 
@@ -46,6 +63,18 @@ const finanzas = {
       icon: ReceiptLongOutlinedIcon,
       index: true,
       permission: DEUDAS_PERMISSIONS,
+    },
+    {
+      title: "Monederos",
+      icon: PaymentsOutlinedIcon,
+      path: "monederos",
+      permission: MONEDEROS_PERMISSIONS,
+    },
+    {
+      title: "Morosidad",
+      icon: ReportProblemOutlinedIcon,
+      path: "morosidad",
+      permission: MOROSIDAD_PERMISSIONS,
     },
     {
       title: "Configuración y BCV",
