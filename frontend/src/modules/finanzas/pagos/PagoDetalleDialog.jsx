@@ -1,0 +1,274 @@
+/**
+ * React
+ */
+import { useState } from "react";
+
+/**
+ * MUI
+ */
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+
+/**
+ * Components
+ */
+import LoadError from "../../../components/ui/LoadError";
+import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
+import { formatDate, formatDateTime } from "../../../components/utils/dates";
+import { downloadBlob, openBlobInNewTab } from "../../../components/utils/downloadBlob";
+import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+/**
+ * Module
+ */
+import {
+  useAprobarPagoMutation,
+  useDescargarComprobantePagoMutation,
+  useGetPagoReportadoQuery,
+  useRechazarPagoMutation,
+} from "../finanzasApi";
+import {
+  ESTADO_PAGO_META,
+  METODO_PAGO_LABELS,
+  TIPO_VERIFICACION_LABELS,
+  formatMonto,
+  formatTasa,
+} from "../finanzasLabels";
+
+function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
+  const can = useCanAccess();
+  const canVerificar = can({ permission: "finanzas.pago.verificar" });
+  const editable = canVerificar && ["pendiente", "en_revision"].includes(pago.estado);
+
+  const [movId, setMovId] = useState(candidatos[0] ? String(candidatos[0].id) : "");
+  const [tasaBcv, setTasaBcv] = useState(tasaSugerida?.tasa ?? "");
+  const [autoAplicar, setAutoAplicar] = useState(Boolean(pago.auto_aplicar_deudas));
+  const [observacion, setObservacion] = useState("");
+  const [mostrarRechazo, setMostrarRechazo] = useState(false);
+  const [motivoRechazo, setMotivoRechazo] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const [aprobar, { isLoading: isAprobando }] = useAprobarPagoMutation();
+  const [rechazar, { isLoading: isRechazando }] = useRechazarPagoMutation();
+  const [descargarComp, { isLoading: isAbriendo }] = useDescargarComprobantePagoMutation();
+
+  const handleComprobante = async (download) => {
+    const res = await descargarComp({ id: pago.id, download });
+    if (res.data) {
+      const nombre = pago.comprobante_nombre || `comprobante-${pago.id}`;
+      if (download) downloadBlob(res.data, nombre);
+      else openBlobInNewTab(res.data, nombre);
+    }
+  };
+
+  const handleAprobar = async () => {
+    setErrors({});
+    const body = {
+      movimiento_bancario_id: movId ? Number(movId) : null,
+      auto_aplicar_deudas: autoAplicar,
+      tasa_bcv: tasaBcv.trim() || null,
+      observacion: observacion.trim() || null,
+    };
+    const setError = (field, { message }) => setErrors((prev) => ({ ...prev, [field]: message }));
+    const res = await aprobar({ id: pago.id, body, setError });
+    if (!res.error) onClose();
+  };
+
+  const handleRechazar = async () => {
+    setErrors({});
+    const setError = (field, { message }) => setErrors((prev) => ({ ...prev, [field]: message }));
+    const res = await rechazar({ id: pago.id, body: { motivo_rechazo: motivoRechazo.trim() }, setError });
+    if (!res.error) onClose();
+  };
+
+  const meta = ESTADO_PAGO_META[pago.estado] ?? { label: pago.estado, color: "default" };
+
+  return (
+    <>
+      <DialogContent dividers>
+        <Stack spacing={2.25}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.75 }}>
+            <Chip size="small" color={meta.color} variant="outlined" label={meta.label} />
+            {pago.tipo_verificacion && (
+              <Chip size="small" variant="outlined" label={`Verificación: ${TIPO_VERIFICACION_LABELS[pago.tipo_verificacion] ?? pago.tipo_verificacion}`} />
+            )}
+            <Chip size="small" variant="outlined" label={METODO_PAGO_LABELS[pago.metodo] ?? pago.metodo} />
+          </Stack>
+
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5 }}>
+            <Box>
+              <Typography variant="caption" color="textSecondary">Representante</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{pago.representante?.name ?? "—"}</Typography>
+              <Typography variant="caption" color="textSecondary">{pago.representante?.username ?? ""}</Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="textSecondary">Monto reportado</Typography>
+              <Typography variant="body2" sx={{ fontFamily: "monospace", fontWeight: 700 }}>{formatMonto(pago.monto_ves, "VES")}</Typography>
+              <Typography variant="caption" color="textSecondary">Fecha: {formatDate(pago.fecha_pago)}</Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="textSecondary">Referencia</Typography>
+              <Typography variant="body2" sx={{ fontFamily: "monospace" }}>{pago.referencia}</Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="textSecondary">Banco origen / destino</Typography>
+              <Typography variant="body2">{pago.banco_origen_nombre ?? "No indicado"} → {pago.cuenta_bancaria?.banco_nombre ?? "—"}</Typography>
+            </Box>
+          </Box>
+
+          {pago.observacion_representante && (
+            <Typography variant="body2" color="textSecondary">Nota del representante: {pago.observacion_representante}</Typography>
+          )}
+          {pago.motivo_revision && <Alert severity="info">{pago.motivo_revision}</Alert>}
+          {pago.motivo_rechazo && <Alert severity="error">Motivo de rechazo: {pago.motivo_rechazo}</Alert>}
+
+          {pago.estado === "verificado" && (
+            <Alert severity="success">
+              Acreditado: <strong>{formatMonto(pago.monto_usd_acreditado, "USD")}</strong> ({formatTasa(pago.tasa_bcv)})
+              {pago.verificado_at ? ` · ${formatDateTime(pago.verificado_at)}` : ""}.
+            </Alert>
+          )}
+
+          {pago.tiene_comprobante && (
+            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
+              <Button size="small" variant="outlined" startIcon={<OpenInNewIcon />} disabled={isAbriendo} onClick={() => handleComprobante(false)}>
+                Ver comprobante
+              </Button>
+              <Button size="small" variant="text" startIcon={<DownloadOutlinedIcon />} disabled={isAbriendo} onClick={() => handleComprobante(true)}>
+                Descargar
+              </Button>
+            </Stack>
+          )}
+
+          {editable && (
+            <>
+              <Divider />
+              <Typography variant="subtitle2">Revisión manual</Typography>
+
+              <Box>
+                <Typography variant="caption" color="textSecondary" sx={{ display: "block", mb: 0.5 }}>
+                  Movimiento bancario a vincular
+                </Typography>
+                <RadioGroup value={movId} onChange={(e) => setMovId(e.target.value)}>
+                  {candidatos.map((m) => (
+                    <FormControlLabel
+                      key={m.id}
+                      value={String(m.id)}
+                      control={<Radio size="small" />}
+                      label={`${formatDate(m.fecha_movimiento)} · Ref. ${m.referencia}${m.referencia_secundaria ? ` (${m.referencia_secundaria})` : ""} · ${formatMonto(m.monto_ves, "VES")}`}
+                    />
+                  ))}
+                  <FormControlLabel value="" control={<Radio size="small" />} label="Aprobar sin movimiento bancario (requiere observación)" />
+                </RadioGroup>
+                {errors.movimiento_bancario_id && (
+                  <Typography variant="caption" color="error">{errors.movimiento_bancario_id}</Typography>
+                )}
+              </Box>
+
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5 }}>
+                <TextField
+                  label="Tasa BCV (Bs. por USD)"
+                  size="small"
+                  value={tasaBcv}
+                  onChange={(e) => setTasaBcv(e.target.value)}
+                  error={Boolean(errors.tasa_bcv)}
+                  helperText={errors.tasa_bcv || (tasaSugerida ? `Sugerida del ${formatDate(tasaSugerida.fecha_valor)}` : "Sin tasa para esta fecha")}
+                />
+                <FormControlLabel
+                  control={<Switch checked={autoAplicar} onChange={(e) => setAutoAplicar(e.target.checked)} />}
+                  label="Auto-aplicar a deudas abiertas"
+                />
+              </Box>
+
+              <TextField
+                label={movId ? "Observación (opcional)" : "Observación (obligatoria sin movimiento)"}
+                size="small"
+                multiline
+                minRows={2}
+                value={observacion}
+                onChange={(e) => setObservacion(e.target.value)}
+                error={Boolean(errors.observacion)}
+                helperText={errors.observacion}
+              />
+
+              {mostrarRechazo && (
+                <TextField
+                  label="Motivo de rechazo"
+                  size="small"
+                  required
+                  multiline
+                  minRows={2}
+                  value={motivoRechazo}
+                  onChange={(e) => setMotivoRechazo(e.target.value)}
+                  error={Boolean(errors.motivo_rechazo)}
+                  helperText={errors.motivo_rechazo}
+                />
+              )}
+            </>
+          )}
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={{ flexWrap: "wrap", rowGap: 1 }}>
+        <Button onClick={onClose} disabled={isAprobando || isRechazando}>Cerrar</Button>
+        {editable && !mostrarRechazo && (
+          <Button color="error" onClick={() => setMostrarRechazo(true)} disabled={isAprobando}>
+            Rechazar
+          </Button>
+        )}
+        {editable && mostrarRechazo && (
+          <Button color="error" variant="contained" onClick={handleRechazar} disabled={isRechazando || motivoRechazo.trim().length < 3}>
+            {isRechazando ? "Rechazando..." : "Confirmar rechazo"}
+          </Button>
+        )}
+        {editable && (
+          <Button variant="contained" onClick={handleAprobar} disabled={isAprobando || isRechazando}>
+            {isAprobando ? "Aprobando..." : "Aprobar pago"}
+          </Button>
+        )}
+      </DialogActions>
+    </>
+  );
+}
+
+export default function PagoDetalleDialog({ open, pagoId, onClose }) {
+  const { data, isLoading, isError, refetch } = useGetPagoReportadoQuery(pagoId, {
+    skip: !open || !pagoId,
+  });
+
+  return (
+    <ResponsiveDialog open={open} onClose={onClose} variant="fullScreen" maxWidth="sm" fullWidth>
+      <DialogTitle>Detalle de pago #{pagoId ?? ""}</DialogTitle>
+      {isLoading ? (
+        <DialogContent dividers><Skeleton variant="rounded" height={240} /></DialogContent>
+      ) : isError || !data?.pago ? (
+        <DialogContent dividers>
+          <LoadError title="No se pudo cargar el detalle del pago" onRetry={refetch} />
+        </DialogContent>
+      ) : (
+        <PagoDetalleBody
+          key={`${data.pago.id}-${data.pago.estado}`}
+          pago={data.pago}
+          candidatos={data.candidatos}
+          tasaSugerida={data.tasa_sugerida}
+          onClose={onClose}
+        />
+      )}
+    </ResponsiveDialog>
+  );
+}
