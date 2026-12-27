@@ -42,8 +42,16 @@ export default function PaginationBar({
         {total > 0 ? `Mostrando ${from}–${to} de ${total} ${noun}` : `0 ${noun}`}
       </Typography>
 
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "space-between" }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.5}
+        sx={{ alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between" }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", justifyContent: { xs: "space-between", sm: "flex-start" } }}
+        >
           <Typography variant="caption" color="textSecondary" component="label" htmlFor={selectId}>
             Por página
           </Typography>
@@ -62,7 +70,11 @@ export default function PaginationBar({
           </Select>
         </Stack>
 
-        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{ alignItems: "center", justifyContent: { xs: "space-between", sm: "flex-end" } }}
+        >
           <Button
             size="small"
             variant="outlined"
