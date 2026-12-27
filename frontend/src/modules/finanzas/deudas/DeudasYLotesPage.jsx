@@ -106,6 +106,7 @@ export default function DeudasYLotesPage() {
             <LotesTab
               periodoId={periodoId}
               periodos={periodos}
+              defaultPeriodoId={defaultPeriodoId}
               onPeriodoChange={setPeriodoId}
             />
           )}
