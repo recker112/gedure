@@ -15,11 +15,10 @@ import Typography from "@mui/material/Typography";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 import EstudianteSearchField from "./EstudianteSearchField";
 
-export default function NotasCertificadasDialog({
-  open,
-  periodos = [],
-  initialStudent = null,
-  loading = false,
+function NotasCertificadasFormBody({
+  periodos,
+  initialStudent,
+  loading,
   onSubmit,
   onClose,
 }) {
@@ -38,14 +37,7 @@ export default function NotasCertificadasDialog({
   };
 
   return (
-    <ResponsiveDialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="notas-certificadas-title"
-    >
-      <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit}>
         <DialogTitle id="notas-certificadas-title">Emitir Notas Certificadas</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -107,6 +99,34 @@ export default function NotasCertificadasDialog({
           </Button>
         </DialogActions>
       </form>
+  );
+}
+
+export default function NotasCertificadasDialog({
+  open,
+  openKey = 0,
+  periodos = [],
+  initialStudent = null,
+  loading = false,
+  onSubmit,
+  onClose,
+}) {
+  return (
+    <ResponsiveDialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="notas-certificadas-title"
+    >
+      <NotasCertificadasFormBody
+        key={openKey}
+        periodos={periodos}
+        initialStudent={initialStudent}
+        loading={loading}
+        onSubmit={onSubmit}
+        onClose={onClose}
+      />
     </ResponsiveDialog>
   );
 }
