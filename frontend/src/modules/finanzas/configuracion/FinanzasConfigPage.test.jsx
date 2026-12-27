@@ -117,4 +117,43 @@ describe("FinanzasConfigPage (/gedure/finanzas/configuracion)", () => {
       expect(put.body.activo).toBe(false);
     });
   });
+
+  test("guarda parámetros de conciliación en Política y gestiona pestaña Cuentas bancarias", async () => {
+    const { calls } = serveFinanzas();
+    signIn(ADMIN_FINANZAS);
+    const user = userEvent.setup();
+
+    renderRoute("/gedure/finanzas/configuracion?tab=politica");
+    await screen.findByText("Conciliación y acreditación de pagos", undefined, TIMEOUT);
+    await user.click(screen.getByLabelText("Aplicar automáticamente pagos verificados a deudas abiertas por defecto"));
+    await user.click(screen.getByRole("button", { name: "Guardar configuración" }));
+
+    await waitFor(() => {
+      const putCfg = calls.find((c) => c.method === "PUT" && c.path === "/finanzas/configuracion");
+      expect(putCfg?.body.auto_aplicar_pagos_verificados).toBe(true);
+    });
+
+    await user.click(screen.getByRole("tab", { name: "Cuentas bancarias" }));
+    expect(await screen.findByText(/Banco Bicentenario del Pueblo/, undefined, TIMEOUT)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Nueva cuenta bancaria" }));
+    const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
+    await user.type(within(dialog).getByLabelText(/Titular de la cuenta/i), "U.E.P. La Candelaria");
+    await user.type(within(dialog).getByLabelText(/RIF \/ Documento del titular/i), "J-12345678-9");
+    await user.type(within(dialog).getByLabelText(/Número de cuenta/i), "01750001230000999999");
+    await user.click(within(dialog).getByRole("button", { name: "Crear cuenta" }));
+
+    await waitFor(() => {
+      const post = calls.find((c) => c.method === "POST" && c.path === "/finanzas/cuentas-bancarias");
+      expect(post?.body.numero_cuenta).toBe("01750001230000999999");
+    });
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    const [firstToggle] = await screen.findAllByRole("button", { name: "Desactivar Banco Bicentenario del Pueblo (BDT)" }, TIMEOUT);
+    await user.click(firstToggle);
+    await waitFor(() => {
+      const put = calls.find((c) => c.method === "PUT" && c.path === "/finanzas/cuentas-bancarias/1");
+      expect(put?.body.activa).toBe(false);
+    });
+  });
 });

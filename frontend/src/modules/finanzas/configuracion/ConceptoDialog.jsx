@@ -8,7 +8,6 @@ import { useState } from "react";
  */
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -25,6 +24,11 @@ import TextField from "@mui/material/TextField";
  * Components
  */
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
+
+/**
+ * Components
+ */
+import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 
 /**
  * Module
@@ -87,7 +91,7 @@ export default function ConceptoDialog({ open, concepto, onClose }) {
   };
 
   return (
-    <Dialog open={open} onClose={isBusy ? undefined : onClose} fullWidth maxWidth="sm">
+    <ResponsiveDialog open={open} onClose={isBusy ? undefined : onClose} variant="fullScreen" fullWidth maxWidth="sm">
       <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle>{isEdit ? "Editar concepto de cobro" : "Nuevo concepto de cobro"}</DialogTitle>
         <DialogContent dividers>
@@ -194,6 +198,6 @@ export default function ConceptoDialog({ open, concepto, onClose }) {
           </Button>
         </DialogActions>
       </Box>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

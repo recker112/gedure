@@ -53,6 +53,7 @@ export const RESOURCE_LABELS = {
   configuracion: "Configuración financiera",
   cuenta: "Estado de cuenta",
   pago: "Pagos",
+  conciliacion: "Conciliaciones bancarias",
 };
 
 export const ACTION_LABELS = {
@@ -91,6 +92,8 @@ export const TIPO_ACTIVIDAD_OPTIONS = [
   { value: "sesiones_cerradas", label: "Sesiones cerradas" },
   { value: "monedero_ajustado", label: "Ajuste manual en monedero" },
   { value: "monedero_transferencia", label: "Transferencia de monedero" },
+  { value: "pago_verificado", label: "Pago verificado" },
+  { value: "pago_rechazado", label: "Pago rechazado" },
 ];
 
 export function moduleLabel(key) {
@@ -123,8 +126,12 @@ export const PERMISSION_ACTION_OVERRIDES = {
   "finanzas.monedero.transferir": "Transferir saldo entre cuentas",
   "finanzas.tasa.update": "Sincronizar y registrar tasa oficial BCV",
   "finanzas.configuracion.update": "Editar configuración financiera y mora",
+  "finanzas.pago.show": "Ver pagos reportados, comprobantes y conciliaciones",
+  "finanzas.pago.verificar": "Aprobar/rechazar pagos, re-conciliar e ignorar movimientos",
+  "finanzas.conciliacion.create": "Cargar estados de cuenta y descargar plantilla",
   "mis-finanzas.cuenta.show": "Ver saldo, deudas y pagar con monedero",
   "mis-finanzas.monedero.transferir": "Transferir saldo propio por cédula exacta",
+  "mis-finanzas.pago.create": "Reportar pagos bancarios y cancelar reportes propios",
 };
 
 export function permissionActionLabel(permission) {

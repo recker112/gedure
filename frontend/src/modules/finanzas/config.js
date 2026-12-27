@@ -1,6 +1,7 @@
 /**
  * MUI
  */
+import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -14,6 +15,15 @@ export const DEUDAS_PERMISSIONS = [
   "finanzas.deuda.show",
   "finanzas.deuda.create",
   "finanzas.deuda.update",
+];
+
+/**
+ * Permisos que habilitan la pantalla Pagos y conciliación (basta uno).
+ */
+export const PAGOS_PERMISSIONS = [
+  "finanzas.pago.show",
+  "finanzas.pago.verificar",
+  "finanzas.conciliacion.create",
 ];
 
 /**
@@ -44,6 +54,7 @@ export const CONFIG_BCV_PERMISSIONS = [
  */
 export const FINANZAS_MODULE_PERMISSIONS = [
   ...DEUDAS_PERMISSIONS,
+  ...PAGOS_PERMISSIONS,
   ...MONEDEROS_PERMISSIONS,
   ...CONFIG_BCV_PERMISSIONS,
 ];
@@ -63,6 +74,12 @@ const finanzas = {
       icon: ReceiptLongOutlinedIcon,
       index: true,
       permission: DEUDAS_PERMISSIONS,
+    },
+    {
+      title: "Pagos y conciliación",
+      icon: AccountBalanceOutlinedIcon,
+      path: "pagos",
+      permission: PAGOS_PERMISSIONS,
     },
     {
       title: "Monederos",

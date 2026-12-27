@@ -68,6 +68,9 @@ function PoliticaForm({ config }) {
   const [alcance, setAlcance] = useState(config.bloquear_alcance ?? "estudiante");
   const [mensaje, setMensaje] = useState(config.mensaje_bloqueo_boleta ?? "");
   const [permitirTransf, setPermitirTransf] = useState(Boolean(config.permitir_transferencia_monedero));
+  const [autoAplicarPagos, setAutoAplicarPagos] = useState(Boolean(config.auto_aplicar_pagos_verificados));
+  const [ventanaDias, setVentanaDias] = useState(String(config.conciliacion_ventana_dias ?? 1));
+  const [digitosRef, setDigitosRef] = useState(String(config.conciliacion_digitos_referencia ?? 6));
 
   const toggleMes = (value) => {
     setMeses((prev) =>
@@ -91,6 +94,9 @@ function PoliticaForm({ config }) {
         bloquear_alcance: alcance,
         mensaje_bloqueo_boleta: mensaje.trim() || null,
         permitir_transferencia_monedero: permitirTransf,
+        auto_aplicar_pagos_verificados: autoAplicarPagos,
+        conciliacion_ventana_dias: Number(ventanaDias),
+        conciliacion_digitos_referencia: Number(digitosRef),
       },
     });
   };
@@ -225,6 +231,45 @@ function PoliticaForm({ config }) {
               value={mensaje}
               onChange={(e) => setMensaje(e.target.value)}
             />
+          </Stack>
+        </Box>
+
+        <Box sx={CARD_SX}>
+          <SectionLabel sx={{ mb: 1.5 }}>Conciliación y acreditación de pagos</SectionLabel>
+          <Stack spacing={2.5}>
+            <FormControlLabel
+              control={<Switch checked={autoAplicarPagos} onChange={(e) => setAutoAplicarPagos(e.target.checked)} />}
+              label="Aplicar automáticamente pagos verificados a deudas abiertas por defecto"
+            />
+            <Typography variant="caption" color="textSecondary" sx={{ mt: -1.5 }}>
+              Cada representante puede cambiar esta preferencia al reportar un pago para dejar el saldo libre en su monedero.
+            </Typography>
+            <Box sx={FIELD_GRID_SX}>
+              <TextField
+                label="Ventana de días en conciliación (± días)"
+                type="number"
+                size="small"
+                required
+                value={ventanaDias}
+                onChange={(e) => setVentanaDias(e.target.value)}
+                helperText="Tolerancia entre fecha del pago y fecha bancaria (0–5)."
+                slotProps={{ htmlInput: { min: 0, max: 5 } }}
+              />
+              <FormControl size="small" fullWidth>
+                <InputLabel id="fin-digitos-ref-label">Comparación de referencia</InputLabel>
+                <Select
+                  labelId="fin-digitos-ref-label"
+                  label="Comparación de referencia"
+                  value={digitosRef}
+                  onChange={(e) => setDigitosRef(e.target.value)}
+                >
+                  <MenuItem value="0">Exacta completa</MenuItem>
+                  {[4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+                    <MenuItem key={n} value={String(n)}>Últimos {n} dígitos</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Box>
           </Stack>
         </Box>
 
