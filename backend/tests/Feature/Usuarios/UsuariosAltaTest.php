@@ -193,6 +193,7 @@ describe('autorización', function () {
             Permission::MisEstudiantesEstudianteShow,
             Permission::MisFinanzasCuentaShow,
             Permission::MisFinanzasMonederoTransferir,
+            Permission::MisFinanzasPagoCreate,
         );
 
         comoUsuario($secretaria)
@@ -213,6 +214,7 @@ describe('autorización', function () {
             Permission::MisEstudiantesEstudianteShow,
             Permission::MisFinanzasCuentaShow,
             Permission::MisFinanzasMonederoTransferir,
+            Permission::MisFinanzasPagoCreate,
         );
 
         comoUsuario($secretaria)

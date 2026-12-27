@@ -297,6 +297,7 @@ describe('delegación (GrantGuard)', function () {
             Permission::MisEstudiantesEstudianteShow,
             Permission::MisFinanzasCuentaShow,
             Permission::MisFinanzasMonederoTransferir,
+            Permission::MisFinanzasPagoCreate,
         );
         $user = User::factory()->create();
 
@@ -310,6 +311,7 @@ describe('delegación (GrantGuard)', function () {
             Permission::MisEstudiantesEstudianteShow,
             Permission::MisFinanzasCuentaShow,
             Permission::MisFinanzasMonederoTransferir,
+            Permission::MisFinanzasPagoCreate,
         );
         $user = usuarioCon(Role::Admin, Role::Profesor);
 

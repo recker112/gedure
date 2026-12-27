@@ -30,6 +30,7 @@ test('puede dar un rol cuyos permisos tiene todos', function () {
         Permission::MisEstudiantesEstudianteShow,
         Permission::MisFinanzasCuentaShow,
         Permission::MisFinanzasMonederoTransferir,
+        Permission::MisFinanzasPagoCreate,
         Permission::AcademicoSeccionShow,
         Permission::NotasNotaUpdate,
     );
@@ -49,6 +50,7 @@ test('el rol representante solo lo da quien tiene sus permisos iniciales', funct
             Permission::MisEstudiantesEstudianteShow->value,
             Permission::MisFinanzasCuentaShow->value,
             Permission::MisFinanzasMonederoTransferir->value,
+            Permission::MisFinanzasPagoCreate->value,
         ]);
 });
 
@@ -59,6 +61,7 @@ test('un rol exige sus permisos actuales en BD, no los iniciales del enum', func
         Permission::MisEstudiantesEstudianteShow,
         Permission::MisFinanzasCuentaShow,
         Permission::MisFinanzasMonederoTransferir,
+        Permission::MisFinanzasPagoCreate,
     );
 
     expect(GrantGuard::missing($secretaria, roles: [Role::Representante->value]))

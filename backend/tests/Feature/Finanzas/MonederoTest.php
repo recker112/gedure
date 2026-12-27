@@ -16,6 +16,7 @@ use App\Models\Finanzas\MonederoMovimiento;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\User;
 use App\Models\Usuarios\Actividad;
+use App\Services\Finanzas\MonederoService;
 
 describe('permisos', function () {
     test('sin permisos de monedero responden 403', function () {
@@ -268,5 +269,107 @@ describe('transferencias entre cuentas', function () {
             'destino_user_id' => $otro->id,
             'monto' => '50.00',
         ])->assertUnprocessable()->assertJsonValidationErrors(['monto']);
+    });
+});
+
+describe('acreditarPagoVerificado', function () {
+    test('acredita pago en VES con snapshot BCV y registrado_por null sin tocar deudas cuando autoAplicarDeudas es false', function () {
+        $rep = usuarioCon(Role::Representante);
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate);
+
+        $deuda = Deuda::query()->create([
+            'representante_id' => $rep->id,
+            'tipo' => TipoConcepto::Mensualidad,
+            'descripcion' => 'Mensualidad Octubre',
+            'mes_correspondiente' => '2026-10',
+            'moneda' => Moneda::Usd,
+            'monto_original_centavos' => 2000,
+            'descuento_centavos' => 0,
+            'monto_centavos' => 2000,
+            'pagado_centavos' => 0,
+            'estado' => EstadoDeuda::Pendiente,
+            'fecha_emision' => '2026-10-01',
+            'fecha_vencimiento' => '2026-10-05',
+            'creada_por' => $admin->id,
+        ]);
+
+        // 6518.58 Bs / 54.3215 = 120.00 USD exactos
+        $res = app(MonederoService::class)->acreditarPagoVerificado(
+            user: $rep,
+            montoVesCentavos: 651858,
+            tasaBcvX10000: 543215,
+            descripcion: 'Pago bancario verificado ref. 283745859',
+            referencia: '283745859',
+            actor: null,
+            autoAplicarDeudas: false,
+        );
+
+        expect($res['monto_usd_centavos'])->toBe(12000)
+            ->and($res['monedero']->saldo_centavos)->toBe(12000)
+            ->and($res['movimiento']->tipo)->toBe(TipoMovimientoMonedero::PagoVerificado)
+            ->and($res['movimiento']->moneda_recibida)->toBe(Moneda::Ves)
+            ->and($res['movimiento']->monto_recibido_centavos)->toBe(651858)
+            ->and($res['movimiento']->tasa_bcv_x10000)->toBe(543215)
+            ->and($res['movimiento']->referencia)->toBe('283745859')
+            ->and($res['movimiento']->registrado_por)->toBeNull()
+            ->and($res['abonos_aplicados'])->toBe([])
+            ->and($deuda->fresh()->estado)->toBe(EstadoDeuda::Pendiente);
+    });
+
+    test('con autoAplicarDeudas true liquida deudas en orden FIFO y deja el excedente en el monedero', function () {
+        $rep = usuarioCon(Role::Representante);
+        $admin = usuarioCon(Permission::FinanzasDeudaCreate);
+
+        $antigua = Deuda::query()->create([
+            'representante_id' => $rep->id,
+            'tipo' => TipoConcepto::Mensualidad,
+            'descripcion' => 'Mensualidad Mayo',
+            'mes_correspondiente' => '2026-05',
+            'moneda' => Moneda::Usd,
+            'monto_original_centavos' => 2000,
+            'descuento_centavos' => 0,
+            'monto_centavos' => 2000,
+            'pagado_centavos' => 0,
+            'estado' => EstadoDeuda::Pendiente,
+            'fecha_emision' => '2026-05-01',
+            'fecha_vencimiento' => '2026-05-05',
+            'creada_por' => $admin->id,
+        ]);
+
+        $reciente = Deuda::query()->create([
+            'representante_id' => $rep->id,
+            'tipo' => TipoConcepto::Mensualidad,
+            'descripcion' => 'Mensualidad Junio',
+            'mes_correspondiente' => '2026-06',
+            'moneda' => Moneda::Usd,
+            'monto_original_centavos' => 2000,
+            'descuento_centavos' => 0,
+            'monto_centavos' => 2000,
+            'pagado_centavos' => 0,
+            'estado' => EstadoDeuda::Pendiente,
+            'fecha_emision' => '2026-06-01',
+            'fecha_vencimiento' => '2026-06-05',
+            'creada_por' => $admin->id,
+        ]);
+
+        // 1358.04 Bs / 54.3215 = 25.00 USD exactos
+        $res = app(MonederoService::class)->acreditarPagoVerificado(
+            user: $rep,
+            montoVesCentavos: 135804,
+            tasaBcvX10000: 543215,
+            descripcion: 'Pago bancario verificado ref. 100200300',
+            referencia: '100200300',
+            actor: $admin,
+            autoAplicarDeudas: true,
+        );
+
+        expect($res['monto_usd_centavos'])->toBe(2500)
+            ->and($res['monedero']->saldo_centavos)->toBe(0)
+            ->and($res['abonos_aplicados'])->toHaveCount(2)
+            ->and($antigua->fresh()->estado)->toBe(EstadoDeuda::Pagada)
+            ->and($antigua->fresh()->pagado_centavos)->toBe(2000)
+            ->and($reciente->fresh()->estado)->toBe(EstadoDeuda::Parcial)
+            ->and($reciente->fresh()->pagado_centavos)->toBe(500)
+            ->and(DeudaAbono::where('origen', OrigenAbono::Monedero)->count())->toBe(2);
     });
 });
