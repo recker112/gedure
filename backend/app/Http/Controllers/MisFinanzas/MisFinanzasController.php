@@ -32,7 +32,7 @@ class MisFinanzasController extends Controller
     public function deudas(Request $request, MisFinanzasService $service): JsonResponse
     {
         $perPage = min(100, max(1, (int) $request->query('per_page', 25)));
-        $paginado = $service->deudas($request->user(), $request->only(['estado', 'estudiante_id', 'vencidas']), $perPage);
+        $paginado = $service->deudas($request->user(), $request->only(['estado', 'estudiante_id', 'vencidas', 'mes_correspondiente']), $perPage);
         $diasGracia = ConfiguracionFinanzas::actual()->dias_gracia_mora;
         $tasa = TasaCambio::vigente('USD')?->tasa_x10000;
         $items = array_map(fn (Deuda $d) => DeudaResource::make($d)->conContexto($diasGracia, $tasa)->resolve(), $paginado->items());
