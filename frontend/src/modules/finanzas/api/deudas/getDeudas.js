@@ -14,6 +14,7 @@ export const getDeudas = (builder) =>
         "estudiante_id",
         "representante_id",
         "mes_correspondiente",
+        "lote_id",
       ]) {
         const value = params?.[key];
         if (value !== undefined && value !== null && value !== "") {
