@@ -20,7 +20,7 @@ class ConciliacionArchivoRequest extends FormRequest
             'cuenta_bancaria_id' => ['required', 'integer', 'exists:cuentas_bancarias,id'],
             'formato' => ['nullable', Rule::enum(FormatoEstadoCuenta::class)],
             // `extensions` (no `mimes`): el export `.xls` de Banco Bicentenario es HTML (`text/html`).
-            'archivo' => ['required', 'file', 'max:10240', 'extensions:xlsx,xls,csv,txt'],
+            'archivo' => ['required', 'file', 'max:10240', 'extensions:pdf,xlsx,xls,csv,txt'],
         ];
     }
 }
