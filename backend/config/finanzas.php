@@ -34,5 +34,8 @@ return [
         'bloquear_alcance' => 'estudiante',
         'mensaje_bloqueo_boleta' => null,
         'permitir_transferencia_monedero' => false,
+        'auto_aplicar_pagos_verificados' => false,
+        'conciliacion_ventana_dias' => 1,
+        'conciliacion_digitos_referencia' => 6,
     ],
 ];
