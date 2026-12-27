@@ -9,6 +9,7 @@ import notas from "../modules/notas/config";
 import documentos from "../modules/documentos/config";
 import finanzas from "../modules/finanzas/config";
 import misEstudiantes from "../modules/mis-estudiantes/config";
+import misFinanzas from "../modules/mis-finanzas/config";
 
 /**
  * Registro de módulos: fuente única del menú del panel, de la URL
@@ -37,6 +38,7 @@ const registro = [
   documentos,
   finanzas,
   misEstudiantes,
+  misFinanzas,
 ];
 
 /** Segmentos de /gedure que ya usa el panel: ningún módulo puede llamarse así. */
