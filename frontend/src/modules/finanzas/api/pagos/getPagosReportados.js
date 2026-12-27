@@ -28,6 +28,8 @@ export const getPagosReportados = (builder) =>
       const total = Number(raw.total ?? items.length);
       const currentPage = Number(raw.current_page ?? 1);
       const perPage = Number(raw.per_page ?? 25);
+      const from = raw.from != null ? Number(raw.from) : (items.length > 0 ? (currentPage - 1) * perPage + 1 : 0);
+      const to = raw.to != null ? Number(raw.to) : (items.length > 0 ? from + items.length - 1 : 0);
       return {
         items,
         resumen: res?.resumen ?? {},
@@ -36,6 +38,8 @@ export const getPagosReportados = (builder) =>
           last_page: Number(raw.last_page ?? 1),
           per_page: perPage,
           total,
+          from,
+          to,
         },
       };
     },

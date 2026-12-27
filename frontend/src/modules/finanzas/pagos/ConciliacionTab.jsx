@@ -12,7 +12,6 @@ import Chip from "@mui/material/Chip";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import Pagination from "@mui/material/Pagination";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -25,6 +24,7 @@ import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
  */
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
+import PaginationBar from "../../../components/ui/PaginationBar";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 import { formatDateTime } from "../../../components/utils/dates";
 import { downloadBlob } from "../../../components/utils/downloadBlob";
@@ -70,12 +70,13 @@ export default function ConciliacionTab() {
   const canVerificar = can({ permission: "finanzas.pago.verificar" });
 
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(20);
   const [dialog, setDialog] = useState({ open: false, openKey: 0 });
   const [incidenciasItem, setIncidenciasItem] = useState(null);
   const [activa, setActiva] = useState(null);
 
   const { data: cuentas = [] } = useGetCuentasBancariasQuery({});
-  const { data, isLoading, isError, refetch } = useGetConciliacionesQuery({ page });
+  const { data, isLoading, isError, refetch } = useGetConciliacionesQuery({ page, per_page: perPage });
   const [descargarPlantilla] = useDescargarPlantillaConciliacionMutation();
   const [reconciliar, { isLoading: isReconciliando }] = useReconciliarPagosMutation();
 
@@ -183,11 +184,16 @@ export default function ConciliacionTab() {
             </Box>
           </Box>
 
-          {meta.last_page > 1 && (
-            <Stack sx={{ alignItems: "center" }}>
-              <Pagination count={meta.last_page} page={meta.current_page} onChange={(_e, next) => setPage(next)} color="primary" />
-            </Stack>
-          )}
+          <PaginationBar
+            meta={meta}
+            page={page}
+            perPage={perPage}
+            perPageOptions={[20, 50, 100]}
+            noun="conciliaciones"
+            selectId="conciliaciones-per-page"
+            onPageChange={setPage}
+            onPerPageChange={(next) => { setPerPage(next); setPage(1); }}
+          />
         </>
       )}
 
