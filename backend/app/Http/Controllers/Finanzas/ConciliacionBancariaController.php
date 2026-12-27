@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Finanzas;
 use App\Enums\Finanzas\FormatoEstadoCuenta;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finanzas\ConciliacionArchivoRequest;
+use App\Http\Requests\Finanzas\ReconciliarPagosRequest;
 use App\Http\Resources\Finanzas\ConciliacionBancariaResource;
 use App\Models\Finanzas\ConciliacionBancaria;
 use App\Models\Finanzas\CuentaBancaria;
 use App\Services\Finanzas\ConciliacionBancariaService;
+use App\Services\Finanzas\PagoAdminService;
 use App\Services\Finanzas\PlantillaConciliacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,6 +93,18 @@ class ConciliacionBancariaController extends Controller
         return response()->json([
             'status' => 200,
             'data' => ConciliacionBancariaResource::make($conciliacion)->resolve(),
+        ]);
+    }
+
+    public function reconciliar(ReconciliarPagosRequest $request, PagoAdminService $service): JsonResponse
+    {
+        $cuentaId = $request->validated('cuenta_bancaria_id');
+        $resultado = $service->reconciliar($cuentaId !== null ? (int) $cuentaId : null);
+
+        return response()->json([
+            'status' => 200,
+            'msg' => __('finanzas.conciliacion_reconciliada'),
+            'data' => $resultado,
         ]);
     }
 }
