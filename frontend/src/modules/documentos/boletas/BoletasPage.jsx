@@ -336,7 +336,7 @@ export default function BoletasPage() {
       </Stack>
 
       <BoletaLoteDialog
-        key={loteDialog.openKey}
+        openKey={loteDialog.openKey}
         open={loteDialog.open}
         mode={loteDialog.mode}
         seccion={data?.seccion}
