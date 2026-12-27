@@ -190,5 +190,32 @@ describe("DeudasYLotesPage (/gedure/finanzas)", () => {
     }, TIMEOUT);
 
     expect(await screen.findByRole("status", undefined, TIMEOUT)).toHaveTextContent("Mensualidad Diciembre 2026");
+
+    expect(screen.getAllByText(/5 \/ 8 pagadas/i).length).toBeGreaterThan(0);
+    await user.click(screen.getAllByRole("link", { name: "Ver deudas" })[0]);
+    expect(await screen.findByText("Lote: Mensualidad Noviembre 2026", undefined, TIMEOUT)).toBeInTheDocument();
+  });
+
+  test("vista agrupada por estudiante expande meses cronológicos y abre el detalle", async () => {
+    const { calls } = serveFinanzas();
+    signIn(ADMIN_DEUDAS);
+    const user = userEvent.setup();
+
+    renderRoute("/gedure/finanzas");
+    await screen.findByRole("heading", { level: 1, name: "Deudas y lotes" }, TIMEOUT);
+
+    await user.click(screen.getByRole("button", { name: "Por estudiante" }));
+
+    await waitFor(() => {
+      expect(calls.some((c) => c.path === "/finanzas/deudas/por-estudiante" && c.search?.get("estado") === "abiertas")).toBe(true);
+    }, TIMEOUT);
+
+    expect((await screen.findAllByText("Sofía Pérez", undefined, TIMEOUT)).length).toBeGreaterThan(0);
+    await user.click(screen.getAllByRole("button", { name: "Ver meses" })[0]);
+    expect((await screen.findAllByText("Mensualidad Octubre 2026", undefined, TIMEOUT)).length).toBeGreaterThan(0);
+
+    await user.click(screen.getAllByRole("button", { name: "Ver detalle" })[0]);
+    const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
+    expect(await within(dialog).findByText("Detalle de la deuda", undefined, TIMEOUT)).toBeInTheDocument();
   });
 });

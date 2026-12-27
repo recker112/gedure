@@ -7,24 +7,12 @@ import { useSearchParams } from "react-router-dom";
 /**
  * MUI
  */
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
-import AddIcon from "@mui/icons-material/Add";
 
 /**
  * Components
  */
-import DateInput from "../../../components/form/inputs/DateInput";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
@@ -34,14 +22,15 @@ import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 /**
  * Module
  */
-import { useGetDeudasQuery } from "../finanzasApi";
-import { ESTADO_DEUDA_META, TIPO_CONCEPTO_LABELS } from "../finanzasLabels";
+import { useGetDeudasPorEstudianteQuery, useGetDeudasQuery } from "../finanzasApi";
 import DeudaDetalleDialog from "./DeudaDetalleDialog";
+import DeudasFiltersBar from "./DeudasFiltersBar";
+import DeudasPorEstudianteTable from "./DeudasPorEstudianteTable";
 import DeudasTable from "./DeudasTable";
 import NuevaDeudaDialog from "./NuevaDeudaDialog";
 
 /**
- * Pestaña de listado, filtros y gestión individual de deudas.
+ * Pestaña de listado, vista agrupada por estudiante, filtros y gestión individual de deudas.
  */
 export default function DeudasTab({ periodoId, periodos, onPeriodoChange }) {
   const can = useCanAccess();
@@ -50,9 +39,12 @@ export default function DeudasTab({ periodoId, periodos, onPeriodoChange }) {
 
   const estudianteIdParam = searchParams.get("estudiante_id") ?? "";
   const representanteIdParam = searchParams.get("representante_id") ?? "";
+  const loteIdParam = searchParams.get("lote_id") ?? "";
+  const loteNombreParam = searchParams.get("lote_nombre") ?? "";
 
+  const [vista, setVista] = useState("lista");
   const [search, setSearch] = useState("");
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState("abiertas");
   const [tipo, setTipo] = useState("");
   const [mes, setMes] = useState("");
   const [soloVencidas, setSoloVencidas] = useState(false);
@@ -62,7 +54,7 @@ export default function DeudasTab({ periodoId, periodos, onPeriodoChange }) {
   const [nuevaDlg, setNuevaDlg] = useState({ open: false, openKey: 0 });
   const [detalleDlg, setDetalleDlg] = useState({ open: false, openKey: 0, id: null });
 
-  const { data, isLoading, isError, error, refetch } = useGetDeudasQuery({
+  const queryParams = {
     page,
     per_page: perPage,
     search: search.trim() || undefined,
@@ -73,183 +65,94 @@ export default function DeudasTab({ periodoId, periodos, onPeriodoChange }) {
     vencidas: soloVencidas ? "true" : undefined,
     estudiante_id: estudianteIdParam || undefined,
     representante_id: representanteIdParam || undefined,
-  });
+    lote_id: loteIdParam || undefined,
+  };
 
-  const items = data?.items ?? [];
+  const listaQuery = useGetDeudasQuery(queryParams, { skip: vista !== "lista" });
+  const agrupadaQuery = useGetDeudasPorEstudianteQuery(queryParams, { skip: vista !== "estudiante" });
 
-  const removeDeepFilter = (key) => {
+  const activeQuery = vista === "estudiante" ? agrupadaQuery : listaQuery;
+  const items = activeQuery.data?.items ?? [];
+
+  const removeDeepFilters = (keys) => {
     const next = new URLSearchParams(searchParams);
-    next.delete(key);
+    for (const key of keys) next.delete(key);
     setSearchParams(next, { replace: true });
     setPage(1);
   };
 
+  const handleFiltrarEstudiante = (grupo) => {
+    const next = new URLSearchParams(searchParams);
+    if (grupo.estudiante?.id) {
+      next.set("estudiante_id", String(grupo.estudiante.id));
+      next.delete("representante_id");
+    } else if (grupo.representante?.id) {
+      next.set("representante_id", String(grupo.representante.id));
+      next.delete("estudiante_id");
+    }
+    setSearchParams(next, { replace: true });
+    setVista("lista");
+    setPage(1);
+  };
+
+  const openDetalle = (deuda) => {
+    setDetalleDlg((prev) => ({ open: true, openKey: prev.openKey + 1, id: deuda.id }));
+  };
+
   return (
     <Stack spacing={2.5}>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "minmax(0, 1fr)",
-            sm: "repeat(2, minmax(0, 1fr))",
-            lg: "2fr 1fr 1fr 1fr 1fr",
-          },
-          gap: 1.5,
-          alignItems: "center",
-        }}
-      >
-        <TextField
-          label="Buscar"
-          size="small"
-          placeholder="Estudiante, cédula, responsable o concepto…"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
+      <DeudasFiltersBar
+        search={search}
+        onSearchChange={(val) => { setSearch(val); setPage(1); }}
+        estado={estado}
+        onEstadoChange={(val) => { setEstado(val); setPage(1); }}
+        tipo={tipo}
+        onTipoChange={(val) => { setTipo(val); setPage(1); }}
+        periodoId={periodoId}
+        periodos={periodos}
+        onPeriodoChange={(val) => { onPeriodoChange(val); setPage(1); }}
+        mes={mes}
+        onMesChange={(val) => { setMes(val); setPage(1); }}
+        soloVencidas={soloVencidas}
+        onSoloVencidasChange={(val) => { setSoloVencidas(val); setPage(1); }}
+        vista={vista}
+        onVistaChange={(val) => { setVista(val); setPage(1); }}
+        estudianteIdParam={estudianteIdParam}
+        representanteIdParam={representanteIdParam}
+        loteIdParam={loteIdParam}
+        loteNombreParam={loteNombreParam}
+        onRemoveFilter={removeDeepFilters}
+        canCreate={canCreate}
+        onNuevaDeuda={() => setNuevaDlg((prev) => ({ open: true, openKey: prev.openKey + 1 }))}
+      />
 
-        <FormControl size="small" fullWidth>
-          <InputLabel id="deudas-estado-label">Estado</InputLabel>
-          <Select
-            labelId="deudas-estado-label"
-            label="Estado"
-            value={estado}
-            onChange={(e) => {
-              setEstado(e.target.value);
-              setPage(1);
-            }}
-          >
-            <MenuItem value="">Todos</MenuItem>
-            {Object.entries(ESTADO_DEUDA_META).map(([value, meta]) => (
-              <MenuItem key={value} value={value}>{meta.label}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        <FormControl size="small" fullWidth>
-          <InputLabel id="deudas-tipo-label">Tipo</InputLabel>
-          <Select
-            labelId="deudas-tipo-label"
-            label="Tipo"
-            value={tipo}
-            onChange={(e) => {
-              setTipo(e.target.value);
-              setPage(1);
-            }}
-          >
-            <MenuItem value="">Todos</MenuItem>
-            {Object.entries(TIPO_CONCEPTO_LABELS).map(([value, label]) => (
-              <MenuItem key={value} value={value}>{label}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        {periodos.length > 0 && (
-          <FormControl size="small" fullWidth>
-            <InputLabel id="deudas-periodo-label">Periodo escolar</InputLabel>
-            <Select
-              labelId="deudas-periodo-label"
-              label="Periodo escolar"
-              value={periodoId}
-              onChange={(e) => {
-                onPeriodoChange(e.target.value);
-                setPage(1);
-              }}
-            >
-              <MenuItem value="">Todos</MenuItem>
-              {periodos.map((p) => (
-                <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
-
-        <DateInput
-          label="Mes"
-          size="small"
-          fullWidth
-          month
-          value={mes}
-          onChange={(next) => {
-            setMes(next);
-            setPage(1);
-          }}
-        />
-      </Box>
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1.5}
-        sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
-      >
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={soloVencidas}
-                onChange={(e) => {
-                  setSoloVencidas(e.target.checked);
-                  setPage(1);
-                }}
-              />
-            }
-            label="Solo vencidas"
-          />
-          {estudianteIdParam && (
-            <Chip
-              size="small"
-              label={`Estudiante #${estudianteIdParam}`}
-              onDelete={() => removeDeepFilter("estudiante_id")}
-            />
-          )}
-          {representanteIdParam && (
-            <Chip
-              size="small"
-              label={`Representante #${representanteIdParam}`}
-              onDelete={() => removeDeepFilter("representante_id")}
-            />
-          )}
-        </Stack>
-
-        {canCreate && (
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setNuevaDlg((prev) => ({ open: true, openKey: prev.openKey + 1 }))}
-            sx={{ alignSelf: { xs: "stretch", sm: "auto" } }}
-          >
-            Nueva deuda
-          </Button>
-        )}
-      </Stack>
-
-      {isLoading && <Skeleton variant="rounded" height={240} />}
-      {isError && <LoadError error={error} onRetry={refetch} />}
-      {!isLoading && !isError && items.length === 0 && (
+      {activeQuery.isLoading && <Skeleton variant="rounded" height={240} />}
+      {activeQuery.isError && <LoadError error={activeQuery.error} onRetry={activeQuery.refetch} />}
+      {!activeQuery.isLoading && !activeQuery.isError && items.length === 0 && (
         <EmptyState
           title="Sin deudas registradas"
           text="Ajusta los filtros o crea una nueva deuda individual para comenzar."
         />
       )}
-      {!isLoading && !isError && items.length > 0 && (
+      {!activeQuery.isLoading && !activeQuery.isError && items.length > 0 && (
         <>
-          <DeudasTable
-            items={items}
-            onSelect={(row) => setDetalleDlg((prev) => ({ open: true, openKey: prev.openKey + 1, id: row.id }))}
-          />
+          {vista === "estudiante" ? (
+            <DeudasPorEstudianteTable
+              items={items}
+              onSelectDeuda={openDetalle}
+              onFiltrarEstudiante={handleFiltrarEstudiante}
+            />
+          ) : (
+            <DeudasTable items={items} onSelect={openDetalle} />
+          )}
           <PaginationBar
-            meta={data?.meta}
+            meta={activeQuery.data?.meta}
             page={page}
             perPage={perPage}
-            noun="deudas"
+            noun={vista === "estudiante" ? "estudiantes" : "deudas"}
             selectId="deudas-per-page"
             onPageChange={setPage}
-            onPerPageChange={(next) => {
-              setPerPage(next);
-              setPage(1);
-            }}
+            onPerPageChange={(next) => { setPerPage(next); setPage(1); }}
           />
         </>
       )}

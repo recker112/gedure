@@ -117,25 +117,23 @@ class DeudaService
         ];
     }
 
-    /**
-     * @param  array<string, mixed>  $filtros
-     * @return LengthAwarePaginator<int, Deuda>
-     */
-    public function listar(array $filtros = [], int $perPage = 25): LengthAwarePaginator
+    public function limiteVencidaActual(?ConfiguracionFinanzas $config = null): string
     {
-        $config = ConfiguracionFinanzas::actual();
+        $config ??= ConfiguracionFinanzas::actual();
         $tz = (string) config('app.school_timezone', 'America/Caracas');
-        $limiteVencida = CarbonImmutable::now($tz)->startOfDay()->subDays(max(0, $config->dias_gracia_mora))->toDateString();
 
-        $query = Deuda::query()
-            ->with([
-                'estudiante:id,cedula,nacionalidad,nombres,apellidos,becado',
-                'representante:id,name,username,email',
-                'periodoEscolar:id,nombre',
-                'concepto:id,nombre,tipo',
-            ])
-            ->orderByDesc('fecha_vencimiento')
-            ->orderByDesc('id');
+        return CarbonImmutable::now($tz)->startOfDay()->subDays(max(0, $config->dias_gracia_mora))->toDateString();
+    }
+
+    /**
+     * Construye la consulta filtrada de deudas (compartida con `DeudaAgrupadaService`).
+     *
+     * @param  array<string, mixed>  $filtros
+     * @return Builder<Deuda>
+     */
+    public function construirConsulta(array $filtros = []): Builder
+    {
+        $query = Deuda::query();
 
         if (! empty($filtros['search']) && is_string($filtros['search']) && ($texto = trim($filtros['search'])) !== '') {
             $like = '%'.addcslashes($texto, '\\%_').'%';
@@ -145,15 +143,20 @@ class DeudaService
                 ->orWhereHas('representante', fn ($r) => $r->where('name', 'like', $like)->orWhere('username', 'like', $like)));
         }
 
-        if (! empty($filtros['estado']) && ($estado = EstadoDeuda::tryFrom((string) $filtros['estado'])) !== null) {
-            $query->where('estado', $estado->value);
+        if (! empty($filtros['estado'])) {
+            $estadoRaw = (string) $filtros['estado'];
+            if ($estadoRaw === 'abiertas') {
+                $query->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value]);
+            } elseif (($estado = EstadoDeuda::tryFrom($estadoRaw)) !== null) {
+                $query->where('estado', $estado->value);
+            }
         }
 
         if (! empty($filtros['tipo']) && ($tipo = TipoConcepto::tryFrom((string) $filtros['tipo'])) !== null) {
             $query->where('tipo', $tipo->value);
         }
 
-        foreach (['periodo_escolar_id', 'estudiante_id', 'representante_id'] as $campo) {
+        foreach (['periodo_escolar_id', 'estudiante_id', 'representante_id', 'lote_id'] as $campo) {
             if (! empty($filtros[$campo])) {
                 $query->where($campo, (int) $filtros[$campo]);
             }
@@ -165,7 +168,32 @@ class DeudaService
 
         if (filter_var($filtros['vencidas'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
             $query->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
-                ->whereDate('fecha_vencimiento', '<', $limiteVencida);
+                ->whereDate('fecha_vencimiento', '<', $this->limiteVencidaActual());
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filtros
+     * @return LengthAwarePaginator<int, Deuda>
+     */
+    public function listar(array $filtros = [], int $perPage = 25): LengthAwarePaginator
+    {
+        $soloAbiertas = ((string) ($filtros['estado'] ?? '') === 'abiertas')
+            || filter_var($filtros['vencidas'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        $query = $this->construirConsulta($filtros)->with([
+            'estudiante:id,cedula,nacionalidad,nombres,apellidos,becado',
+            'representante:id,name,username,email',
+            'periodoEscolar:id,nombre',
+            'concepto:id,nombre,tipo',
+        ]);
+
+        if ($soloAbiertas) {
+            $query->orderBy('fecha_vencimiento')->orderBy('id');
+        } else {
+            $query->orderByDesc('fecha_vencimiento')->orderByDesc('id');
         }
 
         return $query->paginate($perPage);

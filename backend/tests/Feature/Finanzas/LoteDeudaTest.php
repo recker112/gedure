@@ -187,7 +187,21 @@ describe('generación automática mensual', function () {
             ->and($lote->solicitado_por)->toBeNull();
 
         app(LoteDeudaService::class)->procesarLote($lote);
-        expect(Deuda::where('estudiante_id', $ctx['regular']->id)->whereNull('creada_por')->exists())->toBeTrue();
+        $deuda = Deuda::where('estudiante_id', $ctx['regular']->id)->whereNull('creada_por')->firstOrFail();
+        $deuda->update(['estado' => EstadoDeuda::Pagada, 'pagado_centavos' => $deuda->monto_centavos]);
+
+        $admin = usuarioCon(Permission::FinanzasDeudaShow);
+        comoUsuario($admin)
+            ->getJson(route('finanzas.lotes.index'))
+            ->assertOk()
+            ->assertJsonPath('data.0.deudas_pagadas_count', 1)
+            ->assertJsonPath('data.0.deudas_abiertas_count', 0);
+
+        comoUsuario($admin)
+            ->getJson(route('finanzas.deudas.index', ['lote_id' => $lote->id]))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.lote_id', $lote->id);
 
         // Segunda corrida en el mismo mes no duplica
         $this->artisan('finanzas:generar-mensualidades')->assertSuccessful();

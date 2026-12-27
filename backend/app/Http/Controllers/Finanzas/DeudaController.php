@@ -14,6 +14,7 @@ use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\User;
+use App\Services\Finanzas\DeudaAgrupadaService;
 use App\Services\Finanzas\DeudaService;
 use App\Support\Dinero;
 use Illuminate\Http\JsonResponse;
@@ -49,7 +50,7 @@ class DeudaController extends Controller
         $perPage = min(100, max(1, (int) $request->query('per_page', 25)));
         $paginado = $service->listar($request->only([
             'search', 'estado', 'vencidas', 'tipo', 'periodo_escolar_id',
-            'estudiante_id', 'representante_id', 'mes_correspondiente',
+            'estudiante_id', 'representante_id', 'mes_correspondiente', 'lote_id',
         ]), $perPage);
 
         $diasGracia = ConfiguracionFinanzas::actual()->dias_gracia_mora;
@@ -59,6 +60,27 @@ class DeudaController extends Controller
         return response()->json([
             'status' => 200,
             'data' => $items,
+            'meta' => [
+                'current_page' => $paginado->currentPage(),
+                'last_page' => $paginado->lastPage(),
+                'per_page' => $paginado->perPage(),
+                'total' => $paginado->total(),
+            ],
+        ]);
+    }
+
+    public function porEstudiante(Request $request, DeudaAgrupadaService $service): JsonResponse
+    {
+        $perPage = min(100, max(1, (int) $request->query('per_page', 25)));
+        $resultado = $service->porEstudiante($request->only([
+            'search', 'estado', 'vencidas', 'tipo', 'periodo_escolar_id',
+            'estudiante_id', 'representante_id', 'mes_correspondiente', 'lote_id',
+        ]), $perPage);
+        $paginado = $resultado['paginado'];
+
+        return response()->json([
+            'status' => 200,
+            'data' => $resultado['items'],
             'meta' => [
                 'current_page' => $paginado->currentPage(),
                 'last_page' => $paginado->lastPage(),

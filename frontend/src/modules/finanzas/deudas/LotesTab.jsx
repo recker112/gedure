@@ -2,6 +2,7 @@
  * React
  */
 import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 
 /**
  * MUI
@@ -70,6 +71,15 @@ const CARD_SX = {
   p: 2,
   minWidth: 0,
 };
+
+function formatCobroLote(lote) {
+  const pagadas = lote.deudas_pagadas_count ?? 0;
+  const abiertas = lote.deudas_abiertas_count ?? 0;
+  const exoneradas = lote.deudas_exoneradas_count ?? 0;
+  const total = pagadas + abiertas || lote.creadas || 0;
+  const base = `${pagadas} / ${total} pagadas`;
+  return exoneradas > 0 ? `${base} · ${exoneradas} exoner.` : base;
+}
 
 /**
  * Pestaña de lotes masivos (manuales y automáticos) con banner de progreso e incidencias.
@@ -217,19 +227,36 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
                         {formatMonto(lote.monto, lote.moneda)}
                       </Box>
                       <Box component="td" sx={{ ...TD_SX, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-                        <Typography variant="caption" color="textSecondary">
+                        <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
                           {lote.creadas} creadas · {lote.omitidas} omitidas · {lote.fallidas} fallidas
                         </Typography>
+                        {lote.creadas > 0 && (
+                          <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
+                            {formatCobroLote(lote)}
+                          </Typography>
+                        )}
                       </Box>
                       <Box component="td" sx={TD_SX}>
                         <Chip size="small" label={meta.label} color={meta.color} variant="outlined" />
                       </Box>
                       <Box component="td" sx={{ ...TD_SX, textAlign: "right", whiteSpace: "nowrap" }}>
-                        {tieneIncidencias ? (
-                          <Button size="small" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
-                            Incidencias
-                          </Button>
-                        ) : "—"}
+                        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
+                          {lote.creadas > 0 && (
+                            <Button
+                              size="small"
+                              component={RouterLink}
+                              to={`/gedure/finanzas?lote_id=${lote.id}&lote_nombre=${encodeURIComponent(lote.descripcion)}`}
+                            >
+                              Ver deudas
+                            </Button>
+                          )}
+                          {tieneIncidencias && (
+                            <Button size="small" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
+                              Incidencias
+                            </Button>
+                          )}
+                          {!lote.creadas && !tieneIncidencias && "—"}
+                        </Stack>
                       </Box>
                     </Box>
                   );
@@ -255,11 +282,28 @@ export default function LotesTab({ periodoId, periodos, defaultPeriodoId, onPeri
                     <Typography variant="caption" color="textSecondary">
                       {lote.creadas} creadas · {lote.omitidas} omitidas · {lote.fallidas} fallidas
                     </Typography>
-                    {tieneIncidencias && (
-                      <Button size="small" variant="outlined" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
-                        Ver incidencias
-                      </Button>
+                    {lote.creadas > 0 && (
+                      <Typography variant="caption" color="textSecondary">
+                        {formatCobroLote(lote)}
+                      </Typography>
                     )}
+                    <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
+                      {lote.creadas > 0 && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          component={RouterLink}
+                          to={`/gedure/finanzas?lote_id=${lote.id}&lote_nombre=${encodeURIComponent(lote.descripcion)}`}
+                        >
+                          Ver deudas
+                        </Button>
+                      )}
+                      {tieneIncidencias && (
+                        <Button size="small" variant="outlined" onClick={() => setIncDlg((p) => ({ open: true, openKey: p.openKey + 1, lote }))}>
+                          Ver incidencias
+                        </Button>
+                      )}
+                    </Stack>
                   </Stack>
                 </Box>
               );

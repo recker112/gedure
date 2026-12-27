@@ -32,6 +32,9 @@ class DeudaLoteResource extends JsonResource
             'creadas' => $this->creadas,
             'omitidas' => $this->omitidas,
             'fallidas' => $this->fallidas,
+            'deudas_pagadas_count' => (int) ($this->deudas_pagadas_count ?? 0),
+            'deudas_abiertas_count' => (int) ($this->deudas_abiertas_count ?? 0),
+            'deudas_exoneradas_count' => (int) ($this->deudas_exoneradas_count ?? 0),
             'detalle_incidencias' => $this->detalle_incidencias ?? [],
             'error' => $this->error,
             'periodo' => $this->whenLoaded('periodoEscolar', fn () => $this->periodoEscolar ? [
