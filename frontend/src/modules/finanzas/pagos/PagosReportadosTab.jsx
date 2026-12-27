@@ -12,7 +12,6 @@ import Chip from "@mui/material/Chip";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Pagination from "@mui/material/Pagination";
 import Select from "@mui/material/Select";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
@@ -26,6 +25,7 @@ import SyncIcon from "@mui/icons-material/Sync";
 import DateInput from "../../../components/form/inputs/DateInput";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
+import PaginationBar from "../../../components/ui/PaginationBar";
 import { formatDate } from "../../../components/utils/dates";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 
@@ -70,6 +70,7 @@ export default function PagosReportadosTab() {
   const canVerificar = can({ permission: "finanzas.pago.verificar" });
 
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
   const [search, setSearch] = useState("");
   const [estado, setEstado] = useState("por_revisar");
   const [cuentaId, setCuentaId] = useState("");
@@ -81,6 +82,7 @@ export default function PagosReportadosTab() {
   const { data: cuentas = [] } = useGetCuentasBancariasQuery({});
   const { data, isLoading, isError, refetch } = useGetPagosReportadosQuery({
     page,
+    per_page: perPage,
     search,
     estado,
     cuenta_bancaria_id: cuentaId,
@@ -235,11 +237,15 @@ export default function PagosReportadosTab() {
             </Box>
           </Box>
 
-          {meta.last_page > 1 && (
-            <Stack sx={{ alignItems: "center" }}>
-              <Pagination count={meta.last_page} page={meta.current_page} onChange={(_e, next) => setPage(next)} color="primary" />
-            </Stack>
-          )}
+          <PaginationBar
+            meta={meta}
+            page={page}
+            perPage={perPage}
+            noun="pagos"
+            selectId="pagos-reportados-per-page"
+            onPageChange={setPage}
+            onPerPageChange={(next) => { setPerPage(next); setPage(1); }}
+          />
         </>
       )}
 
