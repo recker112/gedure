@@ -210,6 +210,7 @@ export const BOLETAS_SECCION_FIXTURE = {
         apellidos: "Díaz",
         nombre_completo: "Díaz, Valentina",
       },
+      retenida_morosidad: true,
       boleta: {
         id: 502,
         inscripcion_id: 1003,
