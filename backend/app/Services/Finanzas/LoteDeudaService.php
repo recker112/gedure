@@ -112,6 +112,11 @@ class LoteDeudaService
     {
         return DeudaLote::query()
             ->with(['periodoEscolar:id,nombre', 'concepto:id,nombre', 'solicitadoPor:id,name,username'])
+            ->withCount([
+                'deudas as deudas_pagadas_count' => fn ($q) => $q->where('estado', EstadoDeuda::Pagada->value),
+                'deudas as deudas_abiertas_count' => fn ($q) => $q->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value]),
+                'deudas as deudas_exoneradas_count' => fn ($q) => $q->where('estado', EstadoDeuda::Exonerada->value),
+            ])
             ->when(! empty($filtros['periodo_escolar_id']), fn ($q) => $q->where('periodo_escolar_id', (int) $filtros['periodo_escolar_id']))
             ->when(! empty($filtros['estado']), fn ($q) => $q->where('estado', (string) $filtros['estado']))
             ->when(! empty($filtros['origen']), fn ($q) => $q->where('origen', (string) $filtros['origen']))
