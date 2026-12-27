@@ -76,4 +76,16 @@ return [
     'pago_disputa_movimiento' => 'Más de un pago reportado coincide con el mismo movimiento bancario; requiere revisión manual.',
     'pago_ya_procesado' => 'Este pago ya no admite verificación en su estado actual.',
     'movimiento_no_disponible' => 'El movimiento bancario seleccionado no está disponible para conciliar.',
+
+    'pago_no_encontrado' => 'No se encontró el pago reportado solicitado.',
+    'pago_comprobante_no_encontrado' => 'Este pago no tiene un comprobante disponible.',
+    'pago_aprobado' => 'Pago aprobado y acreditado al monedero correctamente.',
+    'pago_rechazado' => 'Pago rechazado correctamente.',
+    'pago_observacion_requerida_sin_movimiento' => 'Debes indicar una observación cuando apruebas sin vincular un movimiento bancario.',
+    'conciliacion_reconciliada' => 'Re-conciliación ejecutada correctamente.',
+    'movimiento_no_encontrado' => 'No se encontró el movimiento bancario solicitado.',
+    'movimiento_ignorado' => 'Movimiento bancario marcado como ignorado.',
+    'movimiento_restaurado' => 'Movimiento bancario restaurado a disponible.',
+    'movimiento_no_ignorable' => 'Solo se pueden ignorar movimientos en estado disponible.',
+    'movimiento_no_restaurable' => 'Solo se pueden restaurar movimientos en estado ignorado.',
 ];
