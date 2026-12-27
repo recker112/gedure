@@ -62,6 +62,8 @@ class ConciliacionBancariaController extends Controller
                 'last_page' => $paginado->lastPage(),
                 'per_page' => $paginado->perPage(),
                 'total' => $paginado->total(),
+                'from' => $paginado->firstItem(),
+                'to' => $paginado->lastItem(),
             ],
         ]);
     }
