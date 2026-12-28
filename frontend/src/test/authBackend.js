@@ -47,6 +47,13 @@ export function serveAuth(overrides = {}) {
       body: { status: 200, msg: "Si los datos corresponden a una cuenta, recibirás un código de seguridad en su correo" },
     },
     "POST /auth/security/password/update": { body: { status: 200, msg: "Contraseña actualizada correctamente" } },
+    "GET /publico/noticias": {
+      body: {
+        status: 200,
+        data: [],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 0, from: null, to: null },
+      },
+    },
     ...overrides,
   });
 }

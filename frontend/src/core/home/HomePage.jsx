@@ -10,6 +10,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -22,9 +23,9 @@ import MarbeteTag from "../../components/ui/MarbeteTag";
 import GedureLogo from "../../components/brand/GedureLogo";
 import { useSessionNav } from "../../hooks/auth/useSessionNav";
 import useTitleHook from "../../hooks/utils/useTitleHook";
+import { useGetPublicNoticiasQuery } from "../../store/services/publico/publicoApi";
 import HomeHero from "./HomeHero";
 import NewsCard from "../news/NewsCard";
-import { latestNews } from "../news/newsData";
 import { baseStages, technicalMentions } from "./levels";
 import { MISSION, VISION } from "../about/identity";
 
@@ -41,8 +42,6 @@ const PILLARS = [
   { num: "03", title: "Educación para el trabajo", text: "Filosofía A.P.E.P.: talleres y menciones técnicas desde 1.er año." },
   { num: "04", title: "Pasantías", text: "En 6.º año, los futuros Técnicos Medios se inician en el campo laboral." },
 ];
-
-const FEATURED_NEWS = latestNews(3);
 
 function StageRow({ title, description, range, accentColor = "primary.main" }) {
   return (
@@ -92,6 +91,8 @@ function StageRow({ title, description, range, accentColor = "primary.main" }) {
 export default function HomePage() {
   useTitleHook(null);
   const session = useSessionNav();
+  const { data: newsResponse, isLoading: newsLoading, isError: newsError } = useGetPublicNoticiasQuery({ per_page: 3 });
+  const featuredNews = newsResponse?.data ?? [];
   const gedureTo = session.status === "guest" ? "/auth" : session.to;
   const gedureLabel =
     session.status === "guest"
@@ -313,13 +314,29 @@ export default function HomePage() {
           </Button>
         }
       >
-        <Grid container spacing={2.5}>
-          {FEATURED_NEWS.map((item) => (
-            <Grid key={item.slug} size={{ xs: 12, sm: 6, md: 4 }}>
-              <NewsCard item={item} />
-            </Grid>
-          ))}
-        </Grid>
+        {newsLoading ? (
+          <Grid container spacing={2.5}>
+            {[0, 1, 2].map((idx) => (
+              <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
+                <Skeleton variant="rounded" height={220} />
+              </Grid>
+            ))}
+          </Grid>
+        ) : newsError || featuredNews.length === 0 ? (
+          <Typography color="textSecondary" sx={{ py: 2 }}>
+            {newsError
+              ? "No pudimos cargar las noticias en este momento."
+              : "Aún no hay noticias publicadas."}
+          </Typography>
+        ) : (
+          <Grid container spacing={2.5}>
+            {featuredNews.map((item) => (
+              <Grid key={item.slug} size={{ xs: 12, sm: 6, md: 4 }}>
+                <NewsCard item={item} />
+              </Grid>
+            ))}
+          </Grid>
+        )}
 
         {/* Franja CTA editorial de Gedure (Variante 1) */}
         <Box

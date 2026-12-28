@@ -19,10 +19,46 @@ const TIMEOUT = { timeout: 8000 };
 
 const findH1 = (name) => screen.findByRole("heading", { level: 1, name }, TIMEOUT);
 
+const PUBLIC_NEWS_ITEM = {
+  id: 1,
+  titulo: "Acto de grado de la promoción 2026",
+  slug: "acto-de-grado",
+  categoria: "institucional",
+  visibilidad: "publica",
+  estado: "publicada",
+  extracto: "Felicitamos a los nuevos Técnicos Medios.",
+  contenido: "## Celebración\n\nFelicidades a la **promoción 2026**.",
+  tiene_portada: false,
+  portada_url: null,
+  destacada: true,
+  publicada_at: "2026-07-17T12:00:00Z",
+  imagenes_count: 0,
+  imagenes: [],
+};
+
+const servePublicNews = () =>
+  mockRoutes({
+    "GET /publico/noticias": {
+      body: {
+        status: 200,
+        data: [PUBLIC_NEWS_ITEM],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, from: 1, to: 1 },
+      },
+    },
+    "GET /publico/noticias/acto-de-grado": {
+      body: { status: 200, data: PUBLIC_NEWS_ITEM },
+    },
+    "GET /publico/noticias/no-existe": {
+      status: 404,
+      body: { status: 404, msg: "Noticia no encontrada." },
+    },
+  });
+
 describe("routes", () => {
   afterEach(resetAuth);
 
   test("/ renderiza Inicio dentro del layout público", async () => {
+    servePublicNews();
     renderRoute("/");
 
     expect(await findH1("Enfocados en el Estudio y la Fe")).toBeInTheDocument();
@@ -32,6 +68,7 @@ describe("routes", () => {
   });
 
   test("navega a Contacto desde la barra principal", async () => {
+    servePublicNews();
     const user = userEvent.setup();
     const { router } = renderRoute("/");
     await findH1("Enfocados en el Estudio y la Fe");
@@ -54,15 +91,17 @@ describe("routes", () => {
   });
 
   test("/noticias lista las noticias y enlaza a su detalle", async () => {
+    servePublicNews();
     const user = userEvent.setup();
     renderRoute("/noticias");
     await findH1("Noticias");
 
-    await user.click(screen.getByRole("link", { name: /Acto de grado/ }));
+    await user.click(await screen.findByRole("link", { name: /Acto de grado/ }, TIMEOUT));
     expect(await findH1(/Acto de grado/)).toBeInTheDocument();
   });
 
   test("una noticia inexistente avisa dentro del layout", async () => {
+    servePublicNews();
     renderRoute("/noticias/no-existe");
     expect(await screen.findByText("Noticia no encontrada.", {}, TIMEOUT)).toBeInTheDocument();
   });
@@ -82,6 +121,7 @@ describe("routes", () => {
   });
 
   test("sin sesión, la barra («Iniciar sesión») y la portada («Entrar a Gedure») llevan al login", async () => {
+    servePublicNews();
     const user = userEvent.setup();
     const { router } = renderRoute("/");
     await findH1("Enfocados en el Estudio y la Fe");
@@ -96,6 +136,7 @@ describe("routes", () => {
   });
 
   test("el botón de tema alterna el modo en el store", async () => {
+    servePublicNews();
     const user = userEvent.setup();
     renderRoute("/");
     await findH1("Enfocados en el Estudio y la Fe");

@@ -105,7 +105,7 @@ describe("NotificationsBell", () => {
     });
 
     const { router } = renderRoute("/gedure");
-    const bell = await screen.findByRole("button", { name: "Notificaciones (2 sin leer)" });
+    const bell = await screen.findByRole("button", { name: "Notificaciones (2 sin leer)" }, { timeout: 8000 });
     await user.click(bell);
 
     expect(await screen.findByText("Boleta publicada")).toBeInTheDocument();
