@@ -40,7 +40,7 @@ class TfaCodeMail extends Mailable implements ShouldQueue { /* ... */ }
 | 4 | Generación de boletas PDF por sección | `default` | Un job por sección (o por lote), resultado en disco; aviso por notificación al terminar. |
 | 4 | Resumen final / notas certificadas (Word) | `default` | Igual. |
 | 5 | Lotes de deuda (mensualidades / inscripción) — **implementado** (`GenerarLoteDeudas`) | `default` | Una transacción por estudiante/representante, idempotencia y registro de incidencias en `detalle_incidencias`. |
-| 6 | Conciliación de estado de cuenta | `default` | Lee el archivo, empareja y marca; repetible sin duplicar. |
+| 6 | Conciliación de estado de cuenta — **implementado** (`ProcesarConciliacionBancaria`) | `default` | Lee PDF de BDV o `.xlsx`/`.xls`/`.csv`, deduplica por `hash_deduplicacion`, empareja 1:1 y acredita pagos con snapshot BCV. |
 | 7 | Envío de comunicados a una audiencia | `events` | `chunkById(200)`, audiencia calculada al ejecutar. |
 
 Si un trabajo largo empieza a retrasar `default`, se valora una cola `reports` por debajo de `default`.
