@@ -9,7 +9,7 @@ export const storeLoteDeuda = (builder) =>
       method: "POST",
       body,
     }),
-    invalidatesTags: (_result, error) => (error ? [] : ["DeudaLote", "Deuda", "Monedero", "Morosidad", "MisFinanzas"]),
+    invalidatesTags: (_result, error) => (error ? [] : ["DeudaLote", "Deuda", "Monedero", "Morosidad", "MisFinanzas", "Boleta", "MisEstudiantes"]),
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
