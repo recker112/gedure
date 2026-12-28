@@ -26,6 +26,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [fases/fase-6-pagos.md](fases/fase-6-pagos.md) | **Implementada** | Cuentas bancarias receptoras, reporte de pagos con comprobante privado en `mis-finanzas`, `BdvParser` (PDF/hoja de cálculo) + `BicentenarioParser` + genérico, conciliación automática en cola `default` y revisión manual. |
 | [fases/fase-7-comunicacion.md](fases/fase-7-comunicacion.md) | **Implementada** | Notificaciones persistentes + Reverb (`presence-*`) + `EchoStatus`, comunicados con audiencia y lecturas, noticias públicas/privadas con galería y `MarkdownView`, soporte unificado, motor de guías interactivas y `/gedure/cuenta`. |
 | [fases/fase-8-preseleccion.md](fases/fase-8-preseleccion.md) | **Implementada** | Convocatorias y cupos por grado, formulario y consulta pública (`/preseleccion`), bandeja administrativa con exportación Excel, citas/correos (incl. cambio de estado opcional), aceptación atómica, preferencias de notificaciones en `/gedure/cuenta` y WebSocket en `RootLayout`. |
+| [fases/fase-9-webpush-pwa.md](fases/fase-9-webpush-pwa.md) | **Implementada** | Web Push (VAPID) con `gmp`, `WebPushServiceProvider`, `push_subscriptions` ligada a sesión, `PushEndpoint` anti-SSRF, `gedure-sw.js`, hooks y tarjeta Push en `/gedure/cuenta`, más instalación PWA (`PwaInstallProvider`, `PwaInstallBanner` y tarjeta PWA). |
 
 ## Backend
 
@@ -36,7 +37,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [backend/permisos.md](backend/permisos.md) | spatie, catálogo `modulo.recurso.accion`, roles (owner, admin, profesor, representante), `permissions:sync`, Policies, delegación, endpoints de administración. |
 | [backend/colas.md](backend/colas.md) | `QueueName`, prioridad, `#[Queue]`, trabajos pesados previstos, scheduler. |
 | [backend/tests.md](backend/tests.md) | Pest con `test()`, trampa de `phpunit.xml`, helpers, qué probar por endpoint. |
-| [backend/notificaciones.md](backend/notificaciones.md) | Implementado en fase 7 (`GedureNotification`, canales de presencia, `SessionRevoked`, `/notificaciones`). Web Push y VAPID pendientes para fase 9. |
+| [backend/notificaciones.md](backend/notificaciones.md) | Implementado en fases 7–9 (`GedureNotification`, canales de presencia, `SessionRevoked`, `/notificaciones`, preferencias por usuario, Web Push VAPID y `WebPushChannel`). |
 | [backend/convenciones.md](backend/convenciones.md) | Idioma de los identificadores, glosario del dominio, nombres de clases y tablas. |
 
 ## Frontend
@@ -49,9 +50,9 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [frontend/estado-y-api.md](frontend/estado-y-api.md) | Store, `baseQuery`, `handleQueryError`, patrón de la API de un módulo, invalidación. |
 | [frontend/permisos.md](frontend/permisos.md) | `useCanAccess`, guards, y el flujo de la pantalla de administración de roles y permisos. |
 | [frontend/ui.md](frontend/ui.md) | Tema MUI de La Candelaria, carcasa del panel, estados de pantalla, formularios. |
-| [frontend/notificaciones.md](frontend/notificaciones.md) | Implementado en fase 7 (`NotificationsBell`, `RealtimeBridge`, `EchoStatus`, reemplazo de polling). Service worker, Web Push y PWA pendientes para fase 9. |
+| [frontend/notificaciones.md](frontend/notificaciones.md) | Implementado en fases 7–9 (`NotificationsBell`, `RealtimeBridge`, `EchoStatus`, `gedure-sw.js`, Web Push e instalación PWA). |
 | [frontend/tests.md](frontend/tests.md) | Build, oxlint, Vitest + Testing Library, `mockRoutes` y guardia de red. |
 
 ## Estado
 
-Implementadas **Fases 0, 1, 2, 3, 4, 5, 6, 7 y 8** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE, finanzas/monederos/morosidad/`mis-finanzas`, pagos/conciliación bancaria, comunicación/tiempo real/guías/cuenta y preselección de nuevos ingresos). Siguiente y último hito: **Fase 9 · Web Push y PWA**. Todo lo marcado como «fase 9» aún no está implementado.
+Implementadas las **Fases 0 a 9** (hoja de ruta completa): autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE, finanzas/monederos/morosidad/`mis-finanzas`, pagos/conciliación bancaria, comunicación/tiempo real/guías/cuenta, preselección de nuevos ingresos y Web Push (VAPID) + PWA instalable.
