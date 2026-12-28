@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Services\Cuenta;
+
+use App\Enums\Usuarios\TipoActividad;
+use App\Models\Auth\PersonalAccessToken;
+use App\Models\User;
+use App\Services\Auth\PasswordChange;
+use App\Services\Auth\SessionRevocation;
+use App\Services\Usuarios\Bitacora;
+use Illuminate\Support\Facades\DB;
+
+class CuentaService
+{
+    public function __construct(
+        private readonly PasswordChange $passwordChange,
+        private readonly Bitacora $bitacora,
+    ) {}
+
+    /** @param  array<string, mixed>  $datos */
+    public function actualizarPerfil(User $user, array $datos): User
+    {
+        return DB::transaction(function () use ($user, $datos) {
+            $permitidos = [
+                'name' => trim((string) $datos['name']),
+                'telefono' => $datos['telefono'] ?? null,
+                'direccion' => $datos['direccion'] ?? null,
+                'sexo' => $datos['sexo'] ?? null,
+            ];
+
+            $user->fill($permitidos);
+            $cambiados = array_keys($user->getDirty());
+
+            if ($cambiados !== []) {
+                $user->save();
+                $this->bitacora->registrar($user, TipoActividad::DatosActualizados, $user, [
+                    'campos' => $cambiados,
+                ]);
+            }
+
+            return $user->fresh('roles');
+        });
+    }
+
+    public function cambiarPassword(User $user, string $password, int $currentTokenId): void
+    {
+        DB::transaction(function () use ($user, $password, $currentTokenId) {
+            $locked = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+
+            $this->passwordChange->changed($locked, $password, $currentTokenId);
+            $this->bitacora->registrar($locked, TipoActividad::ContrasenaCambiada, $locked);
+        });
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listarSesiones(User $user, int $currentTokenId): array
+    {
+        return $user->tokens()
+            ->get()
+            ->filter(fn (PersonalAccessToken $token) => ! $token->isTemporary() && ! $token->isExpired() && ! $token->isIdle())
+            ->sortByDesc(fn (PersonalAccessToken $token) => sprintf(
+                '%012d-%012d',
+                ($token->last_used_at ?? $token->created_at)?->getTimestamp() ?? 0,
+                (int) $token->id,
+            ))
+            ->values()
+            ->map(fn (PersonalAccessToken $token) => [
+                'id' => (int) $token->id,
+                'name' => $token->name,
+                'remember' => in_array('remember_me', $token->abilities ?? [], true),
+                'last_used_at' => $token->last_used_at?->toIso8601String(),
+                'created_at' => $token->created_at?->toIso8601String(),
+                'expires_at' => $token->expires_at?->toIso8601String(),
+                'actual' => (int) $token->id === $currentTokenId,
+            ])
+            ->all();
+    }
+
+    /**
+     * @return 'ok'|'not_found'|'current'
+     */
+    public function cerrarSesion(User $user, int $tokenId, int $currentTokenId): string
+    {
+        $token = $user->tokens()->whereKey($tokenId)->first();
+        if ($token === null || $token->isTemporary()) {
+            return 'not_found';
+        }
+
+        if ((int) $token->id === $currentTokenId) {
+            return 'current';
+        }
+
+        DB::transaction(function () use ($user, $token) {
+            $id = (int) $token->id;
+            $token->delete();
+
+            SessionRevocation::revoked($user, [$id], false, 'other');
+            $this->bitacora->registrar($user, TipoActividad::SesionesCerradas, $user, [
+                'tokens' => 1,
+            ]);
+        });
+
+        return 'ok';
+    }
+
+    public function cerrarOtrasSesiones(User $user, int $currentTokenId): int
+    {
+        return DB::transaction(function () use ($user, $currentTokenId) {
+            $tokens = $user->tokens()
+                ->whereKeyNot($currentTokenId)
+                ->get()
+                ->reject(fn (PersonalAccessToken $token) => $token->isTemporary());
+
+            $ids = $tokens->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+
+            if ($ids === []) {
+                return 0;
+            }
+
+            $user->tokens()->whereKey($ids)->delete();
+
+            SessionRevocation::revoked($user, $ids, false, 'others');
+            $this->bitacora->registrar($user, TipoActividad::SesionesCerradas, $user, [
+                'tokens' => count($ids),
+            ]);
+
+            return count($ids);
+        });
+    }
+}

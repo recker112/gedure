@@ -123,6 +123,11 @@ class AppServiceProvider extends ServiceProvider
             $this->limit(Limit::perMinute(10)->by($request->ip())),
             $this->limit(Limit::perHour(60)->by('hora|'.$request->ip())),
         ]);
+
+        // Formulario público de contacto (/contactanos): anti-spam sin CAPTCHA
+        RateLimiter::for('contacto', fn (Request $request) => [
+            $this->limit(Limit::perMinute(5)->by($request->ip())),
+        ]);
     }
 
     /**

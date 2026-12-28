@@ -36,4 +36,20 @@ return [
         'title_ok' => 'Proceso completado',
         'title_error' => 'Proceso con error',
     ],
+
+    'comunicado_publicado' => [
+        'title' => 'Nuevo comunicado',
+        'body' => ':titulo',
+    ],
+
+    'soporte_creado' => [
+        'title_panel' => 'Nuevo reporte de soporte',
+        'title_web' => 'Nuevo mensaje de contacto web',
+        'body' => ':codigo · :asunto',
+    ],
+
+    'soporte_respondido' => [
+        'title' => 'Respuesta a tu reporte de soporte',
+        'body' => 'Tu reporte :codigo (:asunto) fue actualizado.',
+    ],
 ];
