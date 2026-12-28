@@ -74,6 +74,7 @@ export default function PanelAppBar({
           aria-label="Abrir menú"
           aria-controls={menuId}
           aria-expanded={menuOpen}
+          data-tour="panel-menu"
           onClick={onOpenMenu}
           sx={{ display: { xs: "none", md: "inline-flex" } }}
         >
@@ -135,12 +136,14 @@ export default function PanelAppBar({
 
         <Box sx={{ flexGrow: 1 }} />
 
-        <NotificationsBell
-          anchorEl={notifications?.anchorEl ?? null}
-          open={Boolean(notifications?.open)}
-          onOpen={onOpenNotifications}
-          onClose={onCloseNotifications}
-        />
+        <Box data-tour="panel-notificaciones" sx={{ display: "inline-flex" }}>
+          <NotificationsBell
+            anchorEl={notifications?.anchorEl ?? null}
+            open={Boolean(notifications?.open)}
+            onOpen={onOpenNotifications}
+            onClose={onCloseNotifications}
+          />
+        </Box>
 
         <IconButton
           id="cuenta-boton"

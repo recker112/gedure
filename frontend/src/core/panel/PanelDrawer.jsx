@@ -18,9 +18,11 @@ import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Typography from "@mui/material/Typography";
+import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlined";
 
 /**
  * Components
@@ -220,6 +222,25 @@ export default function PanelDrawer({ open, onOpen, onClose }) {
             </Typography>
           )}
         </Box>
+
+        <Divider sx={{ flexShrink: 0, my: 1 }} />
+
+        <List disablePadding sx={{ flexShrink: 0 }}>
+          <NavLeaf
+            title="Cartelera"
+            icon={CampaignOutlinedIcon}
+            url="/gedure/cartelera"
+            active={pathname}
+            onNavigate={onClose}
+          />
+          <NavLeaf
+            title="Ayuda y soporte"
+            icon={HelpOutlineIcon}
+            url="/gedure/ayuda"
+            active={pathname}
+            onNavigate={onClose}
+          />
+        </List>
       </Box>
     </SwipeableDrawer>
   );
