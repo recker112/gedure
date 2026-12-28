@@ -22,6 +22,7 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import EmptyState from "../../components/ui/EmptyState";
 import LoadError from "../../components/ui/LoadError";
 import PaginationBar from "../../components/ui/PaginationBar";
+import SectionLabel from "../../components/ui/SectionLabel";
 import { notify } from "../../components/notify/notify";
 import { formatDateTime } from "../../components/utils/dates";
 import { useTour } from "../../hooks/tour/useTour";
@@ -88,15 +89,20 @@ export default function AyudaPage() {
   const reportes = data?.data ?? [];
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+    <Box sx={{ minWidth: 0 }}>
       <Box>
-        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 24, md: 30 } }}>
+        <SectionLabel sx={{ mb: 0.5 }}>Panel · Soporte</SectionLabel>
+        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 26, md: 32 }, lineHeight: 1.15 }}>
           Ayuda y soporte
         </Typography>
-        <Typography variant="body2" color="textSecondary">
+        <Typography color="textSecondary" sx={{ mt: 0.5, fontSize: 15 }}>
           Envía un reporte o sugerencia al equipo del colegio y repite las guías interactivas cuando lo necesites.
         </Typography>
       </Box>
+
+      <Divider sx={{ my: 3, borderColor: "text.primary" }} />
+
+      <Stack spacing={4}>
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, lg: 7 }}>
@@ -293,12 +299,14 @@ export default function AyudaPage() {
         )}
       </Box>
 
+      </Stack>
+
       <ConfirmDialog
         open={resetOpen}
         title="Reiniciar guías interactivas"
         text="Todas las guías volverán a figurar como pendientes para que puedas recorrerlas nuevamente."
         confirmLabel="Reiniciar"
-        confirmColor="primary"
+        color="primary"
         loading={resetting}
         onConfirm={handleResetTours}
         onClose={() => setResetOpen(false)}
