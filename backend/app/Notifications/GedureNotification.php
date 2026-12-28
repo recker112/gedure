@@ -9,6 +9,8 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
 /**
  * Base de las notificaciones de Gedure (docs/backend/notificaciones.md).
@@ -47,7 +49,7 @@ abstract class GedureNotification extends Notification implements ShouldQueueAft
         return null;
     }
 
-    /** Reservado para Fase 9 (`WebPushChannel`). */
+    /** Indica si esta notificación se envía también por Web Push. */
     protected function webPush(): bool
     {
         return true;
@@ -62,7 +64,18 @@ abstract class GedureNotification extends Notification implements ShouldQueueAft
             return [];
         }
 
-        return ['database', 'broadcast'];
+        $channels = ['database', 'broadcast'];
+
+        if (
+            $this->webPush()
+            && $notifiable instanceof User
+            && filled(config('webpush.vapid.public_key'))
+            && filled(config('webpush.vapid.private_key'))
+        ) {
+            $channels[] = WebPushChannel::class;
+        }
+
+        return $channels;
     }
 
     /**
@@ -73,7 +86,27 @@ abstract class GedureNotification extends Notification implements ShouldQueueAft
         return [
             'database' => QueueName::Events->value,
             'broadcast' => QueueName::Events->value,
+            WebPushChannel::class => QueueName::Events->value,
         ];
+    }
+
+    /**
+     * Payload mínimo para pantalla bloqueada: nunca incluye `data()` de dominio.
+     */
+    public function toWebPush(object $notifiable, Notification $notification): WebPushMessage
+    {
+        return (new WebPushMessage)
+            ->title($this->title($notifiable))
+            ->body($this->body($notifiable))
+            ->icon('/icon-192.png')
+            ->badge('/badge-96.png')
+            ->tag($this->type())
+            ->data([
+                'id' => $this->id,
+                'type' => $this->type(),
+                'url' => $this->url($notifiable),
+            ])
+            ->options(['TTL' => 86400]);
     }
 
     public function databaseType(object $notifiable): string
