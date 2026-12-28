@@ -178,6 +178,21 @@ describe('GET /permisos', function () {
                             'mis-finanzas.pago.create',
                         ],
                     ],
+                    [
+                        'modulo' => 'comunicacion',
+                        'permissions' => [
+                            'comunicacion.noticia.show',
+                            'comunicacion.noticia.create',
+                            'comunicacion.noticia.update',
+                            'comunicacion.noticia.destroy',
+                            'comunicacion.comunicado.show',
+                            'comunicacion.comunicado.create',
+                            'comunicacion.comunicado.update',
+                            'comunicacion.comunicado.destroy',
+                            'comunicacion.soporte.show',
+                            'comunicacion.soporte.update',
+                        ],
+                    ],
                 ],
             ]);
     });
