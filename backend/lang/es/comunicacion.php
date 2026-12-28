@@ -16,4 +16,32 @@ return [
     'noticia_galeria_llena' => 'La galería admite un máximo de :max imágenes por noticia.',
     'noticia_galeria_orden_actualizado' => 'Galería actualizada.',
     'noticia_imagen_ajena' => 'Una o más imágenes no pertenecen a esta noticia.',
+
+    'comunicado_creado' => 'Comunicado creado en borrador.',
+    'comunicado_actualizado' => 'Comunicado actualizado.',
+    'comunicado_publicado' => 'El comunicado se está enviando a los destinatarios.',
+    'comunicado_archivado' => 'Comunicado archivado.',
+    'comunicado_eliminado' => 'Comunicado eliminado.',
+    'comunicado_no_encontrado' => 'Comunicado no encontrado.',
+    'comunicado_no_editable' => 'Solo los comunicados en borrador se pueden editar.',
+    'comunicado_no_eliminable' => 'Solo se pueden eliminar comunicados en borrador o archivados.',
+    'comunicado_no_publicable' => 'Solo los comunicados en borrador se pueden publicar.',
+    'comunicado_sin_destinatarios' => 'La audiencia seleccionada no tiene destinatarios activos.',
+    'comunicado_no_archivable' => 'Solo los comunicados publicados se pueden archivar.',
+
+    'contacto_recibido' => 'Hemos recibido tu mensaje. Te responderemos a la brevedad.',
+    'soporte_reporte_creado' => 'Reporte de soporte enviado.',
+    'soporte_reporte_actualizado' => 'Reporte de soporte actualizado.',
+    'soporte_reporte_no_encontrado' => 'Reporte de soporte no encontrado.',
+
+    'tours_guardados' => 'Guías actualizadas.',
+    'tours_reiniciados' => 'Se reiniciaron tus guías interactivas.',
+    'tours_limite_excedido' => 'No puedes almacenar más de :max guías en tu cuenta.',
+
+    'cuenta_perfil_actualizado' => 'Perfil actualizado.',
+    'cuenta_password_actualizada' => 'Contraseña actualizada. Se cerraron tus demás sesiones activas.',
+    'cuenta_sesion_cerrada' => 'Sesión cerrada.',
+    'cuenta_otras_sesiones_cerradas' => 'Se cerraron tus demás sesiones activas.',
+    'cuenta_sesion_no_encontrada' => 'Sesión no encontrada.',
+    'cuenta_sesion_actual' => 'No puedes cerrar la sesión actual desde aquí.',
 ];
