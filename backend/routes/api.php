@@ -98,6 +98,11 @@ Route::prefix('v1')->group(function () {
             require __DIR__.'/api/notificaciones.api.php';
         });
 
+        /** Web Push (prefijo `/webpush`). */
+        Route::prefix('webpush')->group(function () {
+            require __DIR__.'/api/webpush.api.php';
+        });
+
         /** Módulo `comunicacion`: cartelera, noticias, comunicados y soporte (prefijo `/comunicacion`). */
         Route::prefix('comunicacion')->group(function () {
             require __DIR__.'/api/comunicacion/noticias.api.php';
