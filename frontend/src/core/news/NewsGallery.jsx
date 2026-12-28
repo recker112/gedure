@@ -21,6 +21,7 @@ import CloseIcon from "@mui/icons-material/Close";
 /**
  * Components
  */
+import AuthImage from "../../components/ui/AuthImage";
 import ResponsiveDialog from "../../components/ui/ResponsiveDialog";
 
 /**
@@ -73,6 +74,8 @@ export default function NewsGallery({ imagenes = [], titulo = "Galería" }) {
               p: 0,
               m: 0,
               minWidth: 0,
+              color: "text.primary",
+              fontFamily: "inherit",
               border: 1,
               borderColor: "divider",
               borderRadius: 1,
@@ -91,11 +94,11 @@ export default function NewsGallery({ imagenes = [], titulo = "Galería" }) {
               },
             }}
           >
-            <Box
-              component="img"
+            <AuthImage
               src={img.url}
               alt={img.pie || `${titulo} — foto ${index + 1}`}
               loading="lazy"
+              fallbackHeight={132}
               sx={{ width: "100%", height: 132, objectFit: "cover", display: "block" }}
             />
             {img.pie && (
@@ -142,10 +145,10 @@ export default function NewsGallery({ imagenes = [], titulo = "Galería" }) {
         <DialogContent dividers>
           {current && (
             <Stack spacing={1.5} sx={{ alignItems: "center" }}>
-              <Box
-                component="img"
+              <AuthImage
                 src={current.url}
                 alt={current.pie || `${titulo} — foto ${selectedIndex + 1}`}
+                fallbackHeight={260}
                 sx={{
                   width: "100%",
                   maxHeight: "65dvh",
