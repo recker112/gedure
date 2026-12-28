@@ -19,6 +19,7 @@ class CambiarEstadoSolicitudRequest extends FormRequest
             'estado' => ['required', Rule::in(['pendiente', 'en_revision', 'lista_espera', 'cancelada'])],
             'mensaje_representante' => ['nullable', 'string', 'max:2000'],
             'observaciones_internas' => ['nullable', 'string', 'max:2000'],
+            'enviar_correo' => ['sometimes', 'boolean'],
         ];
     }
 }

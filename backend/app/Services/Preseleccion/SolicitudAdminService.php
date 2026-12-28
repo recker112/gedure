@@ -7,6 +7,7 @@ use App\Enums\Preseleccion\EstadoSolicitud;
 use App\Enums\Role;
 use App\Enums\Usuarios\Nacionalidad;
 use App\Mail\Preseleccion\SolicitudCitadaMail;
+use App\Mail\Preseleccion\SolicitudEstadoActualizadoMail;
 use App\Mail\Preseleccion\SolicitudRechazadaMail;
 use App\Models\Academico\Seccion;
 use App\Models\Preseleccion\ConvocatoriaCupo;
@@ -252,7 +253,11 @@ class SolicitudAdminService
     public function cambiarEstado(SolicitudPreseleccion $solicitud, array $datos, User $actor): SolicitudPreseleccion
     {
         return DB::transaction(function () use ($solicitud, $datos, $actor) {
-            $solicitud = SolicitudPreseleccion::query()->whereKey($solicitud->id)->lockForUpdate()->firstOrFail();
+            $solicitud = SolicitudPreseleccion::query()
+                ->with(['convocatoria', 'grado.planEstudio'])
+                ->whereKey($solicitud->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($solicitud->estado->esTerminal()) {
                 $this->fallar('preseleccion.solicitud_terminal_no_transicionable');
@@ -281,6 +286,22 @@ class SolicitudAdminService
             }
 
             $solicitud->forceFill($cambios)->save();
+
+            if ((bool) ($datos['enviar_correo'] ?? false)) {
+                $gradoEtiqueta = $this->etiquetaGrado($solicitud);
+                $urlConsulta = rtrim((string) config('app.frontend_url'), '/').'/preseleccion/consultar';
+
+                Mail::to($solicitud->representante_email)->queue((new SolicitudEstadoActualizadoMail(
+                    codigo: $solicitud->codigo,
+                    convocatoriaTitulo: $solicitud->convocatoria->titulo,
+                    gradoNombre: $gradoEtiqueta,
+                    aspiranteNombre: $solicitud->nombreCompletoAspirante(),
+                    representanteNombre: $solicitud->representante_nombre,
+                    estadoLabel: $nuevoEstado->label(),
+                    mensajeRepresentante: $solicitud->mensaje_representante,
+                    urlConsulta: $urlConsulta,
+                ))->afterCommit());
+            }
 
             return $this->detalle($solicitud);
         });

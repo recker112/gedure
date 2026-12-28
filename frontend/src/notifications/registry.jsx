@@ -5,6 +5,7 @@ import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
+import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
@@ -22,6 +23,7 @@ const NOTIFICATION_REGISTRY = {
   comunicado_publicado: { icon: CampaignOutlinedIcon, color: "primary" },
   soporte_creado: { icon: SupportAgentOutlinedIcon, color: "warning" },
   soporte_respondido: { icon: SupportAgentOutlinedIcon, color: "info" },
+  preseleccion_recibida: { icon: HowToRegOutlinedIcon, color: "info" },
 };
 
 const FALLBACK_META = {
