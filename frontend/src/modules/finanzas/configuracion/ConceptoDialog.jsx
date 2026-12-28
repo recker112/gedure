@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -9,21 +9,18 @@ import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 
@@ -49,141 +46,137 @@ function ConceptoFormBody({ open, concepto, onClose, storeConcepto, updateConcep
 
   const isEdit = Boolean(concepto?.id);
 
-  const [nombre, setNombre] = useState(concepto?.nombre ?? "");
-  const [tipo, setTipo] = useState(concepto?.tipo ?? "mensualidad");
-  const [moneda, setMoneda] = useState(concepto?.moneda ?? "USD");
-  const [monto, setMonto] = useState(concepto?.monto ?? "");
-  const [nivel, setNivel] = useState(concepto?.nivel ?? "");
-  const [planId, setPlanId] = useState(concepto?.plan_estudio_id ? String(concepto.plan_estudio_id) : "");
-  const [aplicaBecados, setAplicaBecados] = useState(Boolean(concepto?.aplica_becados));
-  const [activo, setActivo] = useState(concepto?.activo ?? true);
+  const methods = useForm({
+    defaultValues: {
+      nombre: concepto?.nombre ?? "",
+      tipo: concepto?.tipo ?? "mensualidad",
+      moneda: concepto?.moneda ?? "USD",
+      monto: concepto?.monto ?? "",
+      nivel: concepto?.nivel ?? "",
+      plan_estudio_id: concepto?.plan_estudio_id ? String(concepto.plan_estudio_id) : "",
+      aplica_becados: Boolean(concepto?.aplica_becados),
+      activo: concepto?.activo ?? true,
+    },
+  });
 
-  const handlePlanChange = (nextPlanId) => {
-    setPlanId(nextPlanId);
+  const nombre = useWatch({ control: methods.control, name: "nombre" }) ?? "";
+  const monto = useWatch({ control: methods.control, name: "monto" }) ?? "";
+
+  const handlePlanChange = (event) => {
+    const nextPlanId = event.target.value;
     if (nextPlanId) {
       const plan = planes.find((p) => String(p.id) === nextPlanId);
-      if (plan?.nivel) setNivel(plan.nivel);
+      if (plan?.nivel) methods.setValue("nivel", plan.nivel);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onValid = async (values) => {
+    methods.clearErrors();
     const body = {
-      nombre: nombre.trim(),
-      tipo,
-      moneda,
-      monto: monto.trim(),
-      nivel: nivel || null,
-      plan_estudio_id: planId ? Number(planId) : null,
-      aplica_becados: aplicaBecados,
-      activo,
+      nombre: values.nombre.trim(),
+      tipo: values.tipo,
+      moneda: values.moneda,
+      monto: String(values.monto).trim(),
+      nivel: values.nivel || null,
+      plan_estudio_id: values.plan_estudio_id ? Number(values.plan_estudio_id) : null,
+      aplica_becados: Boolean(values.aplica_becados),
+      activo: Boolean(values.activo),
     };
 
     const res = isEdit
-      ? await updateConcepto({ id: concepto.id, body })
-      : await storeConcepto({ body });
+      ? await updateConcepto({ id: concepto.id, body, setError: methods.setError })
+      : await storeConcepto({ body, setError: methods.setError });
 
     if (!res.error) onClose();
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit}
-      sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
-    >
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        onSubmit={methods.handleSubmit(onValid)}
+        noValidate
+        sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+      >
         <Stack spacing={2.5} sx={{ p: 3, flex: 1, overflowY: "auto" }}>
-          <TextField
+          <InputHook
+            name="nombre"
             label="Nombre del concepto"
             size="small"
             required
             autoFocus
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
+            rules={{ required: "Ingresa el nombre del concepto." }}
           />
 
           <Box sx={GRID_2_SX}>
-            <FormControl size="small" fullWidth>
-              <InputLabel id="concepto-tipo-label">Tipo</InputLabel>
-              <Select
-                labelId="concepto-tipo-label"
-                label="Tipo"
-                value={tipo}
-                onChange={(e) => setTipo(e.target.value)}
-              >
-                {Object.entries(TIPO_CONCEPTO_LABELS).map(([k, label]) => (
-                  <MenuItem key={k} value={k}>{label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook name="tipo" select label="Tipo" size="small" fullWidth>
+              {Object.entries(TIPO_CONCEPTO_LABELS).map(([k, label]) => (
+                <MenuItem key={k} value={k}>{label}</MenuItem>
+              ))}
+            </InputHook>
 
-            <FormControl size="small" fullWidth>
-              <InputLabel id="concepto-moneda-label">Moneda</InputLabel>
-              <Select
-                labelId="concepto-moneda-label"
-                label="Moneda"
-                value={moneda}
-                onChange={(e) => setMoneda(e.target.value)}
-              >
-                {Object.entries(MONEDA_LABELS).map(([k, label]) => (
-                  <MenuItem key={k} value={k}>{label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook name="moneda" select label="Moneda" size="small" fullWidth>
+              {Object.entries(MONEDA_LABELS).map(([k, label]) => (
+                <MenuItem key={k} value={k}>{label}</MenuItem>
+              ))}
+            </InputHook>
           </Box>
 
           <Box sx={GRID_2_SX}>
-            <TextField
+            <InputHook
+              name="monto"
               label="Monto"
               size="small"
               required
               placeholder="Ej. 25.00"
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
+              rules={{ required: "Ingresa el monto." }}
               slotProps={{ htmlInput: { inputMode: "decimal" } }}
             />
 
-            <FormControl size="small" fullWidth>
-              <InputLabel id="concepto-nivel-label">Nivel (opcional)</InputLabel>
-              <Select
-                labelId="concepto-nivel-label"
-                label="Nivel (opcional)"
-                value={nivel}
-                onChange={(e) => setNivel(e.target.value)}
-              >
-                <MenuItem value="">Todos los niveles</MenuItem>
-                {Object.entries(NIVEL_EDUCATIVO_LABELS).map(([k, label]) => (
-                  <MenuItem key={k} value={k}>{label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook name="nivel" select label="Nivel (opcional)" size="small" fullWidth>
+              <MenuItem value="">Todos los niveles</MenuItem>
+              {Object.entries(NIVEL_EDUCATIVO_LABELS).map(([k, label]) => (
+                <MenuItem key={k} value={k}>{label}</MenuItem>
+              ))}
+            </InputHook>
           </Box>
 
           {puedeVerPlanes && (
-            <FormControl size="small" fullWidth>
-              <InputLabel id="concepto-plan-label">Plan / mención (opcional)</InputLabel>
-              <Select
-                labelId="concepto-plan-label"
-                label="Plan / mención (opcional)"
-                value={planId}
-                onChange={(e) => handlePlanChange(e.target.value)}
-              >
-                <MenuItem value="">Todos los planes</MenuItem>
-                {planes.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="plan_estudio_id"
+              select
+              label="Plan / mención (opcional)"
+              size="small"
+              fullWidth
+              onChange={handlePlanChange}
+            >
+              <MenuItem value="">Todos los planes</MenuItem>
+              {planes.map((p) => (
+                <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>
+              ))}
+            </InputHook>
           )}
 
           <Stack spacing={0.5}>
-            <FormControlLabel
-              control={<Switch checked={aplicaBecados} onChange={(e) => setAplicaBecados(e.target.checked)} />}
-              label="Cobrar también a estudiantes becados"
+            <Controller
+              name="aplica_becados"
+              control={methods.control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Switch checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                  label="Cobrar también a estudiantes becados"
+                />
+              )}
             />
-            <FormControlLabel
-              control={<Switch checked={activo} onChange={(e) => setActivo(e.target.checked)} />}
-              label="Concepto activo"
+            <Controller
+              name="activo"
+              control={methods.control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Switch checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                  label="Concepto activo"
+                />
+              )}
             />
           </Stack>
         </Stack>
@@ -195,11 +188,12 @@ function ConceptoFormBody({ open, concepto, onClose, storeConcepto, updateConcep
           sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}
         >
           <Button onClick={onClose} disabled={isBusy}>Cancelar</Button>
-          <Button type="submit" variant="contained" disabled={isBusy || !nombre.trim() || !monto.trim()}>
+          <Button type="submit" variant="contained" disabled={isBusy || !String(nombre).trim() || !String(monto).trim()}>
             {isBusy ? "Guardando..." : isEdit ? "Guardar cambios" : "Crear concepto"}
           </Button>
         </Stack>
       </Box>
+    </FormProvider>
   );
 }
 

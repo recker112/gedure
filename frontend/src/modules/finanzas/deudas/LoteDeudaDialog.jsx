@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -11,21 +16,18 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
-import DateInput from "../../../components/form/inputs/DateInput";
+import { DateHook } from "../../../components/form/inputs/DateHook";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { todayIsoDate } from "../../../components/utils/dates";
 import { INVALID_DATE } from "../../../components/utils/dayjs";
@@ -62,23 +64,38 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
   const canPlanes = can({ permission: "academico.plan.show" });
   const canSecciones = can({ permission: "academico.seccion.show" });
 
-  const [periodoId, setPeriodoId] = useState(
-    () => defaultPeriodoId || String(periodos.find((p) => p.estado === "activo")?.id ?? periodos[0]?.id ?? ""),
-  );
-  const [conceptoId, setConceptoId] = useState("");
-  const [tipo, setTipo] = useState("mensualidad");
-  const [mes, setMes] = useState(() => todayIsoDate().slice(0, 7));
-  const [descripcion, setDescripcion] = useState("");
-  const [moneda, setMoneda] = useState("USD");
-  const [monto, setMonto] = useState("");
-  const [fechaEmision, setFechaEmision] = useState(todayIsoDate);
-  const [fechaVencimiento, setFechaVencimiento] = useState(todayIsoDate);
-  const [alcanceTipo, setAlcanceTipo] = useState("periodo");
-  const [alcanceId, setAlcanceId] = useState("");
-  const [nivel, setNivel] = useState("");
-  const [omitirBecados, setOmitirBecados] = useState(true);
-  const [autoCobrar, setAutoCobrar] = useState(true);
   const [preview, setPreview] = useState(null);
+
+  const hoy = todayIsoDate();
+  const methods = useForm({
+    defaultValues: {
+      periodo_escolar_id: defaultPeriodoId || String(periodos.find((p) => p.estado === "activo")?.id ?? periodos[0]?.id ?? ""),
+      concepto_id: "",
+      tipo: "mensualidad",
+      mes_correspondiente: hoy.slice(0, 7),
+      descripcion: "",
+      moneda: "USD",
+      monto: "",
+      fecha_emision: hoy,
+      fecha_vencimiento: hoy,
+      alcance_tipo: "periodo",
+      alcance_id: "",
+      nivel: "",
+      omitir_becados: true,
+      auto_cobrar_monedero: true,
+    },
+  });
+
+  const { control, handleSubmit, setValue, getValues } = methods;
+  const periodoId = useWatch({ control, name: "periodo_escolar_id" });
+  const tipo = useWatch({ control, name: "tipo" });
+  const mes = useWatch({ control, name: "mes_correspondiente" });
+  const descripcion = useWatch({ control, name: "descripcion" }) ?? "";
+  const monto = useWatch({ control, name: "monto" }) ?? "";
+  const fechaEmision = useWatch({ control, name: "fecha_emision" });
+  const fechaVencimiento = useWatch({ control, name: "fecha_vencimiento" });
+  const alcanceTipo = useWatch({ control, name: "alcance_tipo" });
+  const alcanceId = useWatch({ control, name: "alcance_id" });
 
   const { data: conceptos = [] } = useGetConceptosQuery({ activo: "true" }, { skip: !open });
   const { data: planes = [] } = useGetPlanesQuery(undefined, { skip: !open || !canPlanes });
@@ -90,48 +107,60 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
   const grados = planes.flatMap((plan) => (plan.grados ?? []).map((g) => ({ ...g, planNombre: plan.nombre })));
   const requiereAlcanceId = alcanceTipo !== "periodo";
 
-  const handleConceptoChange = (nextId) => {
-    setConceptoId(nextId);
+  const handleConceptoChange = (event) => {
+    const nextId = event.target.value;
     const c = conceptos.find((item) => String(item.id) === String(nextId));
     if (c) {
-      setTipo(c.tipo);
-      setDescripcion(c.nombre);
-      setMoneda(c.moneda);
-      setMonto(c.monto);
-      setOmitirBecados(!c.aplica_becados);
+      setValue("tipo", c.tipo);
+      setValue("descripcion", c.nombre);
+      setValue("moneda", c.moneda);
+      setValue("monto", c.monto);
+      setValue("omitir_becados", !c.aplica_becados);
     }
   };
 
-  const buildPayload = () => ({
-    periodo_escolar_id: Number(periodoId),
-    concepto_id: conceptoId ? Number(conceptoId) : null,
-    tipo,
-    descripcion: descripcion.trim(),
-    mes_correspondiente: tipo === "mensualidad" ? mes : null,
-    moneda,
-    monto: monto.trim(),
-    fecha_emision: fechaEmision,
-    fecha_vencimiento: fechaVencimiento,
+  const buildPayload = (values) => ({
+    periodo_escolar_id: Number(values.periodo_escolar_id),
+    concepto_id: values.concepto_id ? Number(values.concepto_id) : null,
+    tipo: values.tipo,
+    descripcion: values.descripcion.trim(),
+    mes_correspondiente: values.tipo === "mensualidad" ? values.mes_correspondiente : null,
+    moneda: values.moneda,
+    monto: String(values.monto).trim(),
+    fecha_emision: values.fecha_emision,
+    fecha_vencimiento: values.fecha_vencimiento,
     alcance: {
-      tipo: alcanceTipo,
-      id: requiereAlcanceId && alcanceId ? Number(alcanceId) : null,
-      nivel: alcanceTipo === "periodo" && nivel ? nivel : null,
-      omitir_becados: omitirBecados,
-      auto_cobrar_monedero: autoCobrar,
+      tipo: values.alcance_tipo,
+      id: values.alcance_tipo !== "periodo" && values.alcance_id ? Number(values.alcance_id) : null,
+      nivel: values.alcance_tipo === "periodo" && values.nivel ? values.nivel : null,
+      omitir_becados: Boolean(values.omitir_becados),
+      auto_cobrar_monedero: Boolean(values.auto_cobrar_monedero),
     },
   });
 
-  const handlePreview = async (e) => {
-    e.preventDefault();
-    const res = await previsualizar({ body: buildPayload() });
+  const LOTE_ERROR_FIELDS = {
+    "alcance.tipo": "alcance_tipo",
+    "alcance.id": "alcance_id",
+    "alcance.nivel": "nivel",
+    "alcance.omitir_becados": "omitir_becados",
+    "alcance.auto_cobrar_monedero": "auto_cobrar_monedero",
+  };
+  const mapSetError = (field, err) => methods.setError(LOTE_ERROR_FIELDS[field] ?? field, err);
+
+  const onPreview = async (values) => {
+    methods.clearErrors();
+    const res = await previsualizar({ body: buildPayload(values), setError: mapSetError });
     if (!res.error && res.data?.data) setPreview(res.data.data);
   };
 
   const handleConfirm = async () => {
-    const res = await storeLote({ body: buildPayload() });
+    methods.clearErrors();
+    const res = await storeLote({ body: buildPayload(getValues()), setError: mapSetError });
     if (!res.error) {
       onEnqueued?.(res.data?.data ?? null);
       onClose();
+    } else if (res.error?.status === 422) {
+      setPreview(null);
     }
   };
 
@@ -140,7 +169,7 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
   const mesInvalido = tipo === "mensualidad" && (!mes || mes === INVALID_DATE);
 
   return (
-    <>
+    <FormProvider {...methods}>
       <Box
         sx={{
           display: "flex",
@@ -164,108 +193,131 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
 
       <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         {!preview ? (
-          <Box component="form" id="lote-deuda-form" onSubmit={handlePreview}>
+          <Box component="form" id="lote-deuda-form" onSubmit={handleSubmit(onPreview)} noValidate>
             <Stack spacing={2.25} sx={{ pt: 0.5 }}>
               <Box sx={GRID_2_SX}>
-                <FormControl size="small" fullWidth required>
-                  <InputLabel id="lote-periodo-label">Periodo escolar</InputLabel>
-                  <Select
-                    labelId="lote-periodo-label"
-                    label="Periodo escolar"
-                    value={periodoId}
-                    onChange={(e) => { setPeriodoId(e.target.value); if (alcanceTipo === "seccion") setAlcanceId(""); }}
-                  >
-                    {periodos.map((p) => <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>)}
-                  </Select>
-                </FormControl>
+                <InputHook
+                  name="periodo_escolar_id"
+                  select
+                  label="Periodo escolar"
+                  size="small"
+                  fullWidth
+                  required
+                  onChange={() => {
+                    if (alcanceTipo === "seccion") setValue("alcance_id", "");
+                  }}
+                >
+                  {periodos.map((p) => <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>)}
+                </InputHook>
 
-                <FormControl size="small" fullWidth>
-                  <InputLabel id="lote-concepto-label">Concepto (opcional)</InputLabel>
-                  <Select labelId="lote-concepto-label" label="Concepto (opcional)" value={conceptoId} onChange={(e) => handleConceptoChange(e.target.value)}>
-                    <MenuItem value="">Personalizado</MenuItem>
-                    {conceptos.map((c) => <MenuItem key={c.id} value={String(c.id)}>{c.nombre}</MenuItem>)}
-                  </Select>
-                </FormControl>
+                <InputHook
+                  name="concepto_id"
+                  select
+                  label="Concepto (opcional)"
+                  size="small"
+                  fullWidth
+                  onChange={handleConceptoChange}
+                >
+                  <MenuItem value="">Personalizado</MenuItem>
+                  {conceptos.map((c) => <MenuItem key={c.id} value={String(c.id)}>{c.nombre}</MenuItem>)}
+                </InputHook>
               </Box>
 
               <Box sx={GRID_2_SX}>
-                <FormControl size="small" fullWidth>
-                  <InputLabel id="lote-tipo-label">Tipo</InputLabel>
-                  <Select labelId="lote-tipo-label" label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                    {Object.entries(TIPO_CONCEPTO_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
-                  </Select>
-                </FormControl>
+                <InputHook name="tipo" select label="Tipo" size="small" fullWidth>
+                  {Object.entries(TIPO_CONCEPTO_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+                </InputHook>
                 {tipo === "mensualidad" && (
-                  <DateInput label="Mes correspondiente" size="small" fullWidth required month value={mes} onChange={setMes} />
+                  <DateHook name="mes_correspondiente" label="Mes correspondiente" size="small" fullWidth required month />
                 )}
               </Box>
 
-              <TextField label="Descripción" size="small" required value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+              <InputHook
+                name="descripcion"
+                label="Descripción"
+                size="small"
+                required
+                rules={{ required: "Ingresa la descripción." }}
+              />
 
               <Box sx={GRID_2_SX}>
-                <FormControl size="small" fullWidth>
-                  <InputLabel id="lote-moneda-label">Moneda</InputLabel>
-                  <Select labelId="lote-moneda-label" label="Moneda" value={moneda} onChange={(e) => setMoneda(e.target.value)}>
-                    {Object.entries(MONEDA_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
-                  </Select>
-                </FormControl>
-                <TextField label="Monto unitario" size="small" required value={monto} onChange={(e) => setMonto(e.target.value)} slotProps={{ htmlInput: { inputMode: "decimal" } }} />
+                <InputHook name="moneda" select label="Moneda" size="small" fullWidth>
+                  {Object.entries(MONEDA_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+                </InputHook>
+                <InputHook
+                  name="monto"
+                  label="Monto unitario"
+                  size="small"
+                  required
+                  rules={{ required: "Ingresa el monto unitario." }}
+                  slotProps={{ htmlInput: { inputMode: "decimal" } }}
+                />
               </Box>
 
               <Box sx={GRID_2_SX}>
-                <DateInput label="Fecha de emisión" size="small" fullWidth required value={fechaEmision} onChange={setFechaEmision} />
-                <DateInput label="Fecha de vencimiento" size="small" fullWidth required minDate={fechaEmision} value={fechaVencimiento} onChange={setFechaVencimiento} />
+                <DateHook name="fecha_emision" label="Fecha de emisión" size="small" fullWidth required />
+                <DateHook name="fecha_vencimiento" label="Fecha de vencimiento" size="small" fullWidth required minDate={fechaEmision} />
               </Box>
 
               <Box sx={GRID_2_SX}>
-                <FormControl size="small" fullWidth>
-                  <InputLabel id="lote-alcance-label">Alcance</InputLabel>
-                  <Select labelId="lote-alcance-label" label="Alcance" value={alcanceTipo} onChange={(e) => { setAlcanceTipo(e.target.value); setAlcanceId(""); }}>
-                    {Object.entries(ALCANCE_LOTE_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
-                  </Select>
-                </FormControl>
+                <InputHook
+                  name="alcance_tipo"
+                  select
+                  label="Alcance"
+                  size="small"
+                  fullWidth
+                  onChange={() => setValue("alcance_id", "")}
+                >
+                  {Object.entries(ALCANCE_LOTE_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+                </InputHook>
 
                 {alcanceTipo === "periodo" && (
-                  <FormControl size="small" fullWidth>
-                    <InputLabel id="lote-nivel-label">Nivel (opcional)</InputLabel>
-                    <Select labelId="lote-nivel-label" label="Nivel (opcional)" value={nivel} onChange={(e) => setNivel(e.target.value)}>
-                      <MenuItem value="">Todos los niveles</MenuItem>
-                      {Object.entries(NIVEL_EDUCATIVO_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
-                    </Select>
-                  </FormControl>
+                  <InputHook name="nivel" select label="Nivel (opcional)" size="small" fullWidth>
+                    <MenuItem value="">Todos los niveles</MenuItem>
+                    {Object.entries(NIVEL_EDUCATIVO_LABELS).map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+                  </InputHook>
                 )}
 
                 {alcanceTipo === "plan" && (
-                  <FormControl size="small" fullWidth required>
-                    <InputLabel id="lote-plan-label">Plan de estudio</InputLabel>
-                    <Select labelId="lote-plan-label" label="Plan de estudio" value={alcanceId} onChange={(e) => setAlcanceId(e.target.value)}>
-                      {planes.map((p) => <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>)}
-                    </Select>
-                  </FormControl>
+                  <InputHook name="alcance_id" select label="Plan de estudio" size="small" fullWidth required>
+                    {planes.map((p) => <MenuItem key={p.id} value={String(p.id)}>{p.nombre}</MenuItem>)}
+                  </InputHook>
                 )}
 
                 {alcanceTipo === "grado" && (
-                  <FormControl size="small" fullWidth required>
-                    <InputLabel id="lote-grado-label">Grado</InputLabel>
-                    <Select labelId="lote-grado-label" label="Grado" value={alcanceId} onChange={(e) => setAlcanceId(e.target.value)}>
-                      {grados.map((g) => <MenuItem key={g.id} value={String(g.id)}>{g.nombre} · {g.planNombre}</MenuItem>)}
-                    </Select>
-                  </FormControl>
+                  <InputHook name="alcance_id" select label="Grado" size="small" fullWidth required>
+                    {grados.map((g) => <MenuItem key={g.id} value={String(g.id)}>{g.nombre} · {g.planNombre}</MenuItem>)}
+                  </InputHook>
                 )}
 
                 {alcanceTipo === "seccion" && (
-                  <FormControl size="small" fullWidth required>
-                    <InputLabel id="lote-seccion-label">Sección</InputLabel>
-                    <Select labelId="lote-seccion-label" label="Sección" value={alcanceId} onChange={(e) => setAlcanceId(e.target.value)}>
-                      {secciones.map((s) => <MenuItem key={s.id} value={String(s.id)}>{s.grado?.nombre ? `${s.grado.nombre} ` : ""}«{s.letra}»</MenuItem>)}
-                    </Select>
-                  </FormControl>
+                  <InputHook name="alcance_id" select label="Sección" size="small" fullWidth required>
+                    {secciones.map((s) => <MenuItem key={s.id} value={String(s.id)}>{s.grado?.nombre ? `${s.grado.nombre} ` : ""}«{s.letra}»</MenuItem>)}
+                  </InputHook>
                 )}
               </Box>
 
               <Stack spacing={0.5}>
-                <FormControlLabel control={<Checkbox checked={omitirBecados} onChange={(e) => setOmitirBecados(e.target.checked)} />} label="Omitir estudiantes becados" />
-                <FormControlLabel control={<Checkbox checked={autoCobrar} onChange={(e) => setAutoCobrar(e.target.checked)} />} label="Auto-cobrar desde el saldo disponible del monedero" />
+                <Controller
+                  name="omitir_becados"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      control={<Checkbox checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                      label="Omitir estudiantes becados"
+                    />
+                  )}
+                />
+                <Controller
+                  name="auto_cobrar_monedero"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      control={<Checkbox checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                      label="Auto-cobrar desde el saldo disponible del monedero"
+                    />
+                  )}
+                />
               </Stack>
             </Stack>
           </Box>
@@ -305,7 +357,7 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
         {!preview ? (
           <>
             <Button onClick={onClose} disabled={isBusy}>Cancelar</Button>
-            <Button type="submit" form="lote-deuda-form" variant="contained" disabled={isBusy || !periodoId || !descripcion.trim() || !monto.trim() || sinDatosAlcance || fechaInvalida || mesInvalido}>
+            <Button type="submit" form="lote-deuda-form" variant="contained" disabled={isBusy || !periodoId || !String(descripcion).trim() || !String(monto).trim() || sinDatosAlcance || fechaInvalida || mesInvalido}>
               Previsualizar lote
             </Button>
           </>
@@ -318,7 +370,7 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
           </>
         )}
       </Stack>
-    </>
+    </FormProvider>
   );
 }
 

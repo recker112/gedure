@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Box from "@mui/material/Box";
@@ -11,14 +16,14 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import SyncIcon from "@mui/icons-material/Sync";
 
 /**
  * Components
  */
-import DateInput from "../../../components/form/inputs/DateInput";
+import { DateHook } from "../../../components/form/inputs/DateHook";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
@@ -69,9 +74,17 @@ const TD_SX = {
 export default function TasaBcvSection() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(15);
-  const [tasa, setTasa] = useState("");
-  const [fechaValor, setFechaValor] = useState(todayIsoDate);
-  const [observacion, setObservacion] = useState("");
+
+  const methods = useForm({
+    defaultValues: {
+      tasa: "",
+      fecha_valor: todayIsoDate(),
+      observacion: "",
+    },
+  });
+
+  const tasa = useWatch({ control: methods.control, name: "tasa" }) ?? "";
+  const fechaValor = useWatch({ control: methods.control, name: "fecha_valor" }) ?? "";
 
   const { data, isLoading, isError, refetch } = useGetTasasQuery({ page, per_page: perPage });
   const [sincronizarTasa, { isLoading: isSyncing }] = useSincronizarTasaMutation();
@@ -80,18 +93,18 @@ export default function TasaBcvSection() {
   const vigente = data?.vigente ?? null;
   const items = data?.items ?? [];
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onValid = async (values) => {
+    methods.clearErrors();
     const res = await storeTasa({
       body: {
-        tasa: tasa.trim(),
-        fecha_valor: fechaValor,
-        observacion: observacion.trim() || null,
+        tasa: String(values.tasa).trim(),
+        fecha_valor: values.fecha_valor,
+        observacion: values.observacion.trim() || null,
       },
+      setError: methods.setError,
     });
     if (!res.error) {
-      setTasa("");
-      setObservacion("");
+      methods.reset({ tasa: "", fecha_valor: values.fecha_valor, observacion: "" });
     }
   };
 
@@ -152,51 +165,52 @@ export default function TasaBcvSection() {
           </Button>
         </Box>
 
-        <Box component="form" onSubmit={handleSubmit} sx={SURFACE_CARD_SX}>
-          <SectionLabel sx={{ mb: 1.5 }}>Registrar tasa manual</SectionLabel>
-          <Stack spacing={2}>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
-                gap: 2,
-              }}
-            >
-              <TextField
-                label="Tasa (Bs. por USD)"
-                size="small"
-                required
-                placeholder="Ej. 54.3215"
-                value={tasa}
-                onChange={(e) => setTasa(e.target.value)}
-                slotProps={{ htmlInput: { inputMode: "decimal" } }}
-              />
-              <DateInput
-                label="Fecha valor"
-                size="small"
-                fullWidth
-                required
-                value={fechaValor}
-                onChange={setFechaValor}
-              />
-            </Box>
-            <TextField
-              label="Observación (opcional)"
-              size="small"
-              value={observacion}
-              onChange={(e) => setObservacion(e.target.value)}
-            />
-            <Box>
-              <Button
-                type="submit"
-                variant="outlined"
-                disabled={isSaving || !tasa.trim() || !fechaValor || fechaValor === INVALID_DATE}
+        <FormProvider {...methods}>
+          <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate sx={SURFACE_CARD_SX}>
+            <SectionLabel sx={{ mb: 1.5 }}>Registrar tasa manual</SectionLabel>
+            <Stack spacing={2}>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
+                  gap: 2,
+                }}
               >
-                {isSaving ? "Guardando..." : "Guardar tasa"}
-              </Button>
-            </Box>
-          </Stack>
-        </Box>
+                <InputHook
+                  name="tasa"
+                  label="Tasa (Bs. por USD)"
+                  size="small"
+                  required
+                  placeholder="Ej. 54.3215"
+                  rules={{ required: "Ingresa la tasa." }}
+                  slotProps={{ htmlInput: { inputMode: "decimal" } }}
+                />
+                <DateHook
+                  name="fecha_valor"
+                  label="Fecha valor"
+                  size="small"
+                  fullWidth
+                  required
+                  rules={{ required: "Ingresa la fecha valor" }}
+                />
+              </Box>
+              <InputHook
+                name="observacion"
+                label="Observación (opcional)"
+                size="small"
+              />
+              <Box>
+                <Button
+                  type="submit"
+                  variant="outlined"
+                  disabled={isSaving || !String(tasa).trim() || !fechaValor || fechaValor === INVALID_DATE}
+                >
+                  {isSaving ? "Guardando..." : "Guardar tasa"}
+                </Button>
+              </Box>
+            </Stack>
+          </Box>
+        </FormProvider>
       </Box>
 
       <Box>

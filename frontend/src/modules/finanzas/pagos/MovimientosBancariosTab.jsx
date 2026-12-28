@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Box from "@mui/material/Box";
@@ -25,6 +30,7 @@ import Typography from "@mui/material/Typography";
  * Components
  */
 import DateInput from "../../../components/form/inputs/DateInput";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import PaginationBar from "../../../components/ui/PaginationBar";
@@ -64,6 +70,45 @@ const TD_SX = {
   verticalAlign: "middle",
 };
 
+function IgnorarMovimientoFormBody({ movRef, isIgnorando, onSubmit, onCancel }) {
+  const methods = useForm({ defaultValues: { motivo_ignorado: "" } });
+  const motivo = useWatch({ control: methods.control, name: "motivo_ignorado" }) ?? "";
+
+  const onValid = async (values) => {
+    methods.clearErrors();
+    await onSubmit(values.motivo_ignorado.trim(), methods.setError);
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
+        <DialogTitle>Ignorar movimiento {movRef}</DialogTitle>
+        <DialogContent dividers>
+          <InputHook
+            name="motivo_ignorado"
+            label="Motivo"
+            size="small"
+            fullWidth
+            required
+            multiline
+            minRows={2}
+            placeholder="Ej. Depósito ajeno al plantel"
+            rules={{
+              validate: (v) => String(v ?? "").trim().length >= 3 || "Mínimo 3 caracteres.",
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onCancel} disabled={isIgnorando}>Cancelar</Button>
+          <Button type="submit" variant="contained" disabled={isIgnorando || motivo.trim().length < 3}>
+            {isIgnorando ? "Guardando..." : "Confirmar"}
+          </Button>
+        </DialogActions>
+      </Box>
+    </FormProvider>
+  );
+}
+
 export default function MovimientosBancariosTab() {
   const can = useCanAccess();
   const canVerificar = can({ permission: "finanzas.pago.verificar" });
@@ -75,7 +120,7 @@ export default function MovimientosBancariosTab() {
   const [estado, setEstado] = useState("");
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
-  const [ignorarDialog, setIgnorarDialog] = useState({ open: false, movId: null, ref: "", motivo: "" });
+  const [ignorarDialog, setIgnorarDialog] = useState({ open: false, openKey: 0, movId: null, ref: "" });
 
   const { data: cuentas = [] } = useGetCuentasBancariasQuery({});
   const { data, isLoading, isError, refetch } = useGetMovimientosBancariosQuery({
@@ -98,11 +143,11 @@ export default function MovimientosBancariosTab() {
     setter(value);
   };
 
-  const handleConfirmIgnorar = async () => {
+  const handleConfirmIgnorar = async (motivoIgnorado, setError) => {
     const movId = ignorarDialog.movId;
     if (!movId) return;
-    const res = await ignorar({ id: movId, body: { motivo_ignorado: ignorarDialog.motivo.trim() } });
-    if (!res.error) setIgnorarDialog({ open: false, movId: null, ref: "", motivo: "" });
+    const res = await ignorar({ id: movId, body: { motivo_ignorado: motivoIgnorado }, setError });
+    if (!res.error) setIgnorarDialog((p) => ({ ...p, open: false, movId: null, ref: "" }));
   };
 
   return (
@@ -203,7 +248,7 @@ export default function MovimientosBancariosTab() {
                         {canVerificar && row.estado === "disponible" && (
                           <Button
                             size="small"
-                            onClick={() => setIgnorarDialog({ open: true, movId: row.id, ref: row.referencia, motivo: "" })}
+                            onClick={() => setIgnorarDialog((p) => ({ open: true, openKey: p.openKey + 1, movId: row.id, ref: row.referencia }))}
                           >
                             Ignorar
                           </Button>
@@ -234,30 +279,13 @@ export default function MovimientosBancariosTab() {
       )}
 
       <ResponsiveDialog open={ignorarDialog.open} onClose={() => setIgnorarDialog((p) => ({ ...p, open: false }))} maxWidth="xs" fullWidth>
-        <DialogTitle>Ignorar movimiento {ignorarDialog.ref}</DialogTitle>
-        <DialogContent dividers>
-          <TextField
-            label="Motivo"
-            size="small"
-            fullWidth
-            required
-            multiline
-            minRows={2}
-            placeholder="Ej. Depósito ajeno al plantel"
-            value={ignorarDialog.motivo}
-            onChange={(e) => setIgnorarDialog((p) => ({ ...p, motivo: e.target.value }))}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setIgnorarDialog((p) => ({ ...p, open: false }))} disabled={isIgnorando}>Cancelar</Button>
-          <Button
-            variant="contained"
-            disabled={isIgnorando || ignorarDialog.motivo.trim().length < 3}
-            onClick={handleConfirmIgnorar}
-          >
-            {isIgnorando ? "Guardando..." : "Confirmar"}
-          </Button>
-        </DialogActions>
+        <IgnorarMovimientoFormBody
+          key={ignorarDialog.openKey}
+          movRef={ignorarDialog.ref}
+          isIgnorando={isIgnorando}
+          onSubmit={handleConfirmIgnorar}
+          onCancel={() => setIgnorarDialog((p) => ({ ...p, open: false }))}
+        />
       </ResponsiveDialog>
     </Stack>
   );

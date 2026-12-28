@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -11,11 +16,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import FormControl from "@mui/material/FormControl";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
@@ -24,6 +26,7 @@ import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate } from "../../../components/utils/dates";
 
@@ -39,39 +42,46 @@ import {
 import { FORMATO_ESTADO_CUENTA_LABELS, formatMonto } from "../finanzasLabels";
 
 function ConciliacionBody({ cuentas, onClose, onEnqueued, encolar, isSaving }) {
-  const [cuentaId, setCuentaId] = useState(cuentas[0] ? String(cuentas[0].id) : "");
-  const [formato, setFormato] = useState("");
-  const [archivo, setArchivo] = useState(null);
   const [preview, setPreview] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
+  const methods = useForm({
+    defaultValues: {
+      cuenta_bancaria_id: cuentas[0] ? String(cuentas[0].id) : "",
+      formato: "",
+      archivo: null,
+    },
+  });
+
+  const cuentaId = useWatch({ control: methods.control, name: "cuenta_bancaria_id" });
+  const archivo = useWatch({ control: methods.control, name: "archivo" });
+
   const [previsualizar, { isLoading: isPreviewing }] = usePrevisualizarConciliacionMutation();
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0] ?? null;
-    setArchivo(file);
-    setPreview(null);
-    setErrorMsg("");
-  };
-
   const handlePrevisualizar = async () => {
-    if (!cuentaId || !archivo) return;
+    const values = methods.getValues();
+    if (!values.cuenta_bancaria_id || !values.archivo) return;
     setErrorMsg("");
+    methods.clearErrors();
     const res = await previsualizar({
-      cuenta_bancaria_id: Number(cuentaId),
-      formato: formato || undefined,
-      archivo,
+      cuenta_bancaria_id: Number(values.cuenta_bancaria_id),
+      formato: values.formato || undefined,
+      archivo: values.archivo,
+      setError: methods.setError,
     });
     if (res.data) setPreview(res.data);
     else setErrorMsg(res.error?.data?.msg || "No se pudo interpretar el archivo seleccionado.");
   };
 
   const handleConfirmar = async () => {
-    if (!cuentaId || !archivo || !preview) return;
+    const values = methods.getValues();
+    if (!values.cuenta_bancaria_id || !values.archivo || !preview) return;
+    methods.clearErrors();
     const res = await encolar({
-      cuenta_bancaria_id: Number(cuentaId),
-      formato: formato || undefined,
-      archivo,
+      cuenta_bancaria_id: Number(values.cuenta_bancaria_id),
+      formato: values.formato || undefined,
+      archivo: values.archivo,
+      setError: methods.setError,
     });
     if (res.data?.data) {
       onEnqueued?.(res.data.data);
@@ -80,59 +90,70 @@ function ConciliacionBody({ cuentas, onClose, onEnqueued, encolar, isSaving }) {
   };
 
   return (
-    <>
+    <FormProvider {...methods}>
       <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         <Stack spacing={2.5}>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 2 }}>
-            <FormControl size="small" fullWidth>
-              <InputLabel id="conc-cuenta-label">Cuenta bancaria</InputLabel>
-              <Select
-                labelId="conc-cuenta-label"
-                label="Cuenta bancaria"
-                value={cuentaId}
-                onChange={(e) => {
-                  setCuentaId(e.target.value);
-                  setPreview(null);
-                }}
-              >
-                {cuentas.map((c) => (
-                  <MenuItem key={c.id} value={String(c.id)}>
-                    {c.banco_codigo} · {c.banco_nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="cuenta_bancaria_id"
+              select
+              label="Cuenta bancaria"
+              size="small"
+              fullWidth
+              onChange={() => setPreview(null)}
+            >
+              {cuentas.map((c) => (
+                <MenuItem key={c.id} value={String(c.id)}>
+                  {c.banco_codigo} · {c.banco_nombre}
+                </MenuItem>
+              ))}
+            </InputHook>
 
-            <FormControl size="small" fullWidth>
-              <InputLabel id="conc-formato-label">Formato del archivo</InputLabel>
-              <Select
-                labelId="conc-formato-label"
-                label="Formato del archivo"
-                value={formato}
-                onChange={(e) => {
-                  setFormato(e.target.value);
-                  setPreview(null);
-                }}
-              >
-                <MenuItem value="">Según configuración de la cuenta</MenuItem>
-                {Object.entries(FORMATO_ESTADO_CUENTA_LABELS).map(([k, label]) => (
-                  <MenuItem key={k} value={k}>{label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="formato"
+              select
+              label="Formato del archivo"
+              size="small"
+              fullWidth
+              onChange={() => setPreview(null)}
+            >
+              <MenuItem value="">Según configuración de la cuenta</MenuItem>
+              {Object.entries(FORMATO_ESTADO_CUENTA_LABELS).map(([k, label]) => (
+                <MenuItem key={k} value={k}>{label}</MenuItem>
+              ))}
+            </InputHook>
           </Box>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
-            <Button component="label" variant="outlined" startIcon={<UploadFileOutlinedIcon />}>
-              {archivo ? archivo.name : "Seleccionar archivo (.pdf, .xlsx, .xls, .csv)"}
-              <input
-                hidden
-                type="file"
-                accept=".pdf,.xlsx,.xls,.csv,.txt"
-                aria-label="Archivo de estado de cuenta"
-                onChange={handleFileChange}
-              />
-            </Button>
+            <Controller
+              name="archivo"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+                  <Button component="label" variant="outlined" startIcon={<UploadFileOutlinedIcon />}>
+                    {field.value ? field.value.name : "Seleccionar archivo (.pdf, .xlsx, .xls, .csv)"}
+                    <input
+                      hidden
+                      type="file"
+                      accept=".pdf,.xlsx,.xls,.csv,.txt"
+                      aria-label="Archivo de estado de cuenta"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        field.onChange(file);
+                        methods.clearErrors("archivo");
+                        setPreview(null);
+                        setErrorMsg("");
+                      }}
+                    />
+                  </Button>
+                  {fieldState.error?.message && (
+                    <Typography variant="caption" color="error">
+                      {fieldState.error.message}
+                    </Typography>
+                  )}
+                </Stack>
+              )}
+            />
             <Button variant="contained" disabled={!cuentaId || !archivo || isPreviewing} onClick={handlePrevisualizar}>
               {isPreviewing ? "Analizando..." : "Previsualizar"}
             </Button>
@@ -213,7 +234,7 @@ function ConciliacionBody({ cuentas, onClose, onEnqueued, encolar, isSaving }) {
           {isSaving ? "Encolando..." : "Confirmar conciliación"}
         </Button>
       </Stack>
-    </>
+    </FormProvider>
   );
 }
 

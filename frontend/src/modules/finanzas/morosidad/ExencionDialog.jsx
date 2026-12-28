@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -12,13 +12,13 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 /**
  * Components
  */
-import DateInput from "../../../components/form/inputs/DateInput";
+import { DateHook } from "../../../components/form/inputs/DateHook";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 import { todayIsoDate } from "../../../components/utils/dates";
 import { INVALID_DATE } from "../../../components/utils/dayjs";
@@ -32,29 +32,38 @@ import { useStoreExencionMutation } from "../finanzasApi";
  * Diálogo para otorgar una exención temporal de retención por morosidad.
  */
 function ExencionFormBody({ estudiante, onClose, storeExencion, isSaving }) {
-  const [hastaFecha, setHastaFecha] = useState("");
-  const [motivo, setMotivo] = useState("");
+  const methods = useForm({
+    defaultValues: {
+      hasta_fecha: "",
+      motivo: "",
+    },
+  });
+
+  const hastaFecha = useWatch({ control: methods.control, name: "hasta_fecha" }) ?? "";
+  const motivo = useWatch({ control: methods.control, name: "motivo" }) ?? "";
 
   const fechaInvalida = hastaFecha === INVALID_DATE;
   const invalido = !estudiante || motivo.trim().length < 3 || fechaInvalida;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!estudiante || invalido) return;
+  const onValid = async (values) => {
+    if (!estudiante || values.motivo.trim().length < 3 || values.hasta_fecha === INVALID_DATE) return;
+    methods.clearErrors();
 
     const res = await storeExencion({
       body: {
         estudiante_id: estudiante.estudiante_id,
-        hasta_fecha: hastaFecha || null,
-        motivo: motivo.trim(),
+        hasta_fecha: values.hasta_fecha || null,
+        motivo: values.motivo.trim(),
       },
+      setError: methods.setError,
     });
 
     if (!res.error) onClose();
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit}>
+    <FormProvider {...methods}>
+      <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
         <DialogTitle>Otorgar exención de morosidad</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.25} sx={{ pt: 0.5 }}>
@@ -70,25 +79,26 @@ function ExencionFormBody({ estudiante, onClose, storeExencion, isSaving }) {
               </Box>
             )}
 
-            <DateInput
+            <DateHook
+              name="hasta_fecha"
               label="Vigente hasta (opcional)"
               size="small"
               fullWidth
               minDate={todayIsoDate()}
-              value={hastaFecha}
-              onChange={setHastaFecha}
               helperText="Déjalo vacío para una exención sin fecha límite."
             />
 
-            <TextField
+            <InputHook
+              name="motivo"
               label="Motivo o convenio de pago"
               size="small"
               required
               multiline
               minRows={2}
-              value={motivo}
-              onChange={(e) => setMotivo(e.target.value)}
               helperText="Mínimo 3 caracteres."
+              rules={{
+                validate: (v) => String(v ?? "").trim().length >= 3 || "Mínimo 3 caracteres.",
+              }}
             />
           </Stack>
         </DialogContent>
@@ -101,6 +111,7 @@ function ExencionFormBody({ estudiante, onClose, storeExencion, isSaving }) {
           </Button>
         </DialogActions>
       </Box>
+    </FormProvider>
   );
 }
 
