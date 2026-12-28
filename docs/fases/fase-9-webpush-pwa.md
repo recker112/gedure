@@ -1,6 +1,6 @@
 # Fase 9 · Web Push y PWA (documento de diseño)
 
-> **Estado: borrador (pendiente de aprobación).** Ver [roadmap.md](../roadmap.md#fase-9--web-push-y-pwa-la-última), [backend/notificaciones.md](../backend/notificaciones.md) y [frontend/notificaciones.md](../frontend/notificaciones.md).
+> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-9--web-push-y-pwa-la-última), [backend/notificaciones.md](../backend/notificaciones.md) y [frontend/notificaciones.md](../frontend/notificaciones.md).
 
 ## 1. Objetivo y alcance
 
