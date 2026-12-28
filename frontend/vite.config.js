@@ -91,12 +91,18 @@ export default defineConfig(({ command, mode }) => {
     ],
     server: {
       proxy: {
-        // /api/v1/* y /api/broadcasting/auth. El WebSocket de Reverb (/app) se
-        // añadirá aquí cuando se monte Echo.
+        // /api/v1/* y /api/broadcasting/auth.
         '/api': {
           target: apiProxyTarget,
           changeOrigin: true,
           secure: false,
+        },
+        // WebSocket de Laravel Reverb (/app).
+        '/app': {
+          target: apiProxyTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: true,
         },
       },
     },
