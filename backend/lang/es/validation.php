@@ -144,6 +144,7 @@ return [
     'prohibited_if_declined' => 'El campo :attribute está prohibido cuando :other es rechazado.',
     'prohibited_unless' => 'El campo :attribute está prohibido a menos que :other esté en :values.',
     'prohibits' => 'El campo :attribute impide que :other esté presente.',
+    'push_endpoint' => 'La URL del servicio de notificaciones push no es válida o no está permitida.',
     'regex' => 'El formato del campo :attribute no es válido.',
     'required' => 'El campo :attribute es obligatorio.',
     'required_array_keys' => 'El campo :attribute debe contener entradas para: :values.',
