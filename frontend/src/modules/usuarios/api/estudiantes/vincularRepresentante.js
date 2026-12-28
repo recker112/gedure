@@ -21,6 +21,7 @@ export const vincularRepresentante = (builder) =>
             { type: "Usuario", id: "LIST" },
             { type: "Actividad", id: Number(body?.user_id) },
             { type: "MisEstudiantes", id: "LIST" },
+            "MisFinanzas",
           ],
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {

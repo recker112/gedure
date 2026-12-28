@@ -20,6 +20,7 @@ export const updateVinculo = (builder) =>
             { type: "Usuario", id: Number(userId) },
             { type: "MisEstudiantes", id: Number(estudianteId) },
             { type: "MisEstudiantes", id: "LIST" },
+            "MisFinanzas",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

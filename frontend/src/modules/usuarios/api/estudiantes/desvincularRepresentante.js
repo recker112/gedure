@@ -21,6 +21,7 @@ export const desvincularRepresentante = (builder) =>
             { type: "Actividad", id: Number(userId) },
             { type: "MisEstudiantes", id: Number(estudianteId) },
             { type: "MisEstudiantes", id: "LIST" },
+            "MisFinanzas",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
