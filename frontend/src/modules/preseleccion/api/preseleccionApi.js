@@ -1,4 +1,6 @@
 import { baseApi } from "../../../store/services/baseApi";
+import { handleQueryError } from "../../../store/services/ReduxDefault";
+import { createObjectUrlResponseHandler } from "../../../store/services/fileResponse";
 
 const cleanParams = (params = {}) =>
   Object.fromEntries(
@@ -182,6 +184,21 @@ export const preseleccionApi = baseApi.injectEndpoints({
         { type: "ConvocatoriaPreseleccion", id: "LIST" },
       ],
     }),
+    exportarSolicitudes: builder.mutation({
+      query: (params = {}) => ({
+        url: "/preseleccion/solicitudes/exportar",
+        method: "GET",
+        params: cleanParams(params),
+        responseHandler: createObjectUrlResponseHandler("No se pudo exportar el archivo"),
+      }),
+      onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          handleQueryError(err, dispatch);
+        }
+      },
+    }),
   }),
 });
 
@@ -204,4 +221,5 @@ export const {
   useRechazarSolicitudMutation,
   useAceptarSolicitudMutation,
   useDeleteSolicitudMutation,
+  useExportarSolicitudesMutation,
 } = preseleccionApi;
