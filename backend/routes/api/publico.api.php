@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Comunicacion\ContactoPublicoController;
 use App\Http\Controllers\Comunicacion\NoticiaPublicaController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,3 +11,8 @@ Route::get('/noticias/{slug}/portada', [NoticiaPublicaController::class, 'portad
 Route::get('/noticias/{slug}/imagenes/{imagen}', [NoticiaPublicaController::class, 'imagen'])
     ->whereNumber('imagen')
     ->name('publico.noticias.imagen');
+
+// Formulario público de contacto con rate limit y honeypot (`website`).
+Route::post('/contacto', [ContactoPublicoController::class, 'store'])
+    ->middleware('throttle:contacto')
+    ->name('publico.contacto.store');

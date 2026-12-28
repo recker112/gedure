@@ -101,6 +101,18 @@ Route::prefix('v1')->group(function () {
         /** Módulo `comunicacion`: cartelera, noticias, comunicados y soporte (prefijo `/comunicacion`). */
         Route::prefix('comunicacion')->group(function () {
             require __DIR__.'/api/comunicacion/noticias.api.php';
+            require __DIR__.'/api/comunicacion/comunicados.api.php';
+            require __DIR__.'/api/comunicacion/soporte.api.php';
+        });
+
+        /** Ayuda interna: reportes de soporte del usuario autenticado (prefijo `/ayuda`). */
+        Route::prefix('ayuda')->group(function () {
+            require __DIR__.'/api/ayuda.api.php';
+        });
+
+        /** Mi cuenta: perfil, contraseña, sesiones activas y guías vistas (prefijo `/cuenta`). */
+        Route::prefix('cuenta')->group(function () {
+            require __DIR__.'/api/cuenta.api.php';
         });
     });
 });

@@ -1,0 +1,19 @@
+<?php
+
+use App\Http\Controllers\Cuenta\CuentaController;
+use App\Http\Controllers\Cuenta\TourController;
+use Illuminate\Support\Facades\Route;
+
+// Perfil, contraseña y sesiones propias.
+Route::get('/perfil', [CuentaController::class, 'perfil'])->name('cuenta.perfil.show');
+Route::put('/perfil', [CuentaController::class, 'actualizarPerfil'])->name('cuenta.perfil.update');
+Route::put('/password', [CuentaController::class, 'actualizarPassword'])->name('cuenta.password.update');
+Route::get('/sesiones', [CuentaController::class, 'sesiones'])->name('cuenta.sesiones.index');
+Route::delete('/sesiones/{token}', [CuentaController::class, 'cerrarSesion'])
+    ->whereNumber('token')
+    ->name('cuenta.sesiones.destroy');
+Route::delete('/sesiones', [CuentaController::class, 'cerrarOtrasSesiones'])->name('cuenta.sesiones.destroy-others');
+
+// Guías interactivas (tours) vistas por el usuario.
+Route::put('/tours', [TourController::class, 'upsert'])->name('cuenta.tours.upsert');
+Route::delete('/tours', [TourController::class, 'destroy'])->name('cuenta.tours.destroy');
