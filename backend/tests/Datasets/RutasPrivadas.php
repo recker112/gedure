@@ -250,6 +250,10 @@ function rutasPrivadas(): array
         'POST /notificaciones/leer-todas' => ['POST', '/api/v1/notificaciones/leer-todas', fn () => []],
         'POST /notificaciones/{notificacion}/leer' => ['POST', '/api/v1/notificaciones/00000000-0000-0000-0000-000000000001/leer', fn () => []],
 
+        // Web Push (routes/api/webpush.api.php)
+        'POST /webpush/subscribe' => ['POST', '/api/v1/webpush/subscribe', fn () => []],
+        'POST /webpush/unsubscribe' => ['POST', '/api/v1/webpush/unsubscribe', fn () => []],
+
         // Comunicación - cartelera interna (routes/api/comunicacion/)
         'GET /comunicacion/cartelera/noticias' => ['GET', '/api/v1/comunicacion/cartelera/noticias', fn () => []],
         'GET /comunicacion/cartelera/noticias/{slug}' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo', fn () => []],
