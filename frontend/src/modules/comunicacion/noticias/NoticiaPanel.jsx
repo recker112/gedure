@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -9,13 +8,11 @@ import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 
-import MarkdownView from "../../../components/ui/MarkdownView";
+import MarkdownEditor from "../../../components/ui/MarkdownEditor";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { notify } from "../../../components/notify/notify";
 import { NEWS_CATEGORIES } from "../../../core/news/newsCategories";
@@ -27,7 +24,6 @@ const TITLE_ID = "noticia-panel-titulo";
 
 function NoticiaForm({ noticia, onClose, onCreated }) {
   const dispatch = useDispatch();
-  const [bodyTab, setBodyTab] = useState("edit");
   const [createNoticia, { isLoading: creating }] = useCreateNoticiaMutation();
   const [updateNoticia, { isLoading: updating }] = useUpdateNoticiaMutation();
 
@@ -48,7 +44,6 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
     },
   });
 
-  const contenido = useWatch({ control, name: "contenido" }) ?? "";
   const isPublished = noticia?.estado === "publicada";
   const saving = creating || updating;
 
@@ -193,36 +188,25 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
           )}
         />
 
-        <Box>
-          <Tabs value={bodyTab} onChange={(_e, val) => setBodyTab(val)} sx={{ mb: 1.5, borderBottom: 1, borderColor: "divider" }}>
-            <Tab value="edit" label="Editar" />
-            <Tab value="preview" label="Vista previa" />
-          </Tabs>
-
-          {bodyTab === "edit" ? (
-            <Controller
-              name="contenido"
-              control={control}
-              rules={{ required: "Escribe el contenido de la noticia." }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Contenido (Markdown básico)"
-                  required
-                  fullWidth
-                  multiline
-                  minRows={7}
-                  error={Boolean(errors.contenido)}
-                  helperText={errors.contenido?.message}
-                />
-              )}
+        <Controller
+          name="contenido"
+          control={control}
+          rules={{ required: "Escribe el contenido de la noticia." }}
+          render={({ field }) => (
+            <MarkdownEditor
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              label="Contenido"
+              required
+              disabled={saving}
+              error={Boolean(errors.contenido)}
+              helperText={errors.contenido?.message}
+              imageHint="Para añadir fotos usa la sección Portada y galería al final de este panel (disponible tras crear el borrador)."
             />
-          ) : (
-            <Box sx={{ p: 2, minHeight: 160, border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
-              {contenido.trim() ? <MarkdownView content={contenido} /> : <Typography variant="body2" color="textSecondary">Sin contenido.</Typography>}
-            </Box>
           )}
-        </Box>
+        />
 
         <Controller
           name="destacada"
