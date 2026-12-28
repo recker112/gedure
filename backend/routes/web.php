@@ -2,16 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-Route::view('/', 'app')->name('spa');
-
-Route::view('/{any}', 'app')->where('any', '^(?!api).*$');
+// La SPA de React (frontend/) se compila dentro de public/ y su index.html se
+// instala como resources/views/app.blade.php. Cualquier ruta que no sea de la
+// API la resuelve el router del cliente en el navegador.
+//
+// Excluidas: `api` (rutas de routes/api.php), `up` (healthcheck de Laravel),
+// `app` (WebSockets de Reverb; Caddy lo atiende antes de llegar a PHP),
+// `broadcasting` (auth de canales), `assets/` (chunks de Vite) y los archivos
+// raíz de PWA/Web Push (`gedure-sw.js`, `site.webmanifest`): los existentes
+// los sirve el servidor web; uno ausente debe dar 404 real y no el HTML de la
+// SPA con 200.
+Route::view('/{any?}', 'app')
+    ->where('any', '^(?!(?:api|up|app|broadcasting)(?:/|$)|assets/|gedure-sw\.js$|site\.webmanifest$).*$')
+    ->name('spa');

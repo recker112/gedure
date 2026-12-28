@@ -1,0 +1,158 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { notify } from "../components/notify/notify";
+import { useCanAccess } from "../hooks/auth/useCanAccess";
+import { needs2FA } from "../store/reducers/auth/authReducer";
+import {
+  incrementUnreadCount,
+  setRealtimeStatus,
+} from "../store/reducers/realtime/realtimeReducer";
+import { baseApi } from "../store/services/baseApi";
+import {
+  handleAcademicEvent,
+  handlePermissionsUpdated,
+  handleSessionRevoked,
+  tagsForNotification,
+  tagsForTrabajo,
+} from "./realtimeHandlers";
+
+const ACADEMIC_PERMISSIONS = [
+  "notas.nota.show",
+  "notas.nota.update",
+  "academico.periodo.show",
+  "academico.lapso.abrir",
+  "academico.lapso.cerrar",
+];
+
+function buildEchoOptions(Pusher, apiKey) {
+  const isHttps = window.location.protocol === "https:";
+  const port = window.location.port
+    ? Number(window.location.port)
+    : isHttps
+      ? 443
+      : 80;
+
+  return {
+    broadcaster: "reverb",
+    Pusher,
+    key: import.meta.env.VITE_REVERB_APP_KEY,
+    wsHost: window.location.hostname,
+    wsPort: port,
+    wssPort: port,
+    forceTLS: isHttps,
+    enabledTransports: ["ws", "wss"],
+    authEndpoint: "/api/broadcasting/auth",
+    bearerToken: apiKey,
+    auth: { headers: { Accept: "application/json" } },
+  };
+}
+
+/**
+ * Puente sin UI entre Laravel Reverb (Echo) y Redux/RTK Query.
+ * - Carga `laravel-echo` y `pusher-js` con `import()` dinámico.
+ * - Usa canales de presencia (`echo.join(...)`) para que Reverb registre el
+ *   `user_id` de cada socket y `TerminateUserConnections` pueda cerrarlo.
+ */
+export default function RealtimeBridge({ echoFactory = null }) {
+  const dispatch = useDispatch();
+  const can = useCanAccess();
+  const auth = useSelector((state) => state.auth.auth);
+  const apiKey = useSelector((state) => state.auth.apiKey);
+  const tokenCan = useSelector((state) => state.auth.token_can);
+  const userId = useSelector((state) => state.auth.user?.id);
+
+  const canAcademicChannel = can({ permission: ACADEMIC_PERMISSIONS });
+  const isTestEnv = import.meta.env.MODE === "test";
+  const hasReverbKey =
+    Boolean(echoFactory) || (!isTestEnv && Boolean(import.meta.env.VITE_REVERB_APP_KEY));
+  const ready = Boolean(auth && apiKey && !needs2FA(tokenCan) && userId && hasReverbKey);
+
+  useEffect(() => {
+    if (!ready) {
+      dispatch(setRealtimeStatus("disconnected"));
+      return undefined;
+    }
+
+    let instance = null;
+    let connection = null;
+    let cancelled = false;
+
+    const handleStateChange = ({ current }) => {
+      dispatch(setRealtimeStatus(current));
+    };
+
+    const bindChannels = (echo) => {
+      const userChannel = echo.join(`App.Models.User.${userId}`);
+      userChannel
+        .listen(".permissions.updated", (payload) => handlePermissionsUpdated(dispatch, payload))
+        .listen(".session.revoked", (payload) => handleSessionRevoked(dispatch, apiKey, payload))
+        .listen(".trabajo.actualizado", (payload) => {
+          const tags = tagsForTrabajo(payload);
+          if (tags.length > 0) {
+            dispatch(baseApi.util.invalidateTags(tags));
+          }
+        })
+        .notification((notif) => {
+          dispatch(incrementUnreadCount());
+          dispatch(baseApi.util.invalidateTags(tagsForNotification(notif)));
+          const title = notif?.title || "Nueva notificación";
+          const text = notif?.body ? `${title}: ${notif.body}` : title;
+          if (notif?.data?.es_error) {
+            notify.error(text);
+          } else {
+            notify.info(text);
+          }
+        });
+
+      if (canAcademicChannel) {
+        echo
+          .join("academico.estado")
+          .listen(".academico.estado.actualizado", (payload) => handleAcademicEvent(dispatch, payload));
+      }
+    };
+
+    (async () => {
+      try {
+        if (echoFactory) {
+          instance = await echoFactory({ apiKey, userId });
+        } else {
+          const [{ default: Echo }, { default: Pusher }] = await Promise.all([
+            import("laravel-echo"),
+            import("pusher-js"),
+          ]);
+          if (cancelled) return;
+          instance = new Echo(buildEchoOptions(Pusher, apiKey));
+        }
+
+        if (cancelled) {
+          instance?.disconnect?.();
+          return;
+        }
+
+        connection = instance.connector?.pusher?.connection;
+        connection?.bind?.("state_change", handleStateChange);
+        dispatch(setRealtimeStatus(connection?.state ?? "connecting"));
+        bindChannels(instance);
+      } catch (error) {
+        if (cancelled) return;
+        console.error("No se pudo iniciar la conexión en tiempo real", error);
+        dispatch(setRealtimeStatus("failed"));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (instance) {
+        connection?.unbind?.("state_change", handleStateChange);
+        instance.leave?.(`App.Models.User.${userId}`);
+        if (canAcademicChannel) {
+          instance.leave?.("academico.estado");
+        }
+        instance.disconnect?.();
+        dispatch(setRealtimeStatus("disconnected"));
+      }
+    };
+  }, [ready, apiKey, userId, canAcademicChannel, echoFactory, dispatch]);
+
+  return null;
+}

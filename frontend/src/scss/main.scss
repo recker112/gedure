@@ -1,0 +1,89 @@
+/*
+ * CssBaseline pone esto mismo, pero llega con el JS. Sin repetirlo aquí, el
+ * primer pintado tiene el margen por defecto del body.
+ */
+html, body {
+  margin: 0;
+}
+
+/*
+ * Columna flex de, como mínimo, el alto visible: el footer queda abajo aunque
+ * la página sea corta. Cada pantalla ocupa el alto sobrante con `flexGrow: 1`.
+ */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* El AppBar es sticky: los anclajes no deben quedar tapados por él. */
+html {
+  scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #9aa3b2a3;
+  background-clip: padding-box;
+  border-radius: 30px;
+  border: 2px solid transparent;
+}
+
+/* ============================================================================
+   Animaciones de marca de Gedure ("Marbete Escolar")
+   CSS puro, respetando prefers-reduced-motion y html[data-motion="reduce"].
+   ============================================================================ */
+
+/* El marbete cuelga de su ojal (25px, 13px en el viewBox del SVG) y se mece. */
+@keyframes gedure-marbete-sway {
+  from { transform: rotate(-3.6deg); }
+  to   { transform: rotate(3.6deg); }
+}
+
+@keyframes gedure-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.gedure-marbete-sway {
+  transform-box: view-box;
+  transform-origin: 25px 13px;
+  animation: gedure-marbete-sway 2.6s ease-in-out -1.3s infinite alternate;
+}
+
+.gedure-rise {
+  animation: gedure-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gedure-marbete-sway,
+  .gedure-rise {
+    animation: none;
+  }
+}
+
+html[data-motion="reduce"] {
+  .gedure-marbete-sway,
+  .gedure-rise {
+    animation: none;
+  }
+}
+
+/* Al cambiar de tema se suprimen transiciones durante un frame para que todas
+   las superficies (tarjetas, filas, botones) cambien a la vez sin titileo. */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}

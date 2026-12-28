@@ -1,0 +1,36 @@
+{
+	frankenphp
+	# Sin redirección automática a HTTPS: en dev el puerto HTTP sigue sirviendo
+	# (curl, healthcheck, clientes que no confían en la CA).
+	# OJO: no usar `auto_https off`, porque inhabilita `tls internal`.
+	auto_https disable_redirects
+	admin off
+}
+
+(app) {
+	root * /var/www/public
+	encode zstd gzip
+
+	# Service worker sin caché persistente: el navegador comprueba siempre la última versión.
+	header /gedure-sw.js Cache-Control "no-cache"
+
+	# WebSockets: Laravel Reverb (protocolo Pusher). El cliente conecta a
+	# <host>:80|443/app/<key>. Solo se expone /app y /app/*; la API HTTP de
+	# Reverb (/apps/<id>/events) la usa Laravel por la red interna.
+	@reverb path /app /app/*
+	reverse_proxy @reverb {$REVERB_UPSTREAM:reverb:8080}
+
+	php_server
+}
+
+# HTTP (publicado como APP_PORT, 80 por defecto)
+:8000 {
+	import app
+}
+
+# HTTPS con certificado de la CA local de Caddy (publicado como APP_SSL_PORT).
+# `tls internal` exige un sitio con nombre: en un bloque solo-puerto falla.
+localhost:8443 {
+	tls internal
+	import app
+}

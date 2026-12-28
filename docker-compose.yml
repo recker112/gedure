@@ -1,0 +1,129 @@
+# Compose de DESARROLLO local de Gedure. Misma base que producción
+# (FrankenPHP + PHP 8.5, Dockerfile.dev vs Dockerfile.prod) y mismos roles
+# (web | reverb | worker | schedule). Backend: Laravel 13 + Sanctum + Reverb.
+# El código se monta por bind-mount.
+#
+# Con los puertos por defecto: app en http(s)://localhost y Adminer en
+# http://localhost:8080. El frontend (Vite + React) NO está aquí: se corre con
+# npm en el host (ver README), en http://localhost:5173.
+# Todo el estado persistente vive en ./docker/<servicio>.
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  image: gedure-dev
+  restart: unless-stopped
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  networks:
+    - app-network
+  environment:
+    APP_ENV: local
+    APP_DEBUG: "true"
+    DB_CONNECTION: mariadb
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_DATABASE: ${DB_DATABASE:-gedure}
+    DB_USERNAME: root
+    DB_PASSWORD: ${DB_PASSWORD:-secret}
+    # app, worker y schedule deben usar la MISMA cola que consume el worker
+    # (jobs en la tabla `jobs`, incl. los correos del 2FA); si un backend/.env
+    # viejo dejara `sync`, los correos se enviarían en la petición. El resto
+    # de variables (MAIL_*, SANCTUM_*, REVERB_APP_*, LOG_*, SESSION_*, CACHE_*)
+    # se leen de backend/.env (bind-mount) y sus defaults coinciden con
+    # backend/.env.example; no se duplican aquí.
+    QUEUE_CONNECTION: database
+    # Laravel publica los eventos a Reverb por la red interna.
+    BROADCAST_CONNECTION: reverb
+    REVERB_HOST: reverb
+    REVERB_PORT: "8080"
+    REVERB_SCHEME: http
+    RUN_COMMANDS: ${RUN_COMMANDS:-false}
+  volumes:
+    - ./backend:/var/www
+    # PKI de Caddy (la CA local). Bind-mount para sacar root.crt con un cp.
+    - ./docker/caddy:/tmp/caddy/data
+
+services:
+  app:
+    <<: *app
+    command: web
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-80}:8000"
+      - "${BIND_ADDR:-127.0.0.1}:${APP_SSL_PORT:-443}:8443"
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+
+  reverb:
+    <<: *app
+    command: reverb
+    # Sin puerto publicado: el navegador entra por /app de la app (Caddy).
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8080, $$e, $$s, 3) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    # Espera a que la app haya instalado vendor/ en el primer arranque.
+    depends_on:
+      app:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: worker
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+
+  schedule:
+    <<: *app
+    command: schedule
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-gedure}
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+    networks:
+      - app-network
+    # Sin puerto publicado: app y adminer llegan como "db". Para un cliente GUI
+    # en el host, descomentar (solo localhost, nunca 0.0.0.0).
+    # ports:
+    #   - "127.0.0.1:3306:3306"
+    volumes:
+      # En WSL2/Linux/macOS. Si el repo está en C:\ (Windows), el bind-mount no
+      # soporta el ownership que exige el datadir: usar un volumen con nombre.
+      - ./docker/dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${ADMINER_PORT:-8080}:8080"
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  app-network:
+    driver: bridge

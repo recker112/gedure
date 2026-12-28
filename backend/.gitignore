@@ -1,32 +1,42 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
 /node_modules
+/public/build
+/public/fonts-manifest.dev.json
 /public/hot
 /public/storage
 /storage/*.key
+/storage/pail
 /vendor
-.env
-.env.backup
-.phpunit.result.cache
+_ide_helper.php
 Homestead.json
 Homestead.yaml
-npm-debug.log
-yarn-error.log
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+Thumbs.db
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# misc
-.DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Artefactos del build del frontend (frontend/, Vite): `npm run build` escribe
+# en public/ y mueve index.html a la vista app. Lo que viene de frontend/public
+# (favicon.png, apple-touch-icon.png) también se copia. index.php, .htaccess, robots.txt
+# y favicon.ico son del esqueleto de Laravel y siguen versionados.
+*.map
+/public/assets
+/public/index.html
+/public/favicon.png
+/public/apple-touch-icon.png
+/public/gedure-sw.js
+/public/site.webmanifest
+/public/icon-*.png
+/public/badge-*.png
+/resources/views/app.blade.php

@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "Gedure · La Candelaria",
+  "short_name": "Gedure",
+  "description": "Plataforma de gestión escolar de la U.E.P. A.P.E.P. «La Candelaria».",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#1E44B8",
+  "background_color": "#F6F7FA",
+  "display": "standalone"
+}
