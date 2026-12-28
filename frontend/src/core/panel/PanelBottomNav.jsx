@@ -104,6 +104,7 @@ export default function PanelBottomNav({ onOpenMenu, onOpenAccountMenu }) {
         <BottomNavigationAction
           value={ACCOUNT_VALUE}
           label="Cuenta"
+          data-tour="panel-cuenta-mobile"
           aria-label="Cuenta de usuario"
           icon={
             <Avatar

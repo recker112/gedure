@@ -135,6 +135,7 @@ export default function NotasPage() {
         {lapsoSeleccionado && (
           <Chip
             size="small"
+            data-tour="notas-estado"
             color={canEditLapso ? "success" : "default"}
             label={canEditLapso ? "Carga abierta" : "Solo lectura"}
             sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}
@@ -166,24 +167,26 @@ export default function NotasPage() {
 
       {!isLoading && !isError && periodo && (
         <Stack spacing={2.5} sx={{ opacity: isFetching ? 0.75 : 1, transition: "opacity 150ms ease" }}>
-          <NotasToolbar
-            periodos={periodos}
-            periodo={periodo}
-            lapsos={lapsos}
-            lapsoSeleccionado={lapsoSeleccionado}
-            planesDisponibles={planesDisponibles}
-            planFilter={planFilter}
-            search={search}
-            showSearch={secciones.length > 1}
-            onPeriodoChange={handlePeriodoChange}
-            onLapsoChange={handleLapsoChange}
-            onPlanChange={setPlanFilter}
-            onSearchChange={setSearch}
-            onResetFilters={() => {
-              setPlanFilter("");
-              setSearch("");
-            }}
-          />
+          <Box data-tour="notas-filtros">
+            <NotasToolbar
+              periodos={periodos}
+              periodo={periodo}
+              lapsos={lapsos}
+              lapsoSeleccionado={lapsoSeleccionado}
+              planesDisponibles={planesDisponibles}
+              planFilter={planFilter}
+              search={search}
+              showSearch={secciones.length > 1}
+              onPeriodoChange={handlePeriodoChange}
+              onLapsoChange={handleLapsoChange}
+              onPlanChange={setPlanFilter}
+              onSearchChange={setSearch}
+              onResetFilters={() => {
+                setPlanFilter("");
+                setSearch("");
+              }}
+            />
+          </Box>
 
           {banner && <Alert severity={banner.severity}>{banner.text}</Alert>}
 
@@ -200,7 +203,7 @@ export default function NotasPage() {
               text="Ninguna sección o materia coincide con los filtros aplicados."
             />
           ) : (
-            <Stack spacing={2}>
+            <Stack spacing={2} data-tour="notas-secciones">
               {filteredSecciones.map((sec) => (
                 <NotasSeccionCard
                   key={sec.id}
