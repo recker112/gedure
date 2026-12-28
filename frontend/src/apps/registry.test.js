@@ -28,6 +28,7 @@ describe("registro de módulos (el real)", () => {
       "documentos",
       "finanzas",
       "comunicacion",
+      "preseleccion",
       "mis-estudiantes",
       "mis-finanzas",
     ]);
@@ -37,6 +38,7 @@ describe("registro de módulos (el real)", () => {
     expect(moduleRoutes.map((route) => route.path)).toContain("documentos");
     expect(moduleRoutes.map((route) => route.path)).toContain("finanzas");
     expect(moduleRoutes.map((route) => route.path)).toContain("comunicacion");
+    expect(moduleRoutes.map((route) => route.path)).toContain("preseleccion");
     expect(moduleRoutes.map((route) => route.path)).toContain("mis-estudiantes");
     expect(moduleRoutes.map((route) => route.path)).toContain("mis-finanzas");
     expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: false })).toBe(false);

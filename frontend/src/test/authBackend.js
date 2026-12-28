@@ -54,6 +54,9 @@ export function serveAuth(overrides = {}) {
         meta: { current_page: 1, last_page: 1, per_page: 12, total: 0, from: null, to: null },
       },
     },
+    "GET /publico/preseleccion/activa": {
+      body: { status: 200, data: null },
+    },
     "GET /comunicacion/cartelera/comunicados": {
       body: {
         status: 200,

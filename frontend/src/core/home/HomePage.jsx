@@ -21,8 +21,10 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import Section from "../../components/ui/Section";
 import MarbeteTag from "../../components/ui/MarbeteTag";
 import GedureLogo from "../../components/brand/GedureLogo";
+import { formatDateRange } from "../../components/utils/dates";
 import { useSessionNav } from "../../hooks/auth/useSessionNav";
 import useTitleHook from "../../hooks/utils/useTitleHook";
+import { useGetPreseleccionActivaQuery } from "../../modules/preseleccion/api/preseleccionApi";
 import { useGetPublicNoticiasQuery } from "../../store/services/publico/publicoApi";
 import HomeHero from "./HomeHero";
 import NewsCard from "../news/NewsCard";
@@ -92,6 +94,7 @@ export default function HomePage() {
   useTitleHook(null);
   const session = useSessionNav();
   const { data: newsResponse, isLoading: newsLoading, isError: newsError } = useGetPublicNoticiasQuery({ per_page: 3 });
+  const { data: convocatoriaActiva } = useGetPreseleccionActivaQuery();
   const featuredNews = newsResponse?.data ?? [];
   const gedureTo = session.status === "guest" ? "/auth" : session.to;
   const gedureLabel =
@@ -302,6 +305,60 @@ export default function HomePage() {
           </Grid>
         </Grid>
       </Section>
+
+      {/* Convocatoria de preselección abierta (condicional) */}
+      {convocatoriaActiva?.acepta_solicitudes && (
+        <Box
+          component="section"
+          aria-labelledby="preseleccion-cta-titulo"
+          sx={{
+            py: { xs: 4, md: 5 },
+            borderBottom: 1,
+            borderColor: "divider",
+          }}
+        >
+          <Container maxWidth="lg">
+            <Box
+              sx={{
+                p: { xs: 3, md: 4 },
+                bgcolor: "background.surface",
+                border: 1,
+                borderColor: "divider",
+                borderLeft: 4,
+                borderLeftColor: "secondary.main",
+                borderRadius: 1,
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "1fr auto" },
+                gap: 3,
+                alignItems: "center",
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <MarbeteTag color="secondary" holeColor="background.surface">
+                  Preselección abierta
+                </MarbeteTag>
+                <Typography id="preseleccion-cta-titulo" variant="h5" component="h2" sx={{ mt: 1.25, mb: 0.75 }}>
+                  {convocatoriaActiva.titulo}
+                </Typography>
+                <Typography color="textSecondary" sx={{ fontSize: 15 }}>
+                  {convocatoriaActiva.periodo_escolar?.nombre ? `Periodo ${convocatoriaActiva.periodo_escolar.nombre}` : "Postulaciones de nuevos ingresos"}
+                  {convocatoriaActiva.fecha_inicio || convocatoriaActiva.fecha_fin
+                    ? ` · ${formatDateRange(convocatoriaActiva.fecha_inicio, convocatoriaActiva.fecha_fin)}`
+                    : ""}
+                </Typography>
+              </Box>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25}>
+                <Button component={Link} to="/preseleccion" variant="contained" size="large" endIcon={<ArrowForwardIcon />}>
+                  Postular ahora
+                </Button>
+                <Button component={Link} to="/preseleccion/consultar" variant="outlined" size="large">
+                  Consultar solicitud
+                </Button>
+              </Stack>
+            </Box>
+          </Container>
+        </Box>
+      )}
 
       {/* Últimas noticias (Variante 1) */}
       <Section
