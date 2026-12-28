@@ -5,6 +5,7 @@ import notasTours from "../modules/notas/tours";
 import documentosTours from "../modules/documentos/tours";
 import finanzasTours from "../modules/finanzas/tours";
 import comunicacionTours from "../modules/comunicacion/tours";
+import preseleccionTours from "../modules/preseleccion/tours";
 import misEstudiantesTours from "../modules/mis-estudiantes/tours";
 import misFinanzasTours from "../modules/mis-finanzas/tours";
 
@@ -16,6 +17,7 @@ const registro = [
   ...documentosTours,
   ...finanzasTours,
   ...comunicacionTours,
+  ...preseleccionTours,
   ...misEstudiantesTours,
   ...misFinanzasTours,
 ];

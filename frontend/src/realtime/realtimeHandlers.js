@@ -123,6 +123,9 @@ export function tagsForNotification(notif) {
     case "soporte_respondido":
       tags.push("Soporte");
       break;
+    case "preseleccion_recibida":
+      tags.push("SolicitudPreseleccion", "ConvocatoriaPreseleccion");
+      break;
     default:
       break;
   }
