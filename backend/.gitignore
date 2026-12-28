@@ -35,4 +35,8 @@ Thumbs.db
 /public/index.html
 /public/favicon.png
 /public/apple-touch-icon.png
+/public/gedure-sw.js
+/public/site.webmanifest
+/public/icon-*.png
+/public/badge-*.png
 /resources/views/app.blade.php

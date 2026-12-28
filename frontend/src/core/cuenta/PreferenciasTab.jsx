@@ -22,6 +22,7 @@ import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
+import InstallDesktopOutlinedIcon from "@mui/icons-material/InstallDesktopOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 
@@ -31,6 +32,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { notify } from "../../components/notify/notify";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { usePushSubscription } from "../../hooks/push/usePushSubscription";
+import { usePwaInstall } from "../../hooks/pwa/usePwaInstall";
 import { useTour } from "../../hooks/tour/useTour";
 import { useResetToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
 import { handleQueryError } from "../../store/services/ReduxDefault";
@@ -100,6 +102,35 @@ export default function PreferenciasTab() {
   const pushMeta = PUSH_STATUS_META[push.status] ?? PUSH_STATUS_META.off;
   const pushSwitchDisabled =
     push.busy || !["on", "off"].includes(push.status);
+
+  const pwa = usePwaInstall();
+  const pwaMeta = pwa.isInstalled
+    ? {
+        chip: "Instalada",
+        color: "success",
+        variant: "filled",
+        description: "Gedure está instalada como aplicación en este dispositivo.",
+      }
+    : pwa.canPrompt
+      ? {
+          chip: "Disponible",
+          color: "primary",
+          variant: "outlined",
+          description: "Instala Gedure en este dispositivo para acceder más rápido desde tu pantalla de inicio.",
+        }
+      : pwa.isIosInstallable
+        ? {
+            chip: "Instalación manual",
+            color: "info",
+            variant: "outlined",
+            description: "En iPhone y iPad, pulsa Compartir y luego «Añadir a pantalla de inicio».",
+          }
+        : {
+            chip: "Navegador",
+            color: "default",
+            variant: "outlined",
+            description: "Puedes usar Gedure desde el navegador o instalarla cuando esté disponible en este equipo.",
+          };
 
   const { available: tours, isSeen, start: startTour } = useTour();
   const [resetTours, { isLoading: resetting }] = useResetToursMutation();
@@ -349,6 +380,38 @@ export default function PreferenciasTab() {
             }
             label="Activar notificaciones push en este dispositivo"
           />
+        </Stack>
+      </Box>
+
+      <Box sx={CARD_SX}>
+        <Stack spacing={1.5}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
+            <InstallDesktopOutlinedIcon fontSize="small" color="action" />
+            <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
+              Aplicación (PWA)
+            </Typography>
+            <Chip
+              size="small"
+              label={pwaMeta.chip}
+              color={pwaMeta.color}
+              variant={pwaMeta.variant}
+            />
+          </Stack>
+          <Typography variant="body2" color="textSecondary">
+            {pwaMeta.description}
+          </Typography>
+          {pwa.canPrompt && (
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<InstallDesktopOutlinedIcon />}
+              disabled={pwa.installing}
+              onClick={pwa.promptInstall}
+              sx={{ alignSelf: "flex-start" }}
+            >
+              {pwa.installing ? "Instalando..." : "Instalar aplicación"}
+            </Button>
+          )}
         </Stack>
       </Box>
 

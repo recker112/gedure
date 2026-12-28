@@ -18,6 +18,7 @@ import { Toaster } from "sonner";
 /**
  * Components
  */
+import PwaInstallProvider from "./hooks/pwa/PwaInstallProvider";
 import { useThemeConfig } from "./hooks/theme/useThemeConfig";
 import Router from "./Router";
 
@@ -61,7 +62,9 @@ function ThemedApp({ children }) {
 export function AppProviders({ children }) {
   return (
     <Provider store={store}>
-      <ThemedApp>{children}</ThemedApp>
+      <PwaInstallProvider>
+        <ThemedApp>{children}</ThemedApp>
+      </PwaInstallProvider>
     </Provider>
   );
 }
