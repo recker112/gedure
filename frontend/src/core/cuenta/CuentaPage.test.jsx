@@ -179,6 +179,58 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     });
   });
 
+  test("Preferencias permite activar y silenciar notificaciones agrupadas por tipo", async () => {
+    const user = userEvent.setup();
+    const initialPrefs = [
+      {
+        type: "preseleccion_recibida",
+        label: "Nuevas solicitudes de preselección",
+        description: "Avisos cuando ingresa una nueva postulación desde el formulario público.",
+        grupo: "gestion",
+        enabled: true,
+      },
+      {
+        type: "comunicado_publicado",
+        label: "Comunicados institucionales",
+        description: "Avisos cuando se publica un nuevo comunicado dirigido a tu cuenta.",
+        grupo: "personal",
+        enabled: true,
+      },
+    ];
+
+    const backend = serveAuth({
+      "GET /cuenta/notificaciones": { body: { status: 200, data: initialPrefs } },
+      "PUT /cuenta/notificaciones": ({ body }) => ({
+        body: {
+          status: 200,
+          msg: "Preferencias de notificaciones actualizadas.",
+          data: initialPrefs.map((item) =>
+            Object.prototype.hasOwnProperty.call(body.preferences, item.type)
+              ? { ...item, enabled: body.preferences[item.type] }
+              : item,
+          ),
+        },
+      }),
+    });
+
+    signIn({ is_owner: true, roles: ["owner"] });
+    renderRoute("/gedure/cuenta?tab=preferencias");
+
+    expect(await screen.findByText("Gestión administrativa", {}, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("Avisos personales")).toBeInTheDocument();
+
+    const preseleccionSwitch = screen.getByRole("switch", { name: "Nuevas solicitudes de preselección" });
+    expect(preseleccionSwitch).toBeChecked();
+
+    await user.click(preseleccionSwitch);
+
+    await waitFor(() => {
+      const put = backend.calls.find((c) => c.method === "PUT" && c.path === "/cuenta/notificaciones");
+      expect(put?.body).toEqual({ preferences: { preseleccion_recibida: false } });
+      expect(preseleccionSwitch).not.toBeChecked();
+    });
+  });
+
   test("AccountMenu incluye enlace Mi cuenta hacia /gedure/cuenta", async () => {
     const user = userEvent.setup();
     serveAuth();

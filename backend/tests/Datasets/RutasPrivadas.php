@@ -323,6 +323,8 @@ function rutasPrivadas(): array
         'DELETE /cuenta/sesiones' => ['DELETE', '/api/v1/cuenta/sesiones', fn () => []],
         'PUT /cuenta/tours' => ['PUT', '/api/v1/cuenta/tours', fn () => []],
         'DELETE /cuenta/tours' => ['DELETE', '/api/v1/cuenta/tours', fn () => []],
+        'GET /cuenta/notificaciones' => ['GET', '/api/v1/cuenta/notificaciones', fn () => []],
+        'PUT /cuenta/notificaciones' => ['PUT', '/api/v1/cuenta/notificaciones', fn () => []],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],

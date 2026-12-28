@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Cuenta;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cuenta\UpdateNotificacionesPreferenciasRequest;
 use App\Http\Requests\Cuenta\UpdatePasswordCuentaRequest;
 use App\Http\Requests\Cuenta\UpdatePerfilCuentaRequest;
 use App\Http\Resources\SessionUserResource;
@@ -105,6 +106,28 @@ class CuentaController extends Controller
             'data' => [
                 'cerradas' => $cerradas,
             ],
+        ]);
+    }
+
+    public function notificacionesPreferencias(Request $request): JsonResponse
+    {
+        return response()->json([
+            'status' => 200,
+            'data' => $this->cuenta->listarPreferenciasNotificaciones($request->user()),
+        ]);
+    }
+
+    public function actualizarNotificacionesPreferencias(UpdateNotificacionesPreferenciasRequest $request): JsonResponse
+    {
+        $data = $this->cuenta->actualizarPreferenciasNotificaciones(
+            $request->user(),
+            $request->validated('preferences'),
+        );
+
+        return response()->json([
+            'status' => 200,
+            'msg' => __('notificaciones.preferencias_actualizadas'),
+            'data' => $data,
         ]);
     }
 

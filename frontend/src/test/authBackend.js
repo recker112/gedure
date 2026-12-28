@@ -90,6 +90,19 @@ export function serveAuth(overrides = {}) {
         data: [],
       },
     },
+    "GET /cuenta/notificaciones": {
+      body: {
+        status: 200,
+        data: [],
+      },
+    },
+    "PUT /cuenta/notificaciones": {
+      body: {
+        status: 200,
+        msg: "Preferencias de notificaciones actualizadas.",
+        data: [],
+      },
+    },
     ...overrides,
   });
 }

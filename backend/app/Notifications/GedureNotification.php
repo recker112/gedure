@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Enums\QueueName;
+use App\Models\User;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -57,6 +58,10 @@ abstract class GedureNotification extends Notification implements ShouldQueueAft
      */
     public function via(object $notifiable): array
     {
+        if ($notifiable instanceof User && ! $notifiable->aceptaNotificacion($this->type())) {
+            return [];
+        }
+
         return ['database', 'broadcast'];
     }
 

@@ -16,10 +16,12 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
+import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 
@@ -32,6 +34,10 @@ import { useTour } from "../../hooks/tour/useTour";
 import { useResetToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
 import { handleQueryError } from "../../store/services/ReduxDefault";
 import AppearancePanel from "../panel/AppearancePanel";
+import {
+  useGetNotificacionesPreferenciasQuery,
+  useUpdateNotificacionesPreferenciasMutation,
+} from "./cuentaApi";
 
 const CARD_SX = {
   p: { xs: 2, sm: 3 },
@@ -42,17 +48,79 @@ const CARD_SX = {
 };
 
 /**
- * Pestaña Preferencias de Mi cuenta: apariencia visual, guías interactivas y
- * espacio reservado para notificaciones push del navegador (Fase 9).
+ * Pestaña Preferencias de Mi cuenta: apariencia visual, guías interactivas,
+ * preferencias de notificaciones y espacio reservado para Web Push (Fase 9).
  */
 export default function PreferenciasTab() {
   const dispatch = useDispatch();
   const [resetOpen, setResetOpen] = useState(false);
+  const [updatingKey, setUpdatingKey] = useState(null);
 
   const { available: tours, isSeen, start: startTour } = useTour();
   const [resetTours, { isLoading: resetting }] = useResetToursMutation();
+  const {
+    data: notifPrefs = [],
+    isLoading: notifLoading,
+    isError: notifError,
+    refetch: refetchNotifPrefs,
+  } = useGetNotificacionesPreferenciasQuery();
+  const [updateNotifPrefs] = useUpdateNotificacionesPreferenciasMutation();
 
   const seenCount = tours.filter((tour) => isSeen(tour.key)).length;
+  const gestionItems = notifPrefs.filter((item) => item.grupo === "gestion");
+  const personalItems = notifPrefs.filter((item) => item.grupo === "personal");
+  const showGroupHeaders = gestionItems.length > 0 && personalItems.length > 0;
+
+  const handleToggleNotif = async (type, checked) => {
+    setUpdatingKey(type);
+    try {
+      await updateNotifPrefs({ [type]: checked }).unwrap();
+    } catch {
+      // El rollback y el toast los gestiona updateNotificacionesPreferencias.
+    } finally {
+      setUpdatingKey(null);
+    }
+  };
+
+  const renderNotifGroup = (items, heading) => (
+    <Box>
+      {showGroupHeaders && heading && (
+        <Typography
+          variant="overline"
+          color="textSecondary"
+          sx={{ display: "block", fontWeight: 600, letterSpacing: "0.08em", mb: 0.5 }}
+        >
+          {heading}
+        </Typography>
+      )}
+      <Stack divider={<Divider />} spacing={0}>
+        {items.map((item) => (
+          <Stack
+            key={item.type}
+            direction="row"
+            spacing={2}
+            sx={{ py: 1.5, justifyContent: "space-between", alignItems: "center" }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+                {item.label}
+              </Typography>
+              <Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.25 }}>
+                {item.description}
+              </Typography>
+            </Box>
+            <Switch
+              checked={Boolean(item.enabled)}
+              disabled={updatingKey === item.type}
+              slotProps={{ input: { "aria-label": item.label } }}
+              onChange={(event) => handleToggleNotif(item.type, event.target.checked)}
+              sx={{ flexShrink: 0 }}
+            />
+          </Stack>
+        ))}
+      </Stack>
+    </Box>
+  );
 
   const handleResetTours = async () => {
     try {
@@ -155,6 +223,53 @@ export default function PreferenciasTab() {
                 })}
               </Stack>
             </>
+          )}
+        </Stack>
+      </Box>
+
+      <Box sx={CARD_SX}>
+        <Stack spacing={2}>
+          <Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <NotificationsOutlinedIcon fontSize="small" color="action" />
+              <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
+                Notificaciones
+              </Typography>
+            </Stack>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
+              Elige qué avisos quieres recibir en la campana y en tiempo real.
+            </Typography>
+          </Box>
+
+          <Divider />
+
+          {notifLoading ? (
+            <Stack spacing={1.5}>
+              <Skeleton variant="rounded" height={42} />
+              <Skeleton variant="rounded" height={42} />
+            </Stack>
+          ) : notifError ? (
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
+            >
+              <Typography variant="body2" color="textSecondary">
+                No se pudieron cargar tus preferencias de notificaciones.
+              </Typography>
+              <Button size="small" variant="outlined" onClick={refetchNotifPrefs} sx={{ alignSelf: "flex-start" }}>
+                Reintentar
+              </Button>
+            </Stack>
+          ) : notifPrefs.length === 0 ? (
+            <Typography variant="body2" color="textSecondary">
+              No hay notificaciones configurables para tu cuenta.
+            </Typography>
+          ) : (
+            <Stack spacing={2.5}>
+              {gestionItems.length > 0 && renderNotifGroup(gestionItems, "Gestión administrativa")}
+              {personalItems.length > 0 && renderNotifGroup(personalItems, "Avisos personales")}
+            </Stack>
           )}
         </Stack>
       </Box>

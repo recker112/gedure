@@ -17,3 +17,7 @@ Route::delete('/sesiones', [CuentaController::class, 'cerrarOtrasSesiones'])->na
 // Guías interactivas (tours) vistas por el usuario.
 Route::put('/tours', [TourController::class, 'upsert'])->name('cuenta.tours.upsert');
 Route::delete('/tours', [TourController::class, 'destroy'])->name('cuenta.tours.destroy');
+
+// Preferencias de notificaciones del usuario.
+Route::get('/notificaciones', [CuentaController::class, 'notificacionesPreferencias'])->name('cuenta.notificaciones.show');
+Route::put('/notificaciones', [CuentaController::class, 'actualizarNotificacionesPreferencias'])->name('cuenta.notificaciones.update');
