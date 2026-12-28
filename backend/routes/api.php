@@ -85,5 +85,10 @@ Route::prefix('v1')->group(function () {
         Route::prefix('mis-finanzas')->group(function () {
             require __DIR__.'/api/mis-finanzas/mis-finanzas.api.php';
         });
+
+        /** Notificaciones personales persistentes y en tiempo real (prefijo `/notificaciones`). */
+        Route::prefix('notificaciones')->group(function () {
+            require __DIR__.'/api/notificaciones.api.php';
+        });
     });
 });
