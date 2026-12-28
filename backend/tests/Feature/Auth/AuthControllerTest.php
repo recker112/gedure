@@ -13,11 +13,11 @@ use Illuminate\Testing\TestResponse;
  * token temporal (`2fa_required`, 15 min) → código por correo → token
  * definitivo. Además, relogin y logout.
  */
-const RESPUESTA_LOGIN = ['status', 'msg', 'apiKey', 'token_can', 'user', 'permissions', 'roles', 'is_owner'];
+const RESPUESTA_LOGIN = ['status', 'msg', 'apiKey', 'token_can', 'user', 'permissions', 'roles', 'is_owner', 'tours'];
 
 const CREDENCIALES_INCORRECTAS = ['status' => 400, 'msg' => 'Usuario o contraseña incorrectos'];
 
-/** `user` solo lleva id, name, username, email, tiene_estudiantes y tiene_finanzas. */
+/** `user` solo lleva id, name, username, email, tiene_estudiantes, tiene_finanzas y unread_notifications_count. */
 function afirmaUsuarioMinimo(TestResponse $response, User $user): void
 {
     expect($response->json('user'))->toBe([
@@ -27,10 +27,11 @@ function afirmaUsuarioMinimo(TestResponse $response, User $user): void
         'email' => $user->email,
         'tiene_estudiantes' => false,
         'tiene_finanzas' => false,
+        'unread_notifications_count' => 0,
     ]);
     // Sin roles ni permisos (o con el token temporal): objeto y array vacíos.
     // El payload con roles lo prueba Feature/Permisos/PayloadSesionTest.
-    expect($response->getContent())->toContain('"permissions":{}')->toContain('"roles":[]')->toContain('"is_owner":false');
+    expect($response->getContent())->toContain('"permissions":{}')->toContain('"roles":[]')->toContain('"is_owner":false')->toContain('"tours":{}');
 }
 
 beforeEach(function () {
