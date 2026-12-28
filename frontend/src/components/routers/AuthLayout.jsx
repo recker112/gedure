@@ -8,10 +8,9 @@ import { Outlet } from "react-router-dom";
  * router/routes.jsx), así que solo se monta con una sesión que ya superó el
  * 2FA.
  *
- * Aquí irá el <EchoProvider> (Laravel Echo + Reverb) cuando haya canales que
- * escuchar: el backend ya autoriza POST
- * /api/broadcasting/auth con el Bearer definitivo (con el temporal es 403), y
- * por eso el socket debe abrirse aquí y no antes. Todavía no se monta.
+ * El socket en tiempo real (`RealtimeBridge` y `EchoStatus`) vive en
+ * `RootLayout` para mantenerse abierto también cuando el usuario autenticado
+ * visita la web pública sin desconectarse ni perder notificaciones.
  */
 export default function AuthLayout() {
   return <Outlet />;

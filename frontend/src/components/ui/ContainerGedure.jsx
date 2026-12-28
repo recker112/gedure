@@ -18,8 +18,6 @@ import PanelBottomNav from "../../core/panel/PanelBottomNav";
 import AccountMenu from "../../core/panel/AccountMenu";
 import { useLayoutMenus } from "../../hooks/layout/useLayoutMenus";
 import { useAutoTours } from "../../hooks/tour/useAutoTours";
-import EchoStatus from "../../realtime/EchoStatus";
-import RealtimeBridge from "../../realtime/RealtimeBridge";
 import TourMount from "../tour/TourMount";
 
 /**
@@ -40,8 +38,6 @@ export default function ContainerGedure() {
 
   return (
     <>
-      <RealtimeBridge />
-      <EchoStatus />
       <TourMount />
       <SkipLink href="#contenido">Saltar al contenido</SkipLink>
       <PanelAppBar

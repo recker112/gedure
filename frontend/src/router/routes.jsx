@@ -129,8 +129,9 @@ export const routes = [
         ],
       },
       /**
-       * Rama privada (2FA superado). Primero el guard y dentro el layout:
-       * AuthLayout es donde se abrirá el socket (Echo) en el futuro.
+       * Rama privada (2FA superado). Primero el guard y dentro el layout.
+       * `RealtimeBridge` y `EchoStatus` viven en `RootLayout` para que una
+       * sesión completa siga conectada al visitar la web pública.
        *
        * Este AuthProtect NO lleva permisos: es ancestro de /gedure/no-perm.
        * Los guards con permisos los pone moduleRoute en cada módulo, como
