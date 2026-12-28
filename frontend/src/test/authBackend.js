@@ -16,7 +16,14 @@ export const FULL_KEY = "2|gedure_definitivo";
  * Payload de sesión del backend (login, 2fa y relogin). Con el token temporal
  * del 2FA el acceso llega vacío (`permissions: {}`, `roles: []`, `is_owner: false`).
  */
-export const sessionPayload = ({ token_can = [], apiKey, permissions = {}, roles = [], is_owner = false } = {}) => ({
+export const sessionPayload = ({
+  token_can = [],
+  apiKey,
+  permissions = {},
+  roles = [],
+  is_owner = false,
+  webpush_server = null,
+} = {}) => ({
   status: 200,
   msg: "Inicio de sesión",
   user: USER,
@@ -24,6 +31,7 @@ export const sessionPayload = ({ token_can = [], apiKey, permissions = {}, roles
   permissions,
   roles,
   is_owner,
+  webpush_server,
   ...(apiKey ? { apiKey } : {}),
 });
 
@@ -106,6 +114,18 @@ export function serveAuth(overrides = {}) {
         data: [],
       },
     },
+    "POST /webpush/subscribe": {
+      body: {
+        status: 200,
+        msg: "Suscrito al servicio de notificaciones push.",
+      },
+    },
+    "POST /webpush/unsubscribe": {
+      body: {
+        status: 200,
+        msg: "Suscripción push eliminada.",
+      },
+    },
     ...overrides,
   });
 }
@@ -123,10 +143,21 @@ export function signIn({
   roles = [],
   is_owner = false,
   user = {},
+  webpush_server = null,
 } = {}) {
   act(() => {
     writeStorage("auth.apiKey", apiKey, remember);
-    store.dispatch(updateUserData({ user: { ...USER, ...user }, apiKey, token_can, permissions, roles, is_owner }));
+    store.dispatch(
+      updateUserData({
+        user: { ...USER, ...user },
+        apiKey,
+        token_can,
+        permissions,
+        roles,
+        is_owner,
+        webpush_server,
+      }),
+    );
     store.dispatch(updateAuth(true));
   });
 }

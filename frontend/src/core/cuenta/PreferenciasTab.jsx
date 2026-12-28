@@ -30,6 +30,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
  */
 import { notify } from "../../components/notify/notify";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { usePushSubscription } from "../../hooks/push/usePushSubscription";
 import { useTour } from "../../hooks/tour/useTour";
 import { useResetToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
 import { handleQueryError } from "../../store/services/ReduxDefault";
@@ -47,14 +48,58 @@ const CARD_SX = {
   bgcolor: "background.surface",
 };
 
+const PUSH_STATUS_META = {
+  on: {
+    chip: "Activadas",
+    color: "success",
+    variant: "filled",
+    description: "Este dispositivo recibirá avisos del sistema incluso cuando cierres la pestaña.",
+  },
+  off: {
+    chip: "Desactivadas",
+    color: "default",
+    variant: "outlined",
+    description: "Activa las alertas en este navegador para enterarte de novedades con la pestaña cerrada.",
+  },
+  denied: {
+    chip: "Bloqueadas",
+    color: "warning",
+    variant: "outlined",
+    description: "El permiso de notificaciones está bloqueado en este navegador. Habilítalo en la configuración del sitio para activarlas.",
+  },
+  "ios-install": {
+    chip: "Requiere instalar app",
+    color: "info",
+    variant: "outlined",
+    description: "En iPhone y iPad, pulsa Compartir y luego «Añadir a pantalla de inicio» para poder activar las notificaciones push.",
+  },
+  unsupported: {
+    chip: "No compatible",
+    color: "default",
+    variant: "outlined",
+    description: "Este navegador no admite notificaciones push.",
+  },
+  unconfigured: {
+    chip: "No disponible",
+    color: "default",
+    variant: "outlined",
+    description: "El servidor aún no tiene configuradas las claves de notificaciones push (VAPID).",
+  },
+};
+
 /**
  * Pestaña Preferencias de Mi cuenta: apariencia visual, guías interactivas,
- * preferencias de notificaciones y espacio reservado para Web Push (Fase 9).
+ * preferencias de notificaciones y suscripción Web Push por dispositivo.
  */
 export default function PreferenciasTab() {
   const dispatch = useDispatch();
   const [resetOpen, setResetOpen] = useState(false);
   const [updatingKey, setUpdatingKey] = useState(null);
+
+  const push = usePushSubscription();
+  const pushMeta = PUSH_STATUS_META[push.status] ?? PUSH_STATUS_META.off;
+  const pushSwitchDisabled =
+    push.busy || !["on", "off"].includes(push.status);
 
   const { available: tours, isSeen, start: startTour } = useTour();
   const [resetTours, { isLoading: resetting }] = useResetToursMutation();
@@ -281,13 +326,27 @@ export default function PreferenciasTab() {
             <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
               Notificaciones push (navegador)
             </Typography>
-            <Chip size="small" label="Próximamente" variant="outlined" />
+            <Chip
+              size="small"
+              label={pushMeta.chip}
+              color={pushMeta.color}
+              variant={pushMeta.variant}
+            />
           </Stack>
           <Typography variant="body2" color="textSecondary">
-            Las notificaciones push en el navegador (Web Push / PWA) estarán disponibles en la Fase 9 para avisarte incluso con la pestaña cerrada.
+            {pushMeta.description}
           </Typography>
           <FormControlLabel
-            control={<Switch disabled checked={false} />}
+            control={
+              <Switch
+                checked={push.status === "on"}
+                disabled={pushSwitchDisabled}
+                onChange={(event) => {
+                  if (event.target.checked) push.enable();
+                  else push.disable();
+                }}
+              />
+            }
             label="Activar notificaciones push en este dispositivo"
           />
         </Stack>

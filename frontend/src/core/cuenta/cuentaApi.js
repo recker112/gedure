@@ -129,6 +129,22 @@ export const cuentaApi = baseApi.injectEndpoints({
         }
       },
     }),
+
+    subscribePush: builder.mutation({
+      query: (body) => ({
+        url: "/webpush/subscribe",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    unsubscribePush: builder.mutation({
+      query: (body) => ({
+        url: "/webpush/unsubscribe",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -141,4 +157,6 @@ export const {
   useCerrarOtrasSesionesCuentaMutation,
   useGetNotificacionesPreferenciasQuery,
   useUpdateNotificacionesPreferenciasMutation,
+  useSubscribePushMutation,
+  useUnsubscribePushMutation,
 } = cuentaApi;

@@ -16,18 +16,23 @@ import tourReducer from "./store/reducers/tour/tourSlice";
  * API
  */
 import { baseApi } from "./store/services/baseApi";
+import { unsubscribeBrowser } from "./sw/pushClient";
 
 /**
  * Al cerrar la sesión (logout, 401, cambio de contraseña...) se descarta TODA
  * la caché de la API base para que el siguiente usuario no vea datos del
- * anterior. Al ser una sola API, incluye los endpoints públicos, que
- * simplemente se vuelven a pedir.
+ * anterior. También se anula la suscripción Web Push del navegador (se conserva
+ * `gd.push.user` para re-suscribir en silencio si vuelve a entrar la misma
+ * persona; si entra otra, `usePushSync` la limpia).
  */
 const listener = createListenerMiddleware();
 listener.startListening({
   actionCreator: logoutApp,
   effect: (_, { dispatch }) => {
     dispatch(baseApi.util.resetApiState());
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      unsubscribeBrowser().catch(() => {});
+    }
   },
 });
 

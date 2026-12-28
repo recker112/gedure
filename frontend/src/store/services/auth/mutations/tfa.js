@@ -17,12 +17,12 @@ export const tfa = (builder) =>
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const res = await queryFulfilled;
-        const { user, permissions, apiKey, roles, is_owner, token_can, tours } = res.data;
+        const { user, permissions, apiKey, roles, is_owner, token_can, tours, webpush_server } = res.data;
 
         const remember = token_can?.includes("remember_me") ?? false;
         writeStorage(API_KEY_STORAGE, apiKey, remember);
 
-        dispatch(updateUserData({ user, permissions, apiKey, roles, is_owner, token_can, tours }));
+        dispatch(updateUserData({ user, permissions, apiKey, roles, is_owner, token_can, tours, webpush_server }));
       } catch (err) {
         handleQueryError(err, dispatch, setError);
       }

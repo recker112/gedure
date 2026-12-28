@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import store from "../../store";
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
+import { TEST_VAPID, mockPushEnv } from "../../test/mockPush";
 import { renderRoute } from "../../test/renderRoute";
 
 const TIMEOUT = { timeout: 8000 };
@@ -159,15 +160,16 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     });
   });
 
-  test("Preferencias muestra apariencia, reinicia guías y reserva Web Push", async () => {
+  test("Preferencias muestra apariencia, reinicia guías y refleja estado sin VAPID", async () => {
     const user = userEvent.setup();
     const backend = serveAuth();
 
-    signIn({ is_owner: true, roles: ["owner"] });
+    signIn({ is_owner: true, roles: ["owner"], webpush_server: null });
     renderRoute("/gedure/cuenta?tab=preferencias");
 
     expect(await screen.findByRole("group", { name: "Modo de color" }, TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("Notificaciones push (navegador)")).toBeInTheDocument();
+    expect(screen.getByText("No disponible")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: /Activar notificaciones push/i })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Reiniciar guías" }));
@@ -177,6 +179,39 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     await waitFor(() => {
       expect(backend.calls.some((c) => c.method === "DELETE" && c.path === "/cuenta/tours")).toBe(true);
     });
+  });
+
+  test("Preferencias permite activar y desactivar Web Push cuando hay clave VAPID", async () => {
+    const pushEnv = mockPushEnv({ permission: "default" });
+    pushEnv.Notification.requestPermission.mockImplementation(async () => {
+      pushEnv.Notification.permission = "granted";
+      return "granted";
+    });
+    const user = userEvent.setup();
+    const backend = serveAuth();
+
+    try {
+      signIn({ is_owner: true, roles: ["owner"], webpush_server: TEST_VAPID });
+      renderRoute("/gedure/cuenta?tab=preferencias");
+
+      const pushSwitch = await screen.findByRole("switch", { name: /Activar notificaciones push/i }, TIMEOUT);
+      await waitFor(() => expect(pushSwitch).toBeEnabled());
+      expect(pushSwitch).not.toBeChecked();
+
+      await user.click(pushSwitch);
+      await waitFor(() => {
+        expect(pushSwitch).toBeChecked();
+        expect(backend.calls.some((c) => c.method === "POST" && c.path === "/webpush/subscribe")).toBe(true);
+      });
+
+      await user.click(pushSwitch);
+      await waitFor(() => {
+        expect(pushSwitch).not.toBeChecked();
+        expect(backend.calls.some((c) => c.method === "POST" && c.path === "/webpush/unsubscribe")).toBe(true);
+      });
+    } finally {
+      pushEnv.restore();
+    }
   });
 
   test("Preferencias permite activar y silenciar notificaciones agrupadas por tipo", async () => {
