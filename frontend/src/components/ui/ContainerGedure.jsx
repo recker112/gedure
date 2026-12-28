@@ -17,6 +17,8 @@ import PanelDrawer, { PANEL_DRAWER_ID } from "../../core/panel/PanelDrawer";
 import PanelBottomNav from "../../core/panel/PanelBottomNav";
 import AccountMenu from "../../core/panel/AccountMenu";
 import { useLayoutMenus } from "../../hooks/layout/useLayoutMenus";
+import EchoStatus from "../../realtime/EchoStatus";
+import RealtimeBridge from "../../realtime/RealtimeBridge";
 
 /**
  * Carcasa del panel (ruta layout bajo AuthLayout):
@@ -35,6 +37,8 @@ export default function ContainerGedure() {
 
   return (
     <>
+      <RealtimeBridge />
+      <EchoStatus />
       <SkipLink href="#contenido">Saltar al contenido</SkipLink>
       <PanelAppBar
         menuOpen={menus.menuOpen}
@@ -42,6 +46,9 @@ export default function ContainerGedure() {
         onOpenMenu={menus.openMenu}
         onOpenAccountMenu={menus.openAccountMenu}
         accountOpen={Boolean(menus.account.anchorEl || menus.account.open)}
+        notifications={menus.notifications}
+        onOpenNotifications={menus.openNotificationsMenu}
+        onCloseNotifications={menus.closeNotifications}
       />
       <PanelDrawer open={menus.menuOpen} onOpen={menus.openMenu} onClose={menus.closeMenu} />
       <AccountMenu

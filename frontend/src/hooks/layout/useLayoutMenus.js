@@ -50,6 +50,10 @@ export function useLayoutMenus() {
     openAccountDrawer: () => openIn("account"),
     closeAccount: () => closeIf("account"),
 
+    notifications: surface("notifications"),
+    openNotificationsMenu: (event) => openIn("notifications", isDesktop ? event.currentTarget : null),
+    closeNotifications: () => closeIf("notifications"),
+
     closeAll: () => setMenus(CLOSED),
   };
 }
