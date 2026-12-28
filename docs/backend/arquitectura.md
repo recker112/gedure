@@ -1,8 +1,6 @@
 # Arquitectura del backend
 
-Laravel 13 (PHP 8.5 en el runtime FrankenPHP), API **sin estado** con tokens Bearer de Sanctum, Reverb para tiempo real y MariaDB. Este documento fija las capas y cómo se reparte un módulo funcional en carpetas. Las respuestas HTTP están en [api.md](api.md); los permisos, en [permisos.md](permisos.md).
-
-> Lo marcado como **propuesta** aún no existe en el código.
+Laravel 13 (PHP 8.5 en el runtime FrankenPHP), API **sin estado** con tokens Bearer de Sanctum, Reverb para tiempo real, Web Push (VAPID) y MariaDB. Este documento fija las capas y cómo se reparte un módulo funcional en carpetas. Las respuestas HTTP están en [api.md](api.md); los permisos, en [permisos.md](permisos.md).
 
 ## Capas: quién hace qué
 
@@ -52,21 +50,19 @@ backend/
     └── Helpers/Academico.php          # helpers compartidos entre archivos del módulo
 ```
 
-Hoy solo existe el módulo `Auth` y sigue este patrón: `Http/Controllers/Auth`, `Http/Requests/Auth`, `Services/Auth`, `Models/Auth`, `Enums/Auth`, `Mail/Auth`, `routes/api/auth/{auth,security_code}.api.php`, `tests/Feature/Auth`.
-
-### Módulos previstos (propuesta)
+### Módulos implementados
 
 | Módulo (namespace) | Carpeta de rutas | Fase | Contenido |
 |---|---|---|---|
-| `Auth` | `auth/` | hecho | Login, 2FA, sesión, códigos de seguridad. |
-| `Usuarios` | `usuarios/` | 1 | Usuarios (owner, admin, profesor, representante), roles y permisos, estudiantes (registros, no usuarios) y su vínculo con representantes, importación masiva, bitácora. |
-| `Academico` | `academico/` | 2 | Periodos escolares, lapsos, planes de estudio, materias, pensum, secciones, asignaciones, inscripción. |
-| `Notas` | `notas/` | 3 | Carga de notas, recuperación, materias pendientes, cierre y registro de cambios. |
-| `Documentos` | `documentos/` | 4 | Boletas PDF, resumen final y notas certificadas (plantillas Word). |
-| `Finanzas` | `finanzas/` | 5 | Deudas, lotes de deuda, monederos, tasa BCV. |
-| `Pagos` | `pagos/` | 6 | Reporte de pagos, estados de cuenta, conciliación. |
-| `Comunicacion` | `comunicacion/` | 7 | Comunicados, noticias, notificaciones, soporte. |
-| `Preseleccion` | `preseleccion/` | 8 | Pre-inscripción de nuevos ingresos. |
+| `Auth` | `auth/`, `webpush.api.php` | 0, 9 | Login, 2FA, activación, sesión, códigos de seguridad y suscripciones Web Push. |
+| `Usuarios` | `usuarios/`, `mis-estudiantes/` | 1 | Usuarios (`owner`, `admin`, `profesor`, `representante`), roles y permisos, estudiantes y vínculos N:M, `mis-estudiantes`, exportación/importación masiva, bitácora. |
+| `Academico` | `academico/` | 2 | Periodos escolares, lapsos, planes de estudio, grados, materias, pensum, secciones, asignaciones, inscripción y transición. |
+| `Notas` | `notas/` | 3 | Carga de notas, cuaderno opcional, revisiones, materias pendientes, cierre, correcciones, historial y sábana digital. |
+| `Documentos` | `documentos/` | 4 | Configuración del plantel, boletas PDF acumulativas en cola, plantillas Word MPPE y documentos oficiales. |
+| `Finanzas` | `finanzas/`, `mis-finanzas/` | 5, 6 | Configuración y tasa BCV, conceptos, deudas, lotes, monederos USD, morosidad, cuentas bancarias, reporte de pagos, conciliación automática y revisión manual. |
+| `Comunicacion` | `comunicacion/`, `publico.api.php`, `ayuda.api.php`, `notificaciones.api.php` | 7 | Comunicados con audiencia y lecturas, noticias públicas/privadas, notificaciones persistentes/Reverb, cartelera y soporte unificado. |
+| `Preseleccion` | `preseleccion/`, `publico.api.php` | 8 | Convocatorias y cupos por grado, formulario y consulta pública, bandeja administrativa, exportación Excel, citas/correos y aceptación atómica. |
+| `Cuenta` | `cuenta.api.php` | 7, 8 | Perfil propio, cambio de contraseña, sesiones activas, guías interactivas y preferencias de notificaciones. |
 
 Lo transversal (usuario, roles, notificaciones base) no se duplica: `App\Models\User` se queda en la raíz de `Models/` (lo usa Sanctum y todos los módulos).
 
@@ -75,7 +71,7 @@ Lo transversal (usuario, roles, notificaciones base) no se duplica: `App\Models\
 - Un módulo puede **leer** modelos de otro (p. ej. `Notas` usa `Academico\Seccion`), pero **las escrituras de otro módulo pasan por su Service** (p. ej. cerrar un lapso es `Academico\LapsoService`, aunque lo pida la pantalla de notas).
 - Las reacciones entre módulos van por eventos (`Academico\LapsoCerrado` → listener en `Documentos` que prepara boletas), no llamando a mano a todos los interesados.
 
-## `bootstrap/app.php` (lo que ya hay)
+## `bootstrap/app.php`
 
 - `withRouting`: `routes/api.php` (prefijo `api` y, dentro, `Route::prefix('v1')`), `routes/web.php` (catch-all de la SPA), `routes/console.php` (scheduler), `health: '/up'`.
 - `withBroadcasting`: `POST /api/broadcasting/auth` con `auth.full`; canales en `routes/channels.php`.
@@ -85,7 +81,7 @@ Lo transversal (usuario, roles, notificaciones base) no se duplica: `App\Models\
 - `redirectGuestsTo`: `null` en `api/*` (401 JSON aunque no llegue `Accept`).
 - Excepciones: JSON en `api/*`; `AccessDeniedHttpException` → 403 `{status, msg}` (nunca 401).
 
-Pendiente por decidir en fase 0/1: `touch.last_seen`, cabecera `X-App-Version`.
+`bootstrap/providers.php` registra `AppServiceProvider` y `WebPushServiceProvider` (después del provider del paquete, para aplicar `webpush.client_options` al cliente Guzzle).
 
 ## Modelos
 
