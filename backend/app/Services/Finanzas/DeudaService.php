@@ -17,6 +17,7 @@ use App\Models\Finanzas\Monedero;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\User;
 use App\Models\Usuarios\Estudiante;
+use App\Notifications\Finanzas\DeudaCreadaNotification;
 use App\Support\Dinero;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -202,7 +203,7 @@ class DeudaService
     }
 
     /** @param array<string, mixed> $datos */
-    public function crearIndividual(array $datos, ?User $actor = null): Deuda
+    public function crearIndividual(array $datos, ?User $actor = null, bool $notificar = true): Deuda
     {
         $concepto = ! empty($datos['concepto_id']) ? ConceptoCobro::query()->find((int) $datos['concepto_id']) : null;
         $estudiante = ! empty($datos['estudiante_id']) ? Estudiante::query()->find((int) $datos['estudiante_id']) : null;
@@ -234,7 +235,7 @@ class DeudaService
             ? (int) $datos['periodo_escolar_id']
             : PeriodoEscolar::query()->where('estado', EstadoPeriodo::Activo)->value('id');
 
-        return DB::transaction(function () use ($datos, $concepto, $estudiante, $representanteId, $montoOriginal, $descuento, $motivoAjuste, $actor, $autoCobrar, $periodoEscolarId): Deuda {
+        return DB::transaction(function () use ($datos, $concepto, $estudiante, $representanteId, $montoOriginal, $descuento, $motivoAjuste, $actor, $autoCobrar, $periodoEscolarId, $notificar): Deuda {
             $deuda = Deuda::query()->create([
                 'lote_id' => $datos['lote_id'] ?? null,
                 'concepto_id' => $concepto?->id,
@@ -258,6 +259,20 @@ class DeudaService
 
             if ($autoCobrar) {
                 $this->intentarAutoCobro($deuda, $actor);
+            }
+
+            if ($notificar) {
+                $rep = User::query()->whereKey((int) $representanteId)->whereNull('suspended_at')->first();
+                if ($rep !== null) {
+                    $rep->notify(new DeudaCreadaNotification(
+                        cantidad: 1,
+                        moneda: $deuda->moneda->value,
+                        monto: Dinero::aDecimal($deuda->monto_centavos),
+                        descripcion: $deuda->descripcion,
+                        deudaId: $deuda->id,
+                        loteId: $deuda->lote_id,
+                    ));
+                }
             }
 
             return $deuda->fresh(['estudiante', 'representante:id,name,username,email', 'periodoEscolar:id,nombre', 'concepto:id,nombre,tipo', 'abonos']);
