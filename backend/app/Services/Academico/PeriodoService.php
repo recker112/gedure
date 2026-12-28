@@ -4,6 +4,7 @@ namespace App\Services\Academico;
 
 use App\Enums\Academico\EstadoLapso;
 use App\Enums\Academico\EstadoPeriodo;
+use App\Events\Academico\EstadoAcademicoActualizado;
 use App\Models\Academico\Lapso;
 use App\Models\Academico\PeriodoEscolar;
 use App\Models\User;
@@ -152,6 +153,8 @@ class PeriodoService
                 'abierto_at' => now(),
             ])->save();
 
+            EstadoAcademicoActualizado::dispatch($objetivo->id, null, 'periodo_activado');
+
             return $objetivo;
         });
     }
@@ -181,6 +184,8 @@ class PeriodoService
                 'cerrado_at' => now(),
                 'cerrado_por' => $actor->id,
             ])->save();
+
+            EstadoAcademicoActualizado::dispatch($periodo->id, null, 'periodo_cerrado');
 
             return $periodo;
         });
