@@ -5,6 +5,7 @@ namespace App\Services\Usuarios;
 use App\Enums\Usuarios\TipoActividad;
 use App\Mail\Usuarios\CorreoCambiadoMail;
 use App\Models\User;
+use App\Services\Auth\SessionRevocation;
 use App\Services\Usuarios\Concerns\ReglasDeCuenta;
 use App\Support\EmailMask;
 use App\Support\GrantGuard;
@@ -126,7 +127,9 @@ class UsuarioService
 
     private function correoCambiado(User $user, string $anterior, User $actor): void
     {
+        $tokenIds = $user->tokens()->pluck('id')->all();
         $tokens = $user->tokens()->delete();
+        SessionRevocation::revoked($user, $tokenIds, true, 'email_changed');
 
         if (! $user->isActivated()) {
             $this->activaciones->invalidar($user);
