@@ -1,0 +1,195 @@
+import { afterEach, describe, expect, test } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import store from "../../store";
+import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
+import { renderRoute } from "../../test/renderRoute";
+
+const TIMEOUT = { timeout: 8000 };
+
+const PERFIL = {
+  id: 1,
+  name: "Administrador Inicial",
+  username: "12345678",
+  email: "owner@example.com",
+  telefono: "0412-1112233",
+  direccion: "Av. Bolívar, Turmero",
+  sexo: "M",
+  password_changed_at: "2026-12-01T10:00:00Z",
+  last_login_at: "2026-12-27T12:00:00Z",
+  roles: ["owner"],
+};
+
+const SESIONES = [
+  {
+    id: 2,
+    name: "Chrome en Linux",
+    remember: true,
+    last_used_at: "2026-12-28T00:00:00Z",
+    created_at: "2026-12-27T12:00:00Z",
+    expires_at: null,
+    actual: true,
+  },
+  {
+    id: 20,
+    name: "Safari en iPhone",
+    remember: false,
+    last_used_at: "2026-12-26T18:00:00Z",
+    created_at: "2026-12-26T15:00:00Z",
+    expires_at: null,
+    actual: false,
+  },
+  {
+    id: 21,
+    name: "Firefox en Windows",
+    remember: false,
+    last_used_at: "2026-12-25T10:00:00Z",
+    created_at: "2026-12-25T09:00:00Z",
+    expires_at: null,
+    actual: false,
+  },
+];
+
+describe("CuentaPage (/gedure/cuenta)", () => {
+  afterEach(resetAuth);
+
+  test("Perfil muestra solo lectura, edita datos y sincroniza auth.user.name en Redux", async () => {
+    const user = userEvent.setup();
+    const backend = serveAuth({
+      "GET /cuenta/perfil": { body: { status: 200, data: PERFIL } },
+      "PUT /cuenta/perfil": ({ body }) => ({
+        body: {
+          status: 200,
+          msg: "Perfil actualizado.",
+          data: { ...PERFIL, ...body },
+          user: { id: 1, name: body.name, username: PERFIL.username, email: PERFIL.email },
+        },
+      }),
+    });
+
+    signIn({ is_owner: true, roles: ["owner"], user: { name: PERFIL.name } });
+    renderRoute("/gedure/cuenta");
+
+    expect(await screen.findByText("12345678", {}, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("owner@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/gestionados por la administración/i)).toBeInTheDocument();
+
+    const nameInput = screen.getByLabelText(/Nombre completo/);
+    await user.clear(nameInput);
+    await user.type(nameInput, "Carlos Mendoza");
+
+    const telInput = screen.getByLabelText(/Teléfono/);
+    await user.clear(telInput);
+    await user.type(telInput, "04145556677");
+
+    const dirInput = screen.getByLabelText(/Dirección de habitación/);
+    await user.clear(dirInput);
+    await user.type(dirInput, "Calle Páez, casa 12, Turmero");
+
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => {
+      const put = backend.calls.find((c) => c.method === "PUT" && c.path === "/cuenta/perfil");
+      expect(put?.body).toEqual({
+        name: "Carlos Mendoza",
+        telefono: "0414-5556677",
+        direccion: "Calle Páez, casa 12, Turmero",
+        sexo: "M",
+      });
+      expect(store.getState().auth.user.name).toBe("Carlos Mendoza");
+    });
+  });
+
+  test("Seguridad cambia contraseña y revoca sesiones individual y masivamente", async () => {
+    const user = userEvent.setup();
+    const backend = serveAuth({
+      "GET /cuenta/perfil": { body: { status: 200, data: PERFIL } },
+      "GET /cuenta/sesiones": { body: { status: 200, data: SESIONES } },
+      "PUT /cuenta/password": { body: { status: 200, msg: "Contraseña actualizada." } },
+      "DELETE /cuenta/sesiones/20": { body: { status: 200, msg: "Sesión cerrada." } },
+      "DELETE /cuenta/sesiones": { body: { status: 200, msg: "Se cerraron las demás sesiones.", data: { cerradas: 2 } } },
+    });
+
+    signIn({ is_owner: true, roles: ["owner"] });
+    renderRoute("/gedure/cuenta?tab=seguridad");
+
+    expect(await screen.findByText("Sesión actual", {}, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("Safari en iPhone")).toBeInTheDocument();
+
+    // Cambiar contraseña
+    const currentPwd = screen.getByLabelText(/Contraseña actual/);
+    const newPwd = screen.getByLabelText(/^Nueva contraseña/);
+    const confirmPwd = screen.getByLabelText(/Confirmar nueva contraseña/);
+
+    await user.type(currentPwd, "password123");
+    await user.type(newPwd, "nuevaClave456");
+    await user.type(confirmPwd, "nuevaClave456");
+    await user.click(screen.getByRole("button", { name: "Actualizar contraseña" }));
+
+    await waitFor(() => {
+      const put = backend.calls.find((c) => c.method === "PUT" && c.path === "/cuenta/password");
+      expect(put?.body).toEqual({
+        current_password: "password123",
+        password: "nuevaClave456",
+        password_confirmation: "nuevaClave456",
+      });
+      expect(currentPwd).toHaveValue("");
+      expect(newPwd).toHaveValue("");
+      expect(confirmPwd).toHaveValue("");
+    });
+
+    // Cerrar una sesión específica
+    const closeButtons = screen.getAllByRole("button", { name: "Cerrar sesión" });
+    await user.click(closeButtons[0]);
+    let dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar sesión" }));
+
+    await waitFor(() => {
+      expect(backend.calls.some((c) => c.method === "DELETE" && c.path === "/cuenta/sesiones/20")).toBe(true);
+    });
+
+    // Cerrar todas las demás sesiones (esperar a que cierre la transición del diálogo)
+    await user.click(await screen.findByRole("button", { name: "Cerrar las demás sesiones" }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar demás sesiones" }));
+
+    await waitFor(() => {
+      expect(backend.calls.some((c) => c.method === "DELETE" && c.path === "/cuenta/sesiones")).toBe(true);
+    });
+  });
+
+  test("Preferencias muestra apariencia, reinicia guías y reserva Web Push", async () => {
+    const user = userEvent.setup();
+    const backend = serveAuth();
+
+    signIn({ is_owner: true, roles: ["owner"] });
+    renderRoute("/gedure/cuenta?tab=preferencias");
+
+    expect(await screen.findByRole("group", { name: "Modo de color" }, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("Notificaciones push (navegador)")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /Activar notificaciones push/i })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Reiniciar guías" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Reiniciar" }));
+
+    await waitFor(() => {
+      expect(backend.calls.some((c) => c.method === "DELETE" && c.path === "/cuenta/tours")).toBe(true);
+    });
+  });
+
+  test("AccountMenu incluye enlace Mi cuenta hacia /gedure/cuenta", async () => {
+    const user = userEvent.setup();
+    serveAuth();
+
+    signIn({ is_owner: true, roles: ["owner"] });
+    renderRoute("/gedure");
+
+    const avatarButton = await screen.findByRole("button", { name: /cuenta|menú de usuario/i }, TIMEOUT);
+    await user.click(avatarButton);
+
+    const link = await screen.findByRole("menuitem", { name: "Mi cuenta" });
+    expect(link).toHaveAttribute("href", "/gedure/cuenta");
+  });
+});

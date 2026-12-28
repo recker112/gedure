@@ -165,6 +165,10 @@ export const routes = [
                     path: "ayuda",
                     lazy: lazyPage(() => import("../core/ayuda/AyudaPage")),
                   },
+                  {
+                    path: "cuenta",
+                    lazy: lazyPage(() => import("../core/cuenta/CuentaPage")),
+                  },
                   // Un módulo por entrada (apps/routes.js): /gedure/<key>/...
                   ...moduleRoutes,
                   /* 404 dentro del panel: conserva el AppBar y el menú. */

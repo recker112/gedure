@@ -70,6 +70,26 @@ export function serveAuth(overrides = {}) {
     },
     "PUT /cuenta/tours": { body: { status: 200, msg: "Guías actualizadas.", tours: {} } },
     "DELETE /cuenta/tours": { body: { status: 200, msg: "Se reiniciaron tus guías interactivas.", tours: {} } },
+    "GET /cuenta/perfil": {
+      body: {
+        status: 200,
+        data: {
+          ...USER,
+          telefono: null,
+          direccion: null,
+          sexo: null,
+          password_changed_at: null,
+          last_login_at: null,
+          roles: [],
+        },
+      },
+    },
+    "GET /cuenta/sesiones": {
+      body: {
+        status: 200,
+        data: [],
+      },
+    },
     ...overrides,
   });
 }
