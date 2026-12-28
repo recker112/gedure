@@ -206,6 +206,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $inactiva->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '123456',
             'monto_ves' => '100.00',
             'fecha_pago' => $hoy,
@@ -214,14 +215,33 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'pago_movil',
+            'banco_origen_codigo' => '0102',
             'referencia' => '123456',
             'monto_ves' => '100.00',
             'fecha_pago' => $hoy,
         ])->assertUnprocessable()->assertJsonValidationErrors(['metodo']);
 
+        comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
+            'cuenta_bancaria_id' => $soloTransf->id,
+            'metodo' => 'transferencia',
+            'referencia' => '123456',
+            'monto_ves' => '100.00',
+            'fecha_pago' => $hoy,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['banco_origen_codigo']);
+
+        comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
+            'cuenta_bancaria_id' => $soloTransf->id,
+            'metodo' => 'transferencia',
+            'banco_origen_codigo' => '9999',
+            'referencia' => '123456',
+            'monto_ves' => '100.00',
+            'fecha_pago' => $hoy,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['banco_origen_codigo']);
+
         comoUsuario($rep)->post(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '12345',
             'monto_ves' => '100.00',
             'fecha_pago' => $hoy,
@@ -230,6 +250,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->post(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '123456',
             'monto_ves' => '100.00',
             'fecha_pago' => $manana,
@@ -239,6 +260,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         $primero = comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '00998877',
             'monto_ves' => '250.00',
             'fecha_pago' => $hoy,
@@ -247,6 +269,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '998877',
             'monto_ves' => '250.00',
             'fecha_pago' => $hoy,
@@ -260,6 +283,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->postJson(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '998877',
             'monto_ves' => '250.00',
             'fecha_pago' => $hoy,
@@ -276,6 +300,7 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         $pagoId = comoUsuario($rep1)->post(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $cuenta->id,
             'metodo' => 'transferencia',
+            'banco_origen_codigo' => '0102',
             'referencia' => '7654321',
             'monto_ves' => '300.00',
             'fecha_pago' => $hoy,
