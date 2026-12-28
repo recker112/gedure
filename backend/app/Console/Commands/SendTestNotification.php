@@ -16,6 +16,7 @@ use App\Notifications\Finanzas\PagoRechazadoNotification;
 use App\Notifications\Finanzas\PagoReportadoNotification;
 use App\Notifications\Finanzas\PagoVerificadoNotification;
 use App\Notifications\GedureNotification;
+use App\Notifications\Preseleccion\SolicitudPreseleccionRecibidaNotification;
 use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -50,6 +51,7 @@ class SendTestNotification extends Command
             'trabajo_finalizado' => fn (User $user) => new TrabajoFinalizadoNotification('boleta_lote', 1, 'completado', 'Lote de prueba completado (25 boletas generadas).', '/gedure/documentos'),
             'soporte_creado' => fn (User $user) => new SoporteCreadoNotification(1, 'SOP-0001', 'panel', 'consulta', 'Consulta de prueba'),
             'soporte_respondido' => fn (User $user) => new SoporteRespondidoNotification(1, 'SOP-0001', 'Consulta de prueba', 'respondido'),
+            'preseleccion_recibida' => fn (User $user) => new SolicitudPreseleccionRecibidaNotification(1, 'PRE-2026-0001', 'Lucía Ejemplo', '1.er Año · Telemática'),
         ];
     }
 

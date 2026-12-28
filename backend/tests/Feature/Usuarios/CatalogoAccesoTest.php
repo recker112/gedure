@@ -193,6 +193,16 @@ describe('GET /permisos', function () {
                             'comunicacion.soporte.update',
                         ],
                     ],
+                    [
+                        'modulo' => 'preseleccion',
+                        'permissions' => [
+                            'preseleccion.convocatoria.show',
+                            'preseleccion.convocatoria.update',
+                            'preseleccion.solicitud.show',
+                            'preseleccion.solicitud.revisar',
+                            'preseleccion.solicitud.aceptar',
+                        ],
+                    ],
                 ],
             ]);
     });

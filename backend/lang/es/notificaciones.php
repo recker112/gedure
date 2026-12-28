@@ -52,4 +52,9 @@ return [
         'title' => 'Respuesta a tu reporte de soporte',
         'body' => 'Tu reporte :codigo (:asunto) fue actualizado.',
     ],
+
+    'preseleccion_recibida' => [
+        'title' => 'Nueva solicitud de preselección',
+        'body' => ':codigo · :aspirante (:grado)',
+    ],
 ];

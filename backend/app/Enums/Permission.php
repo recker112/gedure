@@ -101,6 +101,13 @@ enum Permission: string
     case ComunicacionSoporteShow = 'comunicacion.soporte.show'; // listar y ver bandeja unificada de soporte y contacto web
     case ComunicacionSoporteUpdate = 'comunicacion.soporte.update'; // cambiar estado y responder reportes de soporte/contacto
 
+    // ── Preselección ─────────────────────────────────────────────────────
+    case PreseleccionConvocatoriaShow = 'preseleccion.convocatoria.show'; // listar y ver convocatorias, grados ofertados y cupos
+    case PreseleccionConvocatoriaUpdate = 'preseleccion.convocatoria.update'; // crear, editar, abrir, cerrar y eliminar convocatorias y cupos
+    case PreseleccionSolicitudShow = 'preseleccion.solicitud.show'; // listar, ver y exportar solicitudes de preselección
+    case PreseleccionSolicitudRevisar = 'preseleccion.solicitud.revisar'; // editar solicitudes, cambiar estado, citar, rechazar y eliminar
+    case PreseleccionSolicitudAceptar = 'preseleccion.solicitud.aceptar'; // aceptar solicitudes (alta atómica de representante, estudiante e inscripción)
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *
