@@ -78,3 +78,12 @@ html[data-motion="reduce"] {
     animation: none;
   }
 }
+
+/* Al cambiar de tema se suprimen transiciones durante un frame para que todas
+   las superficies (tarjetas, filas, botones) cambien a la vez sin titileo. */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
