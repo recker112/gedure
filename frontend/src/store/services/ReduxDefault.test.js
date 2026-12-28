@@ -1,15 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../components/notify/notify", () => ({
-  notify: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn(),
+    newVersion: vi.fn(),
+  },
 }));
 vi.mock("../../components/notify/notifyHttpStatus", () => ({
   notifyHttpStatus: vi.fn(),
 }));
+vi.mock("../../components/utils/versionNotice", () => ({
+  announceIfNewer: vi.fn(),
+}));
 
-import { handleQueryError, handleScreenQueryError } from "./ReduxDefault";
+import { baseQuery, handleQueryError, handleScreenQueryError } from "./ReduxDefault";
 import { notify } from "../../components/notify/notify";
 import { notifyHttpStatus } from "../../components/notify/notifyHttpStatus";
+import { announceIfNewer } from "../../components/utils/versionNotice";
 
 const fail = (status, data) => ({ error: { status, data } });
 
@@ -85,5 +95,27 @@ describe("handleScreenQueryError", () => {
     const dispatch = vi.fn();
     handleScreenQueryError(fail(401), dispatch);
     expect(notifyHttpStatus).toHaveBeenCalledWith(expect.objectContaining({ status: 401 }), dispatch);
+  });
+});
+
+describe("baseQuery", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("lee X-App-Version de la respuesta y la pasa a announceIfNewer", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "X-App-Version": "v5.2.0",
+        },
+      }),
+    );
+
+    const api = { getState: () => ({ auth: { apiKey: null } }), signal: undefined };
+    await baseQuery("/publico/noticias", api, {});
+
+    expect(announceIfNewer).toHaveBeenCalledWith("v5.2.0");
+    fetchSpy.mockRestore();
   });
 });
