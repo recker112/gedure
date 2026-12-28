@@ -26,6 +26,7 @@ import { initialsOf } from "../../hooks/auth/useSessionNav";
 import { modules } from "../../apps/registry";
 import { moduleKeyOf } from "../../apps/moduleUrl";
 import { activePanelNavItem, PANEL_NAV_ITEMS } from "./panelNav";
+import NotificationsBell from "./NotificationsBell";
 
 /**
  * AppBar del panel: plano, sticky y despejado.
@@ -34,7 +35,16 @@ import { activePanelNavItem, PANEL_NAV_ITEMS } from "./panelNav";
  * - Por debajo de `md`: solo el logo (+ módulo activo); el botón de menú,
  *   los enlaces y la cuenta pasan a la barra inferior (`PanelBottomNav`).
  */
-export default function PanelAppBar({ menuOpen, menuId, onOpenMenu, onOpenAccountMenu, accountOpen }) {
+export default function PanelAppBar({
+  menuOpen,
+  menuId,
+  onOpenMenu,
+  onOpenAccountMenu,
+  accountOpen,
+  notifications,
+  onOpenNotifications,
+  onCloseNotifications,
+}) {
   const { pathname } = useLocation();
   const { name, username } = useSessionUser();
   const current = modules[moduleKeyOf(pathname)];
@@ -124,6 +134,13 @@ export default function PanelAppBar({ menuOpen, menuId, onOpenMenu, onOpenAccoun
         </Stack>
 
         <Box sx={{ flexGrow: 1 }} />
+
+        <NotificationsBell
+          anchorEl={notifications?.anchorEl ?? null}
+          open={Boolean(notifications?.open)}
+          onOpen={onOpenNotifications}
+          onClose={onCloseNotifications}
+        />
 
         <IconButton
           id="cuenta-boton"

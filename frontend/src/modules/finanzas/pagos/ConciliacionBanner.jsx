@@ -15,18 +15,20 @@ import Typography from "@mui/material/Typography";
 /**
  * Module
  */
+import { useRealtimeConnected } from "../../../hooks/realtime/useRealtimeConnected";
 import { useGetConciliacionQuery } from "../finanzasApi";
 
 const isActiva = (item) => item?.estado === "pendiente" || item?.estado === "procesando";
 
 /**
- * Muestra el progreso de una conciliación bancaria en cola (sondeo cada 2 s).
+ * Muestra el progreso de una conciliación bancaria en cola (Reverb en vivo, respaldo 4 s).
  */
 export default function ConciliacionBanner({ conciliacionInicial, onFinished }) {
+  const realtimeConnected = useRealtimeConnected();
   const initialActive = isActiva(conciliacionInicial);
   const { data: polled } = useGetConciliacionQuery(conciliacionInicial?.id, {
     skip: !conciliacionInicial?.id || !initialActive,
-    pollingInterval: initialActive ? 2000 : 0,
+    pollingInterval: initialActive && !realtimeConnected ? 4000 : 0,
   });
 
   const item = polled?.id === conciliacionInicial?.id ? polled : conciliacionInicial;

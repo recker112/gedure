@@ -9,6 +9,7 @@ import userConfigReducer from "./store/reducers/user/configReducer";
  * Reducers
  */
 import authReducer, { logoutApp } from "./store/reducers/auth/authReducer";
+import realtimeReducer from "./store/reducers/realtime/realtimeReducer";
 
 /**
  * API
@@ -40,6 +41,8 @@ const store = configureStore({
      * Reducers
      */
     auth: authReducer,
+
+    realtime: realtimeReducer,
 
     /**
      * Services

@@ -9,7 +9,7 @@ export const updateConfiguracion = (builder) =>
       method: "PUT",
       body,
     }),
-    invalidatesTags: (_result, error) => (error ? [] : ["FinanzasConfig", "Morosidad", "MisFinanzas"]),
+    invalidatesTags: (_result, error) => (error ? [] : ["FinanzasConfig", "Morosidad", "MisFinanzas", "Boleta", "MisEstudiantes"]),
     onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;

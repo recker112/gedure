@@ -6,19 +6,21 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import { useRealtimeConnected } from "../../../hooks/realtime/useRealtimeConnected";
 import { useGetDocumentoOficialQuery } from "../documentosApi";
 
-/** Sondea el Resumen Final en cola cada 2 s hasta que queda listo para descargar o falla. */
+/** Sigue el Resumen Final en cola (Reverb en vivo, respaldo 4 s si cae el socket). */
 export default function DocumentoEnColaBanner({
   documentoInicial,
   onFinished,
   onDownload,
   downloading = false,
 }) {
+  const realtimeConnected = useRealtimeConnected();
   const initialActive = Boolean(documentoInicial?.en_curso);
   const { data: polled } = useGetDocumentoOficialQuery(documentoInicial?.id, {
     skip: !documentoInicial?.id || !initialActive,
-    pollingInterval: initialActive ? 2000 : 0,
+    pollingInterval: initialActive && !realtimeConnected ? 4000 : 0,
   });
 
   const doc = polled?.id === documentoInicial?.id ? polled : documentoInicial;

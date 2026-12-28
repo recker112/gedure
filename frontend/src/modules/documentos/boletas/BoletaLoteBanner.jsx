@@ -4,15 +4,17 @@ import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useRealtimeConnected } from "../../../hooks/realtime/useRealtimeConnected";
 import { useGetBoletaLoteQuery } from "../documentosApi";
 import { LAPSO_HASTA_LABELS } from "../documentosLabels";
 
-/** Muestra el progreso del último lote de boletas y sondea cada 2 s mientras sigue activo. */
+/** Muestra el progreso del último lote de boletas (Reverb en vivo, respaldo 4 s si cae el socket). */
 export default function BoletaLoteBanner({ loteInicial, onFinished }) {
+  const realtimeConnected = useRealtimeConnected();
   const initialActive = Boolean(loteInicial?.en_curso);
   const { data: polled } = useGetBoletaLoteQuery(loteInicial?.id, {
     skip: !loteInicial?.id || !initialActive,
-    pollingInterval: initialActive ? 2000 : 0,
+    pollingInterval: initialActive && !realtimeConnected ? 4000 : 0,
   });
 
   const lote = polled?.id === loteInicial?.id ? polled : loteInicial;
