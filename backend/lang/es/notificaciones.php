@@ -57,4 +57,37 @@ return [
         'title' => 'Nueva solicitud de preselección',
         'body' => ':codigo · :aspirante (:grado)',
     ],
+
+    'preferencias_actualizadas' => 'Preferencias de notificaciones actualizadas.',
+
+    'preferencias' => [
+        'preseleccion_recibida' => [
+            'label' => 'Nuevas solicitudes de preselección',
+            'description' => 'Avisos cuando ingresa una nueva postulación desde el formulario público.',
+        ],
+        'pago_reportado' => [
+            'label' => 'Pagos reportados',
+            'description' => 'Avisos cuando un representante reporta un pago pendiente de verificación.',
+        ],
+        'soporte_creado' => [
+            'label' => 'Reportes de soporte y contacto',
+            'description' => 'Avisos cuando se crea un reporte interno o llega un mensaje desde el sitio web.',
+        ],
+        'trabajo_finalizado' => [
+            'label' => 'Procesos en segundo plano',
+            'description' => 'Avisos al finalizar importaciones, lotes de boletas, deudas, conciliaciones o comunicados.',
+        ],
+        'comunicado_publicado' => [
+            'label' => 'Comunicados institucionales',
+            'description' => 'Avisos cuando se publica un nuevo comunicado dirigido a tu cuenta.',
+        ],
+        'boleta_publicada' => [
+            'label' => 'Boletas publicadas',
+            'description' => 'Avisos cuando se publica una nueva boleta de tus estudiantes.',
+        ],
+        'deuda_creada' => [
+            'label' => 'Nuevas deudas registradas',
+            'description' => 'Avisos cuando se asignan nuevos cargos o mensualidades a tus estudiantes.',
+        ],
+    ],
 ];
