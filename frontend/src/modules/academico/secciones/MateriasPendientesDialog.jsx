@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -15,11 +15,8 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
-import FormControl from "@mui/material/FormControl";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
@@ -31,6 +28,7 @@ import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 
 /**
@@ -54,9 +52,16 @@ function MateriasPendientesContent({
   periodoCerrado,
   onClose,
 }) {
-  const [materia, setMateria] = useState(null);
-  const [gradoOrigenId, setGradoOrigenId] = useState("");
-  const [observaciones, setObservaciones] = useState("");
+  const methods = useForm({
+    defaultValues: {
+      materia: null,
+      grado_origen_id: "",
+      observaciones: "",
+    },
+  });
+
+  const materia = useWatch({ control: methods.control, name: "materia" });
+  const gradoOrigenId = useWatch({ control: methods.control, name: "grado_origen_id" });
 
   const { data: materias = [] } = useGetMateriasQuery({ activa: true }, { skip: !canCreate || periodoCerrado });
   const { data: plan } = useGetPlanQuery(seccion.plan?.id, {
@@ -78,18 +83,23 @@ function MateriasPendientesContent({
     ? `${inscripcion.estudiante.apellidos}, ${inscripcion.estudiante.nombres}`
     : `Estudiante #${inscripcion.estudiante_id}`;
 
-  const handleAdd = async () => {
-    if (!materia || !gradoOrigenId) return;
+  const mapSetError = (field, err) => {
+    methods.setError(field === "materia_id" ? "materia" : field, err);
+  };
+
+  const onAdd = async (values) => {
+    if (!values.materia || !values.grado_origen_id) return;
+    methods.clearErrors();
     const res = await createPendiente({
       inscripcionId: inscripcion.id,
       seccionId: seccion.id,
-      materia_id: materia.id,
-      grado_origen_id: Number(gradoOrigenId),
-      observaciones: observaciones.trim() || undefined,
+      materia_id: values.materia.id,
+      grado_origen_id: Number(values.grado_origen_id),
+      observaciones: values.observaciones.trim() || undefined,
+      setError: mapSetError,
     });
     if (!res.error) {
-      setMateria(null);
-      setObservaciones("");
+      methods.reset({ materia: null, grado_origen_id: values.grado_origen_id, observaciones: "" });
     }
   };
 
@@ -218,60 +228,79 @@ function MateriasPendientesContent({
           {canCreate && !periodoCerrado && (
             <>
               <Divider />
-              <Stack spacing={1.5}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                  Registrar materia pendiente
-                </Typography>
+              <FormProvider {...methods}>
+                <Box component="form" onSubmit={methods.handleSubmit(onAdd)} noValidate>
+                  <Stack spacing={1.5}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      Registrar materia pendiente
+                    </Typography>
 
-                <Autocomplete
-                  options={materiasDisponibles}
-                  value={materia}
-                  onChange={(_e, val) => setMateria(val)}
-                  getOptionLabel={(opt) => `${opt.codigo} · ${opt.nombre}`}
-                  isOptionEqualToValue={(a, b) => a.id === b.id}
-                  noOptionsText="No hay más materias disponibles"
-                  size="small"
-                  disabled={busy}
-                  renderInput={(params) => <TextField {...params} label="Materia" required />}
-                />
+                    <Controller
+                      name="materia"
+                      control={methods.control}
+                      rules={{ required: "Selecciona una materia." }}
+                      render={({ field, fieldState }) => (
+                        <Autocomplete
+                          options={materiasDisponibles}
+                          value={field.value}
+                          onChange={(_e, val) => field.onChange(val)}
+                          getOptionLabel={(opt) => `${opt.codigo} · ${opt.nombre}`}
+                          isOptionEqualToValue={(a, b) => a.id === b.id}
+                          noOptionsText="No hay más materias disponibles"
+                          size="small"
+                          disabled={busy}
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              label="Materia"
+                              required
+                              error={Boolean(fieldState.error)}
+                              helperText={fieldState.error?.message}
+                            />
+                          )}
+                        />
+                      )}
+                    />
 
-                <FormControl size="small" fullWidth required disabled={busy}>
-                  <InputLabel id="pendiente-grado-origen">Año de origen</InputLabel>
-                  <Select
-                    labelId="pendiente-grado-origen"
-                    label="Año de origen"
-                    value={gradoOrigenId}
-                    onChange={(e) => setGradoOrigenId(e.target.value)}
-                  >
-                    {gradosPlan.map((g) => (
-                      <MenuItem key={g.id} value={String(g.id)}>
-                        {g.nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                    <InputHook
+                      name="grado_origen_id"
+                      select
+                      label="Año de origen"
+                      size="small"
+                      fullWidth
+                      required
+                      disabled={busy}
+                      rules={{ required: "Selecciona el año de origen." }}
+                    >
+                      {gradosPlan.map((g) => (
+                        <MenuItem key={g.id} value={String(g.id)}>
+                          {g.nombre}
+                        </MenuItem>
+                      ))}
+                    </InputHook>
 
-                <TextField
-                  size="small"
-                  label="Observaciones (opcional)"
-                  value={observaciones}
-                  onChange={(e) => setObservaciones(e.target.value)}
-                  disabled={busy}
-                  fullWidth
-                />
+                    <InputHook
+                      name="observaciones"
+                      size="small"
+                      label="Observaciones (opcional)"
+                      disabled={busy}
+                      fullWidth
+                    />
 
-                <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    loading={creating}
-                    disabled={!materia || !gradoOrigenId || busy}
-                    onClick={handleAdd}
-                  >
-                    Agregar pendiente
-                  </Button>
+                    <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                      <Button
+                        type="submit"
+                        variant="outlined"
+                        size="small"
+                        loading={creating}
+                        disabled={!materia || !gradoOrigenId || busy}
+                      >
+                        Agregar pendiente
+                      </Button>
+                    </Box>
+                  </Stack>
                 </Box>
-              </Stack>
+              </FormProvider>
             </>
           )}
         </Stack>
