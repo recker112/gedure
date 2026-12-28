@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Auth\PasswordChange;
 use App\Services\Auth\SessionRevocation;
 use App\Services\Usuarios\Bitacora;
+use App\Support\NotificationPreferences;
 use Illuminate\Support\Facades\DB;
 
 class CuentaService
@@ -125,6 +126,37 @@ class CuentaService
             ]);
 
             return count($ids);
+        });
+    }
+
+    /** @return list<array{type: string, label: string, description: string, grupo: string, enabled: bool}> */
+    public function listarPreferenciasNotificaciones(User $user): array
+    {
+        return NotificationPreferences::disponiblesPara($user);
+    }
+
+    /**
+     * @param  array<string, mixed>  $preferences
+     * @return list<array{type: string, label: string, description: string, grupo: string, enabled: bool}>
+     */
+    public function actualizarPreferenciasNotificaciones(User $user, array $preferences): array
+    {
+        return DB::transaction(function () use ($user, $preferences) {
+            $locked = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+            $disponibles = NotificationPreferences::tiposDisponiblesPara($locked);
+            $actuales = is_array($locked->notification_preferences) ? $locked->notification_preferences : [];
+
+            $actualizadas = $actuales;
+            foreach ($preferences as $clave => $valor) {
+                if (in_array($clave, $disponibles, true)) {
+                    $actualizadas[$clave] = (bool) $valor;
+                }
+            }
+
+            $normalizadas = array_map('boolval', $actualizadas);
+            $locked->forceFill(['notification_preferences' => $normalizadas])->save();
+
+            return NotificationPreferences::disponiblesPara($locked);
         });
     }
 }
