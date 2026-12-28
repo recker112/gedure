@@ -28,6 +28,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlined";
 import LanguageIcon from "@mui/icons-material/Language";
 import LogoutIcon from "@mui/icons-material/Logout";
+import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 
@@ -98,6 +99,20 @@ function AccountMenuContent({ onClose }) {
       <Divider sx={{ borderColor: "text.primary" }} />
 
       <List disablePadding sx={{ py: 0.5 }}>
+        <ListItemButton
+          component={RouterLink}
+          to="/gedure/cuenta"
+          role="menuitem"
+          onClick={onClose}
+          divider
+          sx={{ px: 2, py: 1.15 }}
+        >
+          <ListItemIcon sx={{ minWidth: 34 }}>
+            <ManageAccountsOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Mi cuenta" slotProps={{ primary: { sx: { fontSize: 14, fontWeight: 500 } } }} />
+        </ListItemButton>
+
         <ListItemButton
           onClick={() => setAppearanceOpen((prev) => !prev)}
           aria-expanded={appearanceOpen}
