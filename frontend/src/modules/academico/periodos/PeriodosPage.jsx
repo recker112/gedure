@@ -78,6 +78,7 @@ export default function PeriodosPage() {
           <Button
             variant="contained"
             size="small"
+            data-tour="academico-nuevo-periodo"
             startIcon={<AddOutlinedIcon />}
             onClick={() => setPanelState({ open: true, periodo: null })}
             sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}
@@ -115,7 +116,7 @@ export default function PeriodosPage() {
           }
         />
       ) : (
-        <Stack spacing={4}>
+        <Stack spacing={4} data-tour="academico-periodos">
           {activo && (
             <Stack spacing={1.5}>
               <SectionLabel>Periodo activo</SectionLabel>

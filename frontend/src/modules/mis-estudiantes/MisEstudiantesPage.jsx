@@ -113,6 +113,7 @@ export default function MisEstudiantesPage() {
 
       {!isLoading && !isError && estudiantes.length > 0 && (
         <Box
+          data-tour="mis-estudiantes-lista"
           sx={{
             display: "grid",
             gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },

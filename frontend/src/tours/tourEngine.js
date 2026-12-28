@@ -65,10 +65,11 @@ export function seenOlderVersion(tour, seen) {
   return version !== undefined && version < tour.version ? version : null;
 }
 
-export function isTourDue(tour, seen, { can, isDesktop } = {}) {
+export function isTourDue(tour, seen, { can, isDesktop, user } = {}) {
   const version = seen?.[tour.key]?.version;
   if (version !== undefined && version >= tour.version) return false;
   if (!can(tour)) return false;
+  if (typeof tour.visible === "function" && !tour.visible(user)) return false;
 
   return hasVisibleSteps(tour, { can, isDesktop, sinceVersion: seenOlderVersion(tour, seen) });
 }
@@ -77,8 +78,8 @@ export function isTourDue(tour, seen, { can, isDesktop } = {}) {
  * Elige a lo sumo una guía automática para la URL actual:
  * bienvenida > screen; ruta exacta > patrón con parámetros; luego orden de registro.
  */
-export function pickAutoTour(tours, { seen, can, isDesktop, pathname, search }) {
-  const ctx = { can, isDesktop };
+export function pickAutoTour(tours, { seen, can, isDesktop, user, pathname, search }) {
+  const ctx = { can, isDesktop, user };
 
   const candidates = tours.filter(
     (tour) => tour.autoStart && matchesAutoStart(tour.autoStart, pathname, search) && isTourDue(tour, seen, ctx),

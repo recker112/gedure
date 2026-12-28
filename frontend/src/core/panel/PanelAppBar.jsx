@@ -147,6 +147,7 @@ export default function PanelAppBar({
 
         <IconButton
           id="cuenta-boton"
+          data-tour="panel-cuenta"
           aria-label={`Cuenta de ${displayName}`}
           aria-haspopup="menu"
           aria-expanded={accountOpen}

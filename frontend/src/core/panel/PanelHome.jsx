@@ -77,7 +77,7 @@ export default function PanelHome() {
         <Divider sx={{ my: 4, borderColor: "text.primary" }} />
 
         {sections.length > 0 ? (
-          <Box component="section" aria-labelledby="herramientas-titulo">
+          <Box component="section" aria-labelledby="herramientas-titulo" data-tour="panel-herramientas">
             <SectionLabel id="herramientas-titulo" component="h2" sx={{ mb: 1.5 }}>
               Herramientas
             </SectionLabel>

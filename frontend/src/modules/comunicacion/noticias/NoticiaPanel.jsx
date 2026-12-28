@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -8,10 +8,10 @@ import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import MarkdownEditor from "../../../components/ui/MarkdownEditor";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { notify } from "../../../components/notify/notify";
@@ -27,12 +27,7 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
   const [createNoticia, { isLoading: creating }] = useCreateNoticiaMutation();
   const [updateNoticia, { isLoading: updating }] = useUpdateNoticiaMutation();
 
-  const {
-    control,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const methods = useForm({
     defaultValues: {
       titulo: noticia?.titulo ?? "",
       slug: noticia?.slug ?? "",
@@ -43,6 +38,14 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
       destacada: Boolean(noticia?.destacada),
     },
   });
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = methods;
+
+  const extracto = useWatch({ control, name: "extracto" }) ?? "";
 
   const isPublished = noticia?.estado === "publicada";
   const saving = creating || updating;
@@ -74,12 +77,13 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
   };
 
   return (
-    <Box
-      component="form"
-      noValidate
-      onSubmit={handleSubmit(onSubmit)}
-      sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-    >
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
+      >
       <Box
         sx={{
           px: 3,
@@ -117,75 +121,48 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
           gap: 2,
         }}
       >
-        <Controller
+        <InputHook
           name="titulo"
-          control={control}
+          label="Título"
+          fullWidth
+          size="small"
           rules={{ required: "Ingresa un título.", maxLength: { value: 180, message: "Máximo 180 caracteres." } }}
-          render={({ field }) => (
-            <TextField {...field} label="Título" required fullWidth size="small" error={Boolean(errors.titulo)} helperText={errors.titulo?.message} />
-          )}
         />
 
-        <Controller
+        <InputHook
           name="slug"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="Enlace (slug)"
-              fullWidth
-              size="small"
-              disabled={isPublished}
-              error={Boolean(errors.slug)}
-              helperText={
-                errors.slug?.message ??
-                (isPublished ? "El slug no cambia una vez publicada la noticia." : "Opcional; se genera automáticamente si se deja vacío.")
-              }
-            />
-          )}
+          label="Enlace (slug)"
+          fullWidth
+          size="small"
+          disabled={isPublished}
+          helperText={
+            isPublished
+              ? "El slug no cambia una vez publicada la noticia."
+              : "Opcional; se genera automáticamente si se deja vacío."
+          }
         />
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-          <Controller
-            name="categoria"
-            control={control}
-            render={({ field }) => (
-              <TextField {...field} select label="Categoría" size="small" fullWidth>
-                {NEWS_CATEGORIES.map((cat) => (
-                  <MenuItem key={cat.value} value={cat.value}>{cat.label}</MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
-          <Controller
-            name="visibilidad"
-            control={control}
-            render={({ field }) => (
-              <TextField {...field} select label="Visibilidad" size="small" fullWidth>
-                <MenuItem value="publica">Pública (web + panel)</MenuItem>
-                <MenuItem value="privada">Privada (solo panel)</MenuItem>
-              </TextField>
-            )}
-          />
+          <InputHook name="categoria" select label="Categoría" size="small" fullWidth>
+            {NEWS_CATEGORIES.map((cat) => (
+              <MenuItem key={cat.value} value={cat.value}>{cat.label}</MenuItem>
+            ))}
+          </InputHook>
+          <InputHook name="visibilidad" select label="Visibilidad" size="small" fullWidth>
+            <MenuItem value="publica">Pública (web + panel)</MenuItem>
+            <MenuItem value="privada">Privada (solo panel)</MenuItem>
+          </InputHook>
         </Stack>
 
-        <Controller
+        <InputHook
           name="extracto"
-          control={control}
+          label="Extracto"
+          fullWidth
+          multiline
+          minRows={2}
+          size="small"
+          helperText={`${extracto.length}/320`}
           rules={{ required: "Ingresa un resumen breve.", maxLength: { value: 320, message: "Máximo 320 caracteres." } }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="Extracto"
-              required
-              fullWidth
-              multiline
-              minRows={2}
-              size="small"
-              error={Boolean(errors.extracto)}
-              helperText={errors.extracto?.message ?? `${field.value.length}/320`}
-            />
-          )}
         />
 
         <Controller
@@ -242,7 +219,8 @@ function NoticiaForm({ noticia, onClose, onCreated }) {
           {saving ? "Guardando..." : noticia?.id ? "Guardar cambios" : "Crear borrador"}
         </Button>
       </Stack>
-    </Box>
+      </Box>
+    </FormProvider>
   );
 }
 

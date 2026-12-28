@@ -136,7 +136,7 @@ export default function ComunicadosPage() {
           </Typography>
         </Box>
         {canCreate && (
-          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate} sx={{ alignSelf: { xs: "stretch", sm: "flex-end" }, flexShrink: 0 }}>
+          <Button variant="contained" data-tour="comunicacion-nuevo" startIcon={<AddIcon />} onClick={openCreate} sx={{ alignSelf: { xs: "stretch", sm: "flex-end" }, flexShrink: 0 }}>
             Nuevo comunicado
           </Button>
         )}
@@ -145,7 +145,7 @@ export default function ComunicadosPage() {
       <Divider sx={{ my: 3, borderColor: "text.primary" }} />
 
       <Stack spacing={2.5}>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={1.5}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} data-tour="comunicacion-filtros">
           <TextField
             size="small"
             label="Buscar por título"

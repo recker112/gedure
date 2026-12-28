@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { createTourRegistry, tourList } from "./registry";
 import { isTourDue, matchesRoute, pickAutoTour, resolveSteps, seenOlderVersion } from "./tourEngine";
 
 const allowAll = () => true;
@@ -76,5 +77,38 @@ describe("tourEngine", () => {
     expect(pickAutoTour(tours, { seen: { welcome: { version: 1 } }, can: allowAll, isDesktop: true, pathname: "/gedure/items/nuevo", search: "" })?.key).toBe("screen");
     expect(pickAutoTour(tours, { seen: {}, can: allowAll, isDesktop: true, pathname: "/gedure/items/12", search: "" })?.key).toBe("detail");
     expect(pickAutoTour(tours, { seen: {}, can: allowAll, isDesktop: true, pathname: "/gedure/items/abc", search: "" })).toBeNull();
+  });
+
+  test("isTourDue y pickAutoTour respetan visible(user)", () => {
+    const tour = {
+      key: "portal",
+      kind: "screen",
+      version: 1,
+      visible: (user) => Boolean(user?.tiene_finanzas),
+      autoStart: { route: "/gedure/mis-finanzas" },
+      steps: [{ title: "Intro", target: null }],
+    };
+
+    expect(isTourDue(tour, {}, { can: allowAll, isDesktop: true, user: { tiene_finanzas: false } })).toBe(false);
+    expect(isTourDue(tour, {}, { can: allowAll, isDesktop: true, user: { tiene_finanzas: true } })).toBe(true);
+    expect(pickAutoTour([tour], { seen: {}, can: allowAll, isDesktop: true, user: { tiene_finanzas: false }, pathname: "/gedure/mis-finanzas", search: "" })).toBeNull();
+    expect(pickAutoTour([tour], { seen: {}, can: allowAll, isDesktop: true, user: { tiene_finanzas: true }, pathname: "/gedure/mis-finanzas", search: "" })?.key).toBe("portal");
+  });
+
+  test("catálogo modular reúne los 9 módulos sin claves duplicadas ni guías vacías", () => {
+    expect(tourList.length).toBeGreaterThanOrEqual(9);
+    const keys = tourList.map((t) => t.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const tour of tourList) {
+      expect(tour.steps.length).toBeGreaterThan(0);
+    }
+
+    expect(() =>
+      createTourRegistry([
+        { key: "dup", steps: [{ title: "A" }] },
+        { key: "dup", steps: [{ title: "B" }] },
+      ]),
+    ).toThrow(/más de una vez/);
+    expect(() => createTourRegistry([{ key: "vacia", steps: [] }])).toThrow(/al menos un paso/);
   });
 });

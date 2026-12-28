@@ -85,6 +85,7 @@ export default function MisFinanzasPage() {
         {canReportarPago && (
           <Button
             variant="contained"
+            data-tour="mis-finanzas-reportar"
             startIcon={<AddOutlinedIcon />}
             onClick={openReportarPanel}
             sx={{ alignSelf: { xs: "stretch", sm: "flex-end" }, flexShrink: 0 }}
@@ -100,11 +101,14 @@ export default function MisFinanzasPage() {
       {isError && <LoadError error={error} onRetry={refetch} />}
       {!isLoading && !isError && (
         <>
-          <MisFinanzasResumenBar resumen={resumen} />
+          <Box data-tour="mis-finanzas-resumen">
+            <MisFinanzasResumenBar resumen={resumen} />
+          </Box>
 
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
+            data-tour="mis-finanzas-tabs"
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile

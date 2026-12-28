@@ -80,11 +80,14 @@ export default function DeudasYLotesPage() {
 
       {canShow ? (
         <>
-          <ResumenFinanzasBar periodoId={periodoId} />
+          <Box data-tour="finanzas-resumen">
+            <ResumenFinanzasBar periodoId={periodoId} />
+          </Box>
 
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
+            data-tour="finanzas-tabs"
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile

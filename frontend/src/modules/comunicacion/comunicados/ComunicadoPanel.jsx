@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import MarkdownEditor from "../../../components/ui/MarkdownEditor";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
@@ -67,12 +68,13 @@ function ComunicadoForm({ comunicado, onClose }) {
   const [updateComunicado, { isLoading: updating }] = useUpdateComunicadoMutation();
   const [previewAudiencia, { isLoading: previewing }] = usePreviewAudienciaComunicadoMutation();
 
+  const methods = useForm({ defaultValues: buildDefaultValues(comunicado) });
   const {
     control,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm({ defaultValues: buildDefaultValues(comunicado) });
+  } = methods;
 
   const audienciaTipo = useWatch({ control, name: "audiencia_tipo" });
   const watchedValues = useWatch({ control });
@@ -133,12 +135,13 @@ function ComunicadoForm({ comunicado, onClose }) {
   const saving = creating || updating;
 
   return (
-    <Box
-      component="form"
-      noValidate
-      onSubmit={handleSubmit(onSubmit)}
-      sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-    >
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
+      >
       <Box
         sx={{
           px: 3,
@@ -176,35 +179,20 @@ function ComunicadoForm({ comunicado, onClose }) {
           gap: 2,
         }}
       >
-        <Controller
+        <InputHook
           name="titulo"
-          control={control}
+          label="Título"
+          fullWidth
+          size="small"
           rules={{ required: "Ingresa un título.", maxLength: { value: 180, message: "Máximo 180 caracteres." } }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="Título"
-              required
-              fullWidth
-              size="small"
-              error={Boolean(errors.titulo)}
-              helperText={errors.titulo?.message}
-            />
-          )}
         />
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-          <Controller
-            name="prioridad"
-            control={control}
-            render={({ field }) => (
-              <TextField {...field} select label="Prioridad" size="small" fullWidth>
-                <MenuItem value="normal">Normal</MenuItem>
-                <MenuItem value="importante">Importante</MenuItem>
-                <MenuItem value="urgente">Urgente</MenuItem>
-              </TextField>
-            )}
-          />
+          <InputHook name="prioridad" select label="Prioridad" size="small" fullWidth>
+            <MenuItem value="normal">Normal</MenuItem>
+            <MenuItem value="importante">Importante</MenuItem>
+            <MenuItem value="urgente">Urgente</MenuItem>
+          </InputHook>
 
           <Controller
             name="audiencia_tipo"
@@ -276,53 +264,37 @@ function ComunicadoForm({ comunicado, onClose }) {
         )}
 
         {audienciaTipo === "plan" && (
-          <Controller
+          <InputHook
             name="plan_id"
-            control={control}
+            select
+            label="Plan de estudio"
+            size="small"
+            fullWidth
             rules={{ required: "Selecciona un plan de estudio." }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Plan de estudio"
-                size="small"
-                fullWidth
-                error={Boolean(errors.plan_id)}
-                helperText={errors.plan_id?.message}
-              >
-                {planes.map((plan) => (
-                  <MenuItem key={plan.id} value={String(plan.id)}>
-                    {plan.nombre}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+          >
+            {planes.map((plan) => (
+              <MenuItem key={plan.id} value={String(plan.id)}>
+                {plan.nombre}
+              </MenuItem>
+            ))}
+          </InputHook>
         )}
 
         {audienciaTipo === "grado" && (
-          <Controller
+          <InputHook
             name="grado_id"
-            control={control}
+            select
+            label="Grado o año"
+            size="small"
+            fullWidth
             rules={{ required: "Selecciona un grado." }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Grado o año"
-                size="small"
-                fullWidth
-                error={Boolean(errors.grado_id)}
-                helperText={errors.grado_id?.message}
-              >
-                {grados.map((grado) => (
-                  <MenuItem key={grado.id} value={String(grado.id)}>
-                    {grado.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+          >
+            {grados.map((grado) => (
+              <MenuItem key={grado.id} value={String(grado.id)}>
+                {grado.label}
+              </MenuItem>
+            ))}
+          </InputHook>
         )}
 
         {audienciaTipo === "seccion" && (
@@ -444,7 +416,8 @@ function ComunicadoForm({ comunicado, onClose }) {
           {saving ? "Guardando..." : "Guardar borrador"}
         </Button>
       </Stack>
-    </Box>
+      </Box>
+    </FormProvider>
   );
 }
 

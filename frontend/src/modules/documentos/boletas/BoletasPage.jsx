@@ -205,7 +205,7 @@ export default function BoletasPage() {
         </Box>
 
         {showPeriodMenu && (
-          <Box sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}>
+          <Box data-tour="boletas-acciones" sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, flexShrink: 0 }}>
             <Button
               variant="outlined"
               size="small"
@@ -254,14 +254,16 @@ export default function BoletasPage() {
 
       <Stack spacing={3}>
         {(periodosDisponibles.length > 0 || secciones.length > 0) && (
-          <BoletasToolbar
-            periodos={periodosDisponibles}
-            periodoId={effectivePeriodoId}
-            secciones={secciones}
-            seccionId={effectiveSeccionId}
-            onPeriodoChange={(nextId) => updateParams({ periodo_id: nextId, seccion_id: null })}
-            onSeccionChange={(nextId) => updateParams({ periodo_id: effectivePeriodoId, seccion_id: nextId })}
-          />
+          <Box data-tour="boletas-filtros">
+            <BoletasToolbar
+              periodos={periodosDisponibles}
+              periodoId={effectivePeriodoId}
+              secciones={secciones}
+              seccionId={effectiveSeccionId}
+              onPeriodoChange={(nextId) => updateParams({ periodo_id: nextId, seccion_id: null })}
+              onSeccionChange={(nextId) => updateParams({ periodo_id: effectivePeriodoId, seccion_id: nextId })}
+            />
+          </Box>
         )}
 
         {(loadingSecciones || isLoading) && (

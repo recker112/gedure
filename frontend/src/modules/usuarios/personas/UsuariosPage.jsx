@@ -180,6 +180,7 @@ export default function UsuariosPage() {
             <Button
               variant="contained"
               size="small"
+              data-tour="usuarios-nuevo"
               startIcon={<PersonAddAlt1OutlinedIcon />}
               onClick={() => setCreateOpen(true)}
             >
@@ -191,12 +192,14 @@ export default function UsuariosPage() {
 
       <Divider sx={{ my: 3, borderColor: "text.primary" }} />
 
-      <UsuariosToolbar
-        filters={filters}
-        roles={catalog.roles}
-        onChange={updateFilters}
-        onReset={resetFilters}
-      />
+      <Box data-tour="usuarios-filtros">
+        <UsuariosToolbar
+          filters={filters}
+          roles={catalog.roles}
+          onChange={updateFilters}
+          onReset={resetFilters}
+        />
+      </Box>
 
       <BulkRolesBar
         selectedCount={activeSelectedIds.length}
@@ -210,24 +213,26 @@ export default function UsuariosPage() {
         onDismissFailures={() => setBulkFailures([])}
       />
 
-      <UsuariosList
-        items={items}
-        meta={meta}
-        rolesByName={catalog.rolesByName}
-        selectedId={selectedId}
-        selection={selection}
-        page={filters.page}
-        perPage={filters.perPage}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        filtered={hasActiveFilters(filters)}
-        onSelect={openPanel}
-        onRetry={refetch}
-        onResetFilters={resetFilters}
-        onPageChange={(page) => updateFilters({ page })}
-        onPerPageChange={(perPage) => updateFilters({ perPage, page: 1 })}
-      />
+      <Box data-tour="usuarios-lista">
+        <UsuariosList
+          items={items}
+          meta={meta}
+          rolesByName={catalog.rolesByName}
+          selectedId={selectedId}
+          selection={selection}
+          page={filters.page}
+          perPage={filters.perPage}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          filtered={hasActiveFilters(filters)}
+          onSelect={openPanel}
+          onRetry={refetch}
+          onResetFilters={resetFilters}
+          onPageChange={(page) => updateFilters({ page })}
+          onPerPageChange={(perPage) => updateFilters({ perPage, page: 1 })}
+        />
+      </Box>
 
       <BulkRolesDialog
         open={bulkOpen}
