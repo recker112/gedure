@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
@@ -55,7 +55,7 @@ describe("CarteleraPage y AyudaPage", () => {
     expect(backend.calls.some((c) => c.path === "/comunicacion/cartelera/comunicados/3")).toBe(true);
   });
 
-  test("AyudaPage envía reportes, muestra historial y reinicia guías", async () => {
+  test("AyudaPage envía reportes y muestra historial sin sección de guías", async () => {
     const user = userEvent.setup();
     const backend = serveAuth({
       "GET /ayuda/reportes": {
@@ -93,6 +93,7 @@ describe("CarteleraPage y AyudaPage", () => {
 
     expect(await screen.findByText("Consulta previa", {}, TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("En Mis estudiantes.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Guías interactivas" })).not.toBeInTheDocument();
 
     // Enviar nuevo reporte
     await user.type(screen.getByLabelText(/Asunto/), "Problema al descargar");
@@ -102,15 +103,6 @@ describe("CarteleraPage y AyudaPage", () => {
     await waitFor(() => {
       const post = backend.calls.find((c) => c.method === "POST" && c.path === "/ayuda/reportes");
       expect(post?.body).toMatchObject({ asunto: "Problema al descargar", ruta_origen: "/gedure/ayuda" });
-    });
-
-    // Reiniciar guías
-    await user.click(screen.getByRole("button", { name: "Reiniciar guías" }));
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "Reiniciar" }));
-
-    await waitFor(() => {
-      expect(backend.calls.some((c) => c.method === "DELETE" && c.path === "/cuenta/tours")).toBe(true);
     });
   });
 });
