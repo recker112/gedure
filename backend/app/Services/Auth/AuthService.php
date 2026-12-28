@@ -99,6 +99,7 @@ class AuthService
             'user' => SessionUserResource::make($user)->resolve(),
             'token_can' => $abilities ?? [],
             'tours' => $pending2FA ? new \stdClass : $user->toursPayload(),
+            'webpush_server' => $pending2FA ? null : $this->webPushPublicKey(),
             ...($pending2FA ? $this->emptyAccessPayload() : $this->accessPayload($user)),
         ];
 
@@ -107,6 +108,22 @@ class AuthService
         }
 
         return response()->json($response, 200);
+    }
+
+    /**
+     * Clave pública VAPID para el cliente cuando Web Push está configurado;
+     * `null` si falta la pública o la privada.
+     */
+    private function webPushPublicKey(): ?string
+    {
+        $publicKey = config('webpush.vapid.public_key');
+        $privateKey = config('webpush.vapid.private_key');
+
+        if (! filled($publicKey) || ! filled($privateKey)) {
+            return null;
+        }
+
+        return (string) $publicKey;
     }
 
     /**
