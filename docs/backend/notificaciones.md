@@ -39,6 +39,27 @@ Reverb 1.x solo registra el `user_id` de una conexión cuando entra en un canal 
 - **`SessionRevocation` + `TerminateUserConnections`**: al suspender, dar de baja, cerrar sesiones, hacer logout o cambiar/restablecer contraseña, emite `.session.revoked` tras commit y encola `TerminateUserConnections` (cola `events`, retraso **3 s**).
 - **`config/reverb.php` endurecido**: `rate_limiting.enabled => true` (`60/60 s`) y `allowed_origins` restringido fuera de `local`/`testing` al host de `APP_URL` (o `REVERB_ALLOWED_ORIGINS`).
 
+## Probar notificaciones y WebSockets en desarrollo
+
+El comando `php artisan notifications:test` permite encolar cualquiera de las notificaciones persistentes o eventos broadcast puros sin ejecutar el flujo real:
+
+```bash
+# Listar todos los tipos disponibles y su canal
+docker compose exec app php artisan notifications:test --list
+
+# Enviar notificación por defecto (comunicado_publicado) por correo, cédula/usuario o ID
+docker compose exec app php artisan notifications:test usuario@ejemplo.com
+
+# Enviar un tipo específico de notificación
+docker compose exec app php artisan notifications:test 12345678 --type=pago_verificado
+
+# Despachar eventos broadcast puros
+docker compose exec app php artisan notifications:test 12345678 --type=permissions_updated
+docker compose exec app php artisan notifications:test --type=academico_estado
+```
+
+Todo sale por la cola `events`, por lo que requiere los servicios `worker` y `reverb` activos para verlo en el navegador. El comando está bloqueado fuera de `local`/`testing` salvo que se indique `--force`.
+
 ## Web Push (Fase 9, pendiente)
 
 - El payload del push será mínimo: `title`, `body`, `icon`, `badge`, `tag` = `type()` y `data` = `{id, type, url}`, `TTL` 86400. Nunca el `data()` de dominio: se ve en la pantalla bloqueada.
