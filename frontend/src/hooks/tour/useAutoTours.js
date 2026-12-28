@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { selectSeenTours, selectTourActive, startTour } from "../../store/reducers/tour/tourSlice";
 import { useCanAccess } from "../auth/useCanAccess";
+import { useSessionUser } from "../auth/useSessionUser";
 import { useIsDesktop } from "../theme/useIsDesktop";
 import { tourByKey, tourList } from "../../tours/registry";
 import { pickAutoTour, seenOlderVersion } from "../../tours/tourEngine";
@@ -35,6 +36,7 @@ export function useAutoTours() {
   const idle = useNavigation().state === "idle";
   const { pathname, search } = useLocation();
   const can = useCanAccess();
+  const user = useSessionUser();
   const isDesktop = useIsDesktop();
   const seen = useSelector(selectSeenTours);
   const active = useSelector(selectTourActive);
@@ -61,7 +63,7 @@ export function useAutoTours() {
 
     let timer;
     const check = () => {
-      const picked = pickAutoTour(tourList, { seen, can, isDesktop, pathname, search });
+      const picked = pickAutoTour(tourList, { seen, can, isDesktop, user, pathname, search });
       if (!picked) return;
 
       if (document.querySelector(OPEN_MODAL)) {
@@ -75,5 +77,5 @@ export function useAutoTours() {
     timer = setTimeout(check, AUTO_TOUR_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [idle, active, pathname, search, seen, can, isDesktop, dispatch, navigate]);
+  }, [idle, active, pathname, search, seen, can, isDesktop, user, dispatch, navigate]);
 }
