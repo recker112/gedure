@@ -222,6 +222,14 @@ describe('validaciones, duplicados, pertenencia y cancelación', function () {
         comoUsuario($rep)->post(route('mis-finanzas.pagos.store'), [
             'cuenta_bancaria_id' => $soloTransf->id,
             'metodo' => 'transferencia',
+            'referencia' => '12345',
+            'monto_ves' => '100.00',
+            'fecha_pago' => $hoy,
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors(['referencia']);
+
+        comoUsuario($rep)->post(route('mis-finanzas.pagos.store'), [
+            'cuenta_bancaria_id' => $soloTransf->id,
+            'metodo' => 'transferencia',
             'referencia' => '123456',
             'monto_ves' => '100.00',
             'fecha_pago' => $manana,

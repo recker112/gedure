@@ -53,7 +53,7 @@ class StoreMiPagoRequest extends FormRequest
             'cuenta_bancaria_id' => ['required', 'integer', 'exists:cuentas_bancarias,id'],
             'metodo' => ['required', Rule::enum(MetodoPago::class)],
             'banco_origen_codigo' => ['nullable', 'digits:4'],
-            'referencia' => ['required', 'string', 'min:4', 'max:80'],
+            'referencia' => ['required', 'string', 'min:6', 'max:80'],
             'monto_ves' => ['required', 'string', 'regex:/^\d+(\.\d{1,2})?$/'],
             'fecha_pago' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$hoy],
             'telefono_origen' => ['nullable', 'string', 'max:20'],
