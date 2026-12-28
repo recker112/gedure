@@ -26,6 +26,7 @@ import useTitleHook from "../../hooks/utils/useTitleHook";
 import { useSessionUser } from "../../hooks/auth/useSessionUser";
 import { SCHOOL } from "../../school";
 import CarteleraColumn from "./CarteleraColumn";
+import PwaInstallBanner from "./PwaInstallBanner";
 import { usePanelMenu } from "./usePanelMenu";
 
 /** Primer nombre para el saludo ("María José Pérez" → "María"). */
@@ -75,6 +76,8 @@ export default function PanelHome() {
         </Stack>
 
         <Divider sx={{ my: 4, borderColor: "text.primary" }} />
+
+        <PwaInstallBanner />
 
         {sections.length > 0 ? (
           <Box component="section" aria-labelledby="herramientas-titulo" data-tour="panel-herramientas">
