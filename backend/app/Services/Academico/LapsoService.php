@@ -4,6 +4,7 @@ namespace App\Services\Academico;
 
 use App\Enums\Academico\EstadoLapso;
 use App\Enums\Academico\EstadoPeriodo;
+use App\Events\Academico\EstadoAcademicoActualizado;
 use App\Models\Academico\Lapso;
 use App\Models\Academico\PeriodoEscolar;
 use App\Models\User;
@@ -103,6 +104,8 @@ class LapsoService
                 'activado_at' => now(),
             ])->save();
 
+            EstadoAcademicoActualizado::dispatch($lapso->periodo_escolar_id, $lapso->id, 'lapso_activado');
+
             return $lapso;
         });
     }
@@ -125,6 +128,8 @@ class LapsoService
             }
 
             $lapso->forceFill(['carga_abierta' => true])->save();
+
+            EstadoAcademicoActualizado::dispatch($lapso->periodo_escolar_id, $lapso->id, 'carga_abierta');
 
             return $lapso;
         });
@@ -149,6 +154,8 @@ class LapsoService
 
             $lapso->forceFill(['carga_abierta' => false])->save();
 
+            EstadoAcademicoActualizado::dispatch($lapso->periodo_escolar_id, $lapso->id, 'carga_cerrada');
+
             return $lapso;
         });
     }
@@ -172,6 +179,8 @@ class LapsoService
                 'cerrado_at' => now(),
                 'cerrado_por' => $actor->id,
             ])->save();
+
+            EstadoAcademicoActualizado::dispatch($lapso->periodo_escolar_id, $lapso->id, 'lapso_cerrado');
 
             return $lapso;
         });
