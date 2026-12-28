@@ -1,10 +1,10 @@
 # Fase 6 · Pagos (documento de diseño)
 
-> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-6--pagos).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-6--pagos-hecha).
 
 ## 1. Objetivo y alcance
 
-Extender los módulos `finanzas` y `mis-finanzas` de la [Fase 5](fase-5-finanzas.md) con el ciclo completo de **reporte de pagos por representantes**, **carga y conciliación automática de estados de cuenta bancarios** (con soporte inicial para **Banco Bicentenario** en `.xlsx`, `.csv` y `.xls` en tabla HTML exportada por la banca en línea, además de plantilla genérica `.csv`/`.xlsx`), **revisión manual de excepciones** y **acreditación trazable al monedero con auto-cobro FIFO opcional**.
+Extender los módulos `finanzas` y `mis-finanzas` de la [Fase 5](fase-5-finanzas.md) con el ciclo completo de **reporte de pagos por representantes**, **carga y conciliación automática de estados de cuenta bancarios** (con soporte para **Banco de Venezuela `0102`** en **PDF digital** directo de BDVenlínea y `.xlsx`/`.xls`/`.csv`, **Banco Bicentenario `0175`** en `.xlsx`, `.csv` y `.xls` en tabla HTML, además de plantilla genérica `.csv`/`.xlsx`), **revisión manual de excepciones** y **acreditación trazable al monedero con auto-cobro FIFO opcional**.
 
 | Dentro de la fase 6 | Fuera (fase en la que llega) |
 |---|---|
@@ -47,7 +47,7 @@ Igual que en la [Fase 5](fase-5-finanzas.md#21-enteros-exactos-appsupportdinero-
 ### 2.5 Almacenamiento privado
 
 - **Comprobantes de pago:** disco privado `local`, ruta `finanzas/comprobantes/{yyyy}/{mm}/{uuid}.{ext}`. Se valida el MIME real del archivo (`image/jpeg`, `image/png`, `image/webp` o `application/pdf`, máx. `5 MB`). Nunca se exponen por URL pública; se entregan mediante controlador autorizado (`Content-Disposition: inline` con `X-Content-Type-Options: nosniff`).
-- **Estados de cuenta:** disco privado `local`, ruta `finanzas/estados-cuenta/{yyyy}/{mm}/{uuid}.{ext}` (`.xlsx`, `.xls` en tabla HTML, `.csv` o `.txt`, máx. `10 MB`).
+- **Estados de cuenta:** disco privado `local`, ruta `finanzas/estados-cuenta/{yyyy}/{mm}/{uuid}.{ext}` (`.pdf` digital para BDV, `.xlsx`, `.xls` en tabla HTML, `.csv` o `.txt`, máx. `10 MB`).
 
 ### 2.6 Zonas horarias
 
@@ -77,8 +77,8 @@ Cuentas receptoras del plantel visibles al representante y asociadas a un perfil
 | Columna | Tipo / restricción | Notas |
 |---|---|---|
 | `id` | `id` | |
-| `banco_codigo` | `string(4)` | Código Sudeban (ej. `0175` Banco Bicentenario). Catálogo estático en `config/bancos_ve.php` para bancos origen. |
-| `banco_nombre` | `string(120)` | Ej. `Banco Bicentenario del Pueblo`. |
+| `banco_codigo` | `string(4)` | Código Sudeban (ej. `0102` Banco de Venezuela, `0175` Banco Bicentenario). Catálogo estático en `config/bancos_ve.php` para bancos origen. |
+| `banco_nombre` | `string(120)` | Ej. `Banco de Venezuela`. |
 | `titular` | `string(150)` | Nombre o razón social titular de la cuenta. |
 | `rif_titular` | `string(20)` | Ej. `J-12345678-9`. |
 | `numero_cuenta` | `string(24)`, nullable | Requerido cuando `acepta_transferencia = true`. |
@@ -185,7 +185,7 @@ Pagos informados por los representantes desde `mis-finanzas`.
 
 ### 4.1 Reporte de pago del representante
 
-1. El representante elige una `cuenta_bancaria` activa (viendo los datos de transferencia y/o Pago Móvil y sus `instrucciones`), método (`pago_movil` \| `transferencia`), banco origen (`config/bancos_ve.php`), referencia, monto en Bs., `fecha_pago`, datos opcionales del pagador, observación y **comprobante opcional**.
+1. El representante elige una `cuenta_bancaria` activa (viendo los datos de transferencia y/o Pago Móvil y sus `instrucciones`), método (`pago_movil` \| `transferencia`), **banco origen obligatorio** (`config/bancos_ve.php`), **referencia** (mínimo **6 caracteres**: referencia completa o al menos los últimos 6 dígitos), monto en Bs., `fecha_pago`, datos opcionales del pagador, observación y **comprobante opcional**.
 2. El formulario incluye el interruptor **`auto_aplicar_deudas`**, prellenado desde `configuracion_finanzas.auto_aplicar_pagos_verificados`. La ayuda explica claramente que al dejarlo desactivado el saldo verificado quedará disponible en el monedero para que el representante pague una deuda específica.
 3. **Prevención de duplicados (`422`):** se rechaza si ya existe un pago no `rechazado`/`cancelado` en la misma cuenta bancaria con la misma `(referencia_normalizada, monto_ves_centavos, fecha_pago)`.
 4. **Auto-conciliación al reportar:** tras guardar el pago como `pendiente`, se consulta si ya existe un movimiento bancario `disponible` en esa cuenta que cumpla las reglas de emparejamiento de §4.3. Si hay exactamente uno y existe tasa BCV para `fecha_pago`, se verifica y acredita de inmediato (`tipo_verificacion = automatica`). Si hay empate o falta tasa, pasa a `en_revision` con `motivo_revision`.
@@ -328,15 +328,15 @@ Todas las pantallas siguen la [guía de diseño UI y responsive](../guias/diseno
 
 ### 7.2 Pantallas y cambios
 
-1. **`PagosYConciliacionPage`** (`/gedure/finanzas/pagos`) con 3 `<Tabs>` desplazables:
-   - **Pagos reportados:** filtros sin caja (`search`, `estado`, `cuenta_bancaria_id`, `metodo`, rango con `DateInput`), tabla editorial con badges de estado (`Pendiente`, `En revisión`, `Verificado`, `Rechazado`, `Cancelado`) y `PagoDetalleDialog` (visor de comprobante privado, tasa BCV aplicada o sugerida, movimientos candidatos, botones **Aprobar** con casilla de auto-cobro y **Rechazar** con motivo).
-   - **Conciliación bancaria:** botón **Cargar estado de cuenta** (`ConciliacionDialog` con paso obligatorio de previsualización de filas/columnas + descarga de plantilla genérica), botón **Re-conciliar**, banner de progreso con sondeo (`pollingInterval: 2000`) e historial editorial de conciliaciones con modal de incidencias.
+1. **`PagosYConciliacionPage`** (`/gedure/finanzas/pagos`) con 3 `<Tabs>` desplazables y **`PaginationBar`** en todos sus listados:
+   - **Pagos reportados:** filtros sin caja (`search`, `estado`, `cuenta_bancaria_id`, `metodo`, rango con `DateInput`), tabla editorial con badges de estado (`Pendiente`, `En revisión`, `Verificado`, `Rechazado`, `Cancelado`) y `PagoDetalleDialog` (`ResponsivePanel`, visor de comprobante privado, tasa BCV aplicada o sugerida, movimientos candidatos, botones **Aprobar** con casilla de auto-cobro y **Rechazar** con motivo).
+   - **Conciliación bancaria:** botón **Cargar estado de cuenta** (`ConciliacionDialog` sobre `ResponsivePanel` con paso obligatorio de previsualización de filas/columnas + descarga de plantilla genérica), botón **Re-conciliar**, banner de progreso con sondeo (`pollingInterval: 2000`) e historial editorial de conciliaciones con modal de incidencias.
    - **Movimientos bancarios:** filtros por cuenta/estado/fecha/búsqueda, tabla editorial y acciones **Ignorar** (con motivo) / **Restaurar**.
 2. **`FinanzasConfigPage`** (`/gedure/finanzas/configuracion`):
-   - Nueva pestaña **Cuentas bancarias:** CRUD en tabla editorial (`CuentaBancariaDialog` con datos de transferencia, Pago Móvil, perfil de parser y `parser_config` avanzado opcional).
+   - Nueva pestaña **Cuentas bancarias:** CRUD en tabla editorial (`CuentaBancariaDialog` sobre `ResponsivePanel` con datos de transferencia, Pago Móvil, perfil de parser predeterminado `bdv` y `parser_config` avanzado opcional).
    - En la pestaña **Política y generación mensual:** bloque *Conciliación de pagos* con `auto_aplicar_pagos_verificados`, `conciliacion_ventana_dias` y `conciliacion_digitos_referencia`.
 3. **`MisFinanzasPage`** (`/gedure/mis-finanzas`):
-   - Nueva pestaña **Pagos:** tarjetas compactas con las cuentas bancarias activas (botón de copiar cuenta/teléfono/RIF), botón **Reportar pago** (`ReportarPagoDialog` con `DateHook`, banco origen, comprobante opcional e interruptor *Aplicar automáticamente a mis deudas abiertas*) e historial de pagos reportados con estado, tasa BCV aplicada, motivo de rechazo, visor de comprobante y acción **Cancelar**.
+   - Nueva pestaña **Pagos:** tarjetas compactas con las cuentas bancarias activas (botón de copiar cuenta/teléfono/RIF), botón **Reportar pago** (`ReportarPagoPanel` sobre `ResponsivePanel` con `DateInput`, banco origen obligatorio, referencia mín. 6 caracteres, comprobante opcional e interruptor *Aplicar automáticamente a mis deudas abiertas*) e historial de pagos reportados paginado con `PaginationBar`, estado, tasa BCV aplicada, motivo de rechazo, visor de comprobante y acción **Cancelar**.
 4. **Integraciones:**
    - `store/services/baseApi.js`: añadir tags `"CuentaBancaria"`, `"PagoReportado"`, `"ConciliacionBancaria"`, `"MovimientoBancario"` y `"MisPagos"`.
    - `modules/usuarios/permisos/permissionLabels.js`: etiquetas en español para `finanzas.pago.*`, `finanzas.conciliacion.*` y `mis-finanzas.pago.*`.
@@ -362,8 +362,8 @@ Títulos con el formato `[type(scope)]: título` según `.github/release.yml` (v
 
 ## 9. Decisiones acordadas
 
-1. **Banco y formato de estado de cuenta:** la escuela trabaja con **Banco Bicentenario**. Con base en la estructura real exportada por la banca en línea (`Nro. | Fecha | Referencia | Código | Concepto | Débito | Crédito | Saldo`, con referencias interbancarias en `Concepto` como `Cr.Inm. 0108 <ref>` y transferencias `TRANSFERENCIA A TERCEROS`), `BicentenarioParser` soporta **`.xlsx`**, **`.csv`** y **`.xls` en tabla HTML**, extrae de forma tolerante `banco_origen_codigo` y `referencia_secundaria`, y permite ajustes vía `cuentas_bancarias.parser_config`. Se descarta el *scraping* con credenciales bancarias por seguridad y fragilidad ante cambios del portal; además se incluye soporte genérico `.csv`/`.xlsx` con plantilla descargable.
-2. **Emparejamiento y revisión de excepciones:** coincidencia por monto exacto en centavos de `VES`, ventana configurable de `±N` días (default `1`), banco origen (cuando ambos registros lo informan) y referencia normalizada dual (`referencia` o `referencia_secundaria`, exacta prioritaria o últimos `6` dígitos configurables). Los empates o faltas de tasa BCV nunca se auto-acreditan y pasan a `en_revision`.
+1. **Banco y formato de estado de cuenta:** la escuela opera actualmente con **Banco de Venezuela (BDV `0102`)**. El perfil predeterminado es **`bdv` (`BdvParser`)**, que lee **`.pdf` digital** directo de BDVenlínea (vía `smalot/pdfparser`, reconstruyendo líneas por coordenadas `(x, y)`) y hojas de cálculo (`.xlsx`, `.xls`, `.csv`), extrayendo `banco_origen_codigo` (`OTROS BANCOS <01XX>` o `0102` para menciones `BDV`) sin confundir cédulas con referencias secundarias. Se conservan `BicentenarioParser` (`.xlsx`, `.csv`, `.xls`-HTML) y `GenericoSpreadsheetParser` (`.csv`/`.xlsx` con plantilla descargable) como perfiles opcionales, y ajustes vía `cuentas_bancarias.parser_config`. Se descarta el *scraping* con credenciales bancarias por seguridad y fragilidad.
+2. **Emparejamiento y revisión de excepciones:** `banco_origen_codigo` es obligatorio en el reporte del representante (catálogo Sudeban) y `referencia` exige mínimo **6 caracteres** (completa o últimos 6 dígitos). La conciliación automática evalúa monto exacto en centavos de `VES`, ventana configurable de `±N` días (default `1`), banco origen (cuando ambos registros lo informan) y referencia normalizada dual (`referencia` o `referencia_secundaria`, exacta prioritaria o últimos `6` dígitos configurables). Los empates o faltas de tasa BCV nunca se auto-acreditan y pasan a `en_revision`.
 3. **Acreditación al monedero con auto-cobro configurable:** todo pago verificado se acredita al monedero (`TipoMovimientoMonedero::PagoVerificado`) usando la tasa BCV de `fecha_pago` con snapshot inmutable de `VES` y tasa original. El **auto-cobro FIFO** es configurable globalmente (`auto_aplicar_pagos_verificados`, default `false`) y por pago (`auto_aplicar_deudas` al reportar y al aprobar manualmente), permitiendo dejar el saldo libre para pagar una deuda específica.
 4. **Comprobante opcional y privado:** el capture/PDF del pago es opcional (JPG/PNG/WebP/PDF, máx. 5 MB), se almacena en disco privado y solo se sirve mediante endpoint autorizado.
 5. **Integración dentro de `finanzas` y `mis-finanzas`:** los pagos y la conciliación permanecen dentro de los módulos existentes (5.ª entrada del menú **Finanzas** y nueva pestaña **Pagos** en **Mis finanzas**), sin fragmentar la navegación.
