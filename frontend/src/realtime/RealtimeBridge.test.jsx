@@ -1,10 +1,21 @@
-import { act, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Provider } from "react-redux";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import RootLayout from "../components/routers/RootLayout";
 import store from "../store";
-import { selectLastAcademicEvent, selectRealtimeConnected, selectUnreadCount } from "../store/reducers/realtime/realtimeReducer";
+import { logoutApp } from "../store/reducers/auth/authReducer";
+import {
+  selectLastAcademicEvent,
+  selectRealtimeConnected,
+  selectUnreadCount,
+  setRealtimeStatus,
+} from "../store/reducers/realtime/realtimeReducer";
 import { FULL_KEY, resetAuth, signIn } from "../test/authBackend";
 import RealtimeBridge from "./RealtimeBridge";
+
+const theme = createTheme();
 
 function createFakeEcho() {
   const channels = new Map();
@@ -62,6 +73,8 @@ function createFakeEcho() {
 
 describe("RealtimeBridge", () => {
   afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
     resetAuth();
     vi.restoreAllMocks();
   });
@@ -155,5 +168,42 @@ describe("RealtimeBridge", () => {
       expect(fake.echo.join).toHaveBeenCalledWith("App.Models.User.5");
     });
     expect(fake.echo.join).not.toHaveBeenCalledWith("academico.estado");
+  });
+
+  test("RootLayout desmonta EchoStatus al cerrar sesión y evita aviso falso de desconexión", () => {
+    vi.useFakeTimers();
+    signIn({ apiKey: FULL_KEY, user: { id: 7 } });
+
+    const router = createMemoryRouter(
+      [
+        {
+          element: <RootLayout />,
+          children: [{ path: "/", element: <div>Contenido público</div> }],
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+
+    render(
+      <Provider store={store}>
+        <ThemeProvider theme={theme}>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </Provider>,
+    );
+
+    expect(screen.getByText("Contenido público")).toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(setRealtimeStatus("connected"));
+    });
+    act(() => {
+      store.dispatch(logoutApp());
+    });
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
