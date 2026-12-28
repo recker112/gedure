@@ -15,18 +15,20 @@ import Typography from "@mui/material/Typography";
 /**
  * Module
  */
+import { useRealtimeConnected } from "../../../hooks/realtime/useRealtimeConnected";
 import { useGetLoteDeudaQuery } from "../finanzasApi";
 
 const isActivo = (lote) => lote?.estado === "pendiente" || lote?.estado === "procesando";
 
 /**
- * Muestra el progreso de un lote de deudas y sondea cada 2 s mientras sigue activo.
+ * Muestra el progreso de un lote de deudas (Reverb en vivo, respaldo 4 s si cae el socket).
  */
 export default function LoteDeudaBanner({ loteInicial, onFinished }) {
+  const realtimeConnected = useRealtimeConnected();
   const initialActive = isActivo(loteInicial);
   const { data: polled } = useGetLoteDeudaQuery(loteInicial?.id, {
     skip: !loteInicial?.id || !initialActive,
-    pollingInterval: initialActive ? 2000 : 0,
+    pollingInterval: initialActive && !realtimeConnected ? 4000 : 0,
   });
 
   const lote = polled?.id === loteInicial?.id ? polled : loteInicial;
