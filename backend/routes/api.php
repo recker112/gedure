@@ -108,6 +108,7 @@ Route::prefix('v1')->group(function () {
         /** Módulo `preseleccion`: convocatorias y solicitudes de nuevos ingresos (prefijo `/preseleccion`). */
         Route::prefix('preseleccion')->group(function () {
             require __DIR__.'/api/preseleccion/convocatorias.api.php';
+            require __DIR__.'/api/preseleccion/solicitudes.api.php';
         });
 
         /** Ayuda interna: reportes de soporte del usuario autenticado (prefijo `/ayuda`). */
