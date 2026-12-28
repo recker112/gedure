@@ -4,6 +4,7 @@ use App\Enums\Academico\EstadoPeriodo;
 use App\Enums\Permission;
 use App\Enums\Preseleccion\EstadoSolicitud;
 use App\Mail\Preseleccion\SolicitudCitadaMail;
+use App\Mail\Preseleccion\SolicitudEstadoActualizadoMail;
 use App\Mail\Preseleccion\SolicitudRechazadaMail;
 use App\Models\Academico\Grado;
 use App\Models\Academico\PeriodoEscolar;
@@ -211,6 +212,25 @@ describe('revisión, citas, rechazo, eliminación y exportación', function () {
             'observaciones_internas' => 'En espera de cupo',
         ])->assertOk()
             ->assertJsonPath('data.estado', EstadoSolicitud::ListaEspera->value);
+
+        Mail::assertNotQueued(SolicitudEstadoActualizadoMail::class);
+
+        comoUsuario($revisor)->postJson("/api/v1/preseleccion/solicitudes/{$s1->id}/estado", [
+            'estado' => EstadoSolicitud::EnRevision->value,
+            'mensaje_representante' => 'Estamos verificando tu expediente.',
+            'enviar_correo' => true,
+        ])->assertOk()
+            ->assertJsonPath('data.estado', EstadoSolicitud::EnRevision->value);
+
+        Mail::assertQueued(SolicitudEstadoActualizadoMail::class, function (SolicitudEstadoActualizadoMail $mail) use ($s1) {
+            $html = $mail->render();
+
+            return $mail->hasTo('cita@ejemplo.test')
+                && $mail->estadoLabel === 'En revisión'
+                && $mail->mensajeRepresentante === 'Estamos verificando tu expediente.'
+                && str_contains($html, $s1->codigo)
+                && str_contains($html, 'En revisión');
+        });
 
         comoUsuario($revisor)->postJson("/api/v1/preseleccion/solicitudes/{$s1->id}/citar", [
             'cita_at' => now()->addDays(4)->toIso8601String(),
