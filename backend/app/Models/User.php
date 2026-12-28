@@ -15,6 +15,7 @@ use App\Models\Usuarios\Actividad;
 use App\Models\Usuarios\Estudiante;
 use App\Models\Usuarios\Representacion;
 use App\Policies\Usuarios\UserPolicy;
+use App\Support\NotificationPreferences;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -76,6 +77,7 @@ class User extends Authenticatable
             'activated_at' => 'datetime',
             'last_login_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'notification_preferences' => 'array',
         ];
     }
 
@@ -250,6 +252,11 @@ class User extends Authenticatable
     public function tours(): HasMany
     {
         return $this->hasMany(UserTour::class);
+    }
+
+    public function aceptaNotificacion(string $type): bool
+    {
+        return NotificationPreferences::estaHabilitada($this, $type);
     }
 
     /**
