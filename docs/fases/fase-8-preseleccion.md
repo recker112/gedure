@@ -1,6 +1,6 @@
 # Fase 8 · Preselección (documento de diseño)
 
-> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-8--preselección).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-8--preselección).
 
 ## 1. Objetivo y alcance
 
@@ -201,10 +201,10 @@ Todas las rutas privadas deben registrarse en `tests/Datasets/RutasPrivadas.php`
 | `GET /preseleccion/solicitudes/exportar` | `preseleccion.solicitud.show` | Exportación `.xlsx` en streaming (OpenSpout) respetando los filtros activos. |
 | `GET /preseleccion/solicitudes/{solicitud}` | `preseleccion.solicitud.show` | Detalle completo + bloque `coincidencias` (posible representante o estudiante existente), `secciones_disponibles` y `cupo_info`. |
 | `PATCH /preseleccion/solicitudes/{solicitud}` | `preseleccion.solicitud.revisar` | Corrige datos del aspirante, representante o `observaciones_internas` antes de resolver. |
-| `POST /preseleccion/solicitudes/{solicitud}/estado` | `preseleccion.solicitud.revisar` | Cambia estado no terminal (`pendiente`, `en_revision`, `lista_espera`, `cancelada`). |
+| `POST /preseleccion/solicitudes/{solicitud}/estado` | `preseleccion.solicitud.revisar` | Cambia estado no terminal (`pendiente`, `en_revision`, `lista_espera`, `cancelada`). Acepta `enviar_correo` opcional (por defecto `false`) para encolar `SolicitudEstadoActualizadoMail`. |
 | `POST /preseleccion/solicitudes/{solicitud}/citar` | `preseleccion.solicitud.revisar` | Fija `cita_at`, `cita_lugar`, `cita_notas` y `mensaje_representante`, pasa a `citado` y encola `SolicitudCitadaMail`. |
 | `POST /preseleccion/solicitudes/{solicitud}/aceptar` | `preseleccion.solicitud.aceptar` | Ejecuta `AceptarSolicitudService` (transacción atómica con soporte de `aspirante_cedula`, `seccion_id`, `enviar_activacion` y `forzar_cupo`). |
-| `POST /preseleccion/solicitudes/{solicitud}/rechazar` | `preseleccion.solicitud.revisar` | Pasa a `rechazada` con `mensaje_representante` opcional (`notificar_correo` opcional) y encola `SolicitudRechazadaMail`. |
+| `POST /preseleccion/solicitudes/{solicitud}/rechazar` | `preseleccion.solicitud.revisar` | Pasa a `rechazada` con `mensaje_representante` obligatorio y `enviar_correo` opcional (por defecto `true`) para encolar `SolicitudRechazadaMail`. |
 | `DELETE /preseleccion/solicitudes/{solicitud}` | `preseleccion.solicitud.revisar` | Baja lógica de la solicitud (`422` si ya está `aceptada`). |
 
 ---
@@ -221,7 +221,7 @@ Ejecutado dentro de `DB::transaction` con `lockForUpdate()` sobre `SolicitudPres
 4. Resolver representante por `username = representante_cedula`:
    - Si existe y está de baja o suspendido → `422`.
    - Si existe y está activo → reutilizar; si no tenía el rol `representante`, asignarlo y registrar en `Bitacora`.
-   - Si no existe → verificar que `representante_email` no choque con otra cuenta (`422`) y crearlo vía `UsuarioService::crear` con `roles: ['representante']` y `enviar_activacion` (por defecto `true`, cola `high`).
+   - Si no existe → verificar que `representante_email` no choque con otra cuenta (`422`) y crearlo directamente con el patrón de `AplicadorFilaImportacion` (alta pendiente, asignación de `Role::Representante` vía `PermissionEvents::withoutEvents`, registro en `Bitacora` y enlace de activación vía `ActivacionService` en cola `high` si `enviar_activacion = true`). Así se permite delegar `preseleccion.solicitud.aceptar` sin chocar con `GrantGuard`.
 5. Crear `Estudiante` vía `EstudianteService::crear`, vinculado al representante resuelto con `principal = true` y el `parentesco` registrado.
 6. Si llega `seccion_id`: validar que la sección pertenezca al `periodo_escolar_id` de la convocatoria y al `grado_id` de la solicitud y esté `activa`, e inscribir vía `InscripcionService::inscribirEnBloque` (abortando toda la transacción con `422` si falla).
 7. Actualizar la solicitud con `estado = aceptada`, `revisado_por`, `resuelta_at = now()`, `representante_user_id`, `estudiante_id` e `inscripcion_id`.
@@ -234,6 +234,7 @@ Todos se encolan en **`emails`** con `afterCommit()`:
 | Mailable | Disparador | Contenido principal |
 |---|---|---|
 | `SolicitudRecibidaMail` | `POST /publico/preseleccion/solicitudes` | Confirmación de recepción con `codigo`, grado solicitado y enlace a `/preseleccion/consultar`. |
+| `SolicitudEstadoActualizadoMail` | `POST /preseleccion/solicitudes/{id}/estado` (si `enviar_correo = true`, desmarcado por defecto) | Aviso del nuevo estado, `mensaje_representante` si existe (nunca `observaciones_internas`) y enlace a `/preseleccion/consultar`. |
 | `SolicitudCitadaMail` | `POST /preseleccion/solicitudes/{id}/citar` | Fecha/hora de entrevista (en `SCHOOL_TIMEZONE`), lugar, notas y recaudos/indicaciones. |
 | `SolicitudAceptadaMail` | `AceptarSolicitudService` | Confirmación de admisión, grado (y sección si aplica) e indicación de que recibirá o ya posee acceso en Gedure. |
 | `SolicitudRechazadaMail` | `POST /preseleccion/solicitudes/{id}/rechazar` (si se marca notificar) | Notificación cordial del resultado y `mensaje_representante`. |
@@ -245,6 +246,8 @@ Todos se encolan en **`emails`** con `afterCommit()`:
   - Destinatarios: usuarios activos con permiso `preseleccion.solicitud.revisar`.
   - `url`: `'/gedure/preseleccion?solicitud={id}'` (alineada con la ruta `index` de Solicitudes).
 - Registrada también en `App\Console\Commands\SendTestNotification` y en `frontend/src/notifications/registry.jsx`.
+- **Preferencias de notificaciones por usuario:** `users.notification_preferences` (JSON nullable) gestionable desde `/gedure/cuenta` (`GET/PUT /api/v1/cuenta/notificaciones`) y filtrado centralizado en `GedureNotification::via()`, para silenciar avisos operativos (como `preseleccion_recibida`, `pago_reportado` o `soporte_creado`) por usuario sin afectar a los demás.
+- **Conexión en tiempo real en toda la app:** `RealtimeBridge` y `EchoStatus` pasaron de `ContainerGedure` a `RootLayout` (montando `EchoStatus` solo con sesión completa) para mantener el WebSocket activo también en la landing y rutas públicas sin perder notificaciones hasta recargar.
 
 ---
 
@@ -308,3 +311,8 @@ Títulos con formato `[type(scope)]: título` según `.github/release.yml` (ver 
 | **PR #3** | `[feat(front-preseleccion)]` | `tagTypes` en `baseApi.js`, API RTK Query del módulo, registro en `apps/registry.js` y `apps/routes.js`, pantallas públicas (`/preseleccion`, `/preseleccion/consultar`), enlace en `navItems.js`, CTA condicional en `HomePage.jsx` y tests Vitest. |
 | **PR #4** | `[feat(front-preseleccion)]` | Pantallas administrativas (`SolicitudesPage`, `SolicitudDetallePanel`, `AceptarSolicitudPanel`, diálogos, `ConvocatoriasPage`, `ConvocatoriaPanel`), registro de notificación `preseleccion_recibida`, invalidación en `RealtimeBridge.jsx`, guía `tours.js` y tests Vitest. |
 | **PR #5** | `[docs]` | Actualización de `roadmap.md`, `docs/README.md` y estado final de `docs/fases/fase-8-preseleccion.md` al cerrar la fase. |
+
+**Ajustes integrados durante la fase:**
+- Preferencias de notificaciones por usuario en `/gedure/cuenta` (`users.notification_preferences`, `NotificationPreferences`, `GedureNotification::via()`, `GET/PUT /api/v1/cuenta/notificaciones`).
+- Notificación opcional por correo electrónico al cambiar el estado de una solicitud (`SolicitudEstadoActualizadoMail`, switch desmarcado por defecto en `CambiarEstadoDialog`).
+- Montaje de `RealtimeBridge` y `EchoStatus` en `RootLayout` para conservar el WebSocket activo en rutas públicas con sesión iniciada (y corrección de `data-tour="preseleccion-tabla"` en `SolicitudesPage` cuando la bandeja está vacía).
