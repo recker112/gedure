@@ -17,9 +17,9 @@ export const relogin = (builder) =>
         const res = await queryFulfilled;
         // Un logout ocurrido mientras viajaba la petición no se deshace.
         if (!getState().auth.apiKey) return;
-        const { user, permissions, roles, is_owner, token_can, tours } = res.data;
+        const { user, permissions, roles, is_owner, token_can, tours, webpush_server } = res.data;
 
-        dispatch(updateUserData({ user, permissions, roles, is_owner, token_can, tours }));
+        dispatch(updateUserData({ user, permissions, roles, is_owner, token_can, tours, webpush_server }));
         dispatch(updateAuth(true));
       } catch (err) {
         // Web pública (`silent`): un 401 limpia la sesión sin toast; el resto se ignora.
