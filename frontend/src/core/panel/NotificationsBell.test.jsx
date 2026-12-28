@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderRoute } from "../../test/renderRoute";
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
@@ -52,11 +52,31 @@ const PAGE_2 = {
 
 describe("NotificationsBell", () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     resetAuth();
   });
 
-  test("muestra badge, pagina con cursor, filtra no leídas, marca una y marca todas", async () => {
+  test("muestra badge, pagina con cursor por scroll infinito, filtra no leídas, marca una y marca todas", async () => {
     const user = userEvent.setup();
+    let observerCallback = null;
+    let observerObserved = false;
+    let observerOptions = null;
+
+    class MockIntersectionObserver {
+      constructor(callback, options) {
+        observerCallback = callback;
+        observerOptions = options;
+      }
+
+      observe() {
+        observerObserved = true;
+      }
+
+      disconnect() {}
+    }
+
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
     let unread = 2;
     serveAuth({
       "GET /notificaciones": ({ search }) => {
@@ -109,7 +129,17 @@ describe("NotificationsBell", () => {
     await user.click(bell);
 
     expect(await screen.findByText("Boleta publicada")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Cargar más" }));
+    expect(screen.queryByRole("button", { name: "Cargar más" })).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(observerObserved).toBe(true);
+    });
+    expect(observerOptions?.rootMargin).toBe("120px 0px");
+    expect(observerOptions?.root).toBeTruthy();
+
+    act(() => {
+      observerCallback([{ isIntersecting: true }]);
+    });
     expect(await screen.findByText("Pago verificado")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Solo no leídas (2)" }));
