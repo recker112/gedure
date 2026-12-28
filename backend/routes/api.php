@@ -23,6 +23,13 @@ Route::prefix('v1')->group(function () {
     });
 
     /**
+     * Rutas públicas institucionales (noticias públicas y contacto web).
+     */
+    Route::prefix('publico')->group(function () {
+        require __DIR__.'/api/publico.api.php';
+    });
+
+    /**
      * Rutas privadas: exigen un token que ya haya superado el 2FA (`auth.full`,
      * bootstrap/app.php). Cualquier ruta nueva que requiera sesión va aquí.
      */
@@ -89,6 +96,11 @@ Route::prefix('v1')->group(function () {
         /** Notificaciones personales persistentes y en tiempo real (prefijo `/notificaciones`). */
         Route::prefix('notificaciones')->group(function () {
             require __DIR__.'/api/notificaciones.api.php';
+        });
+
+        /** Módulo `comunicacion`: cartelera, noticias, comunicados y soporte (prefijo `/comunicacion`). */
+        Route::prefix('comunicacion')->group(function () {
+            require __DIR__.'/api/comunicacion/noticias.api.php';
         });
     });
 });
