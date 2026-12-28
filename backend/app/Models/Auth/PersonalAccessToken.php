@@ -56,6 +56,23 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
     }
 
     /**
+     * Sesión definitiva vigente (ni temporal del 2FA, ni caducada, ni inactiva).
+     */
+    public function isActiveSession(): bool
+    {
+        return ! $this->isTemporary() && ! $this->isExpired() && ! $this->isIdle();
+    }
+
+    /**
+     * Prefiltro en SQL de tokens que todavía no tienen `expires_at` vencido.
+     */
+    #[Scope]
+    protected function maybeActive(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /**
      * Prefiltro en SQL con la ventana más corta; la exacta de cada token se
      * comprueba después con `isIdle()`.
      */
