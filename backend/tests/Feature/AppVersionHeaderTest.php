@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddAppVersionHeader;
 use App\Http\Middleware\PreventSpaCache;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 test('añade X-App-Version en respuestas de api/* (200, 401 y 404) cuando hay versión configurada', function () {
@@ -41,14 +42,15 @@ test('no añade X-App-Version fuera de api/* aunque haya versión configurada', 
         ->assertOk()
         ->assertHeaderMissing(AddAppVersionHeader::HEADER);
 
-    // La vista app.blade.php no existe en CI (se genera en el build del frontend);
-    // probamos el middleware con una ruta temporal y verificamos que la ruta spa lo registra.
-    Route::get('/__test/spa', fn () => response('<html></html>'))
-        ->middleware(PreventSpaCache::class);
+    // La vista app.blade.php no existe en CI (se genera en el build del frontend)
+    // y el catch-all `/{any?}` ya está registrado antes del test: probamos el
+    // middleware directamente y verificamos que la ruta spa lo registra.
+    $response = (new PreventSpaCache)->handle(
+        Request::create('/gedure'),
+        fn () => response('<html></html>'),
+    );
 
-    $response = $this->get('/__test/spa')
-        ->assertOk()
-        ->assertHeaderMissing(AddAppVersionHeader::HEADER);
+    expect($response->headers->has(AddAppVersionHeader::HEADER))->toBeFalse();
 
     $cacheControl = (string) $response->headers->get('Cache-Control');
     expect($cacheControl)
