@@ -9,6 +9,7 @@ import notas from "../modules/notas/config";
 import documentos from "../modules/documentos/config";
 import finanzas from "../modules/finanzas/config";
 import comunicacion from "../modules/comunicacion/config";
+import preseleccion from "../modules/preseleccion/config";
 import misEstudiantes from "../modules/mis-estudiantes/config";
 import misFinanzas from "../modules/mis-finanzas/config";
 
@@ -39,6 +40,7 @@ const registro = [
   documentos,
   finanzas,
   comunicacion,
+  preseleccion,
   misEstudiantes,
   misFinanzas,
 ];
