@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddAppVersionHeader;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureTwoFactorCompleted;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -46,6 +47,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'fd00::/8',
             '::1',
         ]);
+
+        // Cabecera X-App-Version en todas las respuestas de api/* (incluye
+        // errores y rutas inexistentes) para avisar al cliente de un deploy.
+        $middleware->append(AddAppVersionHeader::class);
 
         // Un solo alias(): cada llamada REEMPLAZA los alias de la anterior.
         $middleware->alias([

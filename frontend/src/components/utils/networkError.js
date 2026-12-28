@@ -7,9 +7,23 @@ const CHUNK_PATTERNS = [
   /Failed to fetch dynamically imported module/i, // Chrome
   /error loading dynamically imported module/i, // Firefox
   /Importing a module script failed/i, // Safari
+  /Failed to load module script/i,
 ];
 
+/**
+ * Error tipado para chunks de Vite que ya no existen tras un despliegue.
+ * Permite a `ErrorFallback` mostrar la pantalla de nueva versión.
+ */
+export class ChunkLoadError extends Error {
+  constructor(cause) {
+    super("Error al cargar un módulo de la aplicación", { cause });
+    this.name = "ChunkLoadError";
+  }
+}
+
 export function isChunkLoadError(error) {
+  if (error instanceof ChunkLoadError) return true;
+  if (error?.name === "ChunkLoadError") return true;
   const message = typeof error?.message === "string" ? error.message : "";
   return CHUNK_PATTERNS.some((pattern) => pattern.test(message));
 }

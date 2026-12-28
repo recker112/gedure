@@ -21,7 +21,9 @@ FROM node:22-alpine AS frontend
 # leen en runtime). Nunca deben ir aquí secretos de servidor. Sin valor, el
 # build compila igual (import.meta.env.VITE_* queda undefined).
 ARG VITE_REVERB_APP_KEY
-ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY}
+ARG VITE_VERSION_APP
+ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
+    VITE_VERSION_APP=${VITE_VERSION_APP}
 
 WORKDIR /app
 

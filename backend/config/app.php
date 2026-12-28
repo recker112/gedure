@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Versión desplegada (tag de git). Se fija en `Dockerfile.prod` vía
+    | `APP_VERSION` y se lee siempre con `config('app.version')` para seguir
+    | disponible con `config:cache`. En local sin definir queda `null`.
+    |
+    */
+
+    'version' => env('APP_VERSION'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

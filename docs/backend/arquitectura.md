@@ -73,7 +73,8 @@ Lo transversal (usuario, roles, notificaciones base) no se duplica: `App\Models\
 
 ## `bootstrap/app.php`
 
-- `withRouting`: `routes/api.php` (prefijo `api` y, dentro, `Route::prefix('v1')`), `routes/web.php` (catch-all de la SPA), `routes/console.php` (scheduler), `health: '/up'`.
+- `withRouting`: `routes/api.php` (prefijo `api` y, dentro, `Route::prefix('v1')`), `routes/web.php` (catch-all de la SPA con `PreventSpaCache`), `routes/console.php` (scheduler), `health: '/up'`.
+- Middleware global: `AddAppVersionHeader` añade `X-App-Version` con `config('app.version')` en todas las respuestas de `api/*` (incluye errores y rutas inexistentes) cuando `APP_VERSION` está definida; `config/cors.php` la incluye en `exposed_headers`.
 - `withBroadcasting`: `POST /api/broadcasting/auth` con `auth.full`; canales en `routes/channels.php`.
 - `trustProxies` solo con rangos privados (Nginx Proxy Manager → Caddy). **Nunca `'*'`**: anularía el rate limiting por IP.
 - Un solo `$middleware->alias([...])` (cada llamada reemplaza la anterior): `abilities`, `ability`, `tfa.completed`, `account.active` (`app/Http/Middleware/EnsureAccountActive.php`). Los de spatie (`permission`, `role`, `role_or_permission`) ya están en esa misma llamada (`bootstrap/app.php`).

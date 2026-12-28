@@ -21,6 +21,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Verificar que el tag apunta a un commit de master
+        run: |
+          set -euo pipefail
+
+          git fetch --no-tags --quiet origin "+refs/heads/master:refs/remotes/origin/master"
+
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::El tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) no desciende de master; se aborta la publicación."
+            echo "Los tags de release solo se crean sobre master, una vez mergeado el PR."
+            exit 1
+          fi
+
+          echo "OK: ${GITHUB_REF_NAME} apunta a ${GITHUB_SHA}, que desciende de master."
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -54,9 +68,13 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Solo valores públicos: los build-args quedan en el historial de la
-          # imagen. Secretos (APP_KEY, DB_PASSWORD...) van como variables de
-          # entorno del stack en el VPS.
+          # imagen. REVERB_APP_KEY es pública de cliente (variable de
+          # repositorio `vars.REVERB_APP_KEY` en GitHub Actions) y debe
+          # coincidir con REVERB_APP_KEY del stack del VPS. Secretos (APP_KEY,
+          # DB_PASSWORD...) van como variables de entorno del stack en el VPS.
           build-args: |
             APP_VERSION=${{ github.ref_name }}
+            VITE_REVERB_APP_KEY=${{ vars.REVERB_APP_KEY }}
+            VITE_VERSION_APP=${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
