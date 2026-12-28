@@ -91,6 +91,44 @@ export const cuentaApi = baseApi.injectEndpoints({
         }
       },
     }),
+
+    getNotificacionesPreferencias: builder.query({
+      query: () => "/cuenta/notificaciones",
+      providesTags: ["Cuenta"],
+      transformResponse: (res) => res?.data ?? [],
+    }),
+
+    updateNotificacionesPreferencias: builder.mutation({
+      query: (preferences) => ({
+        url: "/cuenta/notificaciones",
+        method: "PUT",
+        body: { preferences },
+      }),
+      async onQueryStarted(preferences, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          cuentaApi.util.updateQueryData("getNotificacionesPreferencias", undefined, (draft) => {
+            for (const item of draft) {
+              if (Object.prototype.hasOwnProperty.call(preferences, item.type)) {
+                item.enabled = Boolean(preferences[item.type]);
+              }
+            }
+          }),
+        );
+
+        try {
+          const { data } = await queryFulfilled;
+          if (Array.isArray(data?.data)) {
+            dispatch(
+              cuentaApi.util.updateQueryData("getNotificacionesPreferencias", undefined, () => data.data),
+            );
+          }
+          notify.success(data?.msg || "Preferencias de notificaciones actualizadas.");
+        } catch (err) {
+          patchResult.undo();
+          handleQueryError(err, dispatch);
+        }
+      },
+    }),
   }),
 });
 
@@ -101,4 +139,6 @@ export const {
   useGetSesionesCuentaQuery,
   useCerrarSesionCuentaMutation,
   useCerrarOtrasSesionesCuentaMutation,
+  useGetNotificacionesPreferenciasQuery,
+  useUpdateNotificacionesPreferenciasMutation,
 } = cuentaApi;
