@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import store from "../../../store";
+import { setLastAcademicEvent } from "../../../store/reducers/realtime/realtimeReducer";
 import { renderRoute } from "../../../test/renderRoute";
 import { resetAuth, signIn } from "../../../test/authBackend";
 import { serveNotas } from "../test/notasBackend";
@@ -102,5 +104,33 @@ describe("PlanillaCargaPage (/gedure/notas/secciones/:seccionId/materias/:materi
 
     expect(await screen.findByText("13", {}, TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("Corrección")).toBeInTheDocument();
+  });
+
+  test("un evento académico remoto muestra aviso no destructivo sin borrar lo escrito", async () => {
+    serveNotas({}, { puedeEditar: true, puedeCorregir: false });
+    signIn(PROFESOR_NOTAS);
+    const user = userEvent.setup();
+
+    renderRoute("/gedure/notas/secciones/10/materias/50?lapso=102");
+
+    await screen.findByRole("heading", { level: 1, name: "Matemática" }, TIMEOUT);
+    const inputSofia = screen.getByRole("textbox", { name: "Nota de Briceño, Sofía" });
+    await user.type(inputSofia, "17");
+
+    act(() => {
+      store.dispatch(
+        setLastAcademicEvent({
+          periodo_id: 1,
+          lapso_id: 102,
+          accion: "carga_cerrada",
+          at: Date.now() + 1000,
+        }),
+      );
+    });
+
+    expect(
+      await screen.findByText(/El estado de carga de este periodo o lapso cambió/),
+    ).toBeInTheDocument();
+    expect(inputSofia).toHaveValue("17");
   });
 });

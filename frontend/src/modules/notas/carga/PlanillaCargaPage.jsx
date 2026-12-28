@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router-dom";
 import {
   Alert,
@@ -23,6 +24,8 @@ import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
 import SectionLabel from "../../../components/ui/SectionLabel";
 import useTitleHook from "../../../hooks/utils/useTitleHook";
+import { selectLastAcademicEvent } from "../../../store/reducers/realtime/realtimeReducer";
+import { baseApi } from "../../../store/services/baseApi";
 import { ESCALA_EVALUACION_META, ESTADO_LAPSO_META } from "../../academico/academicoLabels";
 import { useGetPanelNotasQuery, useGetPlanillaLapsoQuery } from "../notasApi";
 import { estadoCargaBanner } from "../notasLabels";
@@ -49,6 +52,9 @@ export default function PlanillaCargaPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [corregirFila, setCorregirFila] = useState(null);
   const [historialOpen, setHistorialOpen] = useState(false);
+  const [dismissedEventAt, setDismissedEventAt] = useState(() => Date.now());
+  const dispatch = useDispatch();
+  const lastAcademicEvent = useSelector(selectLastAcademicEvent);
 
   const seccionId = Number(rawSeccionId);
   const materiaId = Number(rawMateriaId);
@@ -101,6 +107,25 @@ export default function PlanillaCargaPage() {
   const notFound = !validParams || (isError && error?.status === 404);
   const escalaMeta = planilla ? (ESCALA_EVALUACION_META[planilla.seccion.escala] ?? { label: planilla.seccion.escala }) : null;
   const banner = planilla ? estadoCargaBanner(planilla.periodo_escolar, planilla.lapso) : null;
+  const academicChanged = Boolean(
+    planilla &&
+      lastAcademicEvent &&
+      lastAcademicEvent.at > dismissedEventAt &&
+      (Number(lastAcademicEvent.periodo_id) === Number(planilla.periodo_escolar?.id) ||
+        (lastAcademicEvent.lapso_id && Number(lastAcademicEvent.lapso_id) === Number(planilla.lapso?.id))),
+  );
+
+  const handleRefreshAcademic = () => {
+    setDismissedEventAt(lastAcademicEvent?.at ?? Date.now());
+    refetch();
+    if (planilla?.lapso?.id) {
+      dispatch(
+        baseApi.util.invalidateTags([
+          { type: "Cuaderno", id: `CUADERNO-${seccionId}-${materiaId}-${planilla.lapso.id}` },
+        ]),
+      );
+    }
+  };
 
   return (
     <Box>
@@ -210,6 +235,19 @@ export default function PlanillaCargaPage() {
               </Button>
             </Stack>
           </Stack>
+
+          {academicChanged && (
+            <Alert
+              severity="info"
+              action={
+                <Button color="inherit" size="small" onClick={handleRefreshAcademic}>
+                  Actualizar estado
+                </Button>
+              }
+            >
+              El estado de carga de este periodo o lapso cambió. Tus cambios sin guardar se conservan; actualiza cuando quieras ver el estado más reciente.
+            </Alert>
+          )}
 
           {esNumerica && (
             <Tabs
