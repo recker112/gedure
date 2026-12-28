@@ -10,11 +10,12 @@ import { authApi } from "./store/services/auth/AuthApi";
 describe("store", () => {
   afterEach(() => window.localStorage.clear());
 
-  test("monta los slices userConfig, auth y una sola API (baseApi)", () => {
+  test("monta los slices userConfig, auth, realtime y una sola API (baseApi)", () => {
     expect(store.getState()).toHaveProperty("userConfig.theme");
     expect(store.getState()).toHaveProperty("auth.auth", false);
+    expect(store.getState()).toHaveProperty("realtime.status", "disconnected");
     expect(store.getState()).toHaveProperty("baseApi");
-    expect(Object.keys(store.getState()).sort()).toEqual(["auth", "baseApi", "userConfig"]);
+    expect(Object.keys(store.getState()).sort()).toEqual(["auth", "baseApi", "realtime", "userConfig"]);
   });
 
   test("authApi es baseApi con los endpoints de auth inyectados", () => {
