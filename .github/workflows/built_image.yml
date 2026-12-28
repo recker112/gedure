@@ -4,9 +4,21 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de git a recompilar (ej. v6.0.0-beta1)"
+        required: true
+        type: string
+      update_latest:
+        description: "Actualizar también el tag :latest en GHCR"
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   build-and-push:
+    environment: vps
     runs-on: ubuntu-latest
     concurrency:
       group: build-image
@@ -20,20 +32,41 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
-      - name: Verificar que el tag apunta a un commit de master
+      - name: Validar tag, rama master y variables de build
+        id: release
+        env:
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REVERB_APP_KEY: ${{ vars.REVERB_APP_KEY }}
         run: |
           set -euo pipefail
 
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "::error::El tag '${TAG_NAME}' no cumple el formato semver vX.Y.Z (se admiten sufijos como -beta1)."
+            exit 1
+          fi
+
+          if [[ -z "${REVERB_APP_KEY}" ]]; then
+            echo "::error::Falta la variable REVERB_APP_KEY en el environment 'vps' de GitHub Actions."
+            exit 1
+          fi
+
+          # En workflow_dispatch, GITHUB_SHA apunta a la rama desde la que se
+          # lanzó el workflow; HEAD es el commit real del tag checkouteado.
+          TARGET_SHA="$(git rev-parse HEAD)"
+
           git fetch --no-tags --quiet origin "+refs/heads/master:refs/remotes/origin/master"
 
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
-            echo "::error::El tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) no desciende de master; se aborta la publicación."
+          if ! git merge-base --is-ancestor "$TARGET_SHA" origin/master; then
+            echo "::error::El tag ${TAG_NAME} (${TARGET_SHA}) no desciende de master; se aborta la publicación."
             echo "Los tags de release solo se crean sobre master, una vez mergeado el PR."
             exit 1
           fi
 
-          echo "OK: ${GITHUB_REF_NAME} apunta a ${GITHUB_SHA}, que desciende de master."
+          echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "OK: ${TAG_NAME} (${TARGET_SHA}) desciende de master y REVERB_APP_KEY está definida."
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -50,14 +83,12 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
+          # `type=raw` funciona tanto en push de tag como en workflow_dispatch
+          # (type=ref,event=tag se omite en ejecución manual) y mantiene el tag
+          # exacto fijable para rollback en vps-candelaria.
           tags: |
-            type=raw,value=latest
-            # El tag de la imagen replica el tag de git tal cual (v5.5.0), para
-            # que la versión que se fija en vps-candelaria coincida con la
-            # release de GitHub. `type=ref` y no `type=semver`: si un tag no
-            # parsea como semver, `type=semver` lo omite y la imagen quedaría
-            # publicada solo como `latest`, sin versión fijable para rollback.
-            type=ref,event=tag
+            type=raw,value=latest,enable=${{ github.event_name == 'push' || inputs.update_latest }}
+            type=raw,value=${{ steps.release.outputs.tag }}
 
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
@@ -68,13 +99,13 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Solo valores públicos: los build-args quedan en el historial de la
-          # imagen. REVERB_APP_KEY es pública de cliente (variable de
-          # repositorio `vars.REVERB_APP_KEY` en GitHub Actions) y debe
+          # imagen. REVERB_APP_KEY es pública de cliente (variable del
+          # environment `vps` en GitHub Actions: `vars.REVERB_APP_KEY`) y debe
           # coincidir con REVERB_APP_KEY del stack del VPS. Secretos (APP_KEY,
           # DB_PASSWORD...) van como variables de entorno del stack en el VPS.
           build-args: |
-            APP_VERSION=${{ github.ref_name }}
+            APP_VERSION=${{ steps.release.outputs.tag }}
             VITE_REVERB_APP_KEY=${{ vars.REVERB_APP_KEY }}
-            VITE_VERSION_APP=${{ github.ref_name }}
+            VITE_VERSION_APP=${{ steps.release.outputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

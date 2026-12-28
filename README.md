@@ -138,7 +138,7 @@ En producción no hay `backend/.env`; todas las variables llegan por entorno del
 
 Notas importantes:
 - En `SANCTUM_*`, usa defaults explícitos en el compose (p. ej. `${SANCTUM_EXPIRATION:-43200}`): un valor vacío `''` se interpreta como `0` y desactiva la expiración.
-- En producción usa SMTP real (`MAIL_MAILER=log` no entrega correos). Al publicar un tag `vX.Y.Z` sobre `master`, `built_image.yml` pasa `APP_VERSION` y `VITE_VERSION_APP` desde el tag y toma `VITE_REVERB_APP_KEY` de la variable de repositorio `vars.REVERB_APP_KEY` de GitHub Actions (debe coincidir con `REVERB_APP_KEY` del stack del VPS).
+- En producción usa SMTP real (`MAIL_MAILER=log` no entrega correos). Al publicar un tag `vX.Y.Z` sobre `master`, `built_image.yml` pasa `APP_VERSION` y `VITE_VERSION_APP` desde el tag y toma `VITE_REVERB_APP_KEY` de la variable `REVERB_APP_KEY` del environment `vps` en GitHub Actions (`vars.REVERB_APP_KEY`, que debe coincidir con `REVERB_APP_KEY` del stack del VPS). Si falta esa variable el build aborta, y también puede relanzarse manualmente para recompilar un tag existente (`workflow_dispatch`).
 - Al rotar claves VAPID, reinicia `worker` para que tome las nuevas claves.
 - Caddy no expone `/apps/*` de Reverb; solo `/app` y `/app/*`.
 
