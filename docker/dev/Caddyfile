@@ -11,6 +11,9 @@
 	root * /var/www/public
 	encode zstd gzip
 
+	# Service worker sin caché persistente: el navegador comprueba siempre la última versión.
+	header /gedure-sw.js Cache-Control "no-cache"
+
 	# WebSockets: Laravel Reverb (protocolo Pusher). El cliente conecta a
 	# <host>:80|443/app/<key>. Solo se expone /app y /app/*; la API HTTP de
 	# Reverb (/apps/<id>/events) la usa Laravel por la red interna.

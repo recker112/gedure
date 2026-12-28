@@ -31,6 +31,9 @@
 		-X-Powered-By
 	}
 
+	# Service worker sin caché persistente: el navegador comprueba siempre la última versión.
+	header /gedure-sw.js Cache-Control "no-cache"
+
 	# WebSockets: Laravel Reverb (protocolo Pusher). El cliente conecta a
 	# <dominio>:443/app/<key>. Solo se expone /app y /app/*: la API HTTP de
 	# Reverb (/apps/<id>/events, la que usa Laravel para publicar) va por la
