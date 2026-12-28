@@ -1,7 +1,7 @@
 /**
  * RHF
  */
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 
 /**
  * MUI
@@ -13,7 +13,6 @@ import Divider from "@mui/material/Divider";
 import MenuItem from "@mui/material/MenuItem";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 /**
@@ -70,7 +69,6 @@ function PerfilForm({ perfil }) {
   });
 
   const {
-    control,
     handleSubmit,
     reset,
     setError,
@@ -132,25 +130,19 @@ function PerfilForm({ perfil }) {
             />
           </Box>
 
-          <Controller
+          <InputHook
             name="sexo"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Sexo"
-                size="small"
-                fullWidth
-                disabled={isSaving}
-                sx={{ maxWidth: { sm: 260 } }}
-              >
-                <MenuItem value="">Sin especificar</MenuItem>
-                <MenuItem value="F">Femenino</MenuItem>
-                <MenuItem value="M">Masculino</MenuItem>
-              </TextField>
-            )}
-          />
+            select
+            label="Sexo"
+            size="small"
+            fullWidth
+            disabled={isSaving}
+            sx={{ maxWidth: { sm: 260 } }}
+          >
+            <MenuItem value="">Sin especificar</MenuItem>
+            <MenuItem value="F">Femenino</MenuItem>
+            <MenuItem value="M">Masculino</MenuItem>
+          </InputHook>
 
           <InputHook
             name="direccion"

@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -11,9 +11,10 @@ import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
+
+import { InputHook } from "../../../components/form/inputs/InputHook";
 
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { notify } from "../../../components/notify/notify";
@@ -31,13 +32,14 @@ function SoporteForm({ reporte, onClose }) {
   const canUpdate = can({ permission: "comunicacion.soporte.update" });
   const [updateReporte, { isLoading }] = useUpdateSoporteReporteMutation();
 
-  const { control, handleSubmit, setError } = useForm({
+  const methods = useForm({
     defaultValues: {
       estado: reporte.estado ?? "abierto",
       respuesta: reporte.respuesta ?? "",
       enviar_correo: reporte.origen === "contacto_web" && Boolean(reporte.email_contacto),
     },
   });
+  const { control, handleSubmit, setError } = methods;
 
   const oMeta = ORIGEN_SOPORTE_META[reporte.origen] ?? { label: reporte.origen, color: "default" };
   const cMeta = CATEGORIA_SOPORTE_META[reporte.categoria] ?? { label: reporte.categoria, color: "default" };
@@ -58,12 +60,13 @@ function SoporteForm({ reporte, onClose }) {
   };
 
   return (
-    <Box
-      component="form"
-      noValidate
-      onSubmit={handleSubmit(onSubmit)}
-      sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-    >
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
+      >
       <Box
         sx={{
           px: 3,
@@ -108,7 +111,7 @@ function SoporteForm({ reporte, onClose }) {
           gap: 2,
         }}
       >
-        <Box sx={{ p: 1.75, borderRadius: 1, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
+        <Box sx={{ p: 1.75, borderRadius: 1, bgcolor: "background.surface", border: 1, borderColor: "divider" }}>
           <Typography variant="caption" color="textSecondary" sx={{ display: "block", mb: 0.5 }}>
             Remitente
           </Typography>
@@ -151,36 +154,24 @@ function SoporteForm({ reporte, onClose }) {
 
         <Divider />
 
-        <Controller
-          name="estado"
-          control={control}
-          render={({ field }) => (
-            <TextField {...field} select label="Estado" size="small" fullWidth disabled={!canUpdate}>
-              {Object.entries(ESTADO_SOPORTE_META).map(([value, m]) => (
-                <MenuItem key={value} value={value}>{m.label}</MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
+        <InputHook name="estado" select label="Estado" size="small" fullWidth disabled={!canUpdate}>
+          {Object.entries(ESTADO_SOPORTE_META).map(([value, m]) => (
+            <MenuItem key={value} value={value}>{m.label}</MenuItem>
+          ))}
+        </InputHook>
 
-        <Controller
+        <InputHook
           name="respuesta"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="Respuesta"
-              multiline
-              minRows={4}
-              fullWidth
-              disabled={!canUpdate}
-              helperText={
-                reporte.origen === "panel"
-                  ? "El usuario recibirá una notificación en su campana y verá esta respuesta en /gedure/ayuda."
-                  : "Puedes enviar esta respuesta al correo de contacto activando la opción de abajo."
-              }
-            />
-          )}
+          label="Respuesta"
+          multiline
+          minRows={4}
+          fullWidth
+          disabled={!canUpdate}
+          helperText={
+            reporte.origen === "panel"
+              ? "El usuario recibirá una notificación en su campana y verá esta respuesta en /gedure/ayuda."
+              : "Puedes enviar esta respuesta al correo de contacto activando la opción de abajo."
+          }
         />
 
         {reporte.origen === "contacto_web" && reporte.email_contacto && canUpdate && (
@@ -225,7 +216,8 @@ function SoporteForm({ reporte, onClose }) {
           </Button>
         )}
       </Stack>
-    </Box>
+      </Box>
+    </FormProvider>
   );
 }
 

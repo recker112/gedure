@@ -2,7 +2,7 @@
  * React
  */
 import { useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useDispatch } from "react-redux";
 
 /**
@@ -12,8 +12,12 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
-import TextField from "@mui/material/TextField";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+
+/**
+ * Components
+ */
+import { InputHook } from "../../components/form/inputs/InputHook";
 
 /**
  * Store
@@ -42,14 +46,14 @@ export default function ContactForm() {
   const [feedback, setFeedback] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
+  const methods = useForm({ defaultValues: DEFAULT_VALUES });
   const {
     control,
     register,
     handleSubmit,
     reset,
     setError,
-    formState: { errors },
-  } = useForm({ defaultValues: DEFAULT_VALUES });
+  } = methods;
 
   const mensajeValue = useWatch({ control, name: "mensaje" }) ?? "";
 
@@ -77,7 +81,8 @@ export default function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} aria-label="Formulario de contacto">
+    <FormProvider {...methods}>
+      <form onSubmit={handleSubmit(onSubmit)} aria-label="Formulario de contacto">
       <Box
         aria-hidden="true"
         sx={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}
@@ -94,121 +99,78 @@ export default function ContactForm() {
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Controller
+          <InputHook
             name="nombre_contacto"
-            control={control}
+            label="Nombre y apellido"
+            autoComplete="name"
+            fullWidth
             rules={{
               required: "Ingresa tu nombre y apellido.",
               minLength: { value: 3, message: "Debe tener al menos 3 caracteres." },
               maxLength: { value: 120, message: "Máximo 120 caracteres." },
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Nombre y apellido"
-                autoComplete="name"
-                required
-                fullWidth
-                error={Boolean(errors.nombre_contacto)}
-                helperText={errors.nombre_contacto?.message}
-                slotProps={{ htmlInput: { minLength: 3, maxLength: 120 } }}
-              />
-            )}
+            slotProps={{ htmlInput: { minLength: 3, maxLength: 120 } }}
           />
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Controller
+          <InputHook
             name="email_contacto"
-            control={control}
+            label="Correo electrónico"
+            type="email"
+            autoComplete="email"
+            fullWidth
             rules={{
               required: "Ingresa tu correo electrónico.",
               maxLength: { value: 150, message: "Máximo 150 caracteres." },
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Correo electrónico"
-                type="email"
-                autoComplete="email"
-                required
-                fullWidth
-                error={Boolean(errors.email_contacto)}
-                helperText={errors.email_contacto?.message}
-                slotProps={{ htmlInput: { maxLength: 150 } }}
-              />
-            )}
+            slotProps={{ htmlInput: { maxLength: 150 } }}
           />
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Controller
+          <InputHook
             name="telefono_contacto"
-            control={control}
+            label="Teléfono"
+            type="tel"
+            autoComplete="tel"
+            fullWidth
+            placeholder="+58 (412) 000-0000"
             rules={{
               maxLength: { value: 30, message: "Máximo 30 caracteres." },
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Teléfono"
-                type="tel"
-                autoComplete="tel"
-                fullWidth
-                placeholder="+58 (412) 000-0000"
-                error={Boolean(errors.telefono_contacto)}
-                helperText={errors.telefono_contacto?.message}
-                slotProps={{ htmlInput: { maxLength: 30 } }}
-              />
-            )}
+            slotProps={{ htmlInput: { maxLength: 30 } }}
           />
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Controller
+          <InputHook
             name="asunto"
-            control={control}
+            label="Asunto"
+            fullWidth
             rules={{
               required: "Indica el asunto de tu consulta.",
               minLength: { value: 4, message: "Debe tener al menos 4 caracteres." },
               maxLength: { value: 120, message: "Máximo 120 caracteres." },
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Asunto"
-                required
-                fullWidth
-                error={Boolean(errors.asunto)}
-                helperText={errors.asunto?.message}
-                slotProps={{ htmlInput: { minLength: 4, maxLength: 120 } }}
-              />
-            )}
+            slotProps={{ htmlInput: { minLength: 4, maxLength: 120 } }}
           />
         </Grid>
 
         <Grid size={12}>
-          <Controller
+          <InputHook
             name="mensaje"
-            control={control}
+            label="Mensaje"
+            fullWidth
+            multiline
+            minRows={6}
+            helperText={`${mensajeValue.length}/${MAX_MESSAGE} caracteres`}
             rules={{
               required: "Escribe tu mensaje.",
               minLength: { value: 10, message: "Debe tener al menos 10 caracteres." },
               maxLength: { value: MAX_MESSAGE, message: `Máximo ${MAX_MESSAGE} caracteres.` },
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Mensaje"
-                required
-                fullWidth
-                multiline
-                minRows={6}
-                error={Boolean(errors.mensaje)}
-                helperText={errors.mensaje?.message ?? `${mensajeValue.length}/${MAX_MESSAGE} caracteres`}
-                slotProps={{ htmlInput: { minLength: 10, maxLength: MAX_MESSAGE } }}
-              />
-            )}
+            slotProps={{ htmlInput: { minLength: 10, maxLength: MAX_MESSAGE } }}
           />
         </Grid>
 
@@ -235,6 +197,7 @@ export default function ContactForm() {
           </Button>
         </Grid>
       </Grid>
-    </form>
+      </form>
+    </FormProvider>
   );
 }
