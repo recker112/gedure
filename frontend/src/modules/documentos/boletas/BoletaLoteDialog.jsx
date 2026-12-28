@@ -1,17 +1,14 @@
-import { useState } from "react";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 import { LAPSO_HASTA_LABELS } from "../documentosLabels";
 
@@ -33,19 +30,26 @@ function BoletaLoteFormBody({
   onSubmit,
   onClose,
 }) {
-  const [lapsoHasta, setLapsoHasta] = useState(lapsoSugerido || 1);
-  const [observacion, setObservacion] = useState("");
-  const [publicar, setPublicar] = useState(false);
+  const methods = useForm({
+    defaultValues: {
+      lapso_hasta: lapsoSugerido || 1,
+      observacion: "",
+      publicar: false,
+    },
+  });
 
   const esLote = mode === "seccion" || mode === "periodo";
 
-  const handleConfirm = (e) => {
-    e.preventDefault();
-    onSubmit?.({
-      lapso_hasta: Number(lapsoHasta),
-      observacion: observacion.trim() || null,
-      publicar_al_terminar: esLote && canPublicar ? publicar : false,
-    });
+  const onValid = (values) => {
+    methods.clearErrors();
+    onSubmit?.(
+      {
+        lapso_hasta: Number(values.lapso_hasta),
+        observacion: values.observacion.trim() || null,
+        publicar_al_terminar: esLote && canPublicar ? Boolean(values.publicar) : false,
+      },
+      methods.setError,
+    );
   };
 
   let descripcion = "";
@@ -58,7 +62,8 @@ function BoletaLoteFormBody({
   }
 
   return (
-    <form onSubmit={handleConfirm}>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onValid)} noValidate>
         <DialogTitle id="boleta-lote-title">{MODE_TITLES[mode] ?? MODE_TITLES.seccion}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -66,45 +71,51 @@ function BoletaLoteFormBody({
               {descripcion}
             </Typography>
 
-            <FormControl size="small" fullWidth required>
-              <InputLabel id="boleta-lapso-hasta-label">Consolidar hasta</InputLabel>
-              <Select
-                labelId="boleta-lapso-hasta-label"
-                label="Consolidar hasta"
-                value={lapsoHasta}
-                disabled={loading}
-                onChange={(e) => setLapsoHasta(Number(e.target.value))}
-              >
-                {[1, 2, 3].map((num) => (
-                  <MenuItem key={num} value={num}>
-                    {LAPSO_HASTA_LABELS[num]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="lapso_hasta"
+              select
+              label="Consolidar hasta"
+              size="small"
+              fullWidth
+              required
+              disabled={loading}
+              rules={{ required: "Selecciona un lapso." }}
+            >
+              {[1, 2, 3].map((num) => (
+                <MenuItem key={num} value={num}>
+                  {LAPSO_HASTA_LABELS[num]}
+                </MenuItem>
+              ))}
+            </InputHook>
 
-            <TextField
+            <InputHook
+              name="observacion"
               label="Observación institucional (opcional)"
               size="small"
               fullWidth
               multiline
               rows={2}
-              value={observacion}
               disabled={loading}
+              rules={{ maxLength: { value: 500, message: "Máximo 500 caracteres" } }}
               slotProps={{ htmlInput: { maxLength: 500 } }}
-              onChange={(e) => setObservacion(e.target.value)}
             />
 
             {esLote && canPublicar && (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={publicar}
-                    disabled={loading}
-                    onChange={(e) => setPublicar(e.target.checked)}
+              <Controller
+                name="publicar"
+                control={methods.control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(field.value)}
+                        disabled={loading}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      />
+                    }
+                    label="Publicar automáticamente al terminar"
                   />
-                }
-                label="Publicar automáticamente al terminar"
+                )}
               />
             )}
           </Stack>
@@ -118,6 +129,7 @@ function BoletaLoteFormBody({
           </Button>
         </DialogActions>
       </form>
+    </FormProvider>
   );
 }
 

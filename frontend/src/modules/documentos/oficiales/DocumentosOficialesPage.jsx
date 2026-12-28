@@ -110,16 +110,16 @@ export default function DocumentosOficialesPage() {
     }
   };
 
-  const handleResumenSubmit = async (body) => {
-    const res = await emitirResumen({ body });
+  const handleResumenSubmit = async (body, setError) => {
+    const res = await emitirResumen({ body, setError });
     if (!res.error) {
       setDocEnCola(res.data?.data ?? null);
       setResumenDlg((prev) => ({ ...prev, open: false }));
     }
   };
 
-  const handleNotasSubmit = async (body) => {
-    const res = await emitirNotas({ body });
+  const handleNotasSubmit = async (body, setError) => {
+    const res = await emitirNotas({ body, setError });
     if (!res.error) {
       setNotasDlg((prev) => ({ ...prev, open: false }));
       const doc = res.data?.data;
@@ -127,8 +127,8 @@ export default function DocumentosOficialesPage() {
     }
   };
 
-  const handleConstanciaSubmit = async (body) => {
-    const res = await emitirConstancia({ body });
+  const handleConstanciaSubmit = async (body, setError) => {
+    const res = await emitirConstancia({ body, setError });
     if (!res.error) {
       setConstanciaDlg((prev) => ({ ...prev, open: false }));
       const doc = res.data?.data;

@@ -1,15 +1,12 @@
-import { useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import Button from "@mui/material/Button";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 import { ESTADO_PERIODO_META } from "../../academico/academicoLabels";
 import { useGetSeccionesQuery } from "../../academico/academicoApi";
@@ -28,10 +25,17 @@ function ResumenFinalFormBody({
   onSubmit,
   onClose,
 }) {
-  const [periodoId, setPeriodoId] = useState(defaultPeriodoId ?? periodos[0]?.id ?? "");
-  const [seccionId, setSeccionId] = useState("");
-  const [tipoEvaluacion, setTipoEvaluacion] = useState("final");
-  const [mesAno, setMesAno] = useState("");
+  const methods = useForm({
+    defaultValues: {
+      periodo_id: defaultPeriodoId ?? periodos[0]?.id ?? "",
+      seccion_id: "",
+      tipo_evaluacion: "final",
+      mes_ano: "",
+    },
+  });
+
+  const periodoId = useWatch({ control: methods.control, name: "periodo_id" });
+  const seccionId = useWatch({ control: methods.control, name: "seccion_id" });
 
   const { data: secciones = [], isFetching: loadingSecciones } = useGetSeccionesQuery(
     periodoId ? { periodo_escolar_id: periodoId } : {},
@@ -42,18 +46,22 @@ function ResumenFinalFormBody({
     ? Number(seccionId)
     : (secciones[0]?.id ?? "");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const onValid = (values) => {
     if (!effectiveSeccionId) return;
-    onSubmit?.({
-      seccion_id: Number(effectiveSeccionId),
-      tipo_evaluacion: tipoEvaluacion,
-      mes_ano: mesAno.trim() || null,
-    });
+    methods.clearErrors();
+    onSubmit?.(
+      {
+        seccion_id: Number(effectiveSeccionId),
+        tipo_evaluacion: values.tipo_evaluacion,
+        mes_ano: values.mes_ano.trim() || null,
+      },
+      methods.setError,
+    );
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onValid)} noValidate>
         <DialogTitle id="resumen-final-title">Emitir Resumen Final</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -61,68 +69,65 @@ function ResumenFinalFormBody({
               Genera en cola el archivo Word (.docx) de Resumen Final de Evaluación para la sección seleccionada.
             </Typography>
 
-            <FormControl size="small" fullWidth required>
-              <InputLabel id="resumen-periodo-label">Periodo escolar</InputLabel>
-              <Select
-                labelId="resumen-periodo-label"
-                label="Periodo escolar"
-                value={periodoId}
-                disabled={loading}
-                onChange={(e) => {
-                  setPeriodoId(Number(e.target.value));
-                  setSeccionId("");
-                }}
-              >
-                {periodos.map((p) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.nombre} ({ESTADO_PERIODO_META[p.estado]?.label ?? p.estado})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="periodo_id"
+              select
+              label="Periodo escolar"
+              size="small"
+              fullWidth
+              required
+              disabled={loading}
+              onChange={() => methods.setValue("seccion_id", "")}
+            >
+              {periodos.map((p) => (
+                <MenuItem key={p.id} value={p.id}>
+                  {p.nombre} ({ESTADO_PERIODO_META[p.estado]?.label ?? p.estado})
+                </MenuItem>
+              ))}
+            </InputHook>
 
-            <FormControl size="small" fullWidth required disabled={loading || loadingSecciones}>
-              <InputLabel id="resumen-seccion-label">Sección</InputLabel>
-              <Select
-                labelId="resumen-seccion-label"
-                label="Sección"
-                value={effectiveSeccionId}
-                onChange={(e) => setSeccionId(Number(e.target.value))}
-              >
-                {secciones.map((s) => (
-                  <MenuItem key={s.id} value={s.id}>
-                    {`${s.grado?.nombre ?? ""} ${s.letra}${s.plan?.nombre ? ` · ${s.plan.nombre}` : ""}`.trim()}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="seccion_id"
+              select
+              label="Sección"
+              size="small"
+              fullWidth
+              required
+              disabled={loading || loadingSecciones}
+              value={effectiveSeccionId}
+            >
+              {secciones.map((s) => (
+                <MenuItem key={s.id} value={s.id}>
+                  {`${s.grado?.nombre ?? ""} ${s.letra}${s.plan?.nombre ? ` · ${s.plan.nombre}` : ""}`.trim()}
+                </MenuItem>
+              ))}
+            </InputHook>
 
-            <FormControl size="small" fullWidth required>
-              <InputLabel id="resumen-tipo-eval-label">Tipo de evaluación</InputLabel>
-              <Select
-                labelId="resumen-tipo-eval-label"
-                label="Tipo de evaluación"
-                value={tipoEvaluacion}
-                disabled={loading}
-                onChange={(e) => setTipoEvaluacion(e.target.value)}
-              >
-                {TIPOS_EVALUACION.map((t) => (
-                  <MenuItem key={t.value} value={t.value}>
-                    {t.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <InputHook
+              name="tipo_evaluacion"
+              select
+              label="Tipo de evaluación"
+              size="small"
+              fullWidth
+              required
+              disabled={loading}
+            >
+              {TIPOS_EVALUACION.map((t) => (
+                <MenuItem key={t.value} value={t.value}>
+                  {t.label}
+                </MenuItem>
+              ))}
+            </InputHook>
 
-            <TextField
+            <InputHook
+              name="mes_ano"
               label="Mes y año (opcional)"
               size="small"
               fullWidth
               placeholder="Ej. Julio 2026"
-              value={mesAno}
               disabled={loading}
+              rules={{ maxLength: { value: 40, message: "Máximo 40 caracteres" } }}
               slotProps={{ htmlInput: { maxLength: 40 } }}
-              onChange={(e) => setMesAno(e.target.value)}
             />
           </Stack>
         </DialogContent>
@@ -135,6 +140,7 @@ function ResumenFinalFormBody({
           </Button>
         </DialogActions>
       </form>
+    </FormProvider>
   );
 }
 
