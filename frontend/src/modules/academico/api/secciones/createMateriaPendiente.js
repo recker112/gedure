@@ -7,7 +7,7 @@ import { handleQueryError } from "../../../../store/services/ReduxDefault";
  */
 export const createMateriaPendiente = (builder) =>
   builder.mutation({
-    query: ({ inscripcionId, seccionId: _seccionId, ...body }) => ({
+    query: ({ inscripcionId, seccionId: _seccionId, setError: _setError, ...body }) => ({
       url: `/academico/inscripciones/${inscripcionId}/materias-pendientes`,
       method: "POST",
       body,
@@ -24,7 +24,7 @@ export const createMateriaPendiente = (builder) =>
                 ]
               : []),
           ],
-    onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+    onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
         if (data?.msg) notify.success(data.msg);
@@ -32,7 +32,7 @@ export const createMateriaPendiente = (builder) =>
           notify.warning(warning);
         }
       } catch (err) {
-        handleQueryError(err, dispatch);
+        handleQueryError(err, dispatch, setError);
       }
     },
   });

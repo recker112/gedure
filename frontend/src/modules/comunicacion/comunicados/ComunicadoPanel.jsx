@@ -12,7 +12,6 @@ import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
@@ -194,29 +193,20 @@ function ComunicadoForm({ comunicado, onClose }) {
             <MenuItem value="urgente">Urgente</MenuItem>
           </InputHook>
 
-          <Controller
+          <InputHook
             name="audiencia_tipo"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Audiencia"
-                size="small"
-                fullWidth
-                onChange={(event) => {
-                  field.onChange(event);
-                  setPreview(null);
-                }}
-              >
-                {Object.entries(AUDIENCIA_LABELS).map(([value, label]) => (
-                  <MenuItem key={value} value={value}>
-                    {label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+            select
+            label="Audiencia"
+            size="small"
+            fullWidth
+            onChange={() => setPreview(null)}
+          >
+            {Object.entries(AUDIENCIA_LABELS).map(([value, label]) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </InputHook>
         </Stack>
 
         {audienciaTipo === "roles" && (
@@ -298,43 +288,31 @@ function ComunicadoForm({ comunicado, onClose }) {
         )}
 
         {audienciaTipo === "seccion" && (
-          <Controller
+          <InputHook
             name="seccion_ids"
-            control={control}
+            select
+            label="Secciones"
+            size="small"
+            fullWidth
             rules={{ validate: (v) => (Array.isArray(v) && v.length > 0) || "Selecciona al menos una sección." }}
-            render={({ field }) => (
-              <TextField
-                select
-                label="Secciones"
-                size="small"
-                fullWidth
-                value={field.value}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  field.onChange(typeof value === "string" ? value.split(",") : value);
-                  setPreview(null);
-                }}
-                error={Boolean(errors.seccion_ids)}
-                helperText={errors.seccion_ids?.message}
-                slotProps={{
-                  select: {
-                    multiple: true,
-                    renderValue: (selected) =>
-                      secciones
-                        .filter((s) => selected.includes(String(s.id)))
-                        .map((s) => `${s.grado?.nombre_corto ?? ""} ${s.letra}`.trim())
-                        .join(", "),
-                  },
-                }}
-              >
-                {secciones.map((sec) => (
-                  <MenuItem key={sec.id} value={String(sec.id)}>
-                    {sec.grado?.nombre_corto ?? sec.grado?.nombre} {sec.letra}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+            onChange={() => setPreview(null)}
+            slotProps={{
+              select: {
+                multiple: true,
+                renderValue: (selected) =>
+                  secciones
+                    .filter((s) => selected.includes(String(s.id)))
+                    .map((s) => `${s.grado?.nombre_corto ?? ""} ${s.letra}`.trim())
+                    .join(", "),
+              },
+            }}
+          >
+            {secciones.map((sec) => (
+              <MenuItem key={sec.id} value={String(sec.id)}>
+                {sec.grado?.nombre_corto ?? sec.grado?.nombre} {sec.letra}
+              </MenuItem>
+            ))}
+          </InputHook>
         )}
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>

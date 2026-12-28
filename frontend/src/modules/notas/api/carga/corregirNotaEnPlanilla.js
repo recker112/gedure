@@ -28,12 +28,12 @@ export const corregirNotaEnPlanilla = (builder) =>
             { type: "Sabana", id: Number(seccionId) },
             { type: "Boleta", id: Number(seccionId) },
           ],
-    onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+    onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
         if (data?.msg) notify.success(data.msg);
       } catch (err) {
-        handleQueryError(err, dispatch);
+        handleQueryError(err, dispatch, setError);
       }
     },
   });

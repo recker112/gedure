@@ -17,12 +17,12 @@ export const subirPlantillaArchivo = (builder) =>
       };
     },
     invalidatesTags: (_result, error) => (error ? [] : [{ type: "PlantillaDocumento", id: "LIST" }]),
-    onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+    onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
         notify.success(data?.msg || "Plantilla actualizada correctamente.");
       } catch (err) {
-        handleQueryError(err, dispatch);
+        handleQueryError(err, dispatch, setError);
       }
     },
   });

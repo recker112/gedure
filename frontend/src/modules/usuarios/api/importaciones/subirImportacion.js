@@ -19,12 +19,12 @@ export const subirImportacion = (builder) =>
     },
     transformResponse: (response) => response?.data ?? null,
     invalidatesTags: [{ type: "Importacion", id: "LIST" }],
-    onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+    onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         await queryFulfilled;
         notify.success("Archivo recibido. Validando las filas");
       } catch (err) {
-        handleQueryError(err, dispatch);
+        handleQueryError(err, dispatch, setError);
       }
     },
   });
