@@ -4,10 +4,93 @@ const toCents = (val) => Math.round(Number(String(val).replace(",", ".")) * 100)
 const fromCents = (cents) => (cents / 100).toFixed(2);
 
 /**
- * Simula los 6 endpoints de `/mis-finanzas/*` con estado fresco por test.
+ * Simula los 11 endpoints de `/mis-finanzas/*` con estado fresco por test.
  */
-export function serveMisFinanzas({ permitirTransferencia = false, overrides = {} } = {}) {
+export function serveMisFinanzas({
+  permitirTransferencia = false,
+  autoAplicarDefault = false,
+  autoVerificarEnReporte = false,
+  overrides = {},
+} = {}) {
   let saldoCentavos = 5000;
+  let nextPagoId = 20;
+
+  const cuentasBancarias = [
+    {
+      id: 1,
+      banco_codigo: "0102",
+      banco_nombre: "Banco de Venezuela",
+      titular: "U.E.P. A.P.E.P. La Candelaria",
+      rif_titular: "J-12345678-9",
+      numero_cuenta: "01020001230000123456",
+      tipo_cuenta: "corriente",
+      acepta_transferencia: true,
+      acepta_pago_movil: true,
+      pago_movil_telefono: "04141234567",
+      pago_movil_documento: "J-12345678-9",
+      instrucciones: "Indica la cédula del representante en la observación.",
+    },
+  ];
+
+  const bancosVe = [
+    { codigo: "0102", nombre: "Banco de Venezuela" },
+    { codigo: "0105", nombre: "Banco Mercantil" },
+    { codigo: "0134", nombre: "Banesco" },
+    { codigo: "0191", nombre: "Banco Nacional de Crédito (BNC)" },
+  ];
+
+  const pagos = [
+    {
+      id: 11,
+      representante_id: 5,
+      cuenta_bancaria_id: 1,
+      metodo: "pago_movil",
+      banco_origen_codigo: "0105",
+      banco_origen_nombre: "Banco Mercantil",
+      referencia: "44556677",
+      monto_ves_centavos: 1894806,
+      monto_ves: "18948.06",
+      fecha_pago: "2026-12-18",
+      observacion_representante: "Mensualidad diciembre",
+      auto_aplicar_deudas: false,
+      tiene_comprobante: true,
+      comprobante_nombre: "comprobante-dic.pdf",
+      comprobante_mime: "application/pdf",
+      estado: "verificado",
+      tipo_verificacion: "automatica",
+      tasa_bcv: "947.4028",
+      monto_usd_acreditado: "20.00",
+      motivo_revision: null,
+      motivo_rechazo: null,
+      cuenta_bancaria: { id: 1, banco_codigo: "0102", banco_nombre: "Banco de Venezuela", numero_cuenta: "01020001230000123456" },
+      created_at: "2026-12-18T14:00:00.000Z",
+    },
+    {
+      id: 12,
+      representante_id: 5,
+      cuenta_bancaria_id: 1,
+      metodo: "transferencia",
+      banco_origen_codigo: "0134",
+      banco_origen_nombre: "Banesco",
+      referencia: "11223344",
+      monto_ves_centavos: 947403,
+      monto_ves: "9474.03",
+      fecha_pago: "2026-12-17",
+      observacion_representante: null,
+      auto_aplicar_deudas: false,
+      tiene_comprobante: false,
+      comprobante_nombre: null,
+      comprobante_mime: null,
+      estado: "rechazado",
+      tipo_verificacion: "manual",
+      tasa_bcv: null,
+      monto_usd_acreditado: null,
+      motivo_revision: null,
+      motivo_rechazo: "Referencia no encontrada en el estado de cuenta.",
+      cuenta_bancaria: { id: 1, banco_codigo: "0102", banco_nombre: "Banco de Venezuela", numero_cuenta: "01020001230000123456" },
+      created_at: "2026-12-17T14:00:00.000Z",
+    },
+  ];
   const deudas = [
     {
       id: 1,
@@ -185,6 +268,114 @@ export function serveMisFinanzas({ permitirTransferencia = false, overrides = {}
           status: 201,
           msg: "Transferencia realizada correctamente.",
           data: { origen_saldo_centavos: saldoCentavos, origen_saldo: fromCents(saldoCentavos) },
+        },
+      };
+    },
+
+    "GET /mis-finanzas/cuentas-bancarias": () => ({
+      body: {
+        status: 200,
+        data: {
+          cuentas: cuentasBancarias,
+          bancos_ve: bancosVe,
+          auto_aplicar_pagos_verificados: autoAplicarDefault,
+        },
+      },
+    }),
+
+    "GET /mis-finanzas/pagos": ({ search }) => {
+      const estado = search.get("estado") ?? "";
+      const items = pagos.filter((p) => (!estado ? true : p.estado === estado));
+      return {
+        body: {
+          status: 200,
+          data: items.map((p) => ({ ...p })),
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 25,
+            total: items.length,
+            from: items.length > 0 ? 1 : 0,
+            to: items.length,
+          },
+        },
+      };
+    },
+
+    "POST /mis-finanzas/pagos": ({ body }) => {
+      const getField = (name) => (body instanceof FormData ? body.get(name) : body?.[name]);
+      const montoVesStr = String(getField("monto_ves") ?? "0");
+      const montoVesCent = toCents(montoVesStr);
+      const bancoCodigo = getField("banco_origen_codigo") || null;
+      const bancoObj = bancosVe.find((b) => b.codigo === bancoCodigo);
+      const comprobante = getField("comprobante");
+      const autoAplicar = getField("auto_aplicar_deudas") === "1" || getField("auto_aplicar_deudas") === true;
+
+      let verificado = false;
+      let montoUsd = null;
+      let tasaBcv = null;
+      if (autoVerificarEnReporte) {
+        verificado = true;
+        tasaBcv = "947.4028";
+        const usdCent = Math.round((montoVesCent * 10000) / 9474028);
+        montoUsd = fromCents(usdCent);
+        saldoCentavos += usdCent;
+      }
+
+      const nuevo = {
+        id: nextPagoId++,
+        representante_id: 5,
+        cuenta_bancaria_id: Number(getField("cuenta_bancaria_id") ?? 1),
+        metodo: String(getField("metodo") ?? "pago_movil"),
+        banco_origen_codigo: bancoCodigo,
+        banco_origen_nombre: bancoObj?.nombre ?? null,
+        referencia: String(getField("referencia") ?? ""),
+        monto_ves_centavos: montoVesCent,
+        monto_ves: fromCents(montoVesCent),
+        fecha_pago: String(getField("fecha_pago") ?? "2026-12-20"),
+        observacion_representante: getField("observacion_representante") || null,
+        auto_aplicar_deudas: autoAplicar,
+        tiene_comprobante: Boolean(comprobante),
+        comprobante_nombre: comprobante?.name ?? null,
+        comprobante_mime: comprobante?.type ?? null,
+        estado: verificado ? "verificado" : "pendiente",
+        tipo_verificacion: verificado ? "automatica" : null,
+        tasa_bcv: tasaBcv,
+        monto_usd_acreditado: montoUsd,
+        motivo_revision: null,
+        motivo_rechazo: null,
+        cuenta_bancaria: { id: 1, banco_codigo: "0102", banco_nombre: "Banco de Venezuela", numero_cuenta: "01020001230000123456" },
+        created_at: new Date().toISOString(),
+      };
+      pagos.unshift(nuevo);
+
+      return {
+        status: 201,
+        body: {
+          status: 201,
+          msg: verificado
+            ? "Pago reportado y verificado automáticamente. Ya se acreditó a tu monedero."
+            : "Pago reportado correctamente. Será verificado al conciliar el estado de cuenta.",
+          data: nuevo,
+        },
+      };
+    },
+
+    "GET /mis-finanzas/pagos/{id}/comprobante": () => ({
+      body: new Blob(["pdf"], { type: "application/pdf" }),
+      headers: { "content-type": "application/pdf" },
+    }),
+
+    "POST /mis-finanzas/pagos/{id}/cancelar": ({ path }) => {
+      const id = Number.parseInt(path.split("/")[3], 10);
+      const pago = pagos.find((p) => p.id === id);
+      if (!pago) return { status: 404, body: { status: 404, msg: "No encontrado." } };
+      pago.estado = "cancelado";
+      return {
+        body: {
+          status: 200,
+          msg: "Reporte de pago cancelado correctamente.",
+          data: { ...pago },
         },
       };
     },
