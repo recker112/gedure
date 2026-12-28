@@ -58,6 +58,9 @@ export const baseApi = createApi({
     "Soporte",
     "Cuenta",
     "Sesion",
+    "ConvocatoriaPreseleccion",
+    "SolicitudPreseleccion",
+    "PreseleccionPublica",
   ],
   endpoints: () => ({}),
 });
