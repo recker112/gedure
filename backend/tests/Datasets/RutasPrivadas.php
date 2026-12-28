@@ -290,6 +290,15 @@ function rutasPrivadas(): array
         'GET /comunicacion/soporte/{reporte}' => ['GET', '/api/v1/comunicacion/soporte/1', $con(Permission::ComunicacionSoporteShow)],
         'PATCH /comunicacion/soporte/{reporte}' => ['PATCH', '/api/v1/comunicacion/soporte/1', $con(Permission::ComunicacionSoporteUpdate)],
 
+        // Preselección - convocatorias (routes/api/preseleccion/convocatorias.api.php)
+        'GET /preseleccion/convocatorias' => ['GET', '/api/v1/preseleccion/convocatorias', $con(Permission::PreseleccionConvocatoriaShow)],
+        'POST /preseleccion/convocatorias' => ['POST', '/api/v1/preseleccion/convocatorias', $con(Permission::PreseleccionConvocatoriaUpdate)],
+        'GET /preseleccion/convocatorias/{convocatoria}' => ['GET', '/api/v1/preseleccion/convocatorias/1', $con(Permission::PreseleccionConvocatoriaShow)],
+        'PUT /preseleccion/convocatorias/{convocatoria}' => ['PUT', '/api/v1/preseleccion/convocatorias/1', $con(Permission::PreseleccionConvocatoriaUpdate)],
+        'POST /preseleccion/convocatorias/{convocatoria}/abrir' => ['POST', '/api/v1/preseleccion/convocatorias/1/abrir', $con(Permission::PreseleccionConvocatoriaUpdate)],
+        'POST /preseleccion/convocatorias/{convocatoria}/cerrar' => ['POST', '/api/v1/preseleccion/convocatorias/1/cerrar', $con(Permission::PreseleccionConvocatoriaUpdate)],
+        'DELETE /preseleccion/convocatorias/{convocatoria}' => ['DELETE', '/api/v1/preseleccion/convocatorias/1', $con(Permission::PreseleccionConvocatoriaUpdate)],
+
         // Ayuda interna (routes/api/ayuda.api.php)
         'GET /ayuda/reportes' => ['GET', '/api/v1/ayuda/reportes', fn () => []],
         'POST /ayuda/reportes' => ['POST', '/api/v1/ayuda/reportes', fn () => []],
