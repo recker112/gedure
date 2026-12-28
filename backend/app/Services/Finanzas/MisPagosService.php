@@ -4,10 +4,13 @@ namespace App\Services\Finanzas;
 
 use App\Enums\Finanzas\EstadoPagoReportado;
 use App\Enums\Finanzas\MetodoPago;
+use App\Enums\Permission;
+use App\Enums\Role;
 use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\CuentaBancaria;
 use App\Models\Finanzas\PagoReportado;
 use App\Models\User;
+use App\Notifications\Finanzas\PagoReportadoNotification;
 use App\Support\Dinero;
 use App\Support\ReferenciaBancaria;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -153,6 +156,10 @@ class MisPagosService
 
         $pago = $this->emparejador->intentarEmparejarPago($pago);
 
+        if ($pago->estado->admiteVerificacion()) {
+            $this->notificarVerificadores($pago, $user);
+        }
+
         return $pago->load(['cuentaBancaria:id,banco_codigo,banco_nombre,numero_cuenta']);
     }
 
@@ -190,6 +197,32 @@ class MisPagosService
 
             return $pago->fresh(['cuentaBancaria:id,banco_codigo,banco_nombre,numero_cuenta']);
         });
+    }
+
+    private function notificarVerificadores(PagoReportado $pago, User $reportante): void
+    {
+        $owners = User::role(Role::Owner)->whereNull('suspended_at')->get();
+        $conPermiso = User::permission(Permission::FinanzasPagoVerificar)->whereNull('suspended_at')->get();
+
+        $destinatarios = $owners
+            ->merge($conPermiso)
+            ->unique('id')
+            ->reject(fn (User $u) => (int) $u->id === (int) $reportante->id);
+
+        if ($destinatarios->isEmpty()) {
+            return;
+        }
+
+        $notificacion = new PagoReportadoNotification(
+            pagoId: $pago->id,
+            representanteNombre: $reportante->name ?: $reportante->username,
+            montoVes: Dinero::aDecimal($pago->monto_ves_centavos),
+            referencia: $pago->referencia,
+        );
+
+        foreach ($destinatarios as $destinatario) {
+            $destinatario->notify($notificacion);
+        }
     }
 
     private function nombreBancoPorCodigo(string $codigo): ?string
