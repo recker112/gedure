@@ -1,6 +1,6 @@
 # Fase 7 · Comunicación (documento de diseño)
 
-> **Estado: aprobada.** Ver [roadmap.md](../roadmap.md#fase-7--comunicación).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-7--comunicación).
 
 ## 1. Objetivo y alcance
 
