@@ -1,6 +1,6 @@
 # Permisos en el frontend y administración de roles
 
-**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `RealtimeBridge`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente (fase 0), administración de usuarios (`modules/usuarios/` y `modules/mis-estudiantes/`, fase 1), el módulo académico (`modules/academico/`, fase 2), el módulo de notas (`modules/notas/`, fase 3), el módulo de documentos (`modules/documentos/`, fase 4), los módulos financieros (`modules/finanzas/` y `modules/mis-finanzas/`, fases 5 y 6) y el módulo de comunicación (`modules/comunicacion/`, fase 7) están **implementados**.
+**Convención de Gedure** para autorización en el cliente (`useCanAccess`, `PermissionEditor`, `RealtimeBridge`). Aquí se describen **el comportamiento y la estructura**; el aspecto visual es propio de Gedure (tema La Candelaria, ver [ui.md](ui.md)). Contrato del backend en [../backend/permisos.md](../backend/permisos.md). La autorización en el cliente y los 9 módulos (`usuarios`, `mis-estudiantes`, `academico`, `notas`, `documentos`, `finanzas`, `mis-finanzas`, `comunicacion` y `preseleccion`) están **implementados**.
 
 ## Autorización en el cliente
 
@@ -19,7 +19,7 @@
 - El menú filtra cada entrada con la misma regla (`config.js` del módulo) y admite además un predicado opcional `visible(user)` (usado por `mis-estudiantes` con `user.tiene_estudiantes` y por `mis-finanzas` con `user.tiene_finanzas`).
 - **Cada componente pregunta sus propios permisos** (`useCanAccess` o un hook del módulo, p. ej. `useUserPermissions(user)`); la página no pasa `perms` por props. Lo que no se puede hacer se oculta o se deshabilita con una explicación ("No tienes permiso para cerrar el lapso").
 - Esto es comodidad, no seguridad: el backend vuelve a comprobarlo todo.
-- **En caliente:** `RealtimeBridge` (montado en `ContainerGedure`, cargando `laravel-echo` y `pusher-js` vía `import()` dinámico) se suscribe con `echo.join(...)` al canal de presencia `presence-App.Models.User.{id}`, escucha `.permissions.updated` para reemplazar `permissions`/`roles`/`isOwner` en el slice `auth` y `.session.revoked` para expulsar sesiones revocadas al instante.
+- **En caliente:** `RealtimeBridge` (montado en `RootLayout`, cargando `laravel-echo` y `pusher-js` vía `import()` dinámico) se suscribe con `echo.join(...)` al canal de presencia `presence-App.Models.User.{id}`, escucha `.permissions.updated` para reemplazar `permissions`/`roles`/`isOwner` en el slice `auth` y `.session.revoked` para expulsar sesiones revocadas al instante.
 
 ## Pantalla de administración de usuarios (`modules/usuarios/`)
 
@@ -34,6 +34,7 @@ Rutas protegidas desde `modules/usuarios/config.js` y `routes.js` (`usuariosApi`
 - Módulo **`finanzas`** (`modules/finanzas/`, fases 5 y 6): `/gedure/finanzas` (**Deudas y lotes**, `finanzas.deuda.{show,create,update}`), `/gedure/finanzas/pagos` (**Pagos y conciliación**, `finanzas.pago.{show,verificar}` o `finanzas.conciliacion.create`), `/gedure/finanzas/monederos` (`finanzas.monedero.show`, ajustes con `.update` y transferencias con `.transferir`), `/gedure/finanzas/morosidad` (`finanzas.deuda.show`, exenciones con `.update`) y `/gedure/finanzas/configuracion` (`finanzas.{tasa,configuracion,concepto}.update`, incluye pestaña *Cuentas bancarias*). Integraciones: chip *Retenida por mora* en `BoletasTable`, enlace *Deudas* en `EstudiantePanelHeader` y enlace *Monedero* en `UsuarioPanel`.
 - Módulo **`mis-finanzas`** (`modules/mis-finanzas/`, fases 5 y 6): `/gedure/mis-finanzas` (`mis-finanzas.cuenta.show`, visible con `user.tiene_finanzas`; pestaña *Pagos* con reporte y cancelación protegidos por `mis-finanzas.pago.create`; transferencias con `mis-finanzas.monedero.transferir` solo si `permitir_transferencia_monedero` está activo), más `MorosidadAvisoCard` en las pestañas *Calificaciones* y *Boletas* de `mis-estudiantes`.
 - Módulo **`comunicacion`** (`modules/comunicacion/`, fase 7): `/gedure/comunicacion` (**Comunicados**, `comunicacion.comunicado.{show,create,update}`), `/gedure/comunicacion/noticias` (**Noticias**, `comunicacion.noticia.{show,create,update}`) y `/gedure/comunicacion/soporte` (**Soporte**, `comunicacion.soporte.{show,update}`), más las vistas de `core/` disponibles para cualquier sesión completa: `/gedure/cartelera`, `/gedure/ayuda` y `/gedure/cuenta`.
+- Módulo **`preseleccion`** (`modules/preseleccion/`, fase 8): `/gedure/preseleccion` (**Solicitudes**, `preseleccion.solicitud.show`, edición/citas/rechazo/estado con `.revisar` y aceptación atómica con `.aceptar`) y `/gedure/preseleccion/convocatorias` (**Convocatorias**, `preseleccion.convocatoria.{show,update}`), más las rutas públicas `/preseleccion` y `/preseleccion/consultar`.
 
 ### Flujo
 
@@ -46,7 +47,7 @@ Rutas protegidas desde `modules/usuarios/config.js` y `routes.js` (`usuariosApi`
    - **Historial**: bitácora por cursor (`infiniteQuery`), filtrable por tipo.
    Los cambios de Datos y Acceso se acumulan en un **borrador** y se guardan con una barra "Guardar / Descartar" (`SaveBar`); al salir con cambios sin guardar se pide confirmación.
 3. **Asignación en bloque**: casillas en el listado + barra de acciones "Asignar rol / Quitar rol" (`BulkRolesBar` / `BulkRolesDialog`) → `POST /usuarios/roles/bloque`. El resultado parcial se respeta: se avisa "Asignado a 18; 2 no se pudieron actualizar" y solo se deshacen las fallidas (cada una con su motivo).
-4. **Mis permisos** en la cuenta propia (`core/account`, pendiente para una iteración posterior): solo lectura de los permisos de la sesión, agrupados por módulo y recurso, sin pedir el catálogo.
+4. **Mi cuenta** (`core/cuenta/`): perfil propio, cambio de contraseña, sesiones activas, preferencias (apariencia, guías interactivas, preferencias de notificaciones, Web Push e instalación PWA).
 
 ### Editor de permisos: modelo aditivo
 
@@ -100,4 +101,6 @@ Lógica pura compartida en `modules/usuarios/permisos/permissions.js`: `effectiv
 - `modules/finanzas/{configuracion/FinanzasConfigPage,deudas/DeudasYLotesPage,monederos/MonederosPage,morosidad/MorosidadPage,pagos/PagosYConciliacionPage}.test.jsx` y `modules/mis-finanzas/MisFinanzasPage.test.jsx`.
 - `modules/mis-estudiantes/test/MisEstudiantesPage.test.jsx` y `core/activar/ActivarPage.test.jsx`.
 - `modules/comunicacion/ComunicacionModule.test.jsx`, `core/cartelera/CarteleraYAyuda.test.jsx`, `core/cuenta/CuentaPage.test.jsx`, `tours/tourEngine.test.js` y `hooks/tour/useAutoTours.test.jsx`.
+- `modules/preseleccion/publico/PreseleccionPublica.test.jsx` y `modules/preseleccion/PreseleccionAdmin.test.jsx`.
+- `sw/gedureSw.test.js`, `sw/pushClient.test.js`, `hooks/push/usePush.test.jsx` y `hooks/pwa/PwaInstall.test.jsx`.
 - `hooks/auth/useCanAccess.test.jsx` y `components/routers/Routers.test.jsx` (`AuthProtect` con permisos: owner pasa, sin permiso → `/gedure/no-perm`).
