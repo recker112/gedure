@@ -1,6 +1,6 @@
 # Fase 9 · Web Push y PWA (documento de diseño)
 
-> **Estado: aprobado (pendiente de implementación).** Ver [roadmap.md](../roadmap.md#fase-9--web-push-y-pwa-la-última), [backend/notificaciones.md](../backend/notificaciones.md) y [frontend/notificaciones.md](../frontend/notificaciones.md).
+> **Estado: implementada.** Ver [roadmap.md](../roadmap.md#fase-9--web-push-y-pwa-hecha), [backend/notificaciones.md](../backend/notificaciones.md) y [frontend/notificaciones.md](../frontend/notificaciones.md).
 
 ## 1. Objetivo y alcance
 
@@ -25,20 +25,22 @@ Entregar **Web Push (VAPID)** y **PWA instalable** sobre el sistema de notificac
 
 `minishlink/web-push` (dependencia de `laravel-notification-channels/webpush`) requiere `gmp` o `bcmath` para firmar JWT VAPID y cifrar payloads ECDH. En el contenedor local actual están `curl`, `mbstring` y `openssl`, pero faltan `gmp` y `bcmath`.
 
-Se instalará **`gmp`** (recomendada por rendimiento frente a `bcmath`) en:
-- `Dockerfile.dev`: añadir `gmp-dev` (`apk add`) y `gmp` en `install-php-extensions`.
-- `Dockerfile.prod`: añadir `gmp-dev` (etapa `php-base`) y `gmp` en `install-php-extensions` (verificado por `composer check-platform-reqs --no-dev`).
-- `.github/workflows/check_test_laravel.yml`: añadir `gmp` en `extensions:` de `setup-php`.
+Se instaló **`gmp`** (recomendada por rendimiento frente a `bcmath`) en:
+- `Dockerfile.dev`: `gmp` añadido a `install-php-extensions`.
+- `Dockerfile.prod`: `gmp` añadido a `install-php-extensions` en la etapa `php-base` (verificado por `composer check-platform-reqs --no-dev`).
+- `.github/workflows/check_test_laravel.yml`: `gmp` añadido en `extensions:` de `setup-php`.
 
 ### 2.2 Paquete Composer y provider HTTP
 
-- `laravel-notification-channels/webpush` compatible con Laravel 13 (`>=10.5.0`, idealmente la rama vigente para Laravel 13).
-- Publicar su configuración en `backend/config/webpush.php` configurando:
+- `laravel-notification-channels/webpush` `^13.0` (`13.0.1`, compatible con Laravel 13 y PHP 8.5).
+- Configuración en `backend/config/webpush.php`:
   - `model`: `App\Models\Auth\PushSubscription::class`.
   - `table_name`: `'push_subscriptions'`.
+  - `database_connection`: `env('WEBPUSH_DB_CONNECTION')` (`null` por defecto para heredar siempre la conexión activa: MariaDB en dev/prod y SQLite en memoria en Pest).
   - `client_options`: `['timeout' => 5, 'connect_timeout' => 3, 'allow_redirects' => false]` (evita bloquear la cola `events` ante un servicio lento y evita que un `3xx` salte la lista blanca de hosts).
   - `allowed_hosts`: lista blanca de proveedores push consumida por `App\Rules\PushEndpoint`.
 - **Provider propio `App\Providers\WebPushServiceProvider`:** registrado en `bootstrap/providers.php` **después** del provider del paquete. Solo hereda `boot()` (no repite `register()`) y sobrescribe `webPushClient(array $options): ClientInterface` devolviendo `new \GuzzleHttp\Client($options)`. Esto corrige un bug de Laravel ≥ 13.13 en el que `PendingRequest::buildClient()` descarta `timeout`, `connect_timeout` y `allow_redirects` pasados por el provider base.
+- En `backend/phpunit.xml`, `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` se fijan vacías (`force="true"`) en ambos bloques `<env>` y `<server>` para aislar la suite del `.env` local.
 
 ### 2.3 Variables de entorno VAPID
 
@@ -189,7 +191,7 @@ Funciones puras y testeables (sin depender de React ni Redux):
 - `pushSupport()`: devuelve `"supported"`, `"ios-install"` (iOS/iPadOS sin `PushManager` y fuera de modo `standalone`) o `"unsupported"`.
 - `urlBase64ToUint8Array(base64String)`: convierte la clave pública VAPID base64url a `Uint8Array`.
 - `registerServiceWorker()`: registra `/gedure-sw.js` con `{ scope: "/" }` y devuelve `navigator.serviceWorker.ready`.
-- `getCurrentSubscription()`: obtiene la `PushSubscription` actual sin registrar nada ni pedir permisos.
+- `getBrowserSubscription()`: obtiene la `PushSubscription` actual sin registrar nada ni pedir permisos.
 - `subscribeBrowser(vapidPublicKey)`: registra el SW y crea la suscripción con `userVisibleOnly: true` y `applicationServerKey`.
 - `toApiBody(subscription)`: arma `{ endpoint, keys: { p256dh, auth }, contentEncoding }` descartando `expirationTime`.
 - `subscribeAndSend(vapidPublicKey, send)`: suscribe el navegador y envía a `POST /webpush/subscribe`; si el servidor devuelve error o lanza, revierte `subscription.unsubscribe()` para no dejar suscripciones huérfanas.
@@ -236,10 +238,12 @@ Reemplaza la tarjeta placeholder **Notificaciones push (navegador)** por un cont
    - Botón **Instalar** (ejecuta `prompt()`) o instrucciones breves en iOS, y botón **Ahora no** (persiste descarte por 14 días).
 5. **Tarjeta *Aplicación (PWA)* en `PreferenciasTab.jsx`:**
    - Muestra si Gedure ya está instalada o permite lanzarla/instalarla en cualquier momento (aunque el usuario haya cerrado el banner).
+6. **Artefactos de build en `backend/.gitignore`:**
+   - Se excluyen `/public/gedure-sw.js`, `/public/site.webmanifest`, `/public/icon-*.png` y `/public/badge-*.png` para no dejar copias sin seguimiento tras `vite build`.
 
 ---
 
-## 8. Decisiones clave para aprobar
+## 8. Decisiones acordadas
 
 1. **Sin caché offline en el service worker:** `gedure-sw.js` no escucha `fetch` ni usa `vite-plugin-pwa`/Workbox, evitando servir datos escolares o chunks desactualizados tras despliegues.
 2. **Privacidad estricta en Web Push:** payload limitado a `title`, `body`, `icon`, `badge`, `tag = type()` y `data = { id, type, url }` con `TTL = 86400`; nunca `data()` de dominio.
