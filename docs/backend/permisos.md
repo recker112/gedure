@@ -1,6 +1,6 @@
 # Permisos y roles
 
-**Convención de Gedure**, adaptada al dominio escolar. **Fases 0, 1, 2, 3, 4, 5 y 6 (hechas):** paquete, catálogo (58 permisos), roles, `permissions:sync`, `Gate::before`, payload de sesión, evento en tiempo real, endpoints de administración, delegación (`GrantGuard`), reglas de owner y visibilidad acotada de profesores (`SeccionPolicy`, `NotaPolicy` y `BoletaPolicy`). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
+**Convención de Gedure**, adaptada al dominio escolar. **Fases 0, 1, 2, 3, 4, 5, 6 y 7 (hechas):** paquete, catálogo (68 permisos), roles, `permissions:sync`, `Gate::before`, payload de sesión, evento en tiempo real sobre canales de presencia (`presence-*`), endpoints de administración, delegación (`GrantGuard`), reglas de owner y visibilidad acotada de profesores (`SeccionPolicy`, `NotaPolicy` y `BoletaPolicy`). La pantalla de administración está en [../frontend/permisos.md](../frontend/permisos.md).
 
 **Aprobado:** owner por `Gate::before` (solo un owner da el rol y siempre queda uno), `admin` como rol editable con todo el catálogo, nombres `modulo.recurso.accion` y administración en `modules/usuarios/`.
 
@@ -85,9 +85,9 @@ Orden resultante: **middleware 403 → 404 → Policy 403 → `rules()` 422 → 
 
 `GrantGuard::missing($actor, $roles, $permissions)` junta los permisos **actuales en BD** de cada rol que se añade y los directos que se añaden, y descarta los que pasan `$actor->can(...)`. Si falta algo: 403 `{status, msg: "No puedes conceder permisos que no tienes"}` antes de escribir. Quitar no se restringe. Es la regla única de: asignar roles, asignar permisos directos, asignación en bloque y (si llega) invitaciones. Así alguien con solo `usuarios.rol.update` (p. ej. una secretaria que asigna el rol `representante`) no puede hacerse ni hacer a nadie `admin`.
 
-## Estado actual (fases 0, 1, 2, 3, 4, 5 y 6)
+## Estado actual (fases 0 a 7)
 
-- **Catálogo:** 58 permisos en siete módulos.
+- **Catálogo:** 68 permisos en ocho módulos.
   - `usuarios` (12): `usuario.{show,create,update,destroy,importar}`, `rol.update`, `permiso.update`, `estudiante.{show,create,update,destroy,exportar}`.
   - `mis-estudiantes` (1): `estudiante.show` (solo los propios, por pertenencia → 404; incluye `GET /mis-estudiantes/{id}/notas` sincronizado con `boleta.lapso_hasta` publicada, `GET /mis-estudiantes/{id}/boletas` y descarga de PDF pre-generado con control de morosidad).
   - `academico` (18): `periodo.{show,create,update,destroy}`, `lapso.{abrir,cerrar}`, `plan.{show,create,update,destroy}`, `seccion.{show,create,update,destroy}`, `inscripcion.{show,create,update,destroy}` ([fase 2](../fases/fase-2-academico.md)).
@@ -95,9 +95,10 @@ Orden resultante: **middleware 403 → 404 → Policy 403 → `rules()` 422 → 
   - `documentos` (7): `boleta.{show,generar,publicar}`, `oficial.{show,generar}`, `plantilla.update`, `plantel.update` ([fase 4](../fases/fase-4-documentos.md)).
   - `finanzas` (12): `deuda.{show,create,update}`, `concepto.update`, `monedero.{show,update,transferir}`, `tasa.update`, `configuracion.update`, `pago.{show,verificar}`, `conciliacion.create` ([fase 5](../fases/fase-5-finanzas.md), [fase 6](../fases/fase-6-pagos.md)).
   - `mis-finanzas` (3): `cuenta.show`, `monedero.transferir`, `pago.create` (solo las propias, por pertenencia → 404; transferencias sujetas a `permitir_transferencia_monedero`).
+  - `comunicacion` (10): `noticia.{show,create,update,destroy}`, `comunicado.{show,create,update,destroy}`, `soporte.{show,update}` ([fase 7](../fases/fase-7-comunicacion.md)).
 - **Roles:** `owner` ninguno (pasa todo por `Gate::before`); `admin` **todo el catálogo** (`P::cases()`, incluidos `mis-estudiantes.estudiante.show` y `mis-finanzas.*`, necesarios para que `GrantGuard` le deje conceder el rol representante); `representante` `mis-estudiantes.estudiante.show`, `mis-finanzas.cuenta.show`, `mis-finanzas.monedero.transferir` y `mis-finanzas.pago.create`; `profesor` `academico.seccion.show` y `notas.nota.update` (acotado por `SeccionPolicy` y `NotaPolicy` a sus materias asignadas o sección guiada; `notas.nota.show` y `notas.nota.corregir` otorgan visibilidad global de todo el plantel, y `BoletaPolicy` acota `documentos.boleta.show` a las secciones donde un `profesor` es docente guía). Que los menús "Mis estudiantes" y "Mis finanzas" aparezcan solo con registros propios se decide en el cliente con `user.tiene_estudiantes` y `user.tiene_finanzas`, no con permisos ([fase 1](../fases/fase-1-usuarios.md#9-decisiones-aprobadas), decisión 14).
 - **`permissions:sync`** lo ejecutan los entrypoints (`docker/dev` y `docker/prod`) tras `migrate`.
-- **Aviso en tiempo real:** `PermissionsUpdated` por el canal **privado** `App.Models.User.{id}` (sin canal de presencia).
+- **Aviso en tiempo real:** `PermissionsUpdated` por el canal de **presencia** `presence-App.Models.User.{id}` (`routes/channels.php` rechaza variantes `private-` para que Reverb registre el `user_id` y pueda cerrar sockets revocados), consumido en vivo por `RealtimeBridge` (`echo.join(...)`).
 - **`GrantGuard`** lo usan los endpoints de roles, permisos, asignación en bloque, alta de usuarios (`POST /usuarios`) y confirmación de importaciones (`POST /importaciones/{id}/confirmar`).
 - Middleware `permission`, `role` y `role_or_permission` registrados; el 403 sale en español.
 - Seed de desarrollo: un usuario por rol ([tests.md](tests.md)).
@@ -130,7 +131,7 @@ Reglas, tal como están implementadas:
 
 ## Payload de sesión y tiempo real
 
-Login, 2FA y relogin añaden: `permissions` (mapa `{"modulo.recurso.accion": true}`, directos y por rol; siempre objeto, `{}` con el token temporal), `roles` (nombres) e `is_owner`. Cuando cambian los permisos efectivos de alguien, `PermissionsUpdated` sale por el canal personal (`App.Models.User.{id}`, ya definido en `routes/channels.php`) con el mismo payload, en la cola `events` y tras el commit; la notificación persistente de las ediciones hechas por personas llega en la fase 7. Requiere Echo en el frontend (fase 7, o antes si se adelanta).
+Login, 2FA y relogin añaden: `permissions` (mapa `{"modulo.recurso.accion": true}`, directos y por rol; siempre objeto, `{}` con el token temporal), `roles` (nombres), `is_owner` y `tours` (mapa de guías vistas). Cuando cambian los permisos efectivos de alguien, `PermissionsUpdated` sale por el canal de **presencia** `presence-App.Models.User.{id}` (definido en `routes/channels.php`, rechazando variantes `private-`) con el mismo payload de acceso, en la cola `events` y tras el commit; en el frontend lo recibe `RealtimeBridge` (`echo.join(...)`) y actualiza `auth` en caliente.
 
 ## Tests
 
