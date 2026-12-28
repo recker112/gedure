@@ -241,4 +241,31 @@ class User extends Authenticatable
     {
         return $this->hasMany(PagoReportado::class, 'representante_id');
     }
+
+    /**
+     * Guías (tours) vistas por la persona.
+     *
+     * @return HasMany<UserTour, $this>
+     */
+    public function tours(): HasMany
+    {
+        return $this->hasMany(UserTour::class);
+    }
+
+    /**
+     * Mapa `{ [tour_key]: { version, status } }` para la respuesta de sesión.
+     * Siempre devuelve un objeto JSON (`{}` si está vacío).
+     */
+    public function toursPayload(): \stdClass
+    {
+        return (object) $this->tours()
+            ->get(['tour_key', 'version', 'status'])
+            ->mapWithKeys(fn (UserTour $tour) => [
+                $tour->tour_key => [
+                    'version' => $tour->version,
+                    'status' => $tour->status->value,
+                ],
+            ])
+            ->all();
+    }
 }

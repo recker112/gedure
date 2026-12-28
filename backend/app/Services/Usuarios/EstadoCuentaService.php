@@ -5,6 +5,7 @@ namespace App\Services\Usuarios;
 use App\Enums\Role;
 use App\Enums\Usuarios\TipoActividad;
 use App\Models\User;
+use App\Services\Auth\SessionRevocation;
 use App\Services\Usuarios\Concerns\ReglasDeCuenta;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +44,9 @@ class EstadoCuentaService
                 'suspended_reason' => $motivo,
                 'suspended_by' => $actor->id,
             ])->save();
+            $tokenIds = $user->tokens()->pluck('id')->all();
             $user->tokens()->delete();
+            SessionRevocation::revoked($user, $tokenIds, true, 'suspended');
 
             $this->bitacora->registrar($user, TipoActividad::Suspension, $actor, array_filter(['motivo' => $motivo]));
 
@@ -90,7 +93,9 @@ class EstadoCuentaService
 
             // Un solo UPDATE con `deleted_by`: `delete()` solo escribiría `deleted_at`
             $user->forceFill(['deleted_at' => now(), 'deleted_by' => $actor->id])->save();
+            $tokenIds = $user->tokens()->pluck('id')->all();
             $user->tokens()->delete();
+            SessionRevocation::revoked($user, $tokenIds, true, 'offboarded');
 
             $this->bitacora->registrar($user, TipoActividad::Baja, $actor);
 
@@ -133,7 +138,9 @@ class EstadoCuentaService
             $this->exigirNoPropia($user, $actor, 'usuarios.sesiones_propias');
             $this->exigirNoDeBaja($user);
 
+            $tokenIds = $user->tokens()->pluck('id')->all();
             $tokens = $user->tokens()->delete();
+            SessionRevocation::revoked($user, $tokenIds, true, 'closed');
 
             $this->bitacora->registrar($user, TipoActividad::SesionesCerradas, $actor, ['tokens' => $tokens]);
 

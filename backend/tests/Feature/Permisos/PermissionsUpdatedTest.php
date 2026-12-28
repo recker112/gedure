@@ -5,7 +5,7 @@ use App\Enums\Role;
 use App\Events\Auth\PermissionsUpdated;
 use App\Models\User;
 use App\Support\PermissionEvents;
-use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Support\Facades\Event;
 use Spatie\Permission\Models\Permission as PermissionModel;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -82,11 +82,11 @@ test('con los eventos desactivados no se notifica y se restaura la configuració
         ->and(config('permission.events_enabled'))->toBeTrue();
 });
 
-test('viaja por el canal privado del usuario con el payload de sesión', function () {
+test('viaja por el canal de presencia del usuario con el payload de sesión', function () {
     $user = usuarioCon(Role::Admin);
     $evento = new PermissionsUpdated($user);
 
-    expect($evento->broadcastOn())->toEqual([new PrivateChannel('App.Models.User.'.$user->id)])
+    expect($evento->broadcastOn())->toEqual([new PresenceChannel('App.Models.User.'.$user->id)])
         ->and($evento->broadcastAs())->toBe('permissions.updated')
         ->and($evento->broadcastWith()['roles'])->toBe([Role::Admin->value])
         ->and($evento->broadcastWith()['is_owner'])->toBeFalse()

@@ -98,6 +98,7 @@ class AuthService
             'msg' => 'Inicio de sesión',
             'user' => SessionUserResource::make($user)->resolve(),
             'token_can' => $abilities ?? [],
+            'tours' => $pending2FA ? new \stdClass : $user->toursPayload(),
             ...($pending2FA ? $this->emptyAccessPayload() : $this->accessPayload($user)),
         ];
 

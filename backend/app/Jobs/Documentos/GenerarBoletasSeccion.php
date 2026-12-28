@@ -5,9 +5,11 @@ namespace App\Jobs\Documentos;
 use App\Enums\Academico\EstadoInscripcion;
 use App\Enums\Documentos\EstadoLoteDocumento;
 use App\Enums\QueueName;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Academico\Inscripcion;
 use App\Models\Documentos\BoletaLote;
 use App\Models\Documentos\ConfiguracionPlantel;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Documentos\GeneradorBoletaPdf;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -82,6 +84,15 @@ class GenerarBoletasSeccion implements ShouldQueue
             'error' => null,
         ])->save();
 
+        TrabajoActualizado::dispatch(
+            userId: (int) $actor->id,
+            tipo: 'boleta_lote',
+            trabajoId: (int) $lote->id,
+            estado: EstadoLoteDocumento::Procesando->value,
+            enCurso: true,
+            resumen: ['total' => $inscripciones->count(), 'procesadas' => 0, 'fallidas' => 0],
+        );
+
         $plantel = ConfiguracionPlantel::actual();
         $procesadas = 0;
         $fallidas = 0;
@@ -112,6 +123,17 @@ class GenerarBoletasSeccion implements ShouldQueue
                 'procesadas' => $procesadas,
                 'fallidas' => $fallidas,
             ])->save();
+
+            if (($procesadas + $fallidas) % 5 === 0) {
+                TrabajoActualizado::dispatch(
+                    userId: (int) $actor->id,
+                    tipo: 'boleta_lote',
+                    trabajoId: (int) $lote->id,
+                    estado: EstadoLoteDocumento::Procesando->value,
+                    enCurso: true,
+                    resumen: ['total' => $inscripciones->count(), 'procesadas' => $procesadas, 'fallidas' => $fallidas],
+                );
+            }
         }
 
         $estadoFinal = ($fallidas > 0 && $procesadas === 0)
@@ -125,11 +147,34 @@ class GenerarBoletasSeccion implements ShouldQueue
             'error' => $ultimoError,
             'completado_at' => now(),
         ])->save();
+
+        TrabajoActualizado::dispatch(
+            userId: (int) $actor->id,
+            tipo: 'boleta_lote',
+            trabajoId: (int) $lote->id,
+            estado: $estadoFinal->value,
+            enCurso: false,
+            resumen: ['total' => $inscripciones->count(), 'procesadas' => $procesadas, 'fallidas' => $fallidas],
+        );
+
+        if (! $actor->trashed() && ! $actor->isSuspended()) {
+            $esError = $estadoFinal === EstadoLoteDocumento::Fallido;
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'boleta_lote',
+                trabajoId: (int) $lote->id,
+                estado: $estadoFinal->value,
+                mensaje: $esError
+                    ? 'El lote de generación de boletas finalizó con errores.'
+                    : "Lote de boletas completado: {$procesadas} generadas y {$fallidas} fallidas.",
+                destino: '/gedure/documentos/boletas',
+                esError: $esError,
+            ));
+        }
     }
 
     public function failed(Throwable $exception): void
     {
-        $lote = BoletaLote::query()->find($this->loteId);
+        $lote = BoletaLote::query()->with('solicitadoPor')->find($this->loteId);
         if ($lote === null) {
             return;
         }
@@ -139,5 +184,27 @@ class GenerarBoletasSeccion implements ShouldQueue
             'error' => $exception->getMessage(),
             'completado_at' => now(),
         ])->save();
+
+        if ($lote->solicitado_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $lote->solicitado_por,
+                tipo: 'boleta_lote',
+                trabajoId: (int) $lote->id,
+                estado: EstadoLoteDocumento::Fallido->value,
+                enCurso: false,
+            );
+        }
+
+        $actor = $lote->solicitadoPor;
+        if ($actor !== null && ! $actor->trashed() && ! $actor->isSuspended()) {
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'boleta_lote',
+                trabajoId: (int) $lote->id,
+                estado: EstadoLoteDocumento::Fallido->value,
+                mensaje: 'El lote de generación de boletas terminó con error inesperado.',
+                destino: '/gedure/documentos/boletas',
+                esError: true,
+            ));
+        }
     }
 }

@@ -8,6 +8,7 @@ use App\Enums\Finanzas\EstadoDeuda;
 use App\Enums\Finanzas\EstadoLoteFinanza;
 use App\Enums\Finanzas\OrigenLoteFinanza;
 use App\Enums\Finanzas\TipoConcepto;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Jobs\Finanzas\GenerarLoteDeudas;
 use App\Models\Academico\Inscripcion;
 use App\Models\Academico\PeriodoEscolar;
@@ -15,6 +16,9 @@ use App\Models\Finanzas\ConceptoCobro;
 use App\Models\Finanzas\ConfiguracionFinanzas;
 use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\DeudaLote;
+use App\Models\User;
+use App\Notifications\Finanzas\DeudaCreadaNotification;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Support\Dinero;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -173,10 +177,23 @@ class LoteDeudaService
             'error' => null,
         ])->save();
 
+        if ($lote->solicitado_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $lote->solicitado_por,
+                tipo: 'deuda_lote',
+                trabajoId: (int) $lote->id,
+                estado: EstadoLoteFinanza::Procesando->value,
+                enCurso: true,
+                resumen: ['total_objetivo' => $inscripciones->count(), 'creadas' => 0, 'omitidas' => 0, 'fallidas' => 0],
+            );
+        }
+
         $creadas = 0;
         $omitidas = 0;
         $fallidas = 0;
         $incidencias = [];
+        /** @var array<int, array{cantidad: int, total_centavos: int, descripcion: string}> $resumenRepresentantes */
+        $resumenRepresentantes = [];
 
         foreach ($inscripciones as $inscripcion) {
             $est = $inscripcion->estudiante;
@@ -201,24 +218,28 @@ class LoteDeudaService
             }
 
             try {
-                DB::transaction(function () use ($lote, $est, $representante, $actor, $autoCobrar): void {
-                    $this->deudas->crearIndividual([
-                        'lote_id' => $lote->id,
-                        'concepto_id' => $lote->concepto_id,
-                        'periodo_escolar_id' => $lote->periodo_escolar_id,
-                        'estudiante_id' => $est->id,
-                        'representante_id' => $representante->id,
-                        'tipo' => $lote->tipo->value,
-                        'descripcion' => $lote->descripcion,
-                        'mes_correspondiente' => $lote->mes_correspondiente,
-                        'moneda' => $lote->moneda->value,
-                        'monto' => Dinero::aDecimal($lote->monto_centavos),
-                        'fecha_emision' => $lote->fecha_emision->toDateString(),
-                        'fecha_vencimiento' => $lote->fecha_vencimiento->toDateString(),
-                        'auto_cobrar_monedero' => $autoCobrar,
-                    ], $actor);
-                });
+                $deuda = DB::transaction(fn () => $this->deudas->crearIndividual([
+                    'lote_id' => $lote->id,
+                    'concepto_id' => $lote->concepto_id,
+                    'periodo_escolar_id' => $lote->periodo_escolar_id,
+                    'estudiante_id' => $est->id,
+                    'representante_id' => $representante->id,
+                    'tipo' => $lote->tipo->value,
+                    'descripcion' => $lote->descripcion,
+                    'mes_correspondiente' => $lote->mes_correspondiente,
+                    'moneda' => $lote->moneda->value,
+                    'monto' => Dinero::aDecimal($lote->monto_centavos),
+                    'fecha_emision' => $lote->fecha_emision->toDateString(),
+                    'fecha_vencimiento' => $lote->fecha_vencimiento->toDateString(),
+                    'auto_cobrar_monedero' => $autoCobrar,
+                ], $actor, notificar: false));
                 $creadas++;
+                $repId = (int) $representante->id;
+                $resumenRepresentantes[$repId] = [
+                    'cantidad' => ($resumenRepresentantes[$repId]['cantidad'] ?? 0) + 1,
+                    'total_centavos' => ($resumenRepresentantes[$repId]['total_centavos'] ?? 0) + (int) $deuda->monto_centavos,
+                    'descripcion' => $deuda->descripcion,
+                ];
             } catch (Throwable $e) {
                 $fallidas++;
                 $this->agregarIncidencia($incidencias, $est->id, $est->nombreCompleto(), $e->getMessage());
@@ -236,6 +257,49 @@ class LoteDeudaService
             'detalle_incidencias' => $incidencias === [] ? null : $incidencias,
             'completado_at' => now(),
         ])->save();
+
+        if ($resumenRepresentantes !== []) {
+            $reps = User::query()->whereIn('id', array_keys($resumenRepresentantes))->whereNull('suspended_at')->get()->keyBy('id');
+            foreach ($resumenRepresentantes as $repId => $info) {
+                $rep = $reps->get($repId);
+                if ($rep === null) {
+                    continue;
+                }
+
+                $rep->notify(new DeudaCreadaNotification(
+                    cantidad: $info['cantidad'],
+                    moneda: $lote->moneda->value,
+                    monto: Dinero::aDecimal($info['total_centavos']),
+                    descripcion: $info['cantidad'] === 1 ? $info['descripcion'] : null,
+                    loteId: $lote->id,
+                ));
+            }
+        }
+
+        if ($lote->solicitado_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $lote->solicitado_por,
+                tipo: 'deuda_lote',
+                trabajoId: (int) $lote->id,
+                estado: $estadoFinal->value,
+                enCurso: false,
+                resumen: ['total_objetivo' => $inscripciones->count(), 'creadas' => $creadas, 'omitidas' => $omitidas, 'fallidas' => $fallidas],
+            );
+        }
+
+        if ($actor !== null && ! $actor->trashed() && ! $actor->isSuspended()) {
+            $esError = $estadoFinal === EstadoLoteFinanza::Fallido;
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'deuda_lote',
+                trabajoId: (int) $lote->id,
+                estado: $estadoFinal->value,
+                mensaje: $esError
+                    ? "El lote «{$lote->descripcion}» terminó con errores."
+                    : "Lote «{$lote->descripcion}» completado: {$creadas} creadas, {$omitidas} omitidas y {$fallidas} fallidas.",
+                destino: '/gedure/finanzas',
+                esError: $esError,
+            ));
+        }
     }
 
     /**

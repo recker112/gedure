@@ -8,6 +8,7 @@ use App\Models\Academico\Inscripcion;
 use App\Models\Documentos\Boleta;
 use App\Models\Documentos\ConfiguracionPlantel;
 use App\Models\User;
+use App\Notifications\Documentos\BoletaPublicadaNotification;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 
@@ -77,6 +78,28 @@ class GeneradorBoletaPdf
 
         if (is_string($rutaAnterior) && $rutaAnterior !== '' && $rutaAnterior !== $ruta) {
             Storage::disk('local')->delete($rutaAnterior);
+        }
+
+        if ($publicar && ! $eraPublicada) {
+            $inscripcion->loadMissing(['estudiante.representantes', 'periodoEscolar:id,nombre']);
+            $estudiante = $inscripcion->estudiante;
+            if ($estudiante !== null) {
+                $periodoNombre = (string) ($inscripcion->periodoEscolar?->nombre ?? '');
+                $estudianteNombre = $estudiante->nombreCompleto();
+                foreach ($estudiante->representantes as $rep) {
+                    if ($rep->trashed() || $rep->isSuspended()) {
+                        continue;
+                    }
+
+                    $rep->notify(new BoletaPublicadaNotification(
+                        boletaId: $boleta->id,
+                        estudianteId: $estudiante->id,
+                        estudianteNombre: $estudianteNombre,
+                        periodoNombre: $periodoNombre,
+                        lapsoHasta: $lapsoHasta,
+                    ));
+                }
+            }
         }
 
         return $boleta;

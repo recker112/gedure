@@ -10,6 +10,7 @@ use App\Models\Finanzas\MovimientoBancario;
 use App\Models\Finanzas\PagoReportado;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\User;
+use App\Notifications\Finanzas\PagoVerificadoNotification;
 use App\Services\Usuarios\Bitacora;
 use App\Support\Dinero;
 use Carbon\CarbonInterface;
@@ -112,6 +113,14 @@ class PagoAcreditacionService
                 'referencia' => $pago->referencia,
                 'monto' => Dinero::aDecimal($pago->monto_ves_centavos),
             ]);
+
+            if (! $representante->trashed() && ! $representante->isSuspended()) {
+                $representante->notify(new PagoVerificadoNotification(
+                    pagoId: $pago->id,
+                    referencia: $pago->referencia,
+                    montoUsd: Dinero::aDecimal($resultado['monto_usd_centavos']),
+                ));
+            }
 
             return $pago->fresh([
                 'representante:id,name,username,email',

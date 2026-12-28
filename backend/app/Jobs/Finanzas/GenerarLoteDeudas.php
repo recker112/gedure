@@ -4,7 +4,9 @@ namespace App\Jobs\Finanzas;
 
 use App\Enums\Finanzas\EstadoLoteFinanza;
 use App\Enums\QueueName;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Finanzas\DeudaLote;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Finanzas\LoteDeudaService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -38,7 +40,7 @@ class GenerarLoteDeudas implements ShouldQueue
 
     public function failed(Throwable $exception): void
     {
-        $lote = DeudaLote::query()->find($this->loteId);
+        $lote = DeudaLote::query()->with('solicitadoPor')->find($this->loteId);
         if ($lote === null) {
             return;
         }
@@ -48,5 +50,27 @@ class GenerarLoteDeudas implements ShouldQueue
             'error' => $exception->getMessage(),
             'completado_at' => now(),
         ])->save();
+
+        if ($lote->solicitado_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $lote->solicitado_por,
+                tipo: 'deuda_lote',
+                trabajoId: (int) $lote->id,
+                estado: EstadoLoteFinanza::Fallido->value,
+                enCurso: false,
+            );
+        }
+
+        $actor = $lote->solicitadoPor;
+        if ($actor !== null && ! $actor->trashed() && ! $actor->isSuspended()) {
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'deuda_lote',
+                trabajoId: (int) $lote->id,
+                estado: EstadoLoteFinanza::Fallido->value,
+                mensaje: "El lote de deudas «{$lote->descripcion}» terminó con error.",
+                destino: '/gedure/finanzas',
+                esError: true,
+            ));
+        }
     }
 }

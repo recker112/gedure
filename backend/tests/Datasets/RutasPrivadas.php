@@ -19,7 +19,7 @@ use App\Models\User;
 function rutasPrivadas(): array
 {
     $canalPropio = fn (User $user) => [
-        'channel_name' => 'private-App.Models.User.'.$user->id,
+        'channel_name' => 'presence-App.Models.User.'.$user->id,
         'socket_id' => '1234.5678',
     ];
 
@@ -243,6 +243,12 @@ function rutasPrivadas(): array
         'GET /mis-finanzas/pagos/{id}/comprobante' => ['GET', '/api/v1/mis-finanzas/pagos/1/comprobante', $con(Permission::MisFinanzasCuentaShow)],
         'POST /mis-finanzas/pagos' => ['POST', '/api/v1/mis-finanzas/pagos', $con(Permission::MisFinanzasPagoCreate)],
         'POST /mis-finanzas/pagos/{id}/cancelar' => ['POST', '/api/v1/mis-finanzas/pagos/1/cancelar', $con(Permission::MisFinanzasPagoCreate)],
+
+        // Notificaciones (routes/api/notificaciones.api.php)
+        'GET /notificaciones' => ['GET', '/api/v1/notificaciones', fn () => []],
+        'GET /notificaciones/no-leidas' => ['GET', '/api/v1/notificaciones/no-leidas', fn () => []],
+        'POST /notificaciones/leer-todas' => ['POST', '/api/v1/notificaciones/leer-todas', fn () => []],
+        'POST /notificaciones/{notificacion}/leer' => ['POST', '/api/v1/notificaciones/00000000-0000-0000-0000-000000000001/leer', fn () => []],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],

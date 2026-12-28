@@ -12,6 +12,7 @@ use App\Models\Auth\SecurityCode;
 use App\Models\User;
 use App\Services\Auth\AuthService;
 use App\Services\Auth\SecurityCodeService;
+use App\Services\Auth\SessionRevocation;
 use App\Services\Usuarios\Bitacora;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -173,7 +174,12 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $user = $request->user();
+        $token = $user->currentAccessToken();
+        $tokenId = $token->getKey();
+        $token->delete();
+
+        SessionRevocation::revoked($user, [$tokenId], false, 'logout');
 
         return response()->json([
             'status' => 200,
