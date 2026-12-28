@@ -80,7 +80,7 @@ export default function ContactForm() {
     <form onSubmit={handleSubmit(onSubmit)} aria-label="Formulario de contacto">
       <Box
         aria-hidden="true"
-        sx={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}
+        sx={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}
       >
         <label htmlFor="contact-website">Sitio web</label>
         <input
