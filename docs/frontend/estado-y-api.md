@@ -29,6 +29,7 @@ El store se exporta como módulo para usarlo fuera de React (loaders).
 ## `baseQuery` y errores (`store/services/ReduxDefault.js`)
 
 - `baseUrl` relativa `/api/v1` (en jsdom se antepone el origen), `accept: application/json` y `Authorization: Bearer <apiKey>`.
+- Tras cada respuesta (éxito o error), `baseQuery` lee la cabecera `X-App-Version` y llama a `announceIfNewer()` (`components/utils/versionNotice.js`). Si difiere de `gedureV` (ignorando `DEV` o valores vacíos), muestra una sola vez el toast persistente `NewVersionToast` con el botón **Recargar** (añade `__gd_reload=<timestamp>` para evitar caché del HTML y `main.jsx` lo limpia al iniciar). El evento `vite:preloadError` comparte la misma función y `lazyPage` tipa los fallos de chunk como `ChunkLoadError`.
 - `handleQueryError(err, dispatch, setError?)`: sin conexión → aviso "offline"; 422 con `errors` y `setError` → cada mensaje a su campo (los de lista, `roles.0`, al campo de la lista) y aviso con `msg`; resto → `notifyHttpStatus` con `msg` (o `message` salvo en 404/405/500).
 - `notifyHttpStatus`: **401 hace logout** (siempre); 403 avisa con `msg`; 429 solo avisa.
 - `handleScreenQueryError`: para lo que carga una pantalla (no avisa de errores de conexión: la pantalla ya lo muestra).
