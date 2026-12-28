@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Badge from "@mui/material/Badge";
@@ -29,10 +29,14 @@ function NotificationsPanelBody({ open, onClose }) {
   const unreadCount = useSelector(selectUnreadCount);
   const [soloNoLeidas, setSoloNoLeidas] = useState(false);
 
+  const scrollContainerRef = useRef(null);
+  const sentinelRef = useRef(null);
+
   const {
     data,
     isLoading,
     isFetchingNextPage,
+    isFetchNextPageError,
     hasNextPage,
     fetchNextPage,
   } = useGetNotificacionesInfiniteQuery({ soloNoLeidas }, { skip: !open });
@@ -41,6 +45,34 @@ function NotificationsPanelBody({ open, onClose }) {
   const [marcarTodas, { isLoading: marcandoTodas }] = useMarcarTodasNotificacionesLeidasMutation();
 
   const items = (data?.pages ?? []).flatMap((page) => page.items ?? []);
+
+  useEffect(() => {
+    if (!open || !hasNextPage || isFetchingNextPage || isLoading || isFetchNextPageError) {
+      return undefined;
+    }
+    const root = scrollContainerRef.current;
+    const sentinel = sentinelRef.current;
+    if (!root || !sentinel || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fetchNextPage();
+        }
+      },
+      { root, rootMargin: "120px 0px" },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [open, hasNextPage, isFetchingNextPage, isLoading, isFetchNextPageError, fetchNextPage, items.length]);
+
+  const handleFilterChange = (nextValue) => {
+    setSoloNoLeidas(nextValue);
+    scrollContainerRef.current?.scrollTo?.({ top: 0 });
+  };
 
   const handleItemClick = async (item) => {
     if (!item.read_at) {
@@ -79,21 +111,21 @@ function NotificationsPanelBody({ open, onClose }) {
             label="Todas"
             variant={!soloNoLeidas ? "filled" : "outlined"}
             color={!soloNoLeidas ? "primary" : "default"}
-            onClick={() => setSoloNoLeidas(false)}
+            onClick={() => handleFilterChange(false)}
           />
           <Chip
             size="small"
             label={`Solo no leídas (${unreadCount})`}
             variant={soloNoLeidas ? "filled" : "outlined"}
             color={soloNoLeidas ? "primary" : "default"}
-            onClick={() => setSoloNoLeidas(true)}
+            onClick={() => handleFilterChange(true)}
           />
         </Stack>
       </Box>
 
       <Divider />
 
-      <Box sx={{ maxHeight: { xs: "55vh", md: 420 }, overflowY: "auto" }}>
+      <Box ref={scrollContainerRef} sx={{ maxHeight: { xs: "55vh", md: 420 }, overflowY: "auto" }}>
         {isLoading && (
           <Stack sx={{ py: 4, alignItems: "center" }}>
             <CircularProgress size={24} aria-label="Cargando notificaciones" />
@@ -177,23 +209,28 @@ function NotificationsPanelBody({ open, onClose }) {
             })}
           </List>
         )}
-      </Box>
 
-      {hasNextPage && (
-        <>
-          <Divider />
-          <Box sx={{ p: 1.25, textAlign: "center" }}>
-            <Button
-              size="small"
-              fullWidth
-              loading={isFetchingNextPage}
-              onClick={() => fetchNextPage()}
-            >
-              Cargar más
-            </Button>
+        {!isLoading && items.length > 0 && hasNextPage && (
+          <Box
+            ref={sentinelRef}
+            sx={{
+              py: isFetchingNextPage || isFetchNextPageError ? 1.5 : 0,
+              minHeight: "1px",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            {isFetchingNextPage && (
+              <CircularProgress size={18} aria-label="Cargando más notificaciones" />
+            )}
+            {isFetchNextPageError && (
+              <Button size="small" onClick={() => fetchNextPage()}>
+                Reintentar
+              </Button>
+            )}
           </Box>
-        </>
-      )}
+        )}
+      </Box>
     </Box>
   );
 }
