@@ -2,7 +2,7 @@
  * React
  */
 import { useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 
 /**
@@ -13,8 +13,10 @@ import Button from "@mui/material/Button";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 
 /**
  * Components
@@ -46,10 +48,11 @@ function CambiarEstadoForm({ solicitud, onClose }) {
       estado: initialEstado,
       mensaje_representante: solicitud.mensaje_representante || "",
       observaciones_internas: solicitud.observaciones_internas || "",
+      enviar_correo: false,
     },
   });
 
-  const { handleSubmit, setError, clearErrors } = methods;
+  const { control, handleSubmit, setError, clearErrors } = methods;
 
   const onSubmit = async (values) => {
     setDomainError(null);
@@ -61,6 +64,7 @@ function CambiarEstadoForm({ solicitud, onClose }) {
         estado: values.estado,
         mensaje_representante: values.mensaje_representante.trim() || null,
         observaciones_internas: values.observaciones_internas.trim() || null,
+        enviar_correo: Boolean(values.enviar_correo),
       }).unwrap();
       notify.success("Estado de la solicitud actualizado.");
       onClose();
@@ -105,6 +109,16 @@ function CambiarEstadoForm({ solicitud, onClose }) {
               multiline
               minRows={2}
               fullWidth
+            />
+            <Controller
+              name="enviar_correo"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Switch checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                  label="Notificar por correo electrónico"
+                />
+              )}
             />
           </Stack>
         </DialogContent>

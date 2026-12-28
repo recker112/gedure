@@ -206,6 +206,9 @@ describe("Módulo administrativo de Preselección", () => {
       "GET /preseleccion/solicitudes/10": {
         body: { status: 200, data: SOLICITUD_DETALLE },
       },
+      "POST /preseleccion/solicitudes/10/estado": {
+        body: { status: 200, msg: "Estado actualizado.", data: { ...SOLICITUD_DETALLE, estado: "en_revision" } },
+      },
       "POST /preseleccion/solicitudes/10/citar": {
         body: { status: 200, msg: "Cita registrada.", data: { ...SOLICITUD_DETALLE, estado: "citado" } },
       },
@@ -226,8 +229,20 @@ describe("Módulo administrativo de Preselección", () => {
     expect(await screen.findByText("Pendiente (1)", {}, TIMEOUT)).toBeInTheDocument();
     expect(await screen.findByText(/Ya existe la cuenta activa 12345678/)).toBeInTheDocument();
 
-    // Citar
-    await user.click(screen.getByRole("button", { name: "Citar" }));
+    // Cambiar estado (el switch de correo inicia desmarcado)
+    await user.click(screen.getByRole("button", { name: "Estado" }));
+    const notifySwitch = await screen.findByRole("switch", { name: "Notificar por correo electrónico" });
+    expect(notifySwitch).not.toBeChecked();
+    await user.click(notifySwitch);
+    await user.click(screen.getByRole("button", { name: "Actualizar estado" }));
+
+    await waitFor(() => {
+      const post = backend.calls.find((c) => c.method === "POST" && c.path === "/preseleccion/solicitudes/10/estado");
+      expect(post?.body.enviar_correo).toBe(true);
+    });
+
+    // Citar (esperar a que termine la transición de cierre del diálogo)
+    await user.click(await screen.findByRole("button", { name: "Citar" }));
     await user.type(await screen.findByLabelText(/Lugar de la entrevista/), "Dirección del plantel");
     await user.click(screen.getByRole("button", { name: "Guardar cita" }));
 
