@@ -82,18 +82,21 @@ Diseño detallado en [fases/fase-5-finanzas.md](fases/fase-5-finanzas.md).
 - **Monederos y transferencias:** crédito escolar en USD referencial con libro mayor inmutable (*append-only*) que conserva la moneda, monto recibido y tasa BCV original de cada recarga, ajustes manuales (`auto_aplicar_deudas`) y transferencias bajo `lockForUpdate`.
 - **Morosidad y autoservicio `mis-finanzas`:** retención global de boletas/notas por mora (configurable por estudiante o por representante) con exenciones auditadas, chip *Retenida por mora* en `BoletasTable`, avisos con enlace directo en `mis-estudiantes` y portal `/gedure/mis-finanzas` (*Por pagar* cronológico agrupado por hijo vs *Historial*).
 
-### Fase 6 · Pagos
+### Fase 6 · Pagos (hecha)
 
-- El **representante reporta** el pago (referencia, banco, monto, fecha, comprobante).
-- El admin **carga el estado de cuenta bancario** y los pagos coincidentes **se verifican solos** (conciliación); los que no coinciden quedan para revisión manual.
-- El pago verificado abona deudas o el monedero.
+Diseño detallado en [fases/fase-6-pagos.md](fases/fase-6-pagos.md).
+
+- **Cuentas bancarias receptoras configurables:** CRUD en `/gedure/finanzas/configuracion?tab=cuentas` con datos de transferencia y Pago Móvil, perfil de parser (`bdv` por defecto, `bicentenario` o `generico_*`) y `parser_config` avanzado opcional.
+- **Autoservicio de reporte en `mis-finanzas` (`/gedure/mis-finanzas?tab=pagos`):** tarjetas con datos bancarios y copia rápida, `ReportarPagoPanel` (`ResponsivePanel`, `banco_origen_codigo` obligatorio del catálogo Sudeban, `referencia` ≥ 6 caracteres, `DateInput` sin fechas futuras, estimado en USD con tasa BCV vigente, comprobante privado opcional ≤ 5 MB e interruptor `auto_aplicar_deudas`), historial paginado con `PaginationBar`, vista/descarga de comprobante y cancelación.
+- **Parsers y conciliación automática en cola `default` (`ProcesarConciliacionBancaria`):** `BdvParser` (PDF digital de BDVenlínea vía `smalot/pdfparser` + `.xlsx`/`.xls`/`.csv`), `BicentenarioParser` (`.xlsx`/`.csv`/`.xls`-HTML) y `GenericoSpreadsheetParser` con plantilla descargable, previsualización síncrona obligatoria, deduplicación por `hash_deduplicacion` y emparejamiento 1:1 (en ambos sentidos: al cargar el estado de cuenta o al reportar el pago).
+- **Revisión manual y acreditación con snapshot BCV:** pantalla `/gedure/finanzas/pagos` (*Pagos reportados*, *Conciliación bancaria* y *Movimientos bancarios*) para aprobar con vínculo sugerido o sin movimiento (observación obligatoria), rechazar con motivo, re-conciliar pendientes e ignorar/restaurar movimientos. Todo pago verificado se acredita al monedero con `TipoMovimientoMonedero::PagoVerificado` y aplicación FIFO opcional.
 
 ### Fase 7 · Comunicación
 
 - **Comunicados** con audiencia por plan / grado / sección (y por rol).
 - **Noticias** públicas (web del colegio, hoy con datos fijos en `core/news`) y privadas.
-- **Notificaciones en tiempo real** con Reverb + Echo (y persistentes en BD). El **Web Push** y la PWA van juntos en la fase 9. Convención en [backend/notificaciones.md](backend/notificaciones.md) y [frontend/notificaciones.md](frontend/notificaciones.md).
-- **Auditoría de caché RTK Query y sincronización en tiempo real:** revisar el mapa de invalidación entre módulos y definir con cuidado qué cambios remotos refrescan automáticamente (ej. apertura/cierre de carga de notas, permisos, estados de periodo) vs cuáles muestran aviso para no pisar borradores en edición. También reemplazar el sondeo de 2 s (importaciones, lotes de boletas, Resumen Final y lotes de deudas en cola) por eventos de Reverb en vivo, dejando el polling solo como respaldo si se desconecta el socket.
+- **Notificaciones en tiempo real** con Reverb + Echo (y persistentes en BD, paginadas con `cursorPaginate()`). El **Web Push** y la PWA van juntos en la fase 9. Convención en [backend/notificaciones.md](backend/notificaciones.md) y [frontend/notificaciones.md](frontend/notificaciones.md).
+- **Auditoría de caché RTK Query y sincronización en tiempo real:** revisar el mapa de invalidación entre módulos y definir con cuidado qué cambios remotos refrescan automáticamente (ej. apertura/cierre de carga de notas, permisos, estados de periodo) vs cuáles muestran aviso para no pisar borradores en edición. También reemplazar el sondeo de 2 s (importaciones, lotes de boletas, Resumen Final, lotes de deudas y conciliaciones bancarias en cola) por eventos de Reverb en vivo, dejando el polling solo como respaldo si se desconecta el socket.
 - **Ayuda / soporte** (avisos de errores de la versión anterior) y **tours guiados cortos por rol** (3–5 pasos para representante, profesor y administración en el primer ingreso, repetibles desde Ayuda).
 
 ### Fase 8 · Preselección
@@ -122,9 +125,9 @@ Diseño detallado en [fases/fase-5-finanzas.md](fases/fase-5-finanzas.md).
 - **Evaluación y carga de notas (fase 3):** Media Técnica `1–20` con mínima aprobatoria `10` y redondeo MPPE `≥ 0,5` sube (`PHP_ROUND_HALF_UP`), hasta 2 formas de revisión y 4 momentos de materias pendientes; Primaria exclusivamente literal `A–E` + descripción y cierre anual por docente guía; cuaderno de evaluaciones parciales opcional por porcentaje (suma `100%`) con volcado al lapso; auditoría inmutable en `notas_historial` y corrección post-cierre con motivo obligatorio ([fases/fase-3-notas.md](fases/fase-3-notas.md#8-decisiones-aprobadas)).
 - **Boletas y documentos oficiales (fase 4):** documentos oficiales del MPPE entregados en `.docx` (sin LibreOffice en Docker) con 4 plantillas base editables desde el panel; una sola boleta PDF acumulativa por estudiante y periodo (`UNIQUE (inscripcion_id)`) pre-generada en cola `default` con ZIP desde disco y detección de `desactualizada`; configuración editable del plantel y escudo; `mis-estudiantes` sincronizado con la boleta publicada (control único para el bloqueo por morosidad de Fase 5) ([fases/fase-4-documentos.md](fases/fase-4-documentos.md#10-decisiones-aprobadas)).
 - **Finanzas, monederos y morosidad (fase 5):** deudas en USD referencial pagaderas en Bs. a tasa BCV del día del pago; monedero como crédito escolar USD con respaldo inmutable de la moneda/monto/tasa BCV original por recarga; generación mensual automática idempotente (día 1, activable desde Configuración) y lotes manuales; bloqueo por mora global configurable (umbral `1`, `dias_gracia` `5`, alcance *por estudiante* o *por representante*) con exenciones auditadas; transferencias autoservicio desactivadas por defecto y administración en 4 pantallas + `mis-finanzas` ([fases/fase-5-finanzas.md](fases/fase-5-finanzas.md#9-decisiones-acordadas)).
+- **Pagos y conciliación (fase 6):** perfil predeterminado **Banco de Venezuela (BDV `0102`)** con `BdvParser` (PDF digital vía `smalot/pdfparser` + hoja de cálculo), conservando `BicentenarioParser` y `GenericoSpreadsheetParser` como perfiles opcionales; reporte en `mis-finanzas` con banco origen obligatorio, referencia ≥ 6 caracteres, comprobante privado opcional e interruptor `auto_aplicar_deudas`; conciliación 1:1 automática en ambos sentidos (monto exacto en Bs., ventana `±N` días, banco origen y referencia completa o últimos 6 dígitos) sin distinguir canal transferencia/Pago Móvil; excepciones a `en_revision` y acreditación al monedero con snapshot BCV original ([fases/fase-6-pagos.md](fases/fase-6-pagos.md#9-decisiones-acordadas)).
 - **PWA y Web Push al final** (fase 9).
 
 ## Preguntas abiertas
 
-1. **Conciliación (fase 6):** ¿qué banco(s) y qué formato de estado de cuenta (CSV, Excel, TXT, PDF)? ¿Qué campos permiten emparejar (referencia completa o últimos dígitos, monto, fecha)? El Gedure anterior solo verificaba Banco Bicentenario.
-2. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.
+1. Adelantar Echo/Reverb en el frontend (permisos en caliente) o esperar a la fase 7.

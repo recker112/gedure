@@ -23,6 +23,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [fases/fase-3-notas.md](fases/fase-3-notas.md) | **Implementada** | Carga de notas por lapso (Media Técnica 1–20 y Primaria A–E), cuaderno de evaluaciones opcional, corrección post-cierre, historial, sábana digital + Excel, revisiones, final Primaria y consulta en `mis-estudiantes`. |
 | [fases/fase-4-documentos.md](fases/fase-4-documentos.md) | **Implementada** | Configuración del plantel y escudo, boletas PDF acumulativas en cola + ZIP, 4 plantillas Word del MPPE editables, Resumen Final, Notas Certificadas, Constancia de Estudios y pestaña Boletas en `mis-estudiantes`. |
 | [fases/fase-5-finanzas.md](fases/fase-5-finanzas.md) | **Implementada** | Configuración y tasa BCV, conceptos y tarifas, deudas individuales y lotes en cola (automáticos y manuales), monederos USD con snapshot BCV original, morosidad/exenciones y portal `mis-finanzas`. |
+| [fases/fase-6-pagos.md](fases/fase-6-pagos.md) | **Implementada** | Cuentas bancarias receptoras, reporte de pagos con comprobante privado en `mis-finanzas`, `BdvParser` (PDF/hoja de cálculo) + `BicentenarioParser` + genérico, conciliación automática en cola `default` y revisión manual. |
 
 ## Backend
 
@@ -51,4 +52,4 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 ## Estado
 
-Implementadas **Fases 0, 1, 2, 3, 4 y 5** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE y finanzas/monederos/morosidad/`mis-finanzas`). Siguiente hito: **Fase 6 · Pagos**. Todo lo marcado como "propuesta" o "fase 6–9" aún no está implementado.
+Implementadas **Fases 0, 1, 2, 3, 4, 5 y 6** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE, finanzas/monederos/morosidad/`mis-finanzas` y pagos/conciliación bancaria). Siguiente hito: **Fase 7 · Comunicación**. Todo lo marcado como "propuesta" o "fase 7–9" aún no está implementado.
