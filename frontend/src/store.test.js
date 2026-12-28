@@ -15,7 +15,7 @@ describe("store", () => {
     expect(store.getState()).toHaveProperty("auth.auth", false);
     expect(store.getState()).toHaveProperty("realtime.status", "disconnected");
     expect(store.getState()).toHaveProperty("baseApi");
-    expect(Object.keys(store.getState()).sort()).toEqual(["auth", "baseApi", "realtime", "userConfig"]);
+    expect(Object.keys(store.getState()).sort()).toEqual(["auth", "baseApi", "realtime", "tour", "userConfig"]);
   });
 
   test("authApi es baseApi con los endpoints de auth inyectados", () => {
