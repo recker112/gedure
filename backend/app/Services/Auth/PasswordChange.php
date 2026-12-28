@@ -28,9 +28,13 @@ class PasswordChange
 
         $user->forceFill(['password' => $password, 'password_changed_at' => now()])->save();
 
-        $user->tokens()
-            ->when(! $reset, fn ($tokens) => $tokens->whereKeyNot($keepTokenId))
-            ->delete();
+        $tokensQuery = $user->tokens()
+            ->when(! $reset, fn ($tokens) => $tokens->whereKeyNot($keepTokenId));
+
+        $tokenIds = $tokensQuery->pluck('id')->all();
+        $tokensQuery->delete();
+
+        SessionRevocation::revoked($user, $tokenIds, $reset, $reset ? 'password_reset' : 'password_changed');
 
         Mail::to($user->email)->queue(PasswordChangedMail::for($user, $reset)->afterCommit());
     }
