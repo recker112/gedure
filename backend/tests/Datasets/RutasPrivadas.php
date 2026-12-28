@@ -250,11 +250,13 @@ function rutasPrivadas(): array
         'POST /notificaciones/leer-todas' => ['POST', '/api/v1/notificaciones/leer-todas', fn () => []],
         'POST /notificaciones/{notificacion}/leer' => ['POST', '/api/v1/notificaciones/00000000-0000-0000-0000-000000000001/leer', fn () => []],
 
-        // Comunicación - cartelera interna (routes/api/comunicacion/noticias.api.php)
+        // Comunicación - cartelera interna (routes/api/comunicacion/)
         'GET /comunicacion/cartelera/noticias' => ['GET', '/api/v1/comunicacion/cartelera/noticias', fn () => []],
         'GET /comunicacion/cartelera/noticias/{slug}' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo', fn () => []],
         'GET /comunicacion/cartelera/noticias/{slug}/portada' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo/portada', fn () => []],
         'GET /comunicacion/cartelera/noticias/{slug}/imagenes/{imagen}' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo/imagenes/1', fn () => []],
+        'GET /comunicacion/cartelera/comunicados' => ['GET', '/api/v1/comunicacion/cartelera/comunicados', fn () => []],
+        'GET /comunicacion/cartelera/comunicados/{comunicado}' => ['GET', '/api/v1/comunicacion/cartelera/comunicados/1', fn () => []],
 
         // Comunicación - administración de noticias (routes/api/comunicacion/noticias.api.php)
         'GET /comunicacion/noticias' => ['GET', '/api/v1/comunicacion/noticias', $con(Permission::ComunicacionNoticiaShow)],
@@ -271,6 +273,36 @@ function rutasPrivadas(): array
         'POST /comunicacion/noticias/{noticia}/imagenes' => ['POST', '/api/v1/comunicacion/noticias/1/imagenes', $con(Permission::ComunicacionNoticiaUpdate)],
         'GET /comunicacion/noticias/{noticia}/imagenes/{imagen}' => ['GET', '/api/v1/comunicacion/noticias/1/imagenes/1', $con(Permission::ComunicacionNoticiaShow)],
         'DELETE /comunicacion/noticias/{noticia}/imagenes/{imagen}' => ['DELETE', '/api/v1/comunicacion/noticias/1/imagenes/1', $con(Permission::ComunicacionNoticiaUpdate)],
+
+        // Comunicación - administración de comunicados (routes/api/comunicacion/comunicados.api.php)
+        'POST /comunicacion/comunicados/preview-audiencia' => ['POST', '/api/v1/comunicacion/comunicados/preview-audiencia', $con(Permission::ComunicacionComunicadoCreate)],
+        'GET /comunicacion/comunicados' => ['GET', '/api/v1/comunicacion/comunicados', $con(Permission::ComunicacionComunicadoShow)],
+        'POST /comunicacion/comunicados' => ['POST', '/api/v1/comunicacion/comunicados', $con(Permission::ComunicacionComunicadoCreate)],
+        'GET /comunicacion/comunicados/{comunicado}' => ['GET', '/api/v1/comunicacion/comunicados/1', $con(Permission::ComunicacionComunicadoShow)],
+        'PUT /comunicacion/comunicados/{comunicado}' => ['PUT', '/api/v1/comunicacion/comunicados/1', $con(Permission::ComunicacionComunicadoUpdate)],
+        'DELETE /comunicacion/comunicados/{comunicado}' => ['DELETE', '/api/v1/comunicacion/comunicados/1', $con(Permission::ComunicacionComunicadoDestroy)],
+        'POST /comunicacion/comunicados/{comunicado}/publicar' => ['POST', '/api/v1/comunicacion/comunicados/1/publicar', $con(Permission::ComunicacionComunicadoUpdate)],
+        'POST /comunicacion/comunicados/{comunicado}/archivar' => ['POST', '/api/v1/comunicacion/comunicados/1/archivar', $con(Permission::ComunicacionComunicadoUpdate)],
+        'GET /comunicacion/comunicados/{comunicado}/lecturas' => ['GET', '/api/v1/comunicacion/comunicados/1/lecturas', $con(Permission::ComunicacionComunicadoShow)],
+
+        // Comunicación - bandeja de soporte (routes/api/comunicacion/soporte.api.php)
+        'GET /comunicacion/soporte' => ['GET', '/api/v1/comunicacion/soporte', $con(Permission::ComunicacionSoporteShow)],
+        'GET /comunicacion/soporte/{reporte}' => ['GET', '/api/v1/comunicacion/soporte/1', $con(Permission::ComunicacionSoporteShow)],
+        'PATCH /comunicacion/soporte/{reporte}' => ['PATCH', '/api/v1/comunicacion/soporte/1', $con(Permission::ComunicacionSoporteUpdate)],
+
+        // Ayuda interna (routes/api/ayuda.api.php)
+        'GET /ayuda/reportes' => ['GET', '/api/v1/ayuda/reportes', fn () => []],
+        'POST /ayuda/reportes' => ['POST', '/api/v1/ayuda/reportes', fn () => []],
+
+        // Mi cuenta y guías (routes/api/cuenta.api.php)
+        'GET /cuenta/perfil' => ['GET', '/api/v1/cuenta/perfil', fn () => []],
+        'PUT /cuenta/perfil' => ['PUT', '/api/v1/cuenta/perfil', fn () => []],
+        'PUT /cuenta/password' => ['PUT', '/api/v1/cuenta/password', fn () => []],
+        'GET /cuenta/sesiones' => ['GET', '/api/v1/cuenta/sesiones', fn () => []],
+        'DELETE /cuenta/sesiones/{token}' => ['DELETE', '/api/v1/cuenta/sesiones/1', fn () => []],
+        'DELETE /cuenta/sesiones' => ['DELETE', '/api/v1/cuenta/sesiones', fn () => []],
+        'PUT /cuenta/tours' => ['PUT', '/api/v1/cuenta/tours', fn () => []],
+        'DELETE /cuenta/tours' => ['DELETE', '/api/v1/cuenta/tours', fn () => []],
 
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
