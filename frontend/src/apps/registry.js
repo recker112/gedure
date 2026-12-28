@@ -8,6 +8,7 @@ import academico from "../modules/academico/config";
 import notas from "../modules/notas/config";
 import documentos from "../modules/documentos/config";
 import finanzas from "../modules/finanzas/config";
+import comunicacion from "../modules/comunicacion/config";
 import misEstudiantes from "../modules/mis-estudiantes/config";
 import misFinanzas from "../modules/mis-finanzas/config";
 
@@ -37,12 +38,13 @@ const registro = [
   notas,
   documentos,
   finanzas,
+  comunicacion,
   misEstudiantes,
   misFinanzas,
 ];
 
 /** Segmentos de /gedure que ya usa el panel: ningún módulo puede llamarse así. */
-export const RESERVED_KEYS = ["no-perm", "cuenta"];
+export const RESERVED_KEYS = ["no-perm", "cuenta", "cartelera", "ayuda"];
 
 const KEY_FORMAT = /^[a-z][a-z0-9-]*$/;
 

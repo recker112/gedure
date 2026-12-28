@@ -17,8 +17,10 @@ import PanelDrawer, { PANEL_DRAWER_ID } from "../../core/panel/PanelDrawer";
 import PanelBottomNav from "../../core/panel/PanelBottomNav";
 import AccountMenu from "../../core/panel/AccountMenu";
 import { useLayoutMenus } from "../../hooks/layout/useLayoutMenus";
+import { useAutoTours } from "../../hooks/tour/useAutoTours";
 import EchoStatus from "../../realtime/EchoStatus";
 import RealtimeBridge from "../../realtime/RealtimeBridge";
+import TourMount from "../tour/TourMount";
 
 /**
  * Carcasa del panel (ruta layout bajo AuthLayout):
@@ -34,11 +36,13 @@ import RealtimeBridge from "../../realtime/RealtimeBridge";
  */
 export default function ContainerGedure() {
   const menus = useLayoutMenus();
+  useAutoTours();
 
   return (
     <>
       <RealtimeBridge />
       <EchoStatus />
+      <TourMount />
       <SkipLink href="#contenido">Saltar al contenido</SkipLink>
       <PanelAppBar
         menuOpen={menus.menuOpen}

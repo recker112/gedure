@@ -10,6 +10,7 @@ import * as academico from "../modules/academico/routes";
 import * as notas from "../modules/notas/routes";
 import * as documentos from "../modules/documentos/routes";
 import * as finanzas from "../modules/finanzas/routes";
+import * as comunicacion from "../modules/comunicacion/routes";
 import * as misEstudiantes from "../modules/mis-estudiantes/routes";
 import * as misFinanzas from "../modules/mis-finanzas/routes";
 
@@ -19,6 +20,7 @@ const enabled = [
   notas,
   documentos,
   finanzas,
+  comunicacion,
   misEstudiantes,
   misFinanzas,
 ];

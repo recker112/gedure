@@ -54,6 +54,9 @@ export const RESOURCE_LABELS = {
   cuenta: "Estado de cuenta",
   pago: "Pagos",
   conciliacion: "Conciliaciones bancarias",
+  noticia: "Noticias",
+  comunicado: "Comunicados",
+  soporte: "Soporte y contacto",
 };
 
 export const ACTION_LABELS = {
@@ -132,6 +135,16 @@ export const PERMISSION_ACTION_OVERRIDES = {
   "mis-finanzas.cuenta.show": "Ver saldo, deudas y pagar con monedero",
   "mis-finanzas.monedero.transferir": "Transferir saldo propio por cédula exacta",
   "mis-finanzas.pago.create": "Reportar pagos bancarios y cancelar reportes propios",
+  "comunicacion.noticia.show": "Listar y ver noticias (incluyendo borradores y privadas)",
+  "comunicacion.noticia.create": "Crear noticias en borrador",
+  "comunicacion.noticia.update": "Editar, publicar, archivar y gestionar imágenes de noticias",
+  "comunicacion.noticia.destroy": "Eliminar noticias",
+  "comunicacion.comunicado.show": "Listar y ver comunicados y seguimiento de lecturas",
+  "comunicacion.comunicado.create": "Crear borradores de comunicados",
+  "comunicacion.comunicado.update": "Editar borradores, publicar/enviar y archivar comunicados",
+  "comunicacion.comunicado.destroy": "Eliminar comunicados en borrador o archivados",
+  "comunicacion.soporte.show": "Ver bandeja unificada de soporte y contacto web",
+  "comunicacion.soporte.update": "Cambiar estado y responder reportes de soporte y contacto",
 };
 
 export function permissionActionLabel(permission) {

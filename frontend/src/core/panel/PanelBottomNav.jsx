@@ -97,6 +97,7 @@ export default function PanelBottomNav({ onOpenMenu, onOpenAccountMenu }) {
         <BottomNavigationAction
           value={MENU_VALUE}
           label="Menú"
+          data-tour="panel-menu-mobile"
           icon={<MenuIcon />}
           onClick={onOpenMenu}
         />

@@ -10,6 +10,7 @@ import userConfigReducer from "./store/reducers/user/configReducer";
  */
 import authReducer, { logoutApp } from "./store/reducers/auth/authReducer";
 import realtimeReducer from "./store/reducers/realtime/realtimeReducer";
+import tourReducer from "./store/reducers/tour/tourSlice";
 
 /**
  * API
@@ -43,6 +44,8 @@ const store = configureStore({
     auth: authReducer,
 
     realtime: realtimeReducer,
+
+    tour: tourReducer,
 
     /**
      * Services

@@ -157,6 +157,14 @@ export const routes = [
                     path: "no-perm",
                     lazy: lazyPage(() => import("../core/panel/NoPermPage")),
                   },
+                  {
+                    path: "cartelera",
+                    lazy: lazyPage(() => import("../core/cartelera/CarteleraPage")),
+                  },
+                  {
+                    path: "ayuda",
+                    lazy: lazyPage(() => import("../core/ayuda/AyudaPage")),
+                  },
                   // Un módulo por entrada (apps/routes.js): /gedure/<key>/...
                   ...moduleRoutes,
                   /* 404 dentro del panel: conserva el AppBar y el menú. */

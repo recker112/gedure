@@ -54,6 +54,22 @@ export function serveAuth(overrides = {}) {
         meta: { current_page: 1, last_page: 1, per_page: 12, total: 0, from: null, to: null },
       },
     },
+    "GET /comunicacion/cartelera/comunicados": {
+      body: {
+        status: 200,
+        data: [],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 0, from: null, to: null },
+      },
+    },
+    "GET /comunicacion/cartelera/noticias": {
+      body: {
+        status: 200,
+        data: [],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 0, from: null, to: null },
+      },
+    },
+    "PUT /cuenta/tours": { body: { status: 200, msg: "Guías actualizadas.", tours: {} } },
+    "DELETE /cuenta/tours": { body: { status: 200, msg: "Se reiniciaron tus guías interactivas.", tours: {} } },
     ...overrides,
   });
 }
