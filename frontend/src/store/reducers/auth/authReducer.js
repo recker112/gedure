@@ -24,6 +24,7 @@ const initialState = {
   permissions: {},
   roles: [],
   isOwner: false,
+  webpushServer: null,
 };
 
 export const authSlice = createSlice({
@@ -34,7 +35,7 @@ export const authSlice = createSlice({
       state.auth = action.payload;
     },
     updateUserData: (state, action) => {
-      const { user, permissions, apiKey, roles, is_owner, token_can } = action.payload;
+      const { user, permissions, apiKey, roles, is_owner, token_can, webpush_server } = action.payload;
 
       if (user) state.user = user;
       if (permissions) state.permissions = permissions;
@@ -42,6 +43,7 @@ export const authSlice = createSlice({
       if (typeof is_owner === "boolean") state.isOwner = is_owner;
       if (apiKey) state.apiKey = apiKey;
       if (token_can) state.token_can = token_can;
+      if (webpush_server !== undefined) state.webpushServer = webpush_server || null;
     },
     logoutApp: () => {
       removeStorage(API_KEY_STORAGE);
