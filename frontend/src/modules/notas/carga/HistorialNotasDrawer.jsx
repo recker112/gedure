@@ -83,7 +83,7 @@ export default function HistorialNotasDrawer({
           py: 2,
           borderBottom: 1,
           borderColor: "divider",
-          bgcolor: "background.surface",
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >

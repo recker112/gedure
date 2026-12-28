@@ -192,7 +192,7 @@ function ConceptoFormBody({ open, concepto, onClose, storeConcepto, updateConcep
         <Stack
           direction="row"
           spacing={1.5}
-          sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+          sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}
         >
           <Button onClick={onClose} disabled={isBusy}>Cancelar</Button>
           <Button type="submit" variant="contained" disabled={isBusy || !nombre.trim() || !monto.trim()}>
@@ -219,6 +219,7 @@ export default function ConceptoDialog({ open, openKey = 0, concepto, onClose })
           gap: 2,
           px: 3,
           py: 2,
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >

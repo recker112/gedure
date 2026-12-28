@@ -325,7 +325,7 @@ function ReportarPagoFormBody({ cuentasData, tasaVigente, onClose, onReported, r
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}
       >
         <Button onClick={onClose} disabled={isSaving}>
           Cancelar
@@ -358,6 +358,7 @@ export default function ReportarPagoPanel({ open, openKey = 0, resumen, onClose,
           gap: 2,
           px: 3,
           py: 2,
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >

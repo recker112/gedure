@@ -87,7 +87,7 @@ export default function MateriaPanel({ open, materia = null, onClose }) {
 
   return (
     <ResponsivePanel open={open} onClose={loading ? undefined : onClose} labelledBy={PANEL_TITLE_ID} width={480}>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
         <Typography id={PANEL_TITLE_ID} variant="h6" sx={{ fontWeight: 700 }}>
           {isEditing ? "Editar materia" : "Nueva materia"}
         </Typography>
@@ -181,7 +181,7 @@ export default function MateriaPanel({ open, materia = null, onClose }) {
           </Stack>
 
           <Divider />
-          <Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", px: 3, py: 2 }}>
+          <Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
             <Button color="inherit" onClick={onClose} disabled={loading}>
               Cancelar
             </Button>

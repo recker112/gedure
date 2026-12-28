@@ -238,7 +238,7 @@ function NuevaSeccionForm({ periodos, planes, defaultPeriodoId, defaultPlanId, o
         </Stack>
 
         <Divider />
-        <Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", px: 3, py: 2 }}>
+        <Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
           <Button color="inherit" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
@@ -257,7 +257,7 @@ function NuevaSeccionForm({ periodos, planes, defaultPeriodoId, defaultPlanId, o
 export default function NuevaSeccionPanel({ open, periodos, planes, defaultPeriodoId, defaultPlanId, onClose, onCreated }) {
   return (
     <ResponsivePanel open={open} onClose={onClose} labelledBy={PANEL_TITLE_ID} width={480}>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
         <Typography id={PANEL_TITLE_ID} variant="h6" sx={{ fontWeight: 700 }}>
           Nueva sección
         </Typography>
