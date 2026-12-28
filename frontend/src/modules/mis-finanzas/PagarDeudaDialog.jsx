@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -13,12 +13,12 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 /**
  * Components
  */
+import { InputHook } from "../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../components/ui/ResponsiveDialog";
 
 /**
@@ -47,24 +47,31 @@ function PagarDeudaFormBody({
   pagarMiDeuda,
   isSaving,
 }) {
-  const [monto, setMonto] = useState(() => montoInicial(deuda, saldoMonederoCentavos));
+  const methods = useForm({
+    defaultValues: {
+      monto: montoInicial(deuda, saldoMonederoCentavos),
+    },
+  });
 
+  const monto = useWatch({ control: methods.control, name: "monto" }) ?? "";
   const sinSaldo = saldoMonederoCentavos <= 0;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!deuda || sinSaldo || !monto.trim()) return;
+  const onValid = async (values) => {
+    if (!deuda || sinSaldo || !String(values.monto).trim()) return;
+    methods.clearErrors();
 
     const res = await pagarMiDeuda({
       id: deuda.id,
-      body: { monto: monto.trim() },
+      body: { monto: String(values.monto).trim() },
+      setError: methods.setError,
     });
 
     if (!res.error) onClose();
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit}>
+    <FormProvider {...methods}>
+      <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
         <DialogTitle>Pagar con monedero</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
@@ -97,13 +104,13 @@ function PagarDeudaFormBody({
               {sinSaldo ? ". Necesitas saldo disponible para realizar un pago desde aquí." : ""}
             </Alert>
 
-            <TextField
+            <InputHook
+              name="monto"
               label="Monto a pagar (USD)"
               size="small"
               required
               disabled={sinSaldo || isSaving}
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
+              rules={{ required: "Ingresa el monto a pagar." }}
               slotProps={{ htmlInput: { inputMode: "decimal" } }}
               helperText={
                 deuda?.moneda === "VES"
@@ -120,12 +127,13 @@ function PagarDeudaFormBody({
           <Button
             type="submit"
             variant="contained"
-            disabled={isSaving || sinSaldo || !monto.trim()}
+            disabled={isSaving || sinSaldo || !String(monto).trim()}
           >
             Confirmar pago
           </Button>
         </DialogActions>
       </Box>
+    </FormProvider>
   );
 }
 

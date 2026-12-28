@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -18,7 +23,6 @@ import RadioGroup from "@mui/material/RadioGroup";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
@@ -27,6 +31,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import LoadError from "../../../components/ui/LoadError";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate, formatDateTime } from "../../../components/utils/dates";
@@ -57,13 +62,28 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
   const canVerificar = can({ permission: "finanzas.pago.verificar" });
   const editable = canVerificar && ["pendiente", "en_revision"].includes(pago.estado);
 
-  const [movId, setMovId] = useState(candidatos[0] ? String(candidatos[0].id) : "");
-  const [tasaBcv, setTasaBcv] = useState(tasaSugerida?.tasa ?? "");
-  const [autoAplicar, setAutoAplicar] = useState(Boolean(pago.auto_aplicar_deudas));
-  const [observacion, setObservacion] = useState("");
   const [mostrarRechazo, setMostrarRechazo] = useState(false);
-  const [motivoRechazo, setMotivoRechazo] = useState("");
-  const [errors, setErrors] = useState({});
+
+  const methods = useForm({
+    defaultValues: {
+      movimiento_bancario_id: candidatos[0] ? String(candidatos[0].id) : "",
+      tasa_bcv: tasaSugerida?.tasa ?? "",
+      auto_aplicar_deudas: Boolean(pago.auto_aplicar_deudas),
+      observacion: "",
+      motivo_rechazo: "",
+    },
+  });
+
+  const {
+    control,
+    getValues,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = methods;
+
+  const movId = useWatch({ control, name: "movimiento_bancario_id" });
+  const motivoRechazo = useWatch({ control, name: "motivo_rechazo" }) ?? "";
 
   const [aprobar, { isLoading: isAprobando }] = useAprobarPagoMutation();
   const [rechazar, { isLoading: isRechazando }] = useRechazarPagoMutation();
@@ -79,29 +99,32 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
   };
 
   const handleAprobar = async () => {
-    setErrors({});
+    clearErrors();
+    const values = getValues();
     const body = {
-      movimiento_bancario_id: movId ? Number(movId) : null,
-      auto_aplicar_deudas: autoAplicar,
-      tasa_bcv: tasaBcv.trim() || null,
-      observacion: observacion.trim() || null,
+      movimiento_bancario_id: values.movimiento_bancario_id ? Number(values.movimiento_bancario_id) : null,
+      auto_aplicar_deudas: Boolean(values.auto_aplicar_deudas),
+      tasa_bcv: String(values.tasa_bcv ?? "").trim() || null,
+      observacion: String(values.observacion ?? "").trim() || null,
     };
-    const setError = (field, { message }) => setErrors((prev) => ({ ...prev, [field]: message }));
     const res = await aprobar({ id: pago.id, body, setError });
     if (!res.error) onClose();
   };
 
   const handleRechazar = async () => {
-    setErrors({});
-    const setError = (field, { message }) => setErrors((prev) => ({ ...prev, [field]: message }));
-    const res = await rechazar({ id: pago.id, body: { motivo_rechazo: motivoRechazo.trim() }, setError });
+    clearErrors();
+    const res = await rechazar({
+      id: pago.id,
+      body: { motivo_rechazo: String(getValues("motivo_rechazo") ?? "").trim() },
+      setError,
+    });
     if (!res.error) onClose();
   };
 
   const meta = ESTADO_PAGO_META[pago.estado] ?? { label: pago.estado, color: "default" };
 
   return (
-    <>
+    <FormProvider {...methods}>
       <Box sx={{ p: 3, flex: 1, overflowY: "auto" }}>
         <Stack spacing={2.25}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.75 }}>
@@ -166,59 +189,63 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
                 <Typography variant="caption" color="textSecondary" sx={{ display: "block", mb: 0.5 }}>
                   Movimiento bancario a vincular
                 </Typography>
-                <RadioGroup value={movId} onChange={(e) => setMovId(e.target.value)}>
-                  {candidatos.map((m) => (
-                    <FormControlLabel
-                      key={m.id}
-                      value={String(m.id)}
-                      control={<Radio size="small" />}
-                      label={`${formatDate(m.fecha_movimiento)} · Ref. ${m.referencia}${m.referencia_secundaria ? ` (${m.referencia_secundaria})` : ""} · ${formatMonto(m.monto_ves, "VES")}`}
-                    />
-                  ))}
-                  <FormControlLabel value="" control={<Radio size="small" />} label="Aprobar sin movimiento bancario (requiere observación)" />
-                </RadioGroup>
+                <Controller
+                  name="movimiento_bancario_id"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                      {candidatos.map((m) => (
+                        <FormControlLabel
+                          key={m.id}
+                          value={String(m.id)}
+                          control={<Radio size="small" />}
+                          label={`${formatDate(m.fecha_movimiento)} · Ref. ${m.referencia}${m.referencia_secundaria ? ` (${m.referencia_secundaria})` : ""} · ${formatMonto(m.monto_ves, "VES")}`}
+                        />
+                      ))}
+                      <FormControlLabel value="" control={<Radio size="small" />} label="Aprobar sin movimiento bancario (requiere observación)" />
+                    </RadioGroup>
+                  )}
+                />
                 {errors.movimiento_bancario_id && (
-                  <Typography variant="caption" color="error">{errors.movimiento_bancario_id}</Typography>
+                  <Typography variant="caption" color="error">{errors.movimiento_bancario_id.message}</Typography>
                 )}
               </Box>
 
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5 }}>
-                <TextField
+                <InputHook
+                  name="tasa_bcv"
                   label="Tasa BCV (Bs. por USD)"
                   size="small"
-                  value={tasaBcv}
-                  onChange={(e) => setTasaBcv(e.target.value)}
-                  error={Boolean(errors.tasa_bcv)}
-                  helperText={errors.tasa_bcv || (tasaSugerida ? `Sugerida del ${formatDate(tasaSugerida.fecha_valor)}` : "Sin tasa para esta fecha")}
+                  helperText={tasaSugerida ? `Sugerida del ${formatDate(tasaSugerida.fecha_valor)}` : "Sin tasa para esta fecha"}
                 />
-                <FormControlLabel
-                  control={<Switch checked={autoAplicar} onChange={(e) => setAutoAplicar(e.target.checked)} />}
-                  label="Auto-aplicar a deudas abiertas"
+                <Controller
+                  name="auto_aplicar_deudas"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      control={<Switch checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} />}
+                      label="Auto-aplicar a deudas abiertas"
+                    />
+                  )}
                 />
               </Box>
 
-              <TextField
+              <InputHook
+                name="observacion"
                 label={movId ? "Observación (opcional)" : "Observación (obligatoria sin movimiento)"}
                 size="small"
                 multiline
                 minRows={2}
-                value={observacion}
-                onChange={(e) => setObservacion(e.target.value)}
-                error={Boolean(errors.observacion)}
-                helperText={errors.observacion}
               />
 
               {mostrarRechazo && (
-                <TextField
+                <InputHook
+                  name="motivo_rechazo"
                   label="Motivo de rechazo"
                   size="small"
                   required
                   multiline
                   minRows={2}
-                  value={motivoRechazo}
-                  onChange={(e) => setMotivoRechazo(e.target.value)}
-                  error={Boolean(errors.motivo_rechazo)}
-                  helperText={errors.motivo_rechazo}
                 />
               )}
             </>
@@ -248,7 +275,7 @@ function PagoDetalleBody({ pago, candidatos, tasaSugerida, onClose }) {
           </Button>
         )}
       </Stack>
-    </>
+    </FormProvider>
   );
 }
 

@@ -113,19 +113,20 @@ export default function BoletasPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const handleLoteSubmit = async (payload) => {
+  const handleLoteSubmit = async (payload, setError) => {
     let res;
     if (loteDialog.mode === "periodo" && effectivePeriodoId) {
-      res = await encolarPeriodo({ periodoId: effectivePeriodoId, ...payload });
+      res = await encolarPeriodo({ periodoId: effectivePeriodoId, ...payload, setError });
     } else if (loteDialog.mode === "individual" && loteDialog.fila) {
       res = await generarIndividual({
         inscripcionId: loteDialog.fila.inscripcion_id,
         seccionId: effectiveSeccionId,
         lapso_hasta: payload.lapso_hasta,
         observacion: payload.observacion,
+        setError,
       });
     } else if (effectiveSeccionId) {
-      res = await encolarSeccion({ seccionId: effectiveSeccionId, ...payload });
+      res = await encolarSeccion({ seccionId: effectiveSeccionId, ...payload, setError });
     }
     if (res && !res.error) setLoteDialog((prev) => ({ ...prev, open: false }));
   };

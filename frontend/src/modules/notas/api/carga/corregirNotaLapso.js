@@ -33,12 +33,12 @@ export const corregirNotaLapso = (builder) =>
                 ]
               : [{ type: "Boleta", id: "LIST" }]),
           ],
-    onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
+    onQueryStarted: async ({ setError }, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
         if (data?.msg) notify.success(data.msg);
       } catch (err) {
-        handleQueryError(err, dispatch);
+        handleQueryError(err, dispatch, setError);
       }
     },
   });

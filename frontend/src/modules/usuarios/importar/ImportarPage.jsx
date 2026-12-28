@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * React Router
@@ -48,28 +48,38 @@ export default function ImportarPage() {
   useTitleHook("Importar");
   const navigate = useNavigate();
 
-  const [tipo, setTipo] = useState(TIPO_IMPORTACION_OPTIONS[0].value);
-  const [archivo, setArchivo] = useState(null);
-  const [fileError, setFileError] = useState(null);
+  const methods = useForm({
+    defaultValues: {
+      tipo: TIPO_IMPORTACION_OPTIONS[0].value,
+      archivo: null,
+    },
+  });
+
+  const tipo = useWatch({ control: methods.control, name: "tipo" });
+  const archivo = useWatch({ control: methods.control, name: "archivo" });
 
   const [subirImportacion, { isLoading: isUploading }] = useSubirImportacionMutation();
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!archivo) {
-      setFileError("Selecciona un archivo Excel (.xlsx) o CSV (.csv) antes de continuar.");
+  const onValid = async (values) => {
+    if (!values.archivo) {
+      methods.setError("archivo", {
+        message: "Selecciona un archivo Excel (.xlsx) o CSV (.csv) antes de continuar.",
+      });
       return;
     }
 
-    setFileError(null);
+    methods.clearErrors("archivo");
     try {
-      const created = await subirImportacion({ tipo, archivo }).unwrap();
+      const created = await subirImportacion({
+        tipo: values.tipo,
+        archivo: values.archivo,
+        setError: methods.setError,
+      }).unwrap();
       if (created?.id) {
         navigate(moduleUrl("usuarios", { path: `importar/${created.id}` }));
       }
-    } catch (err) {
-      const fieldMsg = err?.data?.errors?.archivo?.[0];
-      if (fieldMsg) setFileError(fieldMsg);
+    } catch {
+      // `subirImportacion` ya notificó y marcó el error 422 en `archivo` vía `handleQueryError`.
     }
   };
 
@@ -87,73 +97,88 @@ export default function ImportarPage() {
 
       <Divider sx={{ my: 3, borderColor: "text.primary" }} />
 
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{
-          p: { xs: 2, sm: 3 },
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1.5,
-          bgcolor: "background.surface",
-        }}
-      >
-        <Stack spacing={2.5}>
-          <FormControl component="fieldset" disabled={isUploading}>
-            <FormLabel
-              component="legend"
-              sx={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "text.primary",
-                mb: 0.5,
-                "&.Mui-focused": { color: "text.primary" },
-              }}
-            >
-              Tipo de importación
-            </FormLabel>
-            <RadioGroup
-              row
-              name="tipo-importacion"
-              value={tipo}
-              onChange={(event) => setTipo(event.target.value)}
-            >
-              {TIPO_IMPORTACION_OPTIONS.map((option) => (
-                <FormControlLabel
-                  key={option.value}
-                  value={option.value}
-                  control={<Radio size="small" />}
-                  label={option.label}
+      <FormProvider {...methods}>
+        <Box
+          component="form"
+          onSubmit={methods.handleSubmit(onValid)}
+          noValidate
+          sx={{
+            p: { xs: 2, sm: 3 },
+            border: 1,
+            borderColor: "divider",
+            borderRadius: 1.5,
+            bgcolor: "background.surface",
+          }}
+        >
+          <Stack spacing={2.5}>
+            <Controller
+              name="tipo"
+              control={methods.control}
+              render={({ field }) => (
+                <FormControl component="fieldset" disabled={isUploading}>
+                  <FormLabel
+                    component="legend"
+                    sx={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "text.primary",
+                      mb: 0.5,
+                      "&.Mui-focused": { color: "text.primary" },
+                    }}
+                  >
+                    Tipo de importación
+                  </FormLabel>
+                  <RadioGroup
+                    row
+                    name="tipo-importacion"
+                    value={field.value}
+                    onChange={(event) => field.onChange(event.target.value)}
+                  >
+                    {TIPO_IMPORTACION_OPTIONS.map((option) => (
+                      <FormControlLabel
+                        key={option.value}
+                        value={option.value}
+                        control={<Radio size="small" />}
+                        label={option.label}
+                      />
+                    ))}
+                  </RadioGroup>
+                </FormControl>
+              )}
+            />
+
+            <PlantillaDownloadBar tipo={tipo} />
+
+            <Controller
+              name="archivo"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <FileDropField
+                  value={field.value}
+                  onChange={(file) => {
+                    field.onChange(file);
+                    methods.clearErrors("archivo");
+                  }}
+                  error={fieldState.error?.message}
+                  disabled={isUploading}
                 />
-              ))}
-            </RadioGroup>
-          </FormControl>
+              )}
+            />
 
-          <PlantillaDownloadBar tipo={tipo} />
-
-          <FileDropField
-            value={archivo}
-            onChange={(file) => {
-              setArchivo(file);
-              setFileError(null);
-            }}
-            error={fileError}
-            disabled={isUploading}
-          />
-
-          <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
-            <Button
-              type="submit"
-              variant="contained"
-              startIcon={<UploadFileOutlinedIcon />}
-              loading={isUploading}
-              disabled={!archivo || isUploading}
-            >
-              Subir y validar
-            </Button>
+            <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+              <Button
+                type="submit"
+                variant="contained"
+                startIcon={<UploadFileOutlinedIcon />}
+                loading={isUploading}
+                disabled={!archivo || isUploading}
+              >
+                Subir y validar
+              </Button>
+            </Stack>
           </Stack>
-        </Stack>
-      </Box>
+        </Box>
+      </FormProvider>
 
       <ImportacionesHistorial />
     </Box>

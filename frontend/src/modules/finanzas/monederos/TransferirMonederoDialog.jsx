@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -19,6 +24,7 @@ import TextField from "@mui/material/TextField";
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
 
 const TITLE_ID = "transferir-monedero-dialog-title";
@@ -32,7 +38,7 @@ import { formatMonto } from "../finanzasLabels";
 const optionLabel = (opt) =>
   opt ? `${opt.name} (${opt.username}) · ${formatMonto(opt.saldo, "USD")}` : "";
 
-function CuentaAutocomplete({ label, value, onChange, disabled = false, open }) {
+function CuentaAutocomplete({ label, value, onChange, disabled = false, open, error = null }) {
   const [search, setSearch] = useState("");
   const [inputValue, setInputValue] = useState(() => optionLabel(value));
 
@@ -64,6 +70,8 @@ function CuentaAutocomplete({ label, value, onChange, disabled = false, open }) 
           required
           label={label}
           placeholder="Buscar por nombre, cédula o correo…"
+          error={Boolean(error)}
+          helperText={error ?? ""}
         />
       )}
     />
@@ -74,83 +82,114 @@ function CuentaAutocomplete({ label, value, onChange, disabled = false, open }) 
  * Diálogo para transferir saldo en USD entre dos monederos desde administración.
  */
 function TransferirMonederoFormBody({ open, initialOrigen, onClose, transferir, isSaving }) {
-  const [origen, setOrigen] = useState(initialOrigen);
-  const [destino, setDestino] = useState(null);
-  const [monto, setMonto] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+  const methods = useForm({
+    defaultValues: {
+      origen: initialOrigen,
+      destino: null,
+      monto: "",
+      descripcion: "",
+    },
+  });
+
+  const origen = useWatch({ control: methods.control, name: "origen" });
+  const destino = useWatch({ control: methods.control, name: "destino" });
+  const monto = useWatch({ control: methods.control, name: "monto" }) ?? "";
 
   const mismaCuenta = origen && destino && origen.user_id === destino.user_id;
-  const invalido = !origen || !destino || mismaCuenta || !monto.trim();
+  const invalido = !origen || !destino || mismaCuenta || !String(monto).trim();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (invalido) return;
+  const mapSetError = (field, err) => {
+    const target = field === "origen_user_id" ? "origen" : field === "destino_user_id" ? "destino" : field;
+    methods.setError(target, err);
+  };
+
+  const onValid = async (values) => {
+    if (!values.origen || !values.destino || values.origen.user_id === values.destino.user_id) return;
+    methods.clearErrors();
 
     const res = await transferir({
       body: {
-        origen_user_id: origen.user_id,
-        destino_user_id: destino.user_id,
-        monto: monto.trim(),
-        descripcion: descripcion.trim() || null,
+        origen_user_id: values.origen.user_id,
+        destino_user_id: values.destino.user_id,
+        monto: String(values.monto).trim(),
+        descripcion: values.descripcion.trim() || null,
       },
+      setError: mapSetError,
     });
 
     if (!res.error) onClose();
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit}>
-      <DialogTitle id={TITLE_ID}>Transferir saldo entre monederos</DialogTitle>
-      <DialogContent dividers>
-        <Stack spacing={2.25} sx={{ pt: 0.5 }}>
-          <CuentaAutocomplete
-            label="Cuenta origen"
-            value={origen}
-            onChange={setOrigen}
-            disabled={isSaving}
-            open={open}
-          />
+    <FormProvider {...methods}>
+      <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
+        <DialogTitle id={TITLE_ID}>Transferir saldo entre monederos</DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2.25} sx={{ pt: 0.5 }}>
+            <Controller
+              name="origen"
+              control={methods.control}
+              rules={{ required: "Selecciona la cuenta origen." }}
+              render={({ field, fieldState }) => (
+                <CuentaAutocomplete
+                  label="Cuenta origen"
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={isSaving}
+                  open={open}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
 
-          <CuentaAutocomplete
-            label="Cuenta destino"
-            value={destino}
-            onChange={setDestino}
-            disabled={isSaving}
-            open={open}
-          />
+            <Controller
+              name="destino"
+              control={methods.control}
+              rules={{ required: "Selecciona la cuenta destino." }}
+              render={({ field, fieldState }) => (
+                <CuentaAutocomplete
+                  label="Cuenta destino"
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={isSaving}
+                  open={open}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
 
-          {mismaCuenta && (
-            <Alert severity="warning">
-              La cuenta origen y la cuenta destino deben ser diferentes.
-            </Alert>
-          )}
+            {mismaCuenta && (
+              <Alert severity="warning">
+                La cuenta origen y la cuenta destino deben ser diferentes.
+              </Alert>
+            )}
 
-          <TextField
-            label="Monto a transferir (USD)"
-            size="small"
-            required
-            value={monto}
-            onChange={(e) => setMonto(e.target.value)}
-            slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
+            <InputHook
+              name="monto"
+              label="Monto a transferir (USD)"
+              size="small"
+              required
+              rules={{ required: "Ingresa el monto a transferir." }}
+              slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            />
 
-          <TextField
-            label="Descripción / motivo (opcional)"
-            size="small"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-          />
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose} disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button type="submit" variant="contained" disabled={isSaving || invalido}>
-          Confirmar transferencia
-        </Button>
-      </DialogActions>
-    </Box>
+            <InputHook
+              name="descripcion"
+              label="Descripción / motivo (opcional)"
+              size="small"
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={onClose} disabled={isSaving}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="contained" disabled={isSaving || invalido}>
+            Confirmar transferencia
+          </Button>
+        </DialogActions>
+      </Box>
+    </FormProvider>
   );
 }
 

@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -14,13 +19,13 @@ import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 /**
  * Components
  */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { formatDate, formatDateTime } from "../../../components/utils/dates";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
@@ -55,6 +60,66 @@ const SUMMARY_GRID_SX = {
   bgcolor: "background.surface",
 };
 
+function DeudaMotivoForm({ mode, isBusy, onSubmit, onCancel }) {
+  const methods = useForm({ defaultValues: { motivo: "" } });
+  const motivo = useWatch({ control: methods.control, name: "motivo" }) ?? "";
+
+  const onValid = async (values) => {
+    methods.clearErrors();
+    await onSubmit(values.motivo.trim(), methods.setError);
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        onSubmit={methods.handleSubmit(onValid)}
+        noValidate
+        sx={{
+          p: 2,
+          border: 1,
+          borderColor: mode === "anular" ? "error.main" : "divider",
+          borderRadius: 1.5,
+          bgcolor: "background.surface",
+        }}
+      >
+        <Stack spacing={1.5}>
+          {mode === "anular" && (
+            <Alert severity="warning">
+              Si la deuda tiene abonos desde monedero, ese saldo se devolverá automáticamente al monedero.
+              Los abonos de taquilla quedarán anulados sin devolución automática en efectivo.
+            </Alert>
+          )}
+          <InputHook
+            name="motivo"
+            label={mode === "exonerar" ? "Motivo de exoneración" : "Motivo de anulación"}
+            size="small"
+            required
+            helperText="Mínimo 3 caracteres."
+            rules={{
+              validate: (v) => String(v ?? "").trim().length >= 3 || "Mínimo 3 caracteres.",
+            }}
+          />
+          <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
+            <Button size="small" onClick={onCancel} disabled={isBusy}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              size="small"
+              variant="contained"
+              color={mode === "anular" ? "error" : "primary"}
+              disabled={isBusy || motivo.trim().length < 3}
+            >
+              {mode === "exonerar" ? "Confirmar exoneración" : "Confirmar anulación"}
+            </Button>
+          </Stack>
+        </Stack>
+      </Box>
+    </FormProvider>
+  );
+}
+
 /**
  * Diálogo de detalle de deuda con abonos, exoneración y anulación.
  */
@@ -67,27 +132,23 @@ function DeudaDetalleBody({ open, deudaId, onClose, exonerarDeuda, anularDeuda, 
   });
 
   const [actionMode, setActionMode] = useState(null);
-  const [motivo, setMotivo] = useState("");
 
   const esAbierta = deuda && (deuda.estado === "pendiente" || deuda.estado === "parcial");
   const estadoMeta = deuda ? (ESTADO_DEUDA_META[deuda.estado] ?? { label: deuda.estado, color: "default" }) : null;
 
   const openAction = (mode) => {
     setActionMode(mode);
-    setMotivo("");
   };
 
-  const handleMotivoSubmit = async (e) => {
-    e.preventDefault();
+  const handleMotivoSubmit = async (motivo, setError) => {
     if (!deudaId) return;
-    const body = { motivo: motivo.trim() };
+    const body = { motivo };
     const res = actionMode === "exonerar"
-      ? await exonerarDeuda({ id: deudaId, body })
-      : await anularDeuda({ id: deudaId, body });
+      ? await exonerarDeuda({ id: deudaId, body, setError })
+      : await anularDeuda({ id: deudaId, body, setError });
 
     if (!res.error) {
       setActionMode(null);
-      setMotivo("");
     }
   };
 
@@ -196,42 +257,13 @@ function DeudaDetalleBody({ open, deudaId, onClose, exonerarDeuda, anularDeuda, 
             )}
 
             {(actionMode === "exonerar" || actionMode === "anular") && (
-              <Box
-                component="form"
+              <DeudaMotivoForm
+                key={actionMode}
+                mode={actionMode}
+                isBusy={isBusy}
                 onSubmit={handleMotivoSubmit}
-                sx={{ p: 2, border: 1, borderColor: actionMode === "anular" ? "error.main" : "divider", borderRadius: 1.5, bgcolor: "background.surface" }}
-              >
-                <Stack spacing={1.5}>
-                  {actionMode === "anular" && (
-                    <Alert severity="warning">
-                      Si la deuda tiene abonos desde monedero, ese saldo se devolverá automáticamente al monedero.
-                      Los abonos de taquilla quedarán anulados sin devolución automática en efectivo.
-                    </Alert>
-                  )}
-                  <TextField
-                    label={actionMode === "exonerar" ? "Motivo de exoneración" : "Motivo de anulación"}
-                    size="small"
-                    required
-                    value={motivo}
-                    onChange={(e) => setMotivo(e.target.value)}
-                    helperText="Mínimo 3 caracteres."
-                  />
-                  <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
-                    <Button size="small" onClick={() => setActionMode(null)} disabled={isBusy}>
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="submit"
-                      size="small"
-                      variant="contained"
-                      color={actionMode === "anular" ? "error" : "primary"}
-                      disabled={isBusy || motivo.trim().length < 3}
-                    >
-                      {actionMode === "exonerar" ? "Confirmar exoneración" : "Confirmar anulación"}
-                    </Button>
-                  </Stack>
-                </Stack>
-              </Box>
+                onCancel={() => setActionMode(null)}
+              />
             )}
 
             <Divider />

@@ -118,6 +118,33 @@ describe("FinanzasConfigPage (/gedure/finanzas/configuracion)", () => {
     });
   });
 
+  test("muestra errores 422 de la API en los campos de ConceptoDialog y mantiene el panel abierto", async () => {
+    serveFinanzas({
+      "POST /finanzas/conceptos": () => ({
+        status: 422,
+        body: {
+          message: "The given data was invalid.",
+          errors: { monto: ["El monto debe ser mayor a cero."] },
+        },
+      }),
+    });
+    signIn(ADMIN_FINANZAS);
+    const user = userEvent.setup();
+
+    renderRoute("/gedure/finanzas/configuracion?tab=conceptos");
+
+    expect(await screen.findByText("Mensualidad Primaria", undefined, TIMEOUT)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Nuevo concepto" }));
+
+    const dialog = await screen.findByRole("dialog", undefined, TIMEOUT);
+    await user.type(within(dialog).getByLabelText(/Nombre del concepto/i), "Carnet escolar");
+    await user.type(within(dialog).getByLabelText(/^Monto/i), "0");
+    await user.click(within(dialog).getByRole("button", { name: "Crear concepto" }));
+
+    expect(await within(dialog).findByText("El monto debe ser mayor a cero.", undefined, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   test("guarda parámetros de conciliación en Política y gestiona pestaña Cuentas bancarias", async () => {
     const { calls } = serveFinanzas();
     signIn(ADMIN_FINANZAS);

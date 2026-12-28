@@ -1,11 +1,12 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
  */
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -23,18 +24,20 @@ import ResponsiveDialog from "../../../components/ui/ResponsiveDialog";
  * Diálogo para cargar o reemplazar el archivo `.docx` oficial de una plantilla.
  */
 export default function SubirPlantillaDialog({ open, plantilla, loading = false, onSubmit, onClose }) {
-  const [archivo, setArchivo] = useState(null);
+  const methods = useForm({ defaultValues: { archivo: null } });
+  const archivo = useWatch({ control: methods.control, name: "archivo" });
 
   const handleClose = () => {
     if (loading) return;
-    setArchivo(null);
+    methods.reset({ archivo: null });
     onClose?.();
   };
 
-  const handleSubmit = async () => {
-    if (!archivo) return;
-    await onSubmit?.(archivo);
-    setArchivo(null);
+  const onValid = async (values) => {
+    if (!values.archivo) return;
+    methods.clearErrors();
+    const ok = await onSubmit?.(values.archivo, methods.setError);
+    if (ok !== false) methods.reset({ archivo: null });
   };
 
   return (
@@ -45,38 +48,50 @@ export default function SubirPlantillaDialog({ open, plantilla, loading = false,
       maxWidth="sm"
       fullWidth
     >
-      <DialogTitle id="subir-plantilla-dialog-title">Subir plantilla Word</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ pt: 0.5 }}>
-          <Typography variant="body2" color="textSecondary">
-            {plantilla ? (
-              <>
-                Reemplaza la plantilla de <strong>{plantilla.nombre}</strong> por el formato oficial en Word. Al subirla
-                validaremos sus marcadores automáticamente.
-              </>
-            ) : null}
-          </Typography>
+      <FormProvider {...methods}>
+        <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
+          <DialogTitle id="subir-plantilla-dialog-title">Subir plantilla Word</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 0.5 }}>
+              <Typography variant="body2" color="textSecondary">
+                {plantilla ? (
+                  <>
+                    Reemplaza la plantilla de <strong>{plantilla.nombre}</strong> por el formato oficial en Word. Al subirla
+                    validaremos sus marcadores automáticamente.
+                  </>
+                ) : null}
+              </Typography>
 
-          <FileDropField
-            value={archivo}
-            onChange={setArchivo}
-            accept=".docx"
-            extensions={[".docx"]}
-            maxSizeBytes={5 * 1024 * 1024}
-            label="Arrastra tu archivo .docx aquí o selecciónalo"
-            helperText="Solo archivos Word (.docx). Máximo 5 MB."
-            disabled={loading}
-          />
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={handleClose} disabled={loading}>
-          Cancelar
-        </Button>
-        <Button variant="contained" onClick={handleSubmit} disabled={!archivo} loading={loading}>
-          Subir plantilla
-        </Button>
-      </DialogActions>
+              <Controller
+                name="archivo"
+                control={methods.control}
+                rules={{ required: "Selecciona un archivo .docx." }}
+                render={({ field, fieldState }) => (
+                  <FileDropField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={fieldState.error?.message}
+                    accept=".docx"
+                    extensions={[".docx"]}
+                    maxSizeBytes={5 * 1024 * 1024}
+                    label="Arrastra tu archivo .docx aquí o selecciónalo"
+                    helperText="Solo archivos Word (.docx). Máximo 5 MB."
+                    disabled={loading}
+                  />
+                )}
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button color="inherit" onClick={handleClose} disabled={loading}>
+              Cancelar
+            </Button>
+            <Button type="submit" variant="contained" disabled={!archivo} loading={loading}>
+              Subir plantilla
+            </Button>
+          </DialogActions>
+        </Box>
+      </FormProvider>
     </ResponsiveDialog>
   );
 }

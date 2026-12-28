@@ -4,6 +4,11 @@
 import { useState } from "react";
 
 /**
+ * React Hook Form
+ */
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+
+/**
  * MUI
  */
 import Alert from "@mui/material/Alert";
@@ -13,12 +18,12 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 /**
  * Components
  */
+import { InputHook } from "../../components/form/inputs/InputHook";
 import ResponsiveDialog from "../../components/ui/ResponsiveDialog";
 
 /**
@@ -36,14 +41,22 @@ import {
 function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving }) {
   const [buscar, { isFetching: isSearching }] = useLazyBuscarDestinatarioTransferenciaQuery();
 
-  const [identificador, setIdentificador] = useState("");
   const [destinatario, setDestinatario] = useState(null);
   const [errorBusqueda, setErrorBusqueda] = useState("");
-  const [monto, setMonto] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+
+  const methods = useForm({
+    defaultValues: {
+      identificador: "",
+      monto: "",
+      descripcion: "",
+    },
+  });
+
+  const identificador = useWatch({ control: methods.control, name: "identificador" }) ?? "";
+  const monto = useWatch({ control: methods.control, name: "monto" }) ?? "";
 
   const handleBuscar = async () => {
-    const clave = identificador.trim();
+    const clave = String(methods.getValues("identificador") ?? "").trim();
     if (!clave) return;
     setErrorBusqueda("");
     setDestinatario(null);
@@ -55,23 +68,29 @@ function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!destinatario || !monto.trim()) return;
+  const mapSetError = (field, err) => {
+    methods.setError(field === "destino_user_id" ? "identificador" : field, err);
+  };
+
+  const onValid = async (values) => {
+    if (!destinatario || !String(values.monto).trim()) return;
+    methods.clearErrors();
 
     const res = await transferir({
       body: {
         destino_user_id: destinatario.id,
-        monto: monto.trim(),
-        descripcion: descripcion.trim() || null,
+        monto: String(values.monto).trim(),
+        descripcion: values.descripcion.trim() || null,
       },
+      setError: mapSetError,
     });
 
     if (!res.error) onClose();
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit}>
+    <FormProvider {...methods}>
+      <Box component="form" onSubmit={methods.handleSubmit(onValid)} noValidate>
         <DialogTitle>Transferir saldo</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.25} sx={{ pt: 0.5 }}>
@@ -81,21 +100,21 @@ function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving
             </Alert>
 
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "flex-start" } }}>
-              <TextField
+              <InputHook
+                name="identificador"
                 label="Cédula o usuario exacto"
                 size="small"
                 fullWidth
                 required
-                value={identificador}
-                onChange={(e) => {
-                  setIdentificador(e.target.value);
+                rules={{ required: "Ingresa la cédula o usuario exacto." }}
+                onChange={() => {
                   setDestinatario(null);
                   setErrorBusqueda("");
                 }}
               />
               <Button
                 variant="outlined"
-                disabled={isSearching || isSaving || !identificador.trim()}
+                disabled={isSearching || isSaving || !String(identificador).trim()}
                 onClick={handleBuscar}
                 sx={{ flexShrink: 0, height: 40 }}
               >
@@ -127,22 +146,21 @@ function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving
               </Box>
             )}
 
-            <TextField
+            <InputHook
+              name="monto"
               label="Monto a transferir (USD)"
               size="small"
               required
               disabled={!destinatario || isSaving}
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
+              rules={{ required: "Ingresa el monto a transferir." }}
               slotProps={{ htmlInput: { inputMode: "decimal" } }}
             />
 
-            <TextField
+            <InputHook
+              name="descripcion"
               label="Descripción (opcional)"
               size="small"
               disabled={!destinatario || isSaving}
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
             />
           </Stack>
         </DialogContent>
@@ -153,12 +171,13 @@ function TransferirPropioFormBody({ saldoMonedero, onClose, transferir, isSaving
           <Button
             type="submit"
             variant="contained"
-            disabled={isSaving || !destinatario || !monto.trim()}
+            disabled={isSaving || !destinatario || !String(monto).trim()}
           >
             Confirmar transferencia
           </Button>
         </DialogActions>
       </Box>
+    </FormProvider>
   );
 }
 

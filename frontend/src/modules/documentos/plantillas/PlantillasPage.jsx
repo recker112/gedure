@@ -67,10 +67,14 @@ export default function PlantillasPage() {
     }
   };
 
-  const handleUpload = async (archivo) => {
-    if (!subirDialog.plantilla || !archivo) return;
-    const res = await subirArchivo({ plantillaId: subirDialog.plantilla.id, archivo });
-    if (!res.error) setSubirDialog((prev) => ({ ...prev, open: false }));
+  const handleUpload = async (archivo, setError) => {
+    if (!subirDialog.plantilla || !archivo) return false;
+    const res = await subirArchivo({ plantillaId: subirDialog.plantilla.id, archivo, setError });
+    if (!res.error) {
+      setSubirDialog((prev) => ({ ...prev, open: false }));
+      return true;
+    }
+    return false;
   };
 
   const handleConfirmRestore = async () => {

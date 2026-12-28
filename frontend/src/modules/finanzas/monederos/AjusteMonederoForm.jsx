@@ -1,7 +1,7 @@
 /**
- * React
+ * React Hook Form
  */
-import { useState } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 /**
  * MUI
@@ -10,14 +10,15 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+
+/**
+ * Components
+ */
+import { InputHook } from "../../../components/form/inputs/InputHook";
 
 /**
  * Module
@@ -37,168 +38,179 @@ const GRID_2_SX = {
 export default function AjusteMonederoForm({ userId, onDone, onCancel }) {
   const [ajustarMonedero, { isLoading: isSaving }] = useAjustarMonederoMutation();
 
-  const [direccion, setDireccion] = useState("credito");
-  const [monedaRecibida, setMonedaRecibida] = useState("USD");
-  const [monto, setMonto] = useState("");
-  const [tasaBcv, setTasaBcv] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [referencia, setReferencia] = useState("");
-  const [autoAplicar, setAutoAplicar] = useState(true);
+  const methods = useForm({
+    defaultValues: {
+      direccion: "credito",
+      moneda_recibida: "USD",
+      monto: "",
+      tasa_bcv: "",
+      descripcion: "",
+      referencia: "",
+      auto_aplicar_deudas: true,
+    },
+  });
+
+  const direccion = useWatch({ control: methods.control, name: "direccion" });
+  const monedaRecibida = useWatch({ control: methods.control, name: "moneda_recibida" });
+  const monto = useWatch({ control: methods.control, name: "monto" }) ?? "";
+  const descripcion = useWatch({ control: methods.control, name: "descripcion" }) ?? "";
 
   const esCredito = direccion === "credito";
   const esVes = esCredito && monedaRecibida === "VES";
 
-  const handleDireccionChange = (nextDir) => {
-    setDireccion(nextDir);
+  const handleDireccionChange = (event) => {
+    const nextDir = event.target.value;
     if (nextDir === "debito") {
-      setMonedaRecibida("USD");
-      setTasaBcv("");
-      setAutoAplicar(false);
+      methods.setValue("moneda_recibida", "USD");
+      methods.setValue("tasa_bcv", "");
+      methods.setValue("auto_aplicar_deudas", false);
     } else {
-      setAutoAplicar(true);
+      methods.setValue("auto_aplicar_deudas", true);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const mapSetError = (field, err) => {
+    methods.setError(field === "monto_recibido" ? "monto" : field, err);
+  };
+
+  const onValid = async (values) => {
     if (!userId) return;
+    methods.clearErrors();
 
     const body = {
-      direccion,
-      moneda_recibida: esCredito ? monedaRecibida : "USD",
+      direccion: values.direccion,
+      moneda_recibida: esCredito ? values.moneda_recibida : "USD",
       ...(esVes
         ? {
-            monto_recibido: monto.trim(),
-            tasa_bcv: tasaBcv.trim() || null,
+            monto_recibido: String(values.monto).trim(),
+            tasa_bcv: values.tasa_bcv.trim() || null,
           }
         : {
-            monto: monto.trim(),
+            monto: String(values.monto).trim(),
           }),
-      descripcion: descripcion.trim(),
-      referencia: referencia.trim() || null,
-      ...(esCredito ? { auto_aplicar_deudas: autoAplicar } : {}),
+      descripcion: values.descripcion.trim(),
+      referencia: values.referencia.trim() || null,
+      ...(esCredito ? { auto_aplicar_deudas: Boolean(values.auto_aplicar_deudas) } : {}),
     };
 
-    const res = await ajustarMonedero({ userId, body });
+    const res = await ajustarMonedero({ userId, body, setError: mapSetError });
     if (!res.error) onDone?.();
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit}
-      sx={{
-        p: 2,
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 1.5,
-        bgcolor: "background.surface",
-      }}
-    >
-      <Stack spacing={2}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-          Ajuste manual de monedero
-        </Typography>
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        onSubmit={methods.handleSubmit(onValid)}
+        noValidate
+        sx={{
+          p: 2,
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 1.5,
+          bgcolor: "background.surface",
+        }}
+      >
+        <Stack spacing={2}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            Ajuste manual de monedero
+          </Typography>
 
-        <Box sx={GRID_2_SX}>
-          <FormControl size="small" fullWidth>
-            <InputLabel id="ajuste-direccion-label">Tipo de ajuste</InputLabel>
-            <Select
-              labelId="ajuste-direccion-label"
+          <Box sx={GRID_2_SX}>
+            <InputHook
+              name="direccion"
+              select
               label="Tipo de ajuste"
-              value={direccion}
-              onChange={(e) => handleDireccionChange(e.target.value)}
+              size="small"
+              fullWidth
+              onChange={handleDireccionChange}
             >
               <MenuItem value="credito">Crédito / Recarga</MenuItem>
               <MenuItem value="debito">Débito / Descuento</MenuItem>
-            </Select>
-          </FormControl>
+            </InputHook>
 
-          {esCredito ? (
-            <FormControl size="small" fullWidth>
-              <InputLabel id="ajuste-moneda-label">Moneda recibida</InputLabel>
-              <Select
-                labelId="ajuste-moneda-label"
-                label="Moneda recibida"
-                value={monedaRecibida}
-                onChange={(e) => setMonedaRecibida(e.target.value)}
-              >
+            {esCredito ? (
+              <InputHook name="moneda_recibida" select label="Moneda recibida" size="small" fullWidth>
                 {Object.entries(MONEDA_LABELS).map(([value, label]) => (
                   <MenuItem key={value} value={value}>{label}</MenuItem>
                 ))}
-              </Select>
-            </FormControl>
-          ) : (
-            <Alert severity="info" sx={{ py: 0.25, alignItems: "center" }}>
-              Los débitos manuales se expresan únicamente en USD.
-            </Alert>
-          )}
-        </Box>
+              </InputHook>
+            ) : (
+              <Alert severity="info" sx={{ py: 0.25, alignItems: "center" }}>
+                Los débitos manuales se expresan únicamente en USD.
+              </Alert>
+            )}
+          </Box>
 
-        <Box sx={GRID_2_SX}>
-          <TextField
-            label={esVes ? "Monto recibido (Bs.)" : "Monto (USD)"}
-            size="small"
-            required
-            value={monto}
-            onChange={(e) => setMonto(e.target.value)}
-            slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
-
-          {esVes && (
-            <TextField
-              label="Tasa BCV (opcional)"
+          <Box sx={GRID_2_SX}>
+            <InputHook
+              name="monto"
+              label={esVes ? "Monto recibido (Bs.)" : "Monto (USD)"}
               size="small"
-              placeholder="Vacío usa tasa BCV vigente"
-              value={tasaBcv}
-              onChange={(e) => setTasaBcv(e.target.value)}
+              required
+              rules={{ required: "Ingresa el monto." }}
               slotProps={{ htmlInput: { inputMode: "decimal" } }}
             />
-          )}
-        </Box>
 
-        <Box sx={GRID_2_SX}>
-          <TextField
-            label="Descripción"
-            size="small"
-            required
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-          />
-          <TextField
-            label="Referencia (opcional)"
-            size="small"
-            value={referencia}
-            onChange={(e) => setReferencia(e.target.value)}
-          />
-        </Box>
-
-        {esCredito && (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={autoAplicar}
-                onChange={(e) => setAutoAplicar(e.target.checked)}
+            {esVes && (
+              <InputHook
+                name="tasa_bcv"
+                label="Tasa BCV (opcional)"
+                size="small"
+                placeholder="Vacío usa tasa BCV vigente"
+                slotProps={{ htmlInput: { inputMode: "decimal" } }}
               />
-            }
-            label="Auto-aplicar a deudas pendientes del representante"
-          />
-        )}
+            )}
+          </Box>
 
-        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
-          <Button size="small" onClick={onCancel} disabled={isSaving}>
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            size="small"
-            variant="contained"
-            disabled={isSaving || !monto.trim() || !descripcion.trim()}
-          >
-            Registrar ajuste
-          </Button>
+          <Box sx={GRID_2_SX}>
+            <InputHook
+              name="descripcion"
+              label="Descripción"
+              size="small"
+              required
+              rules={{ required: "Ingresa la descripción." }}
+            />
+            <InputHook
+              name="referencia"
+              label="Referencia (opcional)"
+              size="small"
+            />
+          </Box>
+
+          {esCredito && (
+            <Controller
+              name="auto_aplicar_deudas"
+              control={methods.control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={Boolean(field.value)}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                    />
+                  }
+                  label="Auto-aplicar a deudas pendientes del representante"
+                />
+              )}
+            />
+          )}
+
+          <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
+            <Button size="small" onClick={onCancel} disabled={isSaving}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              size="small"
+              variant="contained"
+              disabled={isSaving || !String(monto).trim() || !String(descripcion).trim()}
+            >
+              Registrar ajuste
+            </Button>
+          </Stack>
         </Stack>
-      </Stack>
-    </Box>
+      </Box>
+    </FormProvider>
   );
 }
