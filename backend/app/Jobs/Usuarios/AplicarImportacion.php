@@ -5,7 +5,9 @@ namespace App\Jobs\Usuarios;
 use App\Enums\QueueName;
 use App\Enums\Usuarios\EstadoFilaImportacion;
 use App\Enums\Usuarios\EstadoImportacion;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Usuarios\Importacion;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Usuarios\Importacion\AplicadorFilaImportacion;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -96,21 +98,65 @@ class AplicarImportacion implements ShouldQueue
             });
 
         $resumen = is_array($importacion->resumen) ? $importacion->resumen : [];
+        $resumenFinal = array_merge($resumen, $contadores);
         $importacion->forceFill([
             'estado' => EstadoImportacion::Completada,
-            'resumen' => array_merge($resumen, $contadores),
+            'resumen' => $resumenFinal,
             'aplicada_at' => now(),
         ])->save();
+
+        if ($importacion->user_id !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $importacion->user_id,
+                tipo: 'importacion',
+                trabajoId: (int) $importacion->id,
+                estado: EstadoImportacion::Completada->value,
+                enCurso: false,
+                resumen: $contadores,
+            );
+        }
+
+        if ($actor !== null && ! $actor->trashed() && ! $actor->isSuspended()) {
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'importacion',
+                trabajoId: (int) $importacion->id,
+                estado: EstadoImportacion::Completada->value,
+                mensaje: "Importación «{$importacion->nombre_original}» completada: {$contadores['aplicadas']} aplicadas y {$contadores['fallidas']} fallidas.",
+                destino: '/gedure/usuarios/importar',
+                esError: $contadores['fallidas'] > 0 && $contadores['aplicadas'] === 0,
+            ));
+        }
     }
 
     public function failed(Throwable $e): void
     {
-        $importacion = Importacion::find($this->importacionId);
+        $importacion = Importacion::with('user')->find($this->importacionId);
         if ($importacion !== null && $importacion->estado === EstadoImportacion::Aplicando) {
             $importacion->forceFill([
                 'estado' => EstadoImportacion::Fallida,
                 'error' => 'Error inesperado al aplicar la importación',
             ])->save();
+
+            if ($importacion->user_id !== null) {
+                TrabajoActualizado::dispatch(
+                    userId: (int) $importacion->user_id,
+                    tipo: 'importacion',
+                    trabajoId: (int) $importacion->id,
+                    estado: EstadoImportacion::Fallida->value,
+                    enCurso: false,
+                );
+            }
+
+            if ($importacion->user !== null && ! $importacion->user->trashed() && ! $importacion->user->isSuspended()) {
+                $importacion->user->notify(new TrabajoFinalizadoNotification(
+                    tipo: 'importacion',
+                    trabajoId: (int) $importacion->id,
+                    estado: EstadoImportacion::Fallida->value,
+                    mensaje: "Error inesperado al aplicar la importación «{$importacion->nombre_original}».",
+                    destino: '/gedure/usuarios/importar',
+                    esError: true,
+                ));
+            }
         }
     }
 

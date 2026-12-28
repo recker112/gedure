@@ -4,8 +4,10 @@ namespace App\Jobs\Usuarios;
 
 use App\Enums\QueueName;
 use App\Enums\Usuarios\EstadoImportacion;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Usuarios\Importacion;
 use App\Models\Usuarios\ImportacionFila;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Usuarios\Importacion\EvaluadorImportacion;
 use App\Services\Usuarios\Importacion\LectorArchivoImportacion;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -97,6 +99,8 @@ class ValidarImportacion implements ShouldQueue
             'error' => null,
             'validada_at' => now(),
         ])->save();
+
+        $this->emitirEvento($importacion, false);
     }
 
     public function failed(Throwable $e): void
@@ -113,5 +117,45 @@ class ValidarImportacion implements ShouldQueue
             'estado' => EstadoImportacion::Fallida,
             'error' => $mensaje,
         ])->save();
+
+        $this->emitirEvento($importacion, false);
+        $this->notificarUsuario(
+            $importacion,
+            "La validación de «{$importacion->nombre_original}» falló: {$mensaje}",
+            true,
+        );
+    }
+
+    private function emitirEvento(Importacion $importacion, bool $enCurso): void
+    {
+        if ($importacion->user_id === null) {
+            return;
+        }
+
+        TrabajoActualizado::dispatch(
+            userId: (int) $importacion->user_id,
+            tipo: 'importacion',
+            trabajoId: (int) $importacion->id,
+            estado: $importacion->estado->value,
+            enCurso: $enCurso,
+            resumen: is_array($importacion->resumen) ? $importacion->resumen : [],
+        );
+    }
+
+    private function notificarUsuario(Importacion $importacion, string $mensaje, bool $esError): void
+    {
+        $usuario = $importacion->user;
+        if ($usuario === null || $usuario->trashed() || $usuario->isSuspended()) {
+            return;
+        }
+
+        $usuario->notify(new TrabajoFinalizadoNotification(
+            tipo: 'importacion',
+            trabajoId: (int) $importacion->id,
+            estado: $importacion->estado->value,
+            mensaje: $mensaje,
+            destino: '/gedure/usuarios/importar',
+            esError: $esError,
+        ));
     }
 }
