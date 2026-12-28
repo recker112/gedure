@@ -12,6 +12,7 @@ use App\Models\Finanzas\MovimientoBancario;
 use App\Models\Finanzas\PagoReportado;
 use App\Models\Finanzas\TasaCambio;
 use App\Models\User;
+use App\Notifications\Finanzas\PagoRechazadoNotification;
 use App\Services\Usuarios\Bitacora;
 use App\Support\Dinero;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -210,6 +211,14 @@ class PagoAdminService
             $this->bitacora->registrar($representante, TipoActividad::PagoRechazado, $actor, [
                 'referencia' => $pago->referencia,
             ]);
+
+            if (! $representante->trashed() && ! $representante->isSuspended()) {
+                $representante->notify(new PagoRechazadoNotification(
+                    pagoId: $pago->id,
+                    referencia: $pago->referencia,
+                    motivo: trim($motivo),
+                ));
+            }
 
             return $pago->fresh([
                 'representante:id,name,username,email',
