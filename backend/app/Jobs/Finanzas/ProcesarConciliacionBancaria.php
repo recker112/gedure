@@ -4,7 +4,9 @@ namespace App\Jobs\Finanzas;
 
 use App\Enums\Finanzas\EstadoConciliacion;
 use App\Enums\QueueName;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Finanzas\ConciliacionBancaria;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Finanzas\ConciliacionBancariaService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -41,7 +43,7 @@ class ProcesarConciliacionBancaria implements ShouldQueue
 
     public function failed(Throwable $exception): void
     {
-        $conciliacion = ConciliacionBancaria::query()->find($this->conciliacionId);
+        $conciliacion = ConciliacionBancaria::query()->with('subidoPor')->find($this->conciliacionId);
         if ($conciliacion === null) {
             return;
         }
@@ -51,5 +53,27 @@ class ProcesarConciliacionBancaria implements ShouldQueue
             'error' => mb_substr($exception->getMessage(), 0, 1000),
             'completado_at' => now(),
         ])->save();
+
+        if ($conciliacion->subido_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $conciliacion->subido_por,
+                tipo: 'conciliacion_bancaria',
+                trabajoId: (int) $conciliacion->id,
+                estado: EstadoConciliacion::Fallido->value,
+                enCurso: false,
+            );
+        }
+
+        $actor = $conciliacion->subidoPor;
+        if ($actor !== null && ! $actor->trashed() && ! $actor->isSuspended()) {
+            $actor->notify(new TrabajoFinalizadoNotification(
+                tipo: 'conciliacion_bancaria',
+                trabajoId: (int) $conciliacion->id,
+                estado: EstadoConciliacion::Fallido->value,
+                mensaje: "La conciliación «{$conciliacion->archivo_nombre}» terminó con error.",
+                destino: '/gedure/finanzas/pagos?tab=conciliacion',
+                esError: true,
+            ));
+        }
     }
 }
