@@ -2,6 +2,7 @@
  * Icons
  */
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import NewspaperOutlinedIcon from "@mui/icons-material/NewspaperOutlined";
 import MailOutlineIcon from "@mui/icons-material/MailOutlined";
@@ -14,6 +15,7 @@ export const navItems = [
   { label: "Inicio", to: "/", end: true, Icon: HomeOutlinedIcon },
   { label: "Nosotros", to: "/nosotros", Icon: SchoolOutlinedIcon },
   { label: "Noticias", to: "/noticias", Icon: NewspaperOutlinedIcon },
+  { label: "Preselección", to: "/preseleccion", Icon: HowToRegOutlinedIcon },
   { label: "Contacto", to: "/contactanos", Icon: MailOutlineIcon },
 ];
 
