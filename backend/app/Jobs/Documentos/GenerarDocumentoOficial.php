@@ -5,7 +5,10 @@ namespace App\Jobs\Documentos;
 use App\Enums\Documentos\EstadoLoteDocumento;
 use App\Enums\Documentos\TipoDocumentoOficial;
 use App\Enums\QueueName;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Models\Documentos\DocumentoEmitido;
+use App\Models\User;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Documentos\Oficiales\ResumenFinalGenerator;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -44,6 +47,8 @@ class GenerarDocumentoOficial implements ShouldQueue
             'error' => null,
         ])->save();
 
+        $this->emitirEvento($doc, true);
+
         try {
             if ($doc->tipo !== TipoDocumentoOficial::ResumenFinal || $doc->seccion === null || $doc->plantilla === null) {
                 throw new \RuntimeException(__('documentos.oficial_parametros_invalidos'));
@@ -61,6 +66,9 @@ class GenerarDocumentoOficial implements ShouldQueue
                 'emitido_at' => now(),
                 'error' => null,
             ])->save();
+
+            $this->emitirEvento($doc, false);
+            $this->notificarUsuario($doc, "Resumen Final listo para descargar: {$doc->nombre_descarga}.", false);
         } catch (Throwable $e) {
             Log::warning('Error al generar documento oficial en cola', [
                 'documento_id' => $doc->id,
@@ -72,6 +80,9 @@ class GenerarDocumentoOficial implements ShouldQueue
                 'estado' => EstadoLoteDocumento::Fallido,
                 'error' => $e->getMessage(),
             ])->save();
+
+            $this->emitirEvento($doc, false);
+            $this->notificarUsuario($doc, "No se pudo generar el Resumen Final: {$e->getMessage()}", true);
         }
     }
 
@@ -86,5 +97,44 @@ class GenerarDocumentoOficial implements ShouldQueue
             'estado' => EstadoLoteDocumento::Fallido,
             'error' => $exception->getMessage(),
         ])->save();
+
+        $this->emitirEvento($doc, false);
+        $this->notificarUsuario($doc, 'No se pudo generar el Resumen Final solicitado.', true);
+    }
+
+    private function emitirEvento(DocumentoEmitido $doc, bool $enCurso): void
+    {
+        if ($doc->emitido_por === null) {
+            return;
+        }
+
+        TrabajoActualizado::dispatch(
+            userId: (int) $doc->emitido_por,
+            tipo: 'documento_oficial',
+            trabajoId: (int) $doc->id,
+            estado: $doc->estado->value,
+            enCurso: $enCurso,
+        );
+    }
+
+    private function notificarUsuario(DocumentoEmitido $doc, string $mensaje, bool $esError): void
+    {
+        if ($doc->emitido_por === null) {
+            return;
+        }
+
+        $usuario = User::query()->whereKey($doc->emitido_por)->whereNull('suspended_at')->first();
+        if ($usuario === null) {
+            return;
+        }
+
+        $usuario->notify(new TrabajoFinalizadoNotification(
+            tipo: 'documento_oficial',
+            trabajoId: (int) $doc->id,
+            estado: $doc->estado->value,
+            mensaje: $mensaje,
+            destino: '/gedure/documentos/oficiales',
+            esError: $esError,
+        ));
     }
 }
