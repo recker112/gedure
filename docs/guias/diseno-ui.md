@@ -12,7 +12,7 @@ Usa siempre tokens de paleta; nunca colores hex ni `rgba` hardcodeados en compon
 |---|---|---|
 | `background.default` | Lienzo principal de cada pantalla, barras de filtros (sin caja), tablas de listado editorial y cuerpo de `ResponsivePanel` | `UsuariosPage`, `BoletasToolbar`, `EstudiantesTable`, `UsuarioPanel` |
 | `background.surface` | Tarjetas de contenido, secciones de formulario y matrices densas con borde | `PeriodoCard`, `SeccionesGrid`, `MisEstudiantesPage`, `PlantelForm`, `SabanaTable` |
-| `background.paper` | Estructura de navegación, AppBar, Drawer y cabeceras de paneles laterales | `PanelAppBar`, `PanelDrawer`, `UsuarioPanel` |
+| `background.paper` | Estructura de navegación, AppBar, Drawer y cabeceras y pies fijos de `ResponsivePanel` | `PanelAppBar`, `PanelDrawer`, `UsuarioPanel`, `NuevoUsuarioPanel` |
 
 > Si una tarjeta contiene un `MarbeteTag`, pasa siempre `holeColor` igual al fondo de la tarjeta (por ejemplo `holeColor="background.surface"`).
 
@@ -62,9 +62,9 @@ Usa siempre el componente que corresponde a la densidad del contenido para mante
 
 - **Prohibiciones en módulos:** nunca importar `Dialog` directamente desde `@mui/material` ni usar `<ResponsiveDialog variant="fullScreen">` fuera de `ResponsivePanel.jsx`.
 - **Anatomía interna de `ResponsivePanel`:**
-  - **Cabecera** (`flexShrink: 0`): `display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, px: 3, py: 2`, con `<Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>` (mismo `id` en `labelledBy={TITLE_ID}` del panel) e `<IconButton aria-label="Cerrar ..."><CloseOutlinedIcon /></IconButton>`, seguido de `<Divider />`.
-  - **Cuerpo** (`flex: 1, overflowY: "auto", p: 3`): si un `<Box component="form">` envuelve cuerpo y pie, debe llevar `sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}` para no romper el scroll interno ni ocultar el pie.
-  - **Pie fijo** (si aplica): `<Divider />` y `<Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}>`.
+  - **Cabecera** (`flexShrink: 0`): `display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, px: 3, py: 2, bgcolor: "background.paper"` (contrastando con el cuerpo sobre `background.default`), con `<Typography id={TITLE_ID} variant="h6" sx={{ fontWeight: 700, minWidth: 0, overflowWrap: "anywhere" }}>` (mismo `id` en `labelledBy={TITLE_ID}` del panel) e `<IconButton aria-label="Cerrar ..."><CloseOutlinedIcon /></IconButton>`, seguido de `<Divider />` (o `borderBottom: 1, borderColor: "divider"`).
+  - **Cuerpo** (`flex: 1, overflowY: "auto", scrollbarGutter: "stable", p: 3`): hereda `background.default` del `ResponsivePanel`; si un `<Box component="form">` envuelve cuerpo y pie, debe llevar `sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}` para no romper el scroll interno ni ocultar el pie.
+  - **Pie fijo** (si aplica): `<Divider />` (o `borderTop: 1, borderColor: "divider"`) y `<Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>`.
 
 ---
 
