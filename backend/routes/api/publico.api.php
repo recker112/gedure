@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Comunicacion\ContactoPublicoController;
 use App\Http\Controllers\Comunicacion\NoticiaPublicaController;
+use App\Http\Controllers\Preseleccion\PreseleccionPublicaController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas (sin autenticación): solo noticias con visibilidad pública y publicadas.
@@ -16,3 +17,15 @@ Route::get('/noticias/{slug}/imagenes/{imagen}', [NoticiaPublicaController::clas
 Route::post('/contacto', [ContactoPublicoController::class, 'store'])
     ->middleware('throttle:contacto')
     ->name('publico.contacto.store');
+
+// Preselección pública: convocatoria abierta, postulación con honeypot y consulta por código + cédula.
+Route::prefix('preseleccion')->group(function () {
+    Route::get('/activa', [PreseleccionPublicaController::class, 'activa'])
+        ->name('publico.preseleccion.activa');
+    Route::post('/solicitudes', [PreseleccionPublicaController::class, 'store'])
+        ->middleware('throttle:preseleccion')
+        ->name('publico.preseleccion.solicitudes.store');
+    Route::post('/consultar', [PreseleccionPublicaController::class, 'consultar'])
+        ->middleware('throttle:preseleccion.consulta')
+        ->name('publico.preseleccion.consultar');
+});
