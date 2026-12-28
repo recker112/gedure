@@ -25,6 +25,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 | [fases/fase-5-finanzas.md](fases/fase-5-finanzas.md) | **Implementada** | Configuración y tasa BCV, conceptos y tarifas, deudas individuales y lotes en cola (automáticos y manuales), monederos USD con snapshot BCV original, morosidad/exenciones y portal `mis-finanzas`. |
 | [fases/fase-6-pagos.md](fases/fase-6-pagos.md) | **Implementada** | Cuentas bancarias receptoras, reporte de pagos con comprobante privado en `mis-finanzas`, `BdvParser` (PDF/hoja de cálculo) + `BicentenarioParser` + genérico, conciliación automática en cola `default` y revisión manual. |
 | [fases/fase-7-comunicacion.md](fases/fase-7-comunicacion.md) | **Implementada** | Notificaciones persistentes + Reverb (`presence-*`) + `EchoStatus`, comunicados con audiencia y lecturas, noticias públicas/privadas con galería y `MarkdownView`, soporte unificado, motor de guías interactivas y `/gedure/cuenta`. |
+| [fases/fase-8-preseleccion.md](fases/fase-8-preseleccion.md) | **Implementada** | Convocatorias y cupos por grado, formulario y consulta pública (`/preseleccion`), bandeja administrativa con exportación Excel, citas/correos (incl. cambio de estado opcional), aceptación atómica, preferencias de notificaciones en `/gedure/cuenta` y WebSocket en `RootLayout`. |
 
 ## Backend
 
@@ -53,4 +54,4 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 ## Estado
 
-Implementadas **Fases 0, 1, 2, 3, 4, 5, 6 y 7** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE, finanzas/monederos/morosidad/`mis-finanzas`, pagos/conciliación bancaria y comunicación/tiempo real/guías/cuenta). Siguiente hito: **Fase 8 · Preselección** (y **Fase 9 · Web Push y PWA** al final). Todo lo marcado como «fase 8» o «fase 9» aún no está implementado.
+Implementadas **Fases 0, 1, 2, 3, 4, 5, 6, 7 y 8** (autenticación + 2FA, roles y permisos, usuarios/estudiantes/importaciones, estructura académica, carga de notas/cuaderno/sábana/cierre, boletas PDF + documentos oficiales MPPE, finanzas/monederos/morosidad/`mis-finanzas`, pagos/conciliación bancaria, comunicación/tiempo real/guías/cuenta y preselección de nuevos ingresos). Siguiente y último hito: **Fase 9 · Web Push y PWA**. Todo lo marcado como «fase 9» aún no está implementado.
