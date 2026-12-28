@@ -14,10 +14,10 @@ La identidad visual de Gedure («Marbete Escolar») sigue una estética editoria
 
 `components/ui/ContainerGedure.jsx`, ruta layout bajo `AuthLayout`, coordinada por `hooks/layout/useLayoutMenus.js` (estado exclusivo entre menú y cuenta; cierra todo al cruzar `md`):
 
-- **AppBar** (`PanelAppBar`): en escritorio (`md+`) muestra botón del menú, `GedureLogo` (+ módulo activo), enlaces globales (`panelNav.js`) y botón de avatar circular; en móvil (`< md`) solo `GedureLogo` (+ módulo activo).
+- **AppBar** (`PanelAppBar`): en escritorio (`md+`) muestra botón del menú, `GedureLogo` (+ módulo activo), enlaces globales (`panelNav.js`), `NotificationsBell` y botón de avatar circular; en móvil (`< md`) muestra `GedureLogo` (+ módulo activo) y `NotificationsBell`.
 - **Barra inferior móvil** (`PanelBottomNav`, solo `< md`): `sticky` al fondo sobre `background.appbar`, con **Inicio**, **Menú** y **Cuenta**. Publica `--gd-bottom-nav-offset` para que el `<Toaster />` de Sonner (`App.jsx`) nunca la tape.
 - **Menú contextual** (`PanelDrawer` + `ChangeModule`): `SwipeableDrawer` izquierdo (`264px`) en `md+` y hoja inferior deslizable con asa en `< md`. Incluye arriba el selector **«Cambiar módulo»** (Popover con *Volver al inicio* + módulos filtrados por permisos) y debajo **solo las subrutas del módulo activo** (incluyendo grupos colapsables).
-- **Menú de cuenta** (`AccountMenu` sobre `ResponsiveMenu`): `Popover` con `Fade` en escritorio y hoja inferior en móvil. Contiene solo acciones personales/de sesión: cabecera del usuario, **Apariencia** (`AppearancePanel` en `Collapse`), **Ver sitio web** (`/?sitio=1`) y **Cerrar sesión** (`/auth/logout`). Los módulos de gestión (como Usuarios o Comunicación) viven en `modules/` y en «Cambiar módulo», nunca aquí.
+- **Menú de cuenta** (`AccountMenu` sobre `ResponsiveMenu`): `Popover` con `Fade` en escritorio y hoja inferior en móvil. Contiene solo acciones personales/de sesión: cabecera del usuario, **Mi cuenta** (`/gedure/cuenta`), **Apariencia** (`AppearancePanel` en `Collapse`), **Ver sitio web** (`/?sitio=1`) y **Cerrar sesión** (`/auth/logout`). Los módulos de gestión (como Usuarios o Comunicación) viven en `modules/` y en «Cambiar módulo», nunca aquí.
 - **`<Container component="main">`** con el `<Outlet />`: las pantallas de los módulos no abren otro `<main>`.
 - `PageHeader` y `SectionLabel` (`components/ui/`) para cabeceras y micro-etiquetas editoriales.
 
@@ -37,11 +37,11 @@ Sin estilos propios: usan el tema MUI. Dependen de `hooks/theme/useIsDesktop` (d
 
 ## Formularios (`components/form/`)
 
-- Envoltorios de react-hook-form con `useFormContext`, dentro de un `FormProvider`: `InputHook`, `InputPasswordHook`, `OTPHook`, checkbox.
+- Envoltorios de react-hook-form con `useFormContext`, dentro de un `FormProvider`: `InputHook`, `InputPasswordHook`, `{ DateHook }`, `OTPHook` y checkbox (`DateInput` para filtros/estado local; nunca `type="date"` ni `type="month"` nativos).
 - Reglas en `components/form/rules.js` (genéricas) o en el módulo (`modules/<m>/rules.js`), **iguales a las del backend** (p. ej. nota 1–20, literal A–E, cédula).
 - Los 422 del backend se pegan al campo con `setError` vía `handleQueryError(err, dispatch, setError)`.
 - Solo filtros, búsquedas y toggles de vista llevan estado a mano.
-- Componentes nuevos previsibles: selector de lapso/sección, tabla de carga de notas (teclado primero: Tab/Enter avanzan de fila), subida de archivos (importación, estados de cuenta).
+- Componentes compartidos adicionales: `MarkdownEditor` / `MarkdownView` (Markdown seguro sin `dangerouslySetInnerHTML`) y `PaginationBar`.
 
 ## Avisos
 

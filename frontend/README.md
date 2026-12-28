@@ -1,6 +1,6 @@
 # Frontend de Gedure
 
-SPA de React 19 + Vite 8 (React Compiler vía oxc, MUI 9, React Router 7, Redux Toolkit 2 / RTK Query). Contiene la web pública de La Candelaria y el acceso a Gedure (login, 2FA, recuperar contraseña y el panel privado).
+SPA de React 19 + Vite 8 (React Compiler vía `oxc`, MUI 9, React Router 7, Redux Toolkit 2 / RTK Query, React Hook Form, Sonner). Contiene la web pública de La Candelaria, la preselección pública, el acceso a Gedure (login, 2FA, activación, recuperación) y el panel privado con tiempo real, Web Push y soporte PWA.
 
 ## Desarrollo
 
@@ -16,68 +16,65 @@ El backend corre con el stack de Docker de la raíz (`docker compose up -d`): la
 La SPA llama siempre a la ruta **relativa** `/api/v1` (`src/store/services/ReduxDefault.js`):
 
 - **Producción**: Laravel sirve la SPA y la API en el mismo origen, así que no hace falta CORS.
-- **Desarrollo**: `vite.config.js` define `server.proxy` para que `/api` se reenvíe al backend desde el propio `https://localhost:5173`. Para el navegador es el mismo origen, así que tampoco hace falta CORS ni confiar en la CA de Caddy.
+- **Desarrollo**: `vite.config.js` define `server.proxy` para reenviar `/api` y `/app` (WebSocket de Laravel Reverb) al backend desde el propio `https://localhost:5173`. Para el navegador es el mismo origen.
 
-El destino por defecto es `http://localhost:80` (el puerto HTTP del contenedor `app`). Para cambiarlo, define `API_PROXY_TARGET` en `frontend/.env` o en el entorno. No lleva el prefijo `VITE_` porque no llega al cliente:
+El destino por defecto es `http://localhost:80` (el puerto HTTP del contenedor `app`). Para cambiarlo, define `API_PROXY_TARGET` en `frontend/.env` o en el entorno (no lleva el prefijo `VITE_` porque no llega al cliente):
 
 ```bash
 API_PROXY_TARGET=http://localhost:8081 npm run dev
 ```
 
-Si apunta a `https://` con la CA de Caddy, el proxy no verifica el certificado (`secure: false`). El WebSocket de Reverb (`/app`) todavía no se reenvía porque Echo no está montado.
+Si apunta a `https://` con la CA de Caddy, el proxy no verifica el certificado (`secure: false`).
 
 ### Probar el login
 
-Con el backend migrado y sembrado (`php artisan migrate --seed` en el contenedor `app`):
+Con el backend migrado y sembrado (`php artisan migrate --seed` en el contenedor `app`), la contraseña es `password` para las cuatro cuentas demo (usuario/cédula o correo):
 
-- Contraseña `password` para todos. Se entra con el usuario/cédula o con el correo:
+| Usuario | Correo | Rol |
+| --- | --- | --- |
+| `12345678` | `owner@example.com` | owner |
+| `11111111` | `admin@example.com` | admin |
+| `22222222` | `profesor@example.com` | profesor |
+| `33333333` | `representante@example.com` | representante |
 
-  | Usuario | Correo | Rol |
-  | --- | --- | --- |
-  | `12345678` | `owner@example.com` | owner |
-  | `11111111` | `admin@example.com` | admin |
-  | `22222222` | `profesor@example.com` | profesor |
-  | `33333333` | `representante@example.com` | representante |
-
-- Con `MAIL_MAILER=log`, los códigos del 2FA y de recuperación aparecen en `backend/storage/logs/laravel.log`. Los procesa el `worker`, porque los correos van a la cola.
+Con `MAIL_MAILER=log`, los códigos del 2FA y de recuperación aparecen en `backend/storage/logs/laravel.log` (los procesa el `worker`).
 
 ## Rutas
 
 | Ruta | Pantalla | Guard |
 | --- | --- | --- |
-| `/`, `/nosotros`, `/noticias`, `/noticias/:slug`, `/contactanos` | Web pública | — |
-| `/auth` | Login (`core/login`) | `NoSeeAuth` |
-| `/auth/forgot-password` | Recuperar contraseña, en dos pasos (`core/forgot`) | `NoSeeAuth` |
+| `/`, `/nosotros`, `/noticias`, `/noticias/:slug`, `/contactanos`, `/preseleccion`, `/preseleccion/consultar` | Web pública y preselección | — |
+| `/auth`, `/auth/forgot-password`, `/auth/activar/:token` | Login, recuperación y activación de cuenta | `NoSeeAuth` |
 | `/auth/2fa` | Código del 2FA (`core/2fa`) | `AuthProtect` |
 | `/auth/logout` | Cierre de sesión (`logoutLoader`) | `AuthProtect` |
-| `/gedure` | Panel privado (placeholder, `core/panel`) | `AuthProtect` + `AuthLayout` |
+| `/gedure` | Panel privado (`core/panel/PanelHome`) | `AuthProtect` + `AuthLayout` |
+| `/gedure/cartelera`, `/gedure/ayuda`, `/gedure/cuenta`, `/gedure/no-perm` | Cartelera, soporte/guías, cuenta propia y sin permiso | `AuthProtect` |
+| `/gedure/<modulo>/...` | Módulos registrados (`apps/routes.js`) | `AuthProtect` con permisos |
 | `/login`, `/entrar` | Redirigen a `/auth` | — |
 
-Ninguna ruta puede empezar por `api`, `up`, `app`, `broadcasting` ni `assets/`: son las exclusiones del catch-all de `backend/routes/web.php`. `src/router/routes.test.jsx` lo comprueba.
+Ninguna ruta puede empezar por `api`, `up`, `app`, `broadcasting`, `assets/`, `gedure-sw.js` ni `site.webmanifest`: son las exclusiones del catch-all de `backend/routes/web.php`. `src/router/routes.test.jsx` lo comprueba.
 
-## Sesión
+## Sesión, tiempo real, Web Push y PWA
 
 - **Flujo.** `POST /auth/login` devuelve un token **temporal** (`token_can: ["2fa_required"]`). `POST /auth/2fa` lo canjea por el definitivo. Las pantallas no navegan: actualizan el slice `auth`, y los guards (`components/routers/Routers.jsx`) redirigen.
-- **Dónde se guarda el token.** `auth.apiKey` (con el prefijo `gd.`) va siempre en `sessionStorage`. Con "Mantener sesión iniciada" (`remember_me`) también va en `localStorage` (`components/utils/storage.js`).
-- **Recarga de la página.** `router/rootLoader.js` revalida el token guardado con `POST /auth/relogin` antes de renderizar. Con el token temporal, las rutas de sesión van a `/auth/2fa`. Sin conexión lanza `OfflineError` y muestra la pantalla de "Reintentar" sin cerrar la sesión.
-- **Errores** (`store/services/ReduxDefault.js` + `components/notify/`, avisos con sonner):
-  - 422: cada error va a su campo de react-hook-form.
-  - 401: avisa "Tu sesión expiró" y ejecuta `logoutApp`.
-  - 429 y el resto: aviso con el `msg` del backend.
-- **Cierre de sesión.** `logoutApp` limpia el storage y vacía las cachés de RTK Query (listener en `store.js`).
-- **Pendiente: sockets.** Echo/Reverb todavía no se monta. Irá en `components/routers/AuthLayout.jsx`, porque el backend ya autoriza `/api/broadcasting/auth` con el Bearer definitivo.
+- **Dónde se guarda el token.** `auth.apiKey` (con el prefijo `gd.`) va siempre en `sessionStorage`. Con «Mantener sesión iniciada» (`remember_me`) también va en `localStorage` (`components/utils/storage.js`).
+- **Recarga de la página.** `router/sessionLoaders.js` (`ensureSession`) revalida el token guardado con `POST /auth/relogin` antes de pintar. Sin conexión lanza `OfflineError` y muestra «Reintentar» sin cerrar la sesión.
+- **Errores** (`store/services/ReduxDefault.js` + `components/notify/` con Sonner): `422` mapea cada error al campo de `react-hook-form`; `401` avisa y ejecuta `logoutApp`; `429` y el resto muestran el `msg` del backend.
+- **Cierre de sesión.** `logoutApp` limpia el storage, vacía las cachés de RTK Query y anula la suscripción Web Push del navegador desde el `listenerMiddleware` de `store.js`.
+- **Tiempo real y Web Push.** `RealtimeBridge` vive en `RootLayout.jsx` (se mantiene conectado también al visitar rutas públicas con sesión completa). `EchoStatus`, `usePushSync` y `usePushClickBridge` se montan en `SessionPushEffects` solo con sesión completa. El service worker está en `public/gedure-sw.js`.
+- **PWA instalable.** `PwaInstallProvider` (`App.jsx`) captura `beforeinstallprompt`, detecta `standalone`/iOS y alimenta `PwaInstallBanner` (`PanelHome.jsx`) y la tarjeta **Aplicación (PWA)** en `/gedure/cuenta?tab=preferencias`.
 
 ## Tests
 
 ```bash
-npm test           # vitest + Testing Library (jsdom)
+npm test           # vitest run + Testing Library (jsdom)
 ```
 
 La red se simula con `src/test/mockFetch.js` (`mockRoutes`) y `src/test/authBackend.js` (`serveAuth`, `signIn`, `resetAuth`). La guardia `src/test/fetchGuard.js` hace fallar cualquier test que haga un `fetch` sin simular.
 
 ## React Compiler
 
-El React Compiler está activado con la integración nativa en Rust de plugin-react (`react({ compiler: true })` en `vite.config.js`, sobre `oxc-transform-react`), sin Babel. Más información en [la documentación de React](https://react.dev/learn/react-compiler).
+El React Compiler está activado con la integración nativa en Rust de `@vitejs/plugin-react` (`react({ compiler: true })` en `vite.config.js`, sobre `oxc-transform-react`), sin Babel.
 
 ## Lint
 
@@ -89,4 +86,4 @@ El React Compiler está activado con la integración nativa en Rust de plugin-re
 
 ## Build
 
-`npm run build` escribe en `../backend/public` (`assets/`, `favicon.png`, `apple-touch-icon.png`) y mueve el `index.html` a `backend/resources/views/app.blade.php`. Laravel sirve esa vista para cualquier ruta del cliente.
+`npm run build` escribe en `../backend/public` (`assets/`, `gedure-sw.js`, `site.webmanifest`, iconos) y mueve `index.html` a `backend/resources/views/app.blade.php`. Laravel sirve esa vista para cualquier ruta del cliente.

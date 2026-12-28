@@ -1,6 +1,6 @@
 # Módulos (`src/modules/<modulo>/`)
 
-Cada funcionalidad vive entera en su módulo: pantallas, componentes, API de RTK Query, rutas, entradas de menú y tests. `src/modules/` contiene SOLO módulos y la infraestructura vive en `src/apps/` (`registry.js`, `routes.js`, `moduleRoute.js`, `moduleUrl.js`). Existe desde la fase 0; aún no hay módulos reales (`apps/registry.js` y `apps/routes.js` están vacíos) y `modules/_plantilla/` sirve de modelo.
+Cada funcionalidad vive entera en su módulo: pantallas, componentes, API de RTK Query, rutas, entradas de menú y tests. `src/modules/` contiene SOLO módulos y la infraestructura vive en `src/apps/` (`registry.js`, `routes.js`, `moduleRoute.js`, `moduleUrl.js`). Los 9 módulos de la plataforma están registrados en `apps/registry.js` y `apps/routes.js`, y `modules/_plantilla/` sirve de modelo para futuros módulos.
 
 ## Anatomía
 
@@ -93,7 +93,7 @@ Lanza un error si: la `key` no cumple `^[a-z][a-z0-9-]*$`; se repite; es una **c
 
 ## Rutas públicas de un módulo
 
-**Aprobado.** Noticias públicas (`/noticias`) y la preselección (formulario de pre-inscripción sin cuenta) son pantallas públicas que pertenecen a un módulo. `routes.js` puede exportar además `publicRoutes`, que `router/routes.jsx` esparce bajo el `PublicLayout`; así la pantalla vive en su módulo y `core/` no depende de él. Hasta la fase 7, `core/news` sigue con datos fijos.
+Las pantallas públicas pertenecientes a un módulo (como `/preseleccion` y `/preseleccion/consultar` en `modules/preseleccion/`) se exportan como `publicRoutes` desde su `routes.js` y `apps/routes.js` / `router/routes.jsx` las esparce bajo `PublicLayout`; así la pantalla vive en su módulo y `core/` no depende de él. Las noticias públicas (`/noticias`) consumen directamente `/api/v1/publico/noticias`.
 
 ## Tests del módulo
 

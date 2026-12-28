@@ -5,10 +5,12 @@
 | Clave | Tipo | Contenido |
 |---|---|---|
 | `userConfig` | slice | Preferencias (tema `light`/`dark`, variante). `localStorage`. |
-| `auth` | slice | `auth`, `apiKey`, `token_can`, `user`, `permissions` (mapa), `roles`; fase 0 añade `isOwner`. |
+| `auth` | slice | `auth`, `apiKey`, `token_can`, `user`, `permissions` (mapa), `roles`, `isOwner`, `webpushServer`. |
+| `realtime` | slice | Estado ligero de Reverb/Echo (`status`, `unreadCount`, `lastAcademicEvent`). |
+| `tour` | slice | Progreso de guías interactivas vistas y paso activo. |
 | `baseApi` | RTK Query | **Una sola API** (`createApi` en `store/services/baseApi.js`, `reducerPath: "baseApi"`) con todos los `tagTypes`. Un único reducer y middleware. |
 
-Un `listenerMiddleware` escucha `logoutApp` y hace `baseApi.util.resetApiState()`: al ser una sola API, **todo** su caché se descarta al cerrar sesión (incluidos los endpoints públicos, que simplemente se vuelven a pedir).
+Un `listenerMiddleware` escucha `logoutApp`, hace `baseApi.util.resetApiState()` (descarta toda la caché al cerrar sesión, incluidos los endpoints públicos) y ejecuta `unsubscribeBrowser()` para anular la suscripción Web Push del navegador actual (conservando `gd.push.user` para re-suscribir en silencio si vuelve a entrar la misma persona).
 
 ```js
 // store.js
@@ -77,7 +79,7 @@ export const cerrarLapso = (builder) =>
   });
 ```
 
-`authApi` (`store/services/auth/AuthApi.js`) ya usa `baseApi.injectEndpoints`. Hoy `tagTypes` está vacío (auth no cachea queries): **crece con los módulos**, cada uno añade los suyos a `baseApi.js` al crear su API.
+`authApi` (`store/services/auth/AuthApi.js`) y las APIs de todos los módulos usan `baseApi.injectEndpoints` compartiendo los `tagTypes` declarados en `store/services/baseApi.js`.
 
 Reglas:
 

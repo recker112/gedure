@@ -17,12 +17,12 @@ docker compose exec app php artisan test --filter="token temporal"
 - `tests/Feature/<Modulo>/` (HTTP, BD) y `tests/Unit/<Modulo>/` (lógica pura: cálculo de promedios, conversión de literales, emparejado de pagos).
 - Un archivo por recurso o flujo: `tests/Feature/Academico/LapsosTest.php`, `tests/Feature/Notas/CargaDeNotasTest.php`.
 - Datasets en `tests/Datasets/` (ya existe `CodigosNoValidos.php`).
-- Helpers usados por **más de un archivo** en `tests/Helpers/<Modulo>.php` (funciones globales; la carpeta aún no existe: se crea con el primer helper compartido); si se definen dentro de un test, rompen `--parallel`. Los genéricos de sesión siguen en `tests/Pest.php`.
+- Helpers usados por **más de un archivo** en `tests/Helpers/<Modulo>.php` (funciones globales); si se definen dentro de un test, rompen `--parallel`. Los genéricos de sesión siguen en `tests/Pest.php`.
 
 ## Entorno
 
 - SQLite en memoria, `RefreshDatabase` para todo `Feature/` (`tests/Pest.php`), cola `sync`, correo `array`, caché `array`, broadcasting `null`, `BCRYPT_ROUNDS=4`.
-- **Trampa de `phpunit.xml`:** el contenedor `app` carga `backend/.env` como variables reales, así que cada variable va **dos veces**: `<env ... force="true"/>` y `<server .../>`. Sin el bloque `<server>`, los tests correrían contra MariaDB de desarrollo y `RefreshDatabase` la vaciaría. Una variable nueva va en los dos bloques.
+- **Trampa de `phpunit.xml`:** el contenedor `app` carga `backend/.env` como variables reales, así que cada variable va **dos veces**: `<env ... force="true"/>` y `<server .../>` (incluidas `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` vacías para aislar los tests). Sin el bloque `<server>`, los tests correrían contra MariaDB de desarrollo y `RefreshDatabase` la vaciaría. Una variable nueva va en los dos bloques.
 - Ojo con SQLite frente a MariaDB: intercalación (acentos y mayúsculas), `lockForUpdate` (no bloquea en SQLite) y tipos JSON. Lo que dependa de eso se comenta en el test.
 
 ## Helpers de sesión (`tests/Pest.php`)
@@ -34,7 +34,7 @@ Tokens **reales** (Bearer), no `Sanctum::actingAs`, para recorrer el mismo camin
 | `tokenTemporal($user)` | Token del login, pendiente del 2FA. |
 | `tokenDefinitivo($user)` | Token tras el 2FA. |
 | `conToken($token)` | Olvida el guard y prepara la petición con ese Bearer. |
-| `rutaPrivadaDePrueba($token)` | Ruta `auth.full` de prueba (se retirará cuando haya rutas privadas reales). |
+| `rutaPrivadaDePrueba($token)` | Ruta `auth.full` de prueba (usada en tests base de auth). |
 
 | Helper | Uso |
 |---|---|
@@ -79,4 +79,4 @@ test('un profesor no puede cargar notas en un lapso cerrado', function () {
 
 ## CI
 
-`.github/workflows/check_test_laravel.yml` ejecuta `php artisan test` en cada PR a `master` que toque `backend/**` (PHP 8.5, caché de Composer). No usa MariaDB: la base es la SQLite en memoria de `phpunit.xml`, así que la trampa de `<env>`/`<server>` también protege al CI. El frontend tiene `check_test_frontend.yml` (lint y vitest) y `check_build_frontend.yml` (`npm run build`).
+`.github/workflows/check_test_laravel.yml` ejecuta `php artisan test` en cada PR a `master` que toque `backend/**` (PHP 8.5 con `gmp`, caché de Composer). No usa MariaDB: la base es la SQLite en memoria de `phpunit.xml`, así que la trampa de `<env>`/`<server>` también protege al CI. El frontend tiene `check_test_frontend.yml` (lint y vitest) y `check_build_frontend.yml` (`npm run build`).

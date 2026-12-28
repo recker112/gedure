@@ -4,39 +4,46 @@ SPA en JavaScript (sin TypeScript): React 19 + React Compiler (oxc), Vite 8, MUI
 
 Documentos hermanos: [modulos.md](modulos.md), [rutas.md](rutas.md), [estado-y-api.md](estado-y-api.md), [permisos.md](permisos.md), [ui.md](ui.md), [tests.md](tests.md).
 
-## Estructura de `src/` (objetivo)
+## Estructura de `src/`
 
 ```
 frontend/src/
 ├── main.jsx, App.jsx, Router.jsx, store.js, setupTests.js, school.js
 ├── router/                 # routes.jsx (árbol), sessionLoaders.js, logoutLoader.js, lazyPage.js
-├── core/                   # SOLO lo esencial (ver abajo)
-│   ├── login/ 2fa/ forgot/ logout/        # acceso
-│   ├── home/ about/ news/ contact/ notfound/   # web pública
-│   ├── panel/              # carcasa del panel: layout, drawer, AppBar, cuenta, inicio, /no-perm, 404
-│   └── account/            # (futuro) cuenta propia: perfil, contraseña, sesiones, "Mis permisos"
+├── core/                   # SOLO lo esencial
+│   ├── login/ 2fa/ forgot/ activar/ logout/      # acceso
+│   ├── home/ about/ news/ contact/ notfound/     # web pública
+│   ├── panel/                                    # carcasa del panel: layout, drawer, AppBar, campana, cuenta, inicio, /no-perm, 404, PwaInstallBanner
+│   ├── cartelera/                                # cartelera interna (/gedure/cartelera)
+│   ├── ayuda/                                    # soporte interno y guías (/gedure/ayuda)
+│   └── cuenta/                                   # Mi cuenta (/gedure/cuenta): perfil, seguridad, preferencias, notificaciones, push y PWA
 ├── apps/                   # infraestructura de módulos (ver modulos.md)
 │   ├── registry.js         # configs de todos los módulos (menú)
-│   ├── routes.js           # rutas de todos los módulos
+│   ├── routes.js           # rutas privadas y públicas de todos los módulos
 │   ├── moduleRoute.js      # moduleRoute(key, hijas): path + AuthProtect desde el config
 │   ├── moduleUrl.js        # moduleUrl(key, entrada, padres), moduleKeyOf(pathname)
 │   └── *.test.js           # registry, moduleRoute, moduleUrl, plantilla
 ├── modules/                # SOLO módulos, una carpeta por funcionalidad (ver modulos.md)
 │   ├── _plantilla/         # plantilla comentada, no registrada
-│   ├── usuarios/  academico/  notas/  documentos/  finanzas/  pagos/  comunicacion/  preseleccion/
-├── components/             # piezas reutilizables sin dominio: brand, form, menu, notify, routers, ui, utils
-├── hooks/                  # por dominio transversal: auth/, theme/, utils/ (genéricos)
+│   ├── usuarios/  mis-estudiantes/  academico/  notas/  documentos/
+│   └── finanzas/  mis-finanzas/  comunicacion/  preseleccion/
+├── components/             # piezas reutilizables sin dominio: brand, form, menu, notify, routers, tour, ui, utils
+├── hooks/                  # por dominio transversal: auth/, layout/, push/, pwa/, realtime/, theme/, tour/, utils/
+├── notifications/          # registry.jsx de iconos/colores por tipo de notificación
+├── realtime/               # RealtimeBridge.jsx, EchoStatus.jsx, realtimeHandlers.js
+├── sw/                     # pushClient.js (cliente puro Web Push + tests node:vm del SW)
+├── tours/                  # registro central y motor de guías interactivas
 ├── store/
-│   ├── reducers/           # slices globales: auth, user (userConfig)
-│   └── services/           # baseApi.js, ReduxDefault.js (baseQuery, handleQueryError) y auth/ (AuthApi)
-├── test/                   # mockFetch, fetchGuard, renderRoute, authBackend (fixtures)
+│   ├── reducers/           # slices globales: auth, user (userConfig), realtime, tour
+│   └── services/           # baseApi.js, ReduxDefault.js (baseQuery, handleQueryError), auth/ y notificaciones/
+├── test/                   # mockFetch, fetchGuard, renderRoute, authBackend, mockPush
 ├── themes/                 # Candelaria.js, index.js (datos puros, los importa vite.config.js)
 ├── assets/  scss/
 ```
 
 ### Qué es `core/`
 
-Solo: autenticación (login, 2FA, recuperar contraseña, logout), web pública (landing, nosotros, noticias públicas, contacto, 404), la **carcasa** del panel (layout, menú, inicio, sin permiso, 404) y, en el futuro, la cuenta propia. Si una pantalla pertenece a un área de negocio (usuarios, notas, pagos...), va en `modules/`, **incluida la administración de usuarios y permisos** (`modules/usuarios/`).
+Solo: autenticación (login, 2FA, activación, recuperar contraseña, logout), web pública (landing, nosotros, noticias públicas, contacto, 404), la **carcasa** del panel (layout, menú, inicio, sin permiso, 404), cartelera, ayuda interna y **Mi cuenta** (`cuenta/`). Toda área de negocio va en `modules/`, **incluida la administración de usuarios y permisos** (`modules/usuarios/`).
 
 ### Dirección de las dependencias
 
@@ -50,7 +57,7 @@ Lo que dos módulos necesitan sube a `components/` o `hooks/`.
 
 ## Arranque
 
-`main.jsx` → `App.jsx` (`AppProviders`: `Provider` de Redux → tema → `Toaster`) → `Router.jsx` (`createBrowserRouter(routes)`). Cualquier proveedor que use el tema va dentro del `Provider`.
+`main.jsx` → `App.jsx` (`AppProviders`: `Provider` de Redux → `PwaInstallProvider` → `ThemeProvider` → `Toaster`) → `Router.jsx` (`createBrowserRouter(routes)`). Cualquier proveedor que use el tema va dentro del `Provider`.
 
 ## Convenciones
 
@@ -62,18 +69,6 @@ Lo que dos módulos necesitan sube a `components/` o `hooks/`.
 - **Storage** solo vía `components/utils/storage.js` (prefijo `gd.`); nunca `localStorage` directo.
 - **Toasts** solo vía `components/notify/notify.jsx` (nadie más importa `sonner`, salvo el `Toaster` de `App.jsx`).
 - **Autorización solo por permisos** (`useCanAccess`), nunca por roles ([permisos.md](permisos.md)).
-
-## Migración (fase 0)
-
-| Elemento | Estado | Nota |
-|---|---|---|
-| `core/panel` (placeholder) → `ContainerGedure`, `PanelHome`, `PanelDrawer`, `PanelAppBar`, `AccountMenu`, `NoPermPage`, `PanelNotFoundPage` | Hecho | Carcasa limpia. |
-| `baseApi` única; `authApi` con `injectEndpoints`; sin `sessionScopedApis` | Hecho | [estado-y-api.md](estado-y-api.md). |
-| `useCanAccess`, `permission`/`allPermissions` en `AuthProtect`, `/gedure/no-perm` | Hecho | [permisos.md](permisos.md). |
-| `apps/` (`registry.js`, `routes.js`, `moduleRoute.js`, `moduleUrl.js`) y `modules/_plantilla/` | Hecho | [modulos.md](modulos.md). |
-| `core/news/newsData.js` (datos fijos) | Pendiente (fase 7) | Pasará a la API pública de `modules/comunicacion`; ver [modulos.md](modulos.md#rutas-públicas-de-un-módulo). |
-| `AuthLayout` sin Echo | Pendiente | `EchoProvider` cuando haya canales (permisos en caliente, notificaciones); `vite.config.js` deberá reenviar también `/app` (WebSocket). |
-| `core/account` (perfil, contraseña, sesiones, "Mis permisos") | Pendiente (futuro) | La ruta `cuenta` está reservada. |
 
 ## Decisiones clave del frontend
 

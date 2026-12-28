@@ -7,9 +7,9 @@ Conexión `database` (tabla `jobs`). El `worker` atiende las colas con **priorid
 | Cola | Qué va | Ejemplos |
 |---|---|---|
 | `high` | Lo que la persona espera con la pantalla abierta | `TfaCodeMail`, `SecurityCodeMail`, `ActivacionCuentaMail` (alta y reenvío; se encola con `afterCommit()`) |
-| `events` | Notificaciones, broadcasts y listeners | `PermissionsUpdated`, `SessionRevoked`, `TerminateUserConnections`, `TrabajoActualizado`, `EstadoAcademicoActualizado`, `EnviarComunicado`, notificaciones `GedureNotification` |
+| `events` | Notificaciones, broadcasts, Web Push y listeners | `PermissionsUpdated`, `SessionRevoked`, `TerminateUserConnections`, `TrabajoActualizado`, `EstadoAcademicoActualizado`, `EnviarComunicado`, notificaciones `GedureNotification` (incl. `WebPushChannel`) |
 | `default` | Lo que no indique otra cola | jobs pesados (`ValidarImportacion`, `AplicarImportacion`, lotes de boletas, Resumen Final, `GenerarLoteDeudas`, `ProcesarConciliacionBancaria`) |
-| `emails` | Correos que nadie espera en el momento | `PasswordChangedMail`, `CorreoCambiadoMail` (aviso al correo anterior, `afterCommit()`), `ActivacionCuentaImportadaMail`, `ComunicadoMail`, `SoporteRespuestaMail` |
+| `emails` | Correos que nadie espera en el momento | `PasswordChangedMail`, `CorreoCambiadoMail` (aviso al correo anterior, `afterCommit()`), `ActivacionCuentaImportadaMail`, `ComunicadoMail`, `SoporteRespuestaMail`, `Solicitud{Recibida,EstadoActualizado,Citada,Aceptada,Rechazada}Mail` |
 
 El orden de los casos del enum **es** la prioridad. `QueueName::workerList()` debe coincidir con `--queue` en `docker/prod/entrypoint.sh` y `docker/dev/entrypoint.sh` (lo vigila `tests/Feature/QueueRoutingTest.php`). Una cola nueva se añade en los tres sitios.
 
@@ -27,14 +27,14 @@ use Illuminate\Queue\Attributes\Queue;
 class TfaCodeMail extends Mailable implements ShouldQueue { /* ... */ }
 ```
 
-- La cola va en la clase, así que un mismo correo no cambia de cola según quién lo pida. `ActivacionCuentaMail` es `high`; las activaciones de la importación (PR #11 de la fase 1) deben ir en `emails`: una variante o subclase con `#[Queue(QueueName::Emails)]` (p. ej. `ActivacionCuentaImportadaMail extends ActivacionCuentaMail`), nunca `->onQueue()`.
+- La cola va en la clase, así que un mismo correo no cambia de cola según quién lo pida. `ActivacionCuentaMail` es `high`; las activaciones de la importación van en `emails` mediante `ActivacionCuentaImportadaMail extends ActivacionCuentaMail`, nunca `->onQueue()`.
 - Correos: `Mail::to(...)->queue(new X)`, nunca `send()` (sin worker no sale ninguno).
 - Notificaciones: `viaQueues()` (un trabajo por canal) y, para `broadcast`, `BroadcastMessage::onQueue(QueueName::Events->value)` (el evento interno de la notificación iría a `default`).
 - Eventos `ShouldBroadcast` y listeners `ShouldQueue`: atributo en la clase y `afterCommit` cuando dependen de una transacción.
 
-## Trabajos pesados previstos
+## Trabajos pesados
 
-| Fase | Trabajo | Cola propuesta | Nota |
+| Fase | Trabajo | Cola | Nota |
 |---|---|---|---|
 | 1 | Importación masiva CSV/Excel de usuarios — **implementado** (`ValidarImportacion`, `AplicarImportacion`) | `default` | Job por archivo, informe de filas fallidas; idempotente por cédula. |
 | 4 | Generación de boletas PDF por sección — **implementado** | `default` | Un job por sección/periodo, resultado en disco; aviso por notificación al terminar. |

@@ -32,10 +32,10 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 | Documento | Contenido |
 |---|---|
-| [backend/arquitectura.md](backend/arquitectura.md) | Capas (ruta, FormRequest, Controller, Service, Resource, Policy, Model), cómo se reparte un módulo en carpetas, módulos previstos, `bootstrap/app.php`, servicios. |
+| [backend/arquitectura.md](backend/arquitectura.md) | Capas (ruta, FormRequest, Controller, Service, Resource, Policy, Model), cómo se reparte un módulo en carpetas, módulos implementados, `bootstrap/app.php`, servicios. |
 | [backend/api.md](backend/api.md) | Forma `{status, msg}`, códigos HTTP, validación, rutas (`routes/api/<modulo>/*.api.php`), cómo añadir una ruta, endpoints de auth. |
 | [backend/permisos.md](backend/permisos.md) | spatie, catálogo `modulo.recurso.accion`, roles (owner, admin, profesor, representante), `permissions:sync`, Policies, delegación, endpoints de administración. |
-| [backend/colas.md](backend/colas.md) | `QueueName`, prioridad, `#[Queue]`, trabajos pesados previstos, scheduler. |
+| [backend/colas.md](backend/colas.md) | `QueueName`, prioridad, `#[Queue]`, trabajos pesados y scheduler. |
 | [backend/tests.md](backend/tests.md) | Pest con `test()`, trampa de `phpunit.xml`, helpers, qué probar por endpoint. |
 | [backend/notificaciones.md](backend/notificaciones.md) | Implementado en fases 7–9 (`GedureNotification`, canales de presencia, `SessionRevoked`, `/notificaciones`, preferencias por usuario, Web Push VAPID y `WebPushChannel`). |
 | [backend/convenciones.md](backend/convenciones.md) | Idioma de los identificadores, glosario del dominio, nombres de clases y tablas. |
@@ -44,7 +44,7 @@ Aquí se documentan las convenciones estructurales del proyecto: capas, Redux/RT
 
 | Documento | Contenido |
 |---|---|
-| [frontend/arquitectura.md](frontend/arquitectura.md) | Estructura de `src/`, regla `core/` (solo lo esencial) frente a `apps/` y `modules/`, convenciones, migración pendiente. |
+| [frontend/arquitectura.md](frontend/arquitectura.md) | Estructura de `src/`, regla `core/` (solo lo esencial) frente a `apps/` y `modules/` y convenciones. |
 | [frontend/modulos.md](frontend/modulos.md) | Anatomía de un módulo, `config.js` (menú y permisos), `routes.js`, registro (`src/apps/`), cómo añadir uno. |
 | [frontend/rutas.md](frontend/rutas.md) | Árbol de rutas, loaders de sesión frente a guards, rama privada del panel. |
 | [frontend/estado-y-api.md](frontend/estado-y-api.md) | Store, `baseQuery`, `handleQueryError`, patrón de la API de un módulo, invalidación. |

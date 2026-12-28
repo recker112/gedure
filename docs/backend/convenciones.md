@@ -42,7 +42,7 @@ Glosario de nombres **aprobados** (clases en español con tabla explícita; nomb
 
 - Tablas en plural `snake_case`, declaradas con `#[Table]` en el modelo cuando el plural no es el de Laravel.
 - Claves foráneas `<singular>_id` (`seccion_id`, `periodo_escolar_id`) con `constrained()` y la acción de borrado explícita (`restrictOnDelete()` por defecto en datos académicos: nunca se borra en cascada un historial de notas).
-- Montos de dinero en enteros de céntimos o `decimal(14,2)`, nunca `float`; moneda explícita (`moneda` `VES`/`USD`) — decidir en la fase 5.
+- Montos de dinero en **enteros de 64 bits** (`*_usd_centavos`, `*_bs_centavos` y `tasa_x10000`) vía `App\Support\Dinero`, nunca `float` ni `bcmath`; moneda explícita (`VES`/`USD`).
 - Notas: columnas separadas para numérica (`tinyint` 1–20) y literal (`char(1)` A–E + descripción), según el nivel ([roadmap](../roadmap.md)).
 - Migraciones nuevas, nunca editar una ya desplegada.
 
