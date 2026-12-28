@@ -52,6 +52,9 @@ const servePublicNews = () =>
       status: 404,
       body: { status: 404, msg: "Noticia no encontrada." },
     },
+    "GET /publico/preseleccion/activa": {
+      body: { status: 200, data: null },
+    },
   });
 
 describe("routes", () => {
