@@ -35,6 +35,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
 /**
  * Module
  */
+import { useRealtimeConnected } from "../../../hooks/realtime/useRealtimeConnected";
 import {
   useConfirmarImportacionMutation,
   useDescargarErroresImportacionMutation,
@@ -51,8 +52,6 @@ import ImportacionEstadoBanner from "./ImportacionEstadoBanner";
 import ImportacionFilasTable from "./ImportacionFilasTable";
 import ImportacionPreviewActions from "./ImportacionPreviewActions";
 import ImportacionResumen from "./ImportacionResumen";
-
-const POLLING_INTERVAL_MS = 2000;
 
 function ImportacionSkeleton() {
   return (
@@ -84,11 +83,12 @@ export default function ImportacionPage() {
       ? usuariosApi.endpoints.getImportacion.select(importacionId)(state)?.data?.estado
       : undefined,
   );
-  const shouldPoll = isValidId && isEstadoEnProceso(cachedEstado);
+  const realtimeConnected = useRealtimeConnected();
+  const shouldPoll = isValidId && isEstadoEnProceso(cachedEstado) && !realtimeConnected;
 
   const { data: importacion, isLoading, isError, refetch } = useGetImportacionQuery(importacionId, {
     skip: !isValidId,
-    pollingInterval: shouldPoll ? POLLING_INTERVAL_MS : 0,
+    pollingInterval: shouldPoll ? 4000 : 0,
   });
 
   const [confirmarImportacion, { isLoading: isConfirming }] = useConfirmarImportacionMutation();

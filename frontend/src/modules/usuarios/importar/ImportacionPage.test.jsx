@@ -323,9 +323,9 @@ describe("Asistente de importación (/gedure/usuarios/importar)", () => {
       // 1. Estado inicial: validando
       expect(await screen.findByText("Validando el archivo...", {}, TIMEOUT)).toBeInTheDocument();
 
-      // 2. Avanza el sondeo (2000ms) -> pasa a validada
+      // 2. Avanza el sondeo de respaldo (4000ms) -> pasa a validada
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(2100);
+        await vi.advanceTimersByTimeAsync(4100);
       });
 
       expect(await screen.findByText("Opciones antes de confirmar", {}, TIMEOUT)).toBeInTheDocument();
@@ -357,9 +357,9 @@ describe("Asistente de importación (/gedure/usuarios/importar)", () => {
         });
       });
 
-      // Avanza el sondeo -> pasa a completada
+      // Avanza el sondeo de respaldo (4000ms) -> pasa a completada
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(2100);
+        await vi.advanceTimersByTimeAsync(4100);
       });
 
       expect(
