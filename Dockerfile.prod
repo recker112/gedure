@@ -63,6 +63,7 @@ RUN apk add --no-cache su-exec
 #     reverb:start (parada/reinicio limpios).
 #   - zip: lectura y escritura de archivos .xlsx (OpenSpout) y .docx (PhpWord).
 #   - gd: incrustación de imágenes PNG/JPG/WebP en boletas PDF (DomPDF) y escudo del plantel.
+#   - gmp: firmas VAPID y cifrado ECDH de Web Push (minishlink/web-push).
 # Todo lo que exige composer.lock (ctype, curl, dom, fileinfo, filter, hash,
 # iconv, json, mbstring, openssl, pcre, session, tokenizer) ya viene en la base
 # (`composer check-platform-reqs --no-dev` en la etapa vendor lo comprueba).
@@ -71,7 +72,8 @@ RUN install-php-extensions \
       pdo_mysql \
       pcntl \
       zip \
-      gd
+      gd \
+      gmp
 
 # ═══════════════════════════════════════════════════════════════════════
 # ETAPA 2: dependencias PHP (Composer solo vive aquí)

@@ -13,7 +13,7 @@ use Illuminate\Testing\TestResponse;
  * token temporal (`2fa_required`, 15 min) → código por correo → token
  * definitivo. Además, relogin y logout.
  */
-const RESPUESTA_LOGIN = ['status', 'msg', 'apiKey', 'token_can', 'user', 'permissions', 'roles', 'is_owner', 'tours'];
+const RESPUESTA_LOGIN = ['status', 'msg', 'apiKey', 'token_can', 'user', 'permissions', 'roles', 'is_owner', 'tours', 'webpush_server'];
 
 const CREDENCIALES_INCORRECTAS = ['status' => 400, 'msg' => 'Usuario o contraseña incorrectos'];
 

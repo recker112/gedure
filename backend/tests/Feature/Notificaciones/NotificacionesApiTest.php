@@ -10,6 +10,7 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use NotificationChannels\WebPush\WebPushChannel;
 
 function insertarNotificacion(User $user, string $titulo, ?DateTimeInterface $createdAt = null, ?DateTimeInterface $readAt = null): DatabaseNotification
 {
@@ -40,6 +41,7 @@ test('GedureNotification usa cola events y canal de presencia del destinatario',
         ->and($notificacion->viaQueues())->toBe([
             'database' => QueueName::Events->value,
             'broadcast' => QueueName::Events->value,
+            WebPushChannel::class => QueueName::Events->value,
         ])
         ->and($notificacion->databaseType($user))->toBe('deuda_creada')
         ->and($notificacion->broadcastType())->toBe('deuda_creada');

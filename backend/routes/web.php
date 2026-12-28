@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Route;
 //
 // Excluidas: `api` (rutas de routes/api.php), `up` (healthcheck de Laravel),
 // `app` (WebSockets de Reverb; Caddy lo atiende antes de llegar a PHP),
-// `broadcasting` (auth de canales) y `assets/` (chunks de Vite: los que existen
-// los sirve el servidor web; uno inexistente, p. ej. de un despliegue anterior,
-// debe dar 404 real y no el HTML de la SPA con 200).
+// `broadcasting` (auth de canales), `assets/` (chunks de Vite) y los archivos
+// raíz de PWA/Web Push (`gedure-sw.js`, `site.webmanifest`): los existentes
+// los sirve el servidor web; uno ausente debe dar 404 real y no el HTML de la
+// SPA con 200.
 Route::view('/{any?}', 'app')
-    ->where('any', '^(?!(?:api|up|app|broadcasting)(?:/|$)|assets/).*$')
+    ->where('any', '^(?!(?:api|up|app|broadcasting)(?:/|$)|assets/|gedure-sw\.js$|site\.webmanifest$).*$')
     ->name('spa');

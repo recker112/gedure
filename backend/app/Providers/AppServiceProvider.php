@@ -139,6 +139,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('preseleccion.consulta', fn (Request $request) => [
             $this->limit(Limit::perMinute(15)->by($request->ip())),
         ]);
+
+        // Suscripciones Web Push por usuario autenticado
+        RateLimiter::for('webpush', fn (Request $request) => [
+            $this->limit(Limit::perMinute(20)->by($request->user()?->getKey() ?? $request->ip())),
+        ]);
     }
 
     /**

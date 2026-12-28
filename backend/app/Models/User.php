@@ -6,6 +6,7 @@ use App\Enums\Usuarios\EstadoCuenta;
 use App\Enums\Usuarios\Sexo;
 use App\Models\Academico\Asignacion;
 use App\Models\Academico\Seccion;
+use App\Models\Auth\PushSubscription;
 use App\Models\Auth\SecurityCode;
 use App\Models\Finanzas\Deuda;
 use App\Models\Finanzas\Monedero;
@@ -15,6 +16,7 @@ use App\Models\Usuarios\Actividad;
 use App\Models\Usuarios\Estudiante;
 use App\Models\Usuarios\Representacion;
 use App\Policies\Usuarios\UserPolicy;
+use App\Rules\PushEndpoint;
 use App\Support\NotificationPreferences;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -60,7 +64,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasPushSubscriptions, HasRoles, Notifiable, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -257,6 +261,28 @@ class User extends Authenticatable
     public function aceptaNotificacion(string $type): bool
     {
         return NotificationPreferences::estaHabilitada($this, $type);
+    }
+
+    /**
+     * Suscripciones Web Push elegibles: cuenta activa, token Sanctum vigente
+     * (`isActiveSession()`) y endpoint permitido por `PushEndpoint`.
+     *
+     * @return EloquentCollection<int, PushSubscription>
+     */
+    public function routeNotificationForWebPush(): EloquentCollection
+    {
+        if ($this->trashed() || $this->isSuspended()) {
+            return new EloquentCollection;
+        }
+
+        return $this->pushSubscriptions()
+            ->whereHas('token', fn (Builder $query) => $query->maybeActive())
+            ->with('token')
+            ->get()
+            ->filter(fn (PushSubscription $subscription) => $subscription->token !== null
+                && $subscription->token->isActiveSession()
+                && PushEndpoint::allows($subscription->endpoint))
+            ->values();
     }
 
     /**
