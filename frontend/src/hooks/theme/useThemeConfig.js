@@ -1,7 +1,7 @@
 /**
  * React
  */
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useDispatch } from "react-redux";
 
 /**
@@ -234,6 +234,31 @@ export const createAppTheme = (variant, mode) =>
 export const useThemeConfig = () => {
   const dispatch = useDispatch();
   const { mode, variant } = useThemeSelection();
+  const themeKey = `${variant}:${mode}`;
+  const prevThemeKeyRef = useRef(themeKey);
+
+  useLayoutEffect(() => {
+    if (prevThemeKeyRef.current === themeKey) return undefined;
+    prevThemeKeyRef.current = themeKey;
+
+    const root = document.documentElement;
+    root.dataset.themeSwitching = "";
+    // Fuerza recálculo de estilos antes del pintado para cancelar transiciones previas.
+    void window.getComputedStyle(root).opacity;
+
+    let frame2 = 0;
+    const frame1 = window.requestAnimationFrame(() => {
+      frame2 = window.requestAnimationFrame(() => {
+        delete root.dataset.themeSwitching;
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame1);
+      window.cancelAnimationFrame(frame2);
+      delete root.dataset.themeSwitching;
+    };
+  }, [themeKey]);
 
   useEffect(() => {
     function onStorage(e) {
