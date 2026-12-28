@@ -250,6 +250,28 @@ function rutasPrivadas(): array
         'POST /notificaciones/leer-todas' => ['POST', '/api/v1/notificaciones/leer-todas', fn () => []],
         'POST /notificaciones/{notificacion}/leer' => ['POST', '/api/v1/notificaciones/00000000-0000-0000-0000-000000000001/leer', fn () => []],
 
+        // Comunicación - cartelera interna (routes/api/comunicacion/noticias.api.php)
+        'GET /comunicacion/cartelera/noticias' => ['GET', '/api/v1/comunicacion/cartelera/noticias', fn () => []],
+        'GET /comunicacion/cartelera/noticias/{slug}' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo', fn () => []],
+        'GET /comunicacion/cartelera/noticias/{slug}/portada' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo/portada', fn () => []],
+        'GET /comunicacion/cartelera/noticias/{slug}/imagenes/{imagen}' => ['GET', '/api/v1/comunicacion/cartelera/noticias/noticia-demo/imagenes/1', fn () => []],
+
+        // Comunicación - administración de noticias (routes/api/comunicacion/noticias.api.php)
+        'GET /comunicacion/noticias' => ['GET', '/api/v1/comunicacion/noticias', $con(Permission::ComunicacionNoticiaShow)],
+        'POST /comunicacion/noticias' => ['POST', '/api/v1/comunicacion/noticias', $con(Permission::ComunicacionNoticiaCreate)],
+        'GET /comunicacion/noticias/{noticia}' => ['GET', '/api/v1/comunicacion/noticias/1', $con(Permission::ComunicacionNoticiaShow)],
+        'PUT /comunicacion/noticias/{noticia}' => ['PUT', '/api/v1/comunicacion/noticias/1', $con(Permission::ComunicacionNoticiaUpdate)],
+        'DELETE /comunicacion/noticias/{noticia}' => ['DELETE', '/api/v1/comunicacion/noticias/1', $con(Permission::ComunicacionNoticiaDestroy)],
+        'POST /comunicacion/noticias/{noticia}/publicar' => ['POST', '/api/v1/comunicacion/noticias/1/publicar', $con(Permission::ComunicacionNoticiaUpdate)],
+        'POST /comunicacion/noticias/{noticia}/archivar' => ['POST', '/api/v1/comunicacion/noticias/1/archivar', $con(Permission::ComunicacionNoticiaUpdate)],
+        'GET /comunicacion/noticias/{noticia}/portada' => ['GET', '/api/v1/comunicacion/noticias/1/portada', $con(Permission::ComunicacionNoticiaShow)],
+        'POST /comunicacion/noticias/{noticia}/portada' => ['POST', '/api/v1/comunicacion/noticias/1/portada', $con(Permission::ComunicacionNoticiaUpdate)],
+        'DELETE /comunicacion/noticias/{noticia}/portada' => ['DELETE', '/api/v1/comunicacion/noticias/1/portada', $con(Permission::ComunicacionNoticiaUpdate)],
+        'PATCH /comunicacion/noticias/{noticia}/imagenes/orden' => ['PATCH', '/api/v1/comunicacion/noticias/1/imagenes/orden', $con(Permission::ComunicacionNoticiaUpdate)],
+        'POST /comunicacion/noticias/{noticia}/imagenes' => ['POST', '/api/v1/comunicacion/noticias/1/imagenes', $con(Permission::ComunicacionNoticiaUpdate)],
+        'GET /comunicacion/noticias/{noticia}/imagenes/{imagen}' => ['GET', '/api/v1/comunicacion/noticias/1/imagenes/1', $con(Permission::ComunicacionNoticiaShow)],
+        'DELETE /comunicacion/noticias/{noticia}/imagenes/{imagen}' => ['DELETE', '/api/v1/comunicacion/noticias/1/imagenes/1', $con(Permission::ComunicacionNoticiaUpdate)],
+
         // `Broadcast::routes()` registra la autorización de canales con GET y POST
         'GET /broadcasting/auth' => ['GET', '/api/broadcasting/auth', $canalPropio],
         'POST /broadcasting/auth' => ['POST', '/api/broadcasting/auth', $canalPropio],

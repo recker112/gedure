@@ -89,6 +89,18 @@ enum Permission: string
     case MisFinanzasMonederoTransferir = 'mis-finanzas.monedero.transferir'; // transferir saldo propio por cédula exacta (si está activo)
     case MisFinanzasPagoCreate = 'mis-finanzas.pago.create'; // reportar pagos con comprobante y cancelar pagos propios pendientes o en revisión
 
+    // ── Comunicación ─────────────────────────────────────────────────────
+    case ComunicacionNoticiaShow = 'comunicacion.noticia.show'; // listar y ver noticias (borradores, privadas y archivadas) y sus imágenes
+    case ComunicacionNoticiaCreate = 'comunicacion.noticia.create'; // crear noticias en borrador
+    case ComunicacionNoticiaUpdate = 'comunicacion.noticia.update'; // editar, publicar, archivar y gestionar portada/galería
+    case ComunicacionNoticiaDestroy = 'comunicacion.noticia.destroy'; // eliminar noticias (baja lógica)
+    case ComunicacionComunicadoShow = 'comunicacion.comunicado.show'; // listar y ver comunicados, audiencia y lecturas
+    case ComunicacionComunicadoCreate = 'comunicacion.comunicado.create'; // crear borradores de comunicados
+    case ComunicacionComunicadoUpdate = 'comunicacion.comunicado.update'; // editar, publicar/enviar y archivar comunicados
+    case ComunicacionComunicadoDestroy = 'comunicacion.comunicado.destroy'; // eliminar comunicados en borrador o archivados
+    case ComunicacionSoporteShow = 'comunicacion.soporte.show'; // listar y ver bandeja unificada de soporte y contacto web
+    case ComunicacionSoporteUpdate = 'comunicacion.soporte.update'; // cambiar estado y responder reportes de soporte/contacto
+
     /**
      * Nombres de todos los permisos del catálogo, en su orden.
      *
