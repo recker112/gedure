@@ -40,6 +40,9 @@ describe("Web pública de noticias", () => {
           meta: { current_page: 1, last_page: 1, per_page: 3, total: 1, from: 1, to: 1 },
         },
       },
+      "GET /publico/preseleccion/activa": {
+        body: { status: 200, data: null },
+      },
     });
 
     renderRoute("/");
