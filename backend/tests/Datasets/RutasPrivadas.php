@@ -299,6 +299,17 @@ function rutasPrivadas(): array
         'POST /preseleccion/convocatorias/{convocatoria}/cerrar' => ['POST', '/api/v1/preseleccion/convocatorias/1/cerrar', $con(Permission::PreseleccionConvocatoriaUpdate)],
         'DELETE /preseleccion/convocatorias/{convocatoria}' => ['DELETE', '/api/v1/preseleccion/convocatorias/1', $con(Permission::PreseleccionConvocatoriaUpdate)],
 
+        // Preselección - solicitudes (routes/api/preseleccion/solicitudes.api.php)
+        'GET /preseleccion/solicitudes' => ['GET', '/api/v1/preseleccion/solicitudes', $con(Permission::PreseleccionSolicitudShow)],
+        'GET /preseleccion/solicitudes/exportar' => ['GET', '/api/v1/preseleccion/solicitudes/exportar', $con(Permission::PreseleccionSolicitudShow)],
+        'GET /preseleccion/solicitudes/{solicitud}' => ['GET', '/api/v1/preseleccion/solicitudes/1', $con(Permission::PreseleccionSolicitudShow)],
+        'PATCH /preseleccion/solicitudes/{solicitud}' => ['PATCH', '/api/v1/preseleccion/solicitudes/1', $con(Permission::PreseleccionSolicitudRevisar)],
+        'POST /preseleccion/solicitudes/{solicitud}/estado' => ['POST', '/api/v1/preseleccion/solicitudes/1/estado', $con(Permission::PreseleccionSolicitudRevisar)],
+        'POST /preseleccion/solicitudes/{solicitud}/citar' => ['POST', '/api/v1/preseleccion/solicitudes/1/citar', $con(Permission::PreseleccionSolicitudRevisar)],
+        'POST /preseleccion/solicitudes/{solicitud}/aceptar' => ['POST', '/api/v1/preseleccion/solicitudes/1/aceptar', $con(Permission::PreseleccionSolicitudAceptar)],
+        'POST /preseleccion/solicitudes/{solicitud}/rechazar' => ['POST', '/api/v1/preseleccion/solicitudes/1/rechazar', $con(Permission::PreseleccionSolicitudRevisar)],
+        'DELETE /preseleccion/solicitudes/{solicitud}' => ['DELETE', '/api/v1/preseleccion/solicitudes/1', $con(Permission::PreseleccionSolicitudRevisar)],
+
         // Ayuda interna (routes/api/ayuda.api.php)
         'GET /ayuda/reportes' => ['GET', '/api/v1/ayuda/reportes', fn () => []],
         'POST /ayuda/reportes' => ['POST', '/api/v1/ayuda/reportes', fn () => []],
