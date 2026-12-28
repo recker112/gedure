@@ -12,14 +12,12 @@ import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
-import MarkdownView from "../../../components/ui/MarkdownView";
+import MarkdownEditor from "../../../components/ui/MarkdownEditor";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 import { useGetPlanesQuery, useGetSeccionesQuery } from "../../academico/academicoApi";
@@ -63,7 +61,6 @@ function buildAudienciaPayload(values) {
 function ComunicadoForm({ comunicado, onClose }) {
   const dispatch = useDispatch();
   const can = useCanAccess();
-  const [bodyTab, setBodyTab] = useState("edit");
   const [preview, setPreview] = useState(null);
 
   const [createComunicado, { isLoading: creating }] = useCreateComunicadoMutation();
@@ -78,7 +75,6 @@ function ComunicadoForm({ comunicado, onClose }) {
   } = useForm({ defaultValues: buildDefaultValues(comunicado) });
 
   const audienciaTipo = useWatch({ control, name: "audiencia_tipo" });
-  const cuerpo = useWatch({ control, name: "cuerpo" }) ?? "";
   const watchedValues = useWatch({ control });
 
   const canPlanes = can({ permission: "academico.plan.show" });
@@ -397,42 +393,24 @@ function ComunicadoForm({ comunicado, onClose }) {
           </Alert>
         )}
 
-        <Box>
-          <Tabs value={bodyTab} onChange={(_e, val) => setBodyTab(val)} sx={{ mb: 1.5, borderBottom: 1, borderColor: "divider" }}>
-            <Tab value="edit" label="Editar" />
-            <Tab value="preview" label="Vista previa" />
-          </Tabs>
-
-          {bodyTab === "edit" ? (
-            <Controller
-              name="cuerpo"
-              control={control}
-              rules={{ required: "Escribe el contenido del comunicado." }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Contenido (Markdown básico)"
-                  required
-                  fullWidth
-                  multiline
-                  minRows={7}
-                  error={Boolean(errors.cuerpo)}
-                  helperText={errors.cuerpo?.message ?? "Admite ## encabezados, **negrita**, *cursiva*, listas y enlaces seguros."}
-                />
-              )}
+        <Controller
+          name="cuerpo"
+          control={control}
+          rules={{ required: "Escribe el contenido del comunicado." }}
+          render={({ field }) => (
+            <MarkdownEditor
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              label="Contenido"
+              required
+              disabled={saving}
+              error={Boolean(errors.cuerpo)}
+              helperText={errors.cuerpo?.message}
             />
-          ) : (
-            <Box sx={{ p: 2, minHeight: 160, border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
-              {cuerpo.trim() ? (
-                <MarkdownView content={cuerpo} />
-              ) : (
-                <Typography variant="body2" color="textSecondary">
-                  Aún no hay contenido para previsualizar.
-                </Typography>
-              )}
-            </Box>
           )}
-        </Box>
+        />
 
         <Controller
           name="enviar_correo"
