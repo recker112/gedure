@@ -29,6 +29,7 @@ class SessionUserResource extends JsonResource
                 || $this->deudas()->exists()
                 || $this->monedero()->exists()
                 || $this->pagosReportados()->exists(),
+            'unread_notifications_count' => $this->unreadNotifications()->count(),
         ];
     }
 }
