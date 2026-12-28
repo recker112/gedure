@@ -209,7 +209,7 @@ function InscribirForm({ seccion, inscritosIds, onClose }) {
         </Stack>
 
         <Divider />
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "space-between", px: 3, py: 2 }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "space-between", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
           <Typography variant="caption" color="textSecondary">
             {selectedIds.length === 1 ? "1 seleccionado" : `${selectedIds.length} seleccionados`}
           </Typography>
@@ -233,7 +233,7 @@ function InscribirForm({ seccion, inscritosIds, onClose }) {
 export default function InscribirEstudiantesPanel({ open, seccion, inscritosIds, onClose }) {
   return (
     <ResponsivePanel open={open} onClose={onClose} labelledBy={PANEL_TITLE_ID} width={520}>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}>
         <Typography id={PANEL_TITLE_ID} variant="h6" sx={{ fontWeight: 700 }}>
           Inscribir estudiantes
         </Typography>

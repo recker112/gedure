@@ -8,12 +8,6 @@ import LinearProgress from "@mui/material/LinearProgress";
 import MenuItem from "@mui/material/MenuItem";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
@@ -82,7 +76,7 @@ function LecturasContent({ comunicado, onClose }) {
           gap: 2,
         }}
       >
-        <Box sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
+        <Box sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.surface" }}>
           <Stack direction="row" sx={{ justifyContent: "space-between", mb: 1 }}>
             <Typography variant="body2">
               <strong>{leidos}</strong> / {total} leídos
@@ -114,7 +108,7 @@ function LecturasContent({ comunicado, onClose }) {
               setEstado(e.target.value);
               setPage(1);
             }}
-            sx={{ minWidth: 160 }}
+            sx={{ minWidth: { xs: "100%", sm: 160 } }}
           >
             <MenuItem value="">Todos</MenuItem>
             <MenuItem value="leido">Leídos</MenuItem>
@@ -136,44 +130,74 @@ function LecturasContent({ comunicado, onClose }) {
           </Typography>
         ) : (
           <>
-            <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Destinatario</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Leído</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
+            <Box sx={{ overflowX: "auto" }}>
+              <Box
+                component="table"
+                aria-label="Listado de lecturas"
+                sx={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  textAlign: "left",
+                  "& th": {
+                    px: 1.5,
+                    py: 1.25,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "text.secondary",
+                    borderBottom: 1,
+                    borderColor: "text.primary",
+                    whiteSpace: "nowrap",
+                  },
+                  "& td": {
+                    px: 1.5,
+                    py: 1.4,
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    verticalAlign: "middle",
+                  },
+                  "& tbody tr:hover": {
+                    bgcolor: "action.hover",
+                  },
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Destinatario</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Leído</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {items.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell sx={{ minWidth: 0 }}>
+                    <tr key={row.id}>
+                      <td style={{ minWidth: 0 }}>
                         <Typography variant="body2" sx={{ fontWeight: 500, overflowWrap: "anywhere" }}>
                           {row.user?.name ?? "—"}
                         </Typography>
-                        <Typography variant="caption" color="textSecondary">
+                        <Typography variant="caption" color="textSecondary" sx={{ overflowWrap: "anywhere" }}>
                           {row.user?.username}
                         </Typography>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td>
                         <Chip
                           size="small"
                           label={row.leido_at ? "Leído" : "Pendiente"}
                           color={row.leido_at ? "success" : "default"}
                           variant={row.leido_at ? "filled" : "outlined"}
                         />
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         <Typography variant="caption" color="textSecondary">
                           {row.leido_at ? formatDateTime(row.leido_at) : "—"}
                         </Typography>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                </tbody>
+              </Box>
+            </Box>
 
             {meta && (
               <PaginationBar

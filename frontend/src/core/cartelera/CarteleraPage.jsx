@@ -24,6 +24,7 @@ import LoadError from "../../components/ui/LoadError";
 import MarkdownView from "../../components/ui/MarkdownView";
 import PaginationBar from "../../components/ui/PaginationBar";
 import ResponsivePanel from "../../components/ui/ResponsivePanel";
+import SectionLabel from "../../components/ui/SectionLabel";
 import { formatDateLong, formatDateTime } from "../../components/utils/dates";
 import useTitleHook from "../../hooks/utils/useTitleHook";
 import {
@@ -266,13 +267,16 @@ export default function CarteleraPage() {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, minWidth: 0 }}>
       <Box>
-        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 24, md: 30 } }}>
+        <SectionLabel sx={{ mb: 0.5 }}>Comunidad · Cartelera</SectionLabel>
+        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 26, md: 32 }, lineHeight: 1.15 }}>
           Cartelera
         </Typography>
-        <Typography variant="body2" color="textSecondary">
+        <Typography color="textSecondary" sx={{ mt: 0.5, fontSize: 15 }}>
           Comunicados oficiales dirigidos a tu cuenta y noticias de la comunidad escolar.
         </Typography>
       </Box>
+
+      <Divider sx={{ my: 0.5, borderColor: "text.primary" }} />
 
       <Tabs value={tab} onChange={handleTab} sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tab value="comunicados" label="Comunicados" />
@@ -398,7 +402,7 @@ export default function CarteleraPage() {
                 setCategoriaNot(e.target.value);
                 setPageNot(1);
               }}
-              sx={{ minWidth: { sm: 180 } }}
+              sx={{ minWidth: { xs: "100%", sm: 180 } }}
             >
               <MenuItem value="">Todas</MenuItem>
               {NEWS_CATEGORIES.map((c) => (

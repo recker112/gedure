@@ -292,7 +292,7 @@ function MonederoDetalleBody({ open, userId, onClose, onTransferFrom }) {
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}
       >
         <Button onClick={onClose}>Cerrar</Button>
       </Stack>
@@ -311,6 +311,7 @@ export default function MonederoDetalleDialog({ open, openKey = 0, userId, onClo
           gap: 2,
           px: 3,
           py: 2,
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >

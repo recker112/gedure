@@ -48,6 +48,7 @@ export default function MarcadoresDialog({ open, plantilla, onClose }) {
           gap: 2,
           px: 3,
           py: 2,
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >

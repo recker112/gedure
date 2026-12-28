@@ -149,6 +149,7 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
           gap: 2,
           px: 3,
           py: 2,
+          bgcolor: "background.paper",
           flexShrink: 0,
         }}
       >
@@ -299,7 +300,7 @@ function LoteDeudaBody({ open, periodos, defaultPeriodoId, onClose, onEnqueued, 
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, flexShrink: 0 }}
+        sx={{ justifyContent: "flex-end", flexWrap: "wrap", rowGap: 1, px: 3, py: 2, bgcolor: "background.paper", flexShrink: 0 }}
       >
         {!preview ? (
           <>
