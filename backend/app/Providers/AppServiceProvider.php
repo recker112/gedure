@@ -128,6 +128,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contacto', fn (Request $request) => [
             $this->limit(Limit::perMinute(5)->by($request->ip())),
         ]);
+
+        // Formulario público de preselección (/preseleccion): anti-spam sin CAPTCHA
+        RateLimiter::for('preseleccion', fn (Request $request) => [
+            $this->limit(Limit::perMinute(5)->by($request->ip())),
+            $this->limit(Limit::perHour(20)->by('hora|'.$request->ip())),
+        ]);
+
+        // Consulta pública de estado de preselección (/preseleccion/consultar)
+        RateLimiter::for('preseleccion.consulta', fn (Request $request) => [
+            $this->limit(Limit::perMinute(15)->by($request->ip())),
+        ]);
     }
 
     /**
