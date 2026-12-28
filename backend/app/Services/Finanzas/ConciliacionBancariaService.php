@@ -5,11 +5,13 @@ namespace App\Services\Finanzas;
 use App\Enums\Finanzas\EstadoConciliacion;
 use App\Enums\Finanzas\EstadoMovimientoBancario;
 use App\Enums\Finanzas\FormatoEstadoCuenta;
+use App\Events\Comunicacion\TrabajoActualizado;
 use App\Jobs\Finanzas\ProcesarConciliacionBancaria;
 use App\Models\Finanzas\ConciliacionBancaria;
 use App\Models\Finanzas\CuentaBancaria;
 use App\Models\Finanzas\MovimientoBancario;
 use App\Models\User;
+use App\Notifications\Sistema\TrabajoFinalizadoNotification;
 use App\Services\Finanzas\Parsers\FilaMovimientoParseada;
 use App\Services\Finanzas\Parsers\ParserEstadoCuentaFactory;
 use App\Support\Dinero;
@@ -139,6 +141,16 @@ class ConciliacionBancariaService
     {
         $conciliacion->forceFill(['estado' => EstadoConciliacion::Procesando])->save();
 
+        if ($conciliacion->subido_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $conciliacion->subido_por,
+                tipo: 'conciliacion_bancaria',
+                trabajoId: (int) $conciliacion->id,
+                estado: EstadoConciliacion::Procesando->value,
+                enCurso: true,
+            );
+        }
+
         $cuenta = $conciliacion->cuentaBancaria()->firstOrFail();
         $rutaAbsoluta = Storage::disk('local')->path($conciliacion->archivo_ruta);
         $extension = strtolower(pathinfo($conciliacion->archivo_ruta, PATHINFO_EXTENSION));
@@ -204,6 +216,33 @@ class ConciliacionBancariaService
             'completado_at' => now(),
             'error' => null,
         ])->save();
+
+        if ($conciliacion->subido_por !== null) {
+            TrabajoActualizado::dispatch(
+                userId: (int) $conciliacion->subido_por,
+                tipo: 'conciliacion_bancaria',
+                trabajoId: (int) $conciliacion->id,
+                estado: EstadoConciliacion::Completado->value,
+                enCurso: false,
+                resumen: [
+                    'movimientos_nuevos' => $nuevos,
+                    'pagos_conciliados' => $emparejamiento['conciliados'],
+                    'pagos_ambiguos' => $emparejamiento['ambiguos'],
+                ],
+            );
+
+            $actor = User::query()->whereKey($conciliacion->subido_por)->whereNull('suspended_at')->first();
+            if ($actor !== null) {
+                $actor->notify(new TrabajoFinalizadoNotification(
+                    tipo: 'conciliacion_bancaria',
+                    trabajoId: (int) $conciliacion->id,
+                    estado: EstadoConciliacion::Completado->value,
+                    mensaje: "Conciliación «{$conciliacion->archivo_nombre}» completada: {$nuevos} movimientos nuevos y {$emparejamiento['conciliados']} pagos conciliados.",
+                    destino: '/gedure/finanzas/pagos?tab=conciliacion',
+                    esError: false,
+                ));
+            }
+        }
     }
 
     /**
