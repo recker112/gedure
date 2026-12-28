@@ -20,6 +20,7 @@ export const cerrarPeriodo = (builder) =>
             "Nota",
             "Cuaderno",
             "Sabana",
+            "Boleta",
           ],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {

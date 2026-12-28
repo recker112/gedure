@@ -11,7 +11,7 @@ export const cerrarCargaLapso = (builder) =>
       method: "POST",
     }),
     invalidatesTags: (_result, error) =>
-      error ? [] : [{ type: "Periodo", id: "LIST" }, "Nota", "Cuaderno", "Sabana"],
+      error ? [] : [{ type: "Periodo", id: "LIST" }, "Nota", "Cuaderno", "Sabana", "Boleta"],
     onQueryStarted: async (_arg, { queryFulfilled, dispatch }) => {
       try {
         const { data } = await queryFulfilled;
