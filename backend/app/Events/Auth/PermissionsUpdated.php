@@ -6,7 +6,7 @@ use App\Enums\QueueName;
 use App\Models\User;
 use App\Services\Auth\AuthService;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\Attributes\Queue;
@@ -14,9 +14,9 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * Los permisos o roles del usuario han cambiado. Viaja por Reverb a su canal
- * personal (`private-App.Models.User.{id}`, ver routes/channels.php) como
- * `.permissions.updated`, con el mismo `{permissions, roles, is_owner}` que la
- * respuesta de sesión (AuthService::accessPayload).
+ * personal de presencia (`presence-App.Models.User.{id}`, ver routes/channels.php)
+ * como `.permissions.updated`, con el mismo `{permissions, roles, is_owner}` que
+ * la respuesta de sesión (AuthService::accessPayload).
  *
  * Se emite en cola (ShouldBroadcast) y tras el commit; el payload se calcula al
  * emitir (en el worker), así que refleja el estado más reciente aunque se
@@ -33,7 +33,7 @@ class PermissionsUpdated implements ShouldBroadcast
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel('App.Models.User.'.$this->user->getKey())];
+        return [new PresenceChannel('App.Models.User.'.$this->user->getKey())];
     }
 
     public function broadcastAs(): string
