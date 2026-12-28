@@ -2,6 +2,7 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import { notify } from "../../components/notify/notify";
 import { notifyHttpStatus } from "../../components/notify/notifyHttpStatus";
 import { isConnectionError } from "../../components/utils/networkError";
+import { announceIfNewer } from "../../components/utils/versionNotice";
 
 /**
  * Ruta relativa: en producción la SPA y la API comparten origen (Laravel sirve
@@ -20,7 +21,7 @@ const resolveBaseUrl = () =>
     ? `${window.location.origin}${API_BASE_URL}`
     : API_BASE_URL;
 
-export const baseQuery = fetchBaseQuery({
+const rawBaseQuery = fetchBaseQuery({
   baseUrl: resolveBaseUrl(),
   headers: { accept: "application/json" },
   prepareHeaders: (headers, { getState }) => {
@@ -31,6 +32,16 @@ export const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+/**
+ * Wrapper de `fetchBaseQuery` que lee `X-App-Version` en cada respuesta (éxito
+ * o error) y avisa una sola vez cuando el backend desplegado difiere del bundle.
+ */
+export const baseQuery = async (args, api, extraOptions) => {
+  const result = await rawBaseQuery(args, api, extraOptions);
+  announceIfNewer(result.meta?.response?.headers?.get("X-App-Version"));
+  return result;
+};
 
 /**
  * Texto del backend para el aviso. Las respuestas propias llevan `msg`; las que

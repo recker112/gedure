@@ -1,14 +1,32 @@
 import { describe, expect, test } from "vitest";
 
-import { OfflineError, isChunkLoadError, isConnectionError, isOfflineError } from "./networkError";
+import {
+  ChunkLoadError,
+  OfflineError,
+  isChunkLoadError,
+  isConnectionError,
+  isOfflineError,
+} from "./networkError";
 
 describe("isChunkLoadError", () => {
   test.each([
     "Failed to fetch dynamically imported module: /assets/HomePage.abc.js",
     "error loading dynamically imported module",
     "Importing a module script failed.",
+    "Failed to load module script: Expected a JavaScript module script",
   ])("reconoce %s", (message) => {
     expect(isChunkLoadError(new TypeError(message))).toBe(true);
+  });
+
+  test("reconoce ChunkLoadError por clase y por nombre", () => {
+    const cause = new Error("404");
+    const typed = new ChunkLoadError(cause);
+    expect(isChunkLoadError(typed)).toBe(true);
+    expect(typed.cause).toBe(cause);
+
+    const byName = new Error("cualquier mensaje");
+    byName.name = "ChunkLoadError";
+    expect(isChunkLoadError(byName)).toBe(true);
   });
 
   test("ignora otros errores y valores sin mensaje", () => {

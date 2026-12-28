@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventSpaCache;
 use Illuminate\Support\Facades\Route;
 
 // La SPA de React (frontend/) se compila dentro de public/ y su index.html se
@@ -14,4 +15,5 @@ use Illuminate\Support\Facades\Route;
 // SPA con 200.
 Route::view('/{any?}', 'app')
     ->where('any', '^(?!(?:api|up|app|broadcasting)(?:/|$)|assets/|gedure-sw\.js$|site\.webmanifest$).*$')
+    ->middleware(PreventSpaCache::class)
     ->name('spa');

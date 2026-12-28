@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_VERSION" value="" force="true"/>
         <env name="APP_LOCALE" value="es" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
@@ -36,6 +37,7 @@
         <env name="VAPID_PUBLIC_KEY" value="" force="true"/>
         <env name="VAPID_PRIVATE_KEY" value="" force="true"/>
         <server name="APP_ENV" value="testing"/>
+        <server name="APP_VERSION" value=""/>
         <server name="APP_LOCALE" value="es"/>
         <server name="APP_MAINTENANCE_DRIVER" value="file"/>
         <server name="BCRYPT_ROUNDS" value="4"/>
