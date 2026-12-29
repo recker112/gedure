@@ -7,10 +7,13 @@ use App\Enums\Usuarios\TipoActividad;
 use App\Events\Auth\SessionRevoked;
 use App\Jobs\Auth\TerminateUserConnections;
 use App\Mail\Account\PasswordChangedMail;
+use App\Models\Auth\PersonalAccessToken;
+use App\Models\Auth\SecurityCode;
 use App\Models\UserTour;
 use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
 test('PUT /cuenta/tours hace upsert en bloque y respeta tope de 300; DELETE limpia todas', function () {
@@ -179,4 +182,58 @@ test('gestión de sesiones activas lista definitivas, protege la actual y revoca
 
     expect($user->tokens()->pluck('id')->all())->toBe([$actualId]);
     Event::assertDispatched(SessionRevoked::class, fn ($e) => $e->tokenIds === [$otra2Id] && $e->reason === 'others');
+});
+
+test('el canje del 2FA guarda cliente e IP, ordena la sesión actual primero y ofusca la IP en /cuenta/sesiones', function () {
+    Mail::fake();
+
+    $user = usuarioCon(Role::Representante);
+
+    // Token heredado sin ip_address ni user_agent, con actividad más reciente que la creación actual
+    $heredado = tokenDefinitivo($user);
+    $heredadoId = (int) explode('|', $heredado)[0];
+    PersonalAccessToken::query()->whereKey($heredadoId)->update([
+        'last_used_at' => now()->addMinute(),
+    ]);
+
+    $codigo = SecurityCode::factory()->for($user)->twoFactor()->create();
+    $ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+    $login2fa = conToken(tokenTemporal($user))
+        ->withServerVariables(['REMOTE_ADDR' => '190.73.120.45'])
+        ->withHeader('User-Agent', $ua)
+        ->postJson(route('auth.2fa'), ['otp' => $codigo->code])
+        ->assertOk();
+
+    $tokenActual = (string) $login2fa->json('apiKey');
+    $actualId = (int) explode('|', $tokenActual)[0];
+
+    $registro = PersonalAccessToken::query()->findOrFail($actualId);
+    expect($registro->ip_address)->toBe('190.73.120.45')
+        ->and($registro->user_agent)->toBe($ua);
+
+    $respuesta = conToken($tokenActual)->getJson('/api/v1/cuenta/sesiones')->assertOk();
+    $sesiones = $respuesta->json('data');
+
+    expect($sesiones)->toHaveCount(2)
+        ->and($sesiones[0])->toMatchArray([
+            'id' => $actualId,
+            'name' => 'Safari 18 en iOS 18',
+            'device' => 'mobile',
+            'browser' => 'Safari 18',
+            'os' => 'iOS 18',
+            'ip' => '190.73.xx.xx',
+            'actual' => true,
+        ])
+        ->and($sesiones[0]['name'])->not->toBe('2fa')
+        ->and($sesiones[0]['ip'])->not->toContain('120.45')
+        ->and($sesiones[1])->toMatchArray([
+            'id' => $heredadoId,
+            'name' => 'Sesión web',
+            'device' => null,
+            'browser' => null,
+            'os' => null,
+            'ip' => null,
+            'actual' => false,
+        ]);
 });

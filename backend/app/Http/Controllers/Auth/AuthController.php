@@ -125,7 +125,7 @@ class AuthController extends Controller
         // de contraseña): si un restablecimiento revocó los tokens entre la
         // autenticación y este punto, el temporal ya no existe y no se emite el
         // definitivo; si una suspensión o una baja hizo commit, se ve aquí.
-        $resultado = DB::transaction(function () use ($user, $apiKey, $abilities, $bitacora) {
+        $resultado = DB::transaction(function () use ($request, $user, $apiKey, $abilities, $bitacora) {
             $locked = User::withTrashed()->whereKey($user->getKey())->lockForUpdate()->first();
 
             if (! PersonalAccessToken::query()->whereKey($apiKey->getKey())->exists()) {
@@ -141,6 +141,7 @@ class AuthController extends Controller
             // Sin expires_at: lo limitan el tope absoluto (sanctum.expiration) y la
             // caducidad por inactividad (sanctum.idle_*, ver AppServiceProvider)
             $token = $user->createToken('2fa', $abilities);
+            $token->accessToken->recordClient($request);
 
             // El token temporal del login (2fa_required) deja de servir
             $apiKey->delete();
