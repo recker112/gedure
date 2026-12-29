@@ -11,8 +11,9 @@
   - `.permissions.updated` → actualiza `auth` en caliente (`updateUserData`).
   - `.session.revoked` → cierra sesión al instante (`logoutApp`) si el token actual fue afectado.
   - `.trabajo.actualizado` → invalida el tag del trabajo en curso y sus listas derivadas.
-  - `channel.notification` → incrementa `unreadCount`, invalida `Notificacion`, muestra toast Sonner e invalida vistas de solo lectura afectadas.
+  - `channel.notification` → incrementa `unreadCount`, invalida `Notificacion`, reproduce el tono suave si está activo, muestra toast Sonner e invalida vistas de solo lectura afectadas.
   - `.academico.estado.actualizado` → invalida `Periodo`/`Seccion`/`Nota`/`Boleta`, mostrando un banner `Alert` no destructivo en `PlanillaLapsoPage` y `CuadernoPage` si hay cambios locales sin guardar.
+- **Sonido opcional por dispositivo**: preferencia local `userConfig.notificationSound` en `localStorage` (`gd.userConfig.notificationSound`), desactivada por defecto y sincronizada entre pestañas vía evento `storage`. El módulo `notifications/notificationSound.js` sintetiza un tono corto con Web Audio API (sin archivos de audio externos), aplica cooldown de 600 ms y desbloquea el `AudioContext` de forma pasiva al primer gesto del usuario (`pointerdown`/`keydown`) sin reproducir sonidos tardíos si el navegador bloquea el autoplay. Solo se dispara al recibir notificaciones en tiempo real en `channel.notification` (no en toasts ordinarios de acciones/guardado) y se configura con un botón *Probar* en **Mi cuenta → Preferencias** (`PreferenciasTab.jsx`).
 - **`EchoStatus`**: banner flotante ante caídas reales del WebSocket (gracia de **5 s**, confirmación *«Conexión restablecida»* de **3 s**).
 - **`useRealtimeConnected()`**: sustituye el sondeo de 2 s en `ImportacionPage`, `BoletaLoteBanner`, `DocumentoEnColaBanner`, `LoteDeudaBanner` y `ConciliacionBanner`, dejando polling cada **4 s** como respaldo cuando el socket está desconectado.
 
