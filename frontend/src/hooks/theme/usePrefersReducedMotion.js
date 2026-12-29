@@ -1,7 +1,7 @@
 /**
  * MUI
  */
-import { useMediaQuery } from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 

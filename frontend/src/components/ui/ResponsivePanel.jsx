@@ -1,7 +1,7 @@
 /**
  * MUI
  */
-import { Drawer } from "@mui/material";
+import Drawer from "@mui/material/Drawer";
 
 /**
  * Components
