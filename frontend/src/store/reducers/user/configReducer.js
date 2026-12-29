@@ -15,6 +15,7 @@ function systemTheme() {
 
 const initialState = {
   theme: readLocal("userConfig.theme", null) ?? systemTheme(),
+  notificationSound: readLocal("userConfig.notificationSound", false) === true,
 };
 
 export const userConfigSlice = createSlice({
@@ -36,6 +37,8 @@ export const userConfigSlice = createSlice({
     },
   },
 });
+
+export const selectNotificationSound = (state) => Boolean(state.userConfig?.notificationSound);
 
 export const { updateUserConfig, toggleTheme } = userConfigSlice.actions;
 
