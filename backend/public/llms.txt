@@ -1,0 +1,22 @@
+# Complejo Educativo Privado APEP «La Candelaria»
+
+> Sitio web institucional y plataforma escolar Gedure del Complejo Educativo Privado APEP «La Candelaria» (Turmero, Estado Aragua, Venezuela), fundado en 1984 bajo el lema «Enfocados en el Estudio y la Fe».
+
+Ofrece Educación Primaria, Centro Taller Pre-Vocacional para estudiantes de 6.º grado de Escuelas Amigas y Educación Media Técnica (1.º a 6.º año) en las menciones Telemática, Administración y Contabilidad.
+
+## Secciones públicas
+
+- [Inicio](https://lacandelaria.com.ve/): portada institucional, oferta educativa y noticias recientes.
+- [Nosotros](https://lacandelaria.com.ve/nosotros): identidad, misión, visión, reseña histórica y equipo directivo.
+- [Noticias](https://lacandelaria.com.ve/noticias): comunicados y novedades públicas del plantel.
+- [Preselección](https://lacandelaria.com.ve/preseleccion): convocatorias activas de nuevo ingreso y consulta de estado de solicitud.
+- [Contáctanos](https://lacandelaria.com.ve/contactanos): ubicación en Av. Bolívar N.º 9 (frente a la Plaza Mariño de Turmero), horario de atención (lunes a viernes, 7:00 AM - 3:00 PM) y formulario de contacto.
+
+## Plataforma escolar
+
+- [Acceso a Gedure](https://lacandelaria.com.ve/auth): portal privado para representantes, docentes y administración (requiere autenticación).
+
+## Contacto
+
+- Correo institucional: info@lacandelaria.com.ve
+- Ubicación: Av. Bolívar N.º 9, Parroquia Capital Turmero, Municipio Santiago Mariño, Estado Aragua, Venezuela.
