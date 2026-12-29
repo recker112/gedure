@@ -27,7 +27,7 @@ use App\Services\Documentos\GeneradorBoletaPdf;
 use Illuminate\Support\Facades\Storage;
 
 describe('Mis estudiantes · Boletas publicadas y sincronización de notas', function () {
-    it('sincroniza /mis-estudiantes/{id}/notas y /boletas con lapso_hasta de la boleta publicada y bloquea borradores/ajenos con 404', function () {
+    test('sincroniza /mis-estudiantes/{id}/notas y /boletas con lapso_hasta de la boleta publicada y bloquea borradores/ajenos con 404', function () {
         Storage::fake('local');
 
         $admin = usuarioCon(Role::Admin);
@@ -207,7 +207,7 @@ describe('Mis estudiantes · Boletas publicadas y sincronización de notas', fun
         comoUsuario($rep)->getJson("/api/v1/mis-estudiantes/{$est->id}/notas")->assertOk()->assertJsonCount(0, 'data.materias');
     });
 
-    it('en Primaria oculta final_primaria hasta que la boleta publicada llegue a lapso_hasta = 3', function () {
+    test('en Primaria oculta final_primaria hasta que la boleta publicada llegue a lapso_hasta = 3', function () {
         Storage::fake('local');
 
         $admin = usuarioCon(Role::Admin);

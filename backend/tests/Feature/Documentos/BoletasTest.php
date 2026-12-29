@@ -148,7 +148,7 @@ function crearEscenarioBoletas(EscalaEvaluacion $escala = EscalaEvaluacion::Nume
 }
 
 describe('Documentos · Boletas PDF acumulativas', function () {
-    it('genera una boleta acumulativa de Media Técnica (L1 → L2 → L3 con revisión y pendiente) y detecta desactualización', function () {
+    test('genera una boleta acumulativa de Media Técnica (L1 → L2 → L3 con revisión y pendiente) y detecta desactualización', function () {
         Storage::fake('local');
         $admin = usuarioCon(Role::Admin);
         $esc = crearEscenarioBoletas(EscalaEvaluacion::Numerica, 1);
@@ -287,7 +287,7 @@ describe('Documentos · Boletas PDF acumulativas', function () {
         expect($resInline->headers->get('Content-Disposition'))->toContain('inline;');
     });
 
-    it('genera boleta acumulativa de Primaria en escala literal (A–E) con apreciación final anual', function () {
+    test('genera boleta acumulativa de Primaria en escala literal (A–E) con apreciación final anual', function () {
         Storage::fake('local');
         $admin = usuarioCon(Role::Admin);
         $esc = crearEscenarioBoletas(EscalaEvaluacion::Literal, 1);
@@ -330,7 +330,7 @@ describe('Documentos · Boletas PDF acumulativas', function () {
             ->assertJsonPath('data.resumen.desactualizadas', 1);
     });
 
-    it('encola lotes por sección y por periodo en la cola default, bloquea duplicados (409) y genera todas las boletas', function () {
+    test('encola lotes por sección y por periodo en la cola default, bloquea duplicados (409) y genera todas las boletas', function () {
         Storage::fake('local');
         Queue::fake();
 
@@ -410,7 +410,7 @@ describe('Documentos · Boletas PDF acumulativas', function () {
             ->assertUnprocessable();
     });
 
-    it('permite publicar y despublicar por sección y por periodo y aplica BoletaPolicy a docentes guía', function () {
+    test('permite publicar y despublicar por sección y por periodo y aplica BoletaPolicy a docentes guía', function () {
         Storage::fake('local');
         $admin = usuarioCon(Role::Admin);
         $esc = crearEscenarioBoletas(EscalaEvaluacion::Numerica, 2);

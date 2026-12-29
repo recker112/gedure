@@ -28,7 +28,7 @@ dataset('mailables', [
     'SoporteRespuestaMail' => [fn () => new SoporteRespuestaMail('SOP-2026-0001', 'Ana', 'Consulta', 'Respuesta'), QueueName::Emails],
 ]);
 
-it('encola cada Mailable en su cola', function (Closure $make, QueueName $cola) {
+test('encola cada Mailable en su cola', function (Closure $make, QueueName $cola) {
     Queue::fake();
 
     $mailable = $make();
@@ -37,7 +37,7 @@ it('encola cada Mailable en su cola', function (Closure $make, QueueName $cola) 
     Queue::assertPushedOn($cola->value, SendQueuedMailable::class, fn ($job) => $mailable::class === $job->mailable::class);
 })->with('mailables');
 
-it('el worker escucha todas las colas por prioridad', function () {
+test('el worker escucha todas las colas por prioridad', function () {
     expect(QueueName::workerList())->toBe('high,events,default,emails');
 
     // El directorio docker/ no se monta dentro del contenedor de la app.
