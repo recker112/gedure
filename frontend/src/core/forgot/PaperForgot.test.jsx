@@ -20,7 +20,7 @@ const toResetStep = async (user) => {
   return utils;
 };
 
-const fillReset = async (user, { code = "abc234", password = "nueva-clave", confirm = password } = {}) => {
+const fillReset = async (user, { code = "abc234", password = "nueva-clave1", confirm = password } = {}) => {
   await user.click(screen.getByLabelText("Código de seguridad: carácter 1 de 6"));
   await user.keyboard(code);
   await user.type(screen.getByLabelText(/^Contraseña nueva/), password);
@@ -72,6 +72,18 @@ describe("Recuperar contraseña (/auth/forgot-password)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Restablecer contraseña" })).toBeInTheDocument();
   });
 
+  test("paso 2: exige al menos una letra y un número", async () => {
+    const backend = serveAuth();
+    const user = userEvent.setup();
+    await toResetStep(user);
+
+    await fillReset(user, { password: "sololetras" });
+    await user.click(screen.getByRole("button", { name: "Cambiar contraseña" }));
+
+    expect(await screen.findByText("Debe incluir al menos una letra y un número")).toBeInTheDocument();
+    expect(backend.calls.some((c) => c.path === "/auth/security/password/update")).toBe(false);
+  });
+
   test("éxito: envía todo, limpia una sesión local y vuelve al login", async () => {
     const backend = serveAuth();
     const user = userEvent.setup();
@@ -91,8 +103,8 @@ describe("Recuperar contraseña (/auth/forgot-password)", () => {
     expect(backend.calls.find((c) => c.path === "/auth/security/password/update").body).toEqual({
       login: "12345678",
       otp: "ABC234",
-      new_password: "nueva-clave",
-      new_password_confirmation: "nueva-clave",
+      new_password: "nueva-clave1",
+      new_password_confirmation: "nueva-clave1",
     });
     expect(store.getState().auth.apiKey).toBeNull();
     expect(window.localStorage.getItem("gd.auth.apiKey")).toBeNull();
