@@ -6,7 +6,7 @@ import { useState } from "react";
 /**
  * Redux
  */
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 /**
  * MUI
@@ -25,6 +25,7 @@ import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined
 import InstallDesktopOutlinedIcon from "@mui/icons-material/InstallDesktopOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import VolumeUpOutlinedIcon from "@mui/icons-material/VolumeUpOutlined";
 
 /**
  * Components
@@ -35,6 +36,11 @@ import { usePushSubscription } from "../../hooks/push/usePushSubscription";
 import { usePwaInstall } from "../../hooks/pwa/usePwaInstall";
 import { useTour } from "../../hooks/tour/useTour";
 import { useResetToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
+import { playNotificationSound } from "../../notifications/notificationSound";
+import {
+  selectNotificationSound,
+  updateUserConfig,
+} from "../../store/reducers/user/configReducer";
 import { handleQueryError } from "../../store/services/ReduxDefault";
 import AppearancePanel from "../panel/AppearancePanel";
 import {
@@ -95,6 +101,7 @@ const PUSH_STATUS_META = {
  */
 export default function PreferenciasTab() {
   const dispatch = useDispatch();
+  const soundEnabled = useSelector(selectNotificationSound);
   const [resetOpen, setResetOpen] = useState(false);
   const [updatingKey, setUpdatingKey] = useState(null);
 
@@ -197,6 +204,21 @@ export default function PreferenciasTab() {
       </Stack>
     </Box>
   );
+
+  const handleToggleSound = (checked) => {
+    dispatch(updateUserConfig({ key: "notificationSound", value: checked }));
+    if (checked) {
+      playNotificationSound({ force: true });
+      notify.info("Sonido de notificaciones activado en este dispositivo.");
+    } else {
+      notify.info("Sonido de notificaciones desactivado en este dispositivo.");
+    }
+  };
+
+  const handleTestSound = () => {
+    playNotificationSound({ force: true });
+    notify.info("Así sonarán tus nuevas notificaciones.");
+  };
 
   const handleResetTours = async () => {
     try {
@@ -316,6 +338,41 @@ export default function PreferenciasTab() {
               Elige qué avisos quieres recibir en la campana y en tiempo real.
             </Typography>
           </Box>
+
+          <Divider />
+
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
+            sx={{ py: 0.5, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                Sonido de notificaciones
+              </Typography>
+              <Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.25 }}>
+                Reproduce un tono suave en este dispositivo cuando llegue una notificación en tiempo real.
+              </Typography>
+            </Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+              {soundEnabled && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="inherit"
+                  startIcon={<VolumeUpOutlinedIcon fontSize="small" />}
+                  onClick={handleTestSound}
+                >
+                  Probar
+                </Button>
+              )}
+              <Switch
+                checked={soundEnabled}
+                slotProps={{ input: { "aria-label": "Sonido de notificaciones" } }}
+                onChange={(event) => handleToggleSound(event.target.checked)}
+              />
+            </Stack>
+          </Stack>
 
           <Divider />
 
