@@ -1,6 +1,6 @@
 # Gedure
 
-Plataforma web de gestión educativa para **Educación Primaria** y **Educación Media Técnica**, diseñada para la **U.E.P. A.P.E.P. «La Candelaria»** (Turmero, Edo. Aragua).
+Plataforma web de gestión educativa para **Educación Primaria** y **Educación Media Técnica**, diseñada para el **Complejo Educativo Privado APEP «La Candelaria»** (Turmero, Edo. Aragua).
 
 [Documentación](docs/README.md) · [Hoja de ruta](docs/roadmap.md) · [Frontend](frontend/README.md)
 
