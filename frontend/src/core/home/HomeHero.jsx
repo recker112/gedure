@@ -122,7 +122,7 @@ export default function HomeHero() {
                 mb: 1.5,
               }}
             >
-              Unidad Educativa Privada · {SCHOOL.city}
+              Complejo Educativo Privado · {SCHOOL.city}
             </Typography>
 
             <Typography

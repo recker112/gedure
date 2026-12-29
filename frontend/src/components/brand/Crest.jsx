@@ -7,26 +7,30 @@ import { useTheme } from "@mui/material/styles";
 /**
  * Assets
  */
-import crestDark from "../../assets/img/escudo.webp";
-import crestLight from "../../assets/img/escudo-blanco.webp";
+import crest from "../../assets/img/escudo.webp";
 
 /**
- * Escudo del colegio (U.E.P. A.P.E.P. La Candelaria, Turmero 1984). Es de
- * línea sobre transparente: en oscuro (o sobre fondos oscuros, `inverted`)
- * se usa la versión blanca.
+ * Escudo del colegio (C.E.P. APEP La Candelaria, Turmero 1984). El escudo
+ * tiene fondo blanco sólido en su interior y exterior transparente; en modo
+ * oscuro o sobre fondos oscuros (`inverted`) se añade una sombra sutil.
  */
 export default function Crest({ height = 48, inverted = false, decorative = false, sx }) {
   const theme = useTheme();
-  const white = inverted || theme.palette.mode === "dark";
+  const darkSurface = inverted || theme.palette.mode === "dark";
 
   return (
     <Box
       component="img"
-      src={white ? crestLight : crestDark}
-      alt={decorative ? "" : "Escudo de la U.E.P. A.P.E.P. La Candelaria"}
-      width={Math.round(height * 0.82)}
+      src={crest}
+      alt={decorative ? "" : "Escudo del C.E.P. APEP La Candelaria"}
+      width={Math.round(height * 0.81)}
       height={height}
-      sx={{ display: "block", objectFit: "contain", ...sx }}
+      sx={{
+        display: "block",
+        objectFit: "contain",
+        ...(darkSurface ? { filter: "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35))" } : {}),
+        ...sx,
+      }}
     />
   );
 }
