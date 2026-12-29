@@ -34,8 +34,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'plantel_defecto' => [
-        'nombre' => 'U.E.P. A.P.E.P. «La Candelaria»',
-        'nombre_corto' => 'U.E.P. A.P.E.P. La Candelaria',
+        'nombre' => 'Complejo Educativo Privado APEP «La Candelaria»',
+        'nombre_corto' => 'C.E.P. APEP La Candelaria',
         'dependencia' => 'Privada',
     ],
 ];
