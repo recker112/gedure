@@ -1,4 +1,9 @@
 /**
+ * React
+ */
+import { useSearchParams } from "react-router-dom";
+
+/**
  * RHF
  */
 import { FormProvider, useForm } from "react-hook-form";
@@ -174,7 +179,14 @@ function PerfilForm({ perfil }) {
  * editable de nombre y contacto.
  */
 export default function PerfilTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: perfil, isLoading, isError, refetch } = useGetPerfilCuentaQuery();
+
+  const goToSeguridad = () => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", "seguridad");
+    setSearchParams(next, { replace: true });
+  };
 
   if (isLoading) {
     return (
@@ -206,7 +218,7 @@ export default function PerfilTab() {
               Datos de acceso
             </Typography>
             <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
-              Tu usuario y correo son gestionados por la administración del plantel.
+              Tu usuario/cédula es gestionado por la administración del plantel. Puedes cambiar tu correo desde Seguridad.
             </Typography>
           </Box>
 
@@ -232,9 +244,14 @@ export default function PerfilTab() {
               <Typography variant="caption" color="textSecondary">
                 Correo electrónico
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
-                {perfil.email}
-              </Typography>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.25 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+                  {perfil.email}
+                </Typography>
+                <Button size="small" onClick={goToSeguridad} sx={{ minWidth: 0, px: 0.75, py: 0.25 }}>
+                  Cambiar correo
+                </Button>
+              </Stack>
             </Box>
 
             <Box sx={{ minWidth: 0 }}>

@@ -21,6 +21,7 @@ import { formatDateTime } from "../../components/utils/dates";
 /**
  * Module
  */
+import CambiarCorreoSection from "./CambiarCorreoSection";
 import { useGetPerfilCuentaQuery, useUpdatePasswordCuentaMutation } from "./cuentaApi";
 import SesionesSection from "./SesionesSection";
 
@@ -132,6 +133,8 @@ export default function SeguridadTab() {
           </Stack>
         </Box>
       </FormProvider>
+
+      <CambiarCorreoSection perfil={perfil} />
 
       <SesionesSection />
     </Stack>

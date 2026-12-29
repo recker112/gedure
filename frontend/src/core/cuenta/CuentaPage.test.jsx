@@ -94,7 +94,8 @@ describe("CuentaPage (/gedure/cuenta)", () => {
 
     expect(await screen.findByText("12345678", {}, TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("owner@example.com")).toBeInTheDocument();
-    expect(screen.getByText(/gestionados por la administración/i)).toBeInTheDocument();
+    expect(screen.getByText(/gestionado por la administración/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cambiar correo" })).toBeInTheDocument();
 
     const nameInput = screen.getByLabelText(/Nombre completo/);
     await user.clear(nameInput);
@@ -146,9 +147,10 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     expect(screen.getByText(/IP desconocida/)).toBeInTheDocument();
 
     // Cambiar contraseña
-    const currentPwd = screen.getByLabelText(/Contraseña actual/);
     const newPwd = screen.getByLabelText(/^Nueva contraseña/);
-    const confirmPwd = screen.getByLabelText(/Confirmar nueva contraseña/);
+    const pwdForm = newPwd.closest("form");
+    const currentPwd = within(pwdForm).getByLabelText(/Contraseña actual/);
+    const confirmPwd = within(pwdForm).getByLabelText(/Confirmar nueva contraseña/);
 
     await user.type(currentPwd, "password123");
     await user.type(newPwd, "nuevaClave456");
@@ -343,5 +345,63 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     expect(playSpy).toHaveBeenCalledTimes(2);
     expect(infoSpy).toHaveBeenCalledWith("Sonido de notificaciones desactivado en este dispositivo.");
     expect(screen.queryByRole("button", { name: "Probar" })).not.toBeInTheDocument();
+  });
+
+  test("Perfil enlaza a Seguridad y permite cambiar el correo propio con verificación OTP", async () => {
+    const user = userEvent.setup();
+    const backend = serveAuth({
+      "GET /cuenta/perfil": { body: { status: 200, data: PERFIL } },
+      "GET /cuenta/sesiones": { body: { status: 200, data: SESIONES } },
+      "POST /cuenta/email/solicitar": ({ body }) => ({
+        body: {
+          status: 200,
+          msg: "Enviamos un código de verificación a tu nuevo correo electrónico.",
+          data: { email: body.email, expires_in_minutes: 15, cooldown_seconds: 30 },
+        },
+      }),
+      "POST /cuenta/email/confirmar": {
+        body: {
+          status: 200,
+          msg: "Correo electrónico actualizado. Se cerraron tus demás sesiones activas.",
+          data: { ...PERFIL, email: "nuevo@example.com" },
+          user: { id: 1, name: PERFIL.name, username: PERFIL.username, email: "nuevo@example.com" },
+        },
+      },
+    });
+
+    signIn({ is_owner: true, roles: ["owner"], user: { name: PERFIL.name, email: PERFIL.email } });
+    renderRoute("/gedure/cuenta");
+
+    // Desde Perfil se salta a Seguridad
+    await user.click(await screen.findByRole("button", { name: "Cambiar correo" }, TIMEOUT));
+    const emailInput = await screen.findByLabelText(/Nuevo correo electrónico/, {}, TIMEOUT);
+    const emailForm = emailInput.closest("form");
+
+    await user.type(emailInput, "Nuevo@Example.com");
+    await user.type(within(emailForm).getByLabelText(/Contraseña actual/), "password123");
+    await user.click(within(emailForm).getByRole("button", { name: "Enviar código" }));
+
+    await waitFor(() => {
+      const req = backend.calls.find((c) => c.method === "POST" && c.path === "/cuenta/email/solicitar");
+      expect(req?.body).toEqual({
+        email: "nuevo@example.com",
+        current_password: "password123",
+      });
+    });
+
+    // Paso 2: confirmar código de 6 dígitos
+    const firstOtpBox = await screen.findByLabelText("Código de verificación: carácter 1 de 6");
+    await user.click(firstOtpBox);
+    await user.keyboard("abc234");
+    await user.click(screen.getByRole("button", { name: "Confirmar cambio" }));
+
+    await waitFor(() => {
+      const confirm = backend.calls.find((c) => c.method === "POST" && c.path === "/cuenta/email/confirmar");
+      expect(confirm?.body).toEqual({ otp: "ABC234" });
+      expect(store.getState().auth.user.email).toBe("nuevo@example.com");
+    });
+
+    // Vuelve al paso 1
+    expect(await screen.findByLabelText(/Nuevo correo electrónico/)).toBeInTheDocument();
   });
 });
