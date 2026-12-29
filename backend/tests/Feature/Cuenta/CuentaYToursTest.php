@@ -7,8 +7,11 @@ use App\Enums\Usuarios\TipoActividad;
 use App\Events\Auth\SessionRevoked;
 use App\Jobs\Auth\TerminateUserConnections;
 use App\Mail\Account\PasswordChangedMail;
+use App\Mail\Account\VerificarCambioCorreoMail;
+use App\Mail\Usuarios\CorreoCambiadoMail;
 use App\Models\Auth\PersonalAccessToken;
 use App\Models\Auth\SecurityCode;
+use App\Models\User;
 use App\Models\UserTour;
 use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Support\Facades\Event;
@@ -236,4 +239,166 @@ test('el canje del 2FA guarda cliente e IP, ordena la sesión actual primero y o
             'ip' => null,
             'actual' => false,
         ]);
+});
+
+describe('cambio de correo propio', function () {
+    test('rechaza contraseña incorrecta, correo igual al actual y correo ocupado (incluidas bajas)', function () {
+        Mail::fake();
+
+        $user = usuarioCon(Role::Representante);
+        $user->forceFill(['email' => 'actual@example.com', 'password' => 'ClaveSegura123!'])->save();
+
+        $baja = usuarioCon(Role::Representante);
+        $baja->forceFill(['email' => 'baja@example.com'])->save();
+        $baja->delete();
+
+        conToken(tokenDefinitivo($user));
+
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'Incorrecta123!',
+            'email' => 'nuevo@example.com',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['current_password']);
+
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'ClaveSegura123!',
+            'email' => 'ACTUAL@example.com',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
+
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'ClaveSegura123!',
+            'email' => 'baja@example.com',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
+
+        Mail::assertNothingQueued();
+    });
+
+    test('solicitar encola el código en high al correo nuevo y aplica cooldown', function () {
+        Mail::fake();
+
+        $user = usuarioCon(Role::Representante);
+        $user->forceFill(['email' => 'actual@example.com', 'password' => 'ClaveSegura123!'])->save();
+        conToken(tokenDefinitivo($user));
+
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'ClaveSegura123!',
+            'email' => '  Nuevo@Example.COM  ',
+        ])->assertOk()
+            ->assertJsonPath('data.email', 'nuevo@example.com')
+            ->assertJsonPath('data.expires_in_minutes', SecurityCode::TTL_MINUTES);
+
+        $codigo = SecurityCode::query()
+            ->where('user_id', $user->id)
+            ->where('type', SecurityCode::TYPE_EMAIL_CHANGE)
+            ->sole();
+        expect($codigo->target_email)->toBe('nuevo@example.com');
+
+        Mail::assertQueued(VerificarCambioCorreoMail::class, fn (VerificarCambioCorreoMail $mail) => $mail->hasTo('nuevo@example.com')
+            && str_contains($mail->render(), 'C.E.P. La Candelaria'));
+
+        // Cooldown inmediato devuelve 429
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'ClaveSegura123!',
+            'email' => 'otro@example.com',
+        ])->assertTooManyRequests();
+    });
+
+    test('solicitar encola el código en la cola high', function () {
+        Queue::fake();
+
+        $user = usuarioCon(Role::Representante);
+        $user->forceFill(['email' => 'actual@example.com', 'password' => 'ClaveSegura123!'])->save();
+        conToken(tokenDefinitivo($user));
+
+        $this->postJson('/api/v1/cuenta/email/solicitar', [
+            'current_password' => 'ClaveSegura123!',
+            'email' => 'nuevo@example.com',
+        ])->assertOk();
+
+        Queue::assertPushedOn('high', SendQueuedMailable::class, fn ($job) => $job->mailable instanceof VerificarCambioCorreoMail);
+    });
+
+    test('confirmar valida intentos, actualiza el correo, revoca las demás sesiones, registra bitácora y avisa al correo anterior', function () {
+        Mail::fake();
+        Event::fake([SessionRevoked::class]);
+        Queue::fake();
+
+        $user = usuarioCon(Role::Representante);
+        $user->forceFill([
+            'email' => 'anterior@example.com',
+            'email_verified_at' => null,
+            'password' => 'ClaveSegura123!',
+        ])->save();
+
+        $actual = tokenDefinitivo($user);
+        $otra = tokenDefinitivo($user);
+        $otraId = (int) explode('|', $otra)[0];
+
+        $codigo = SecurityCode::factory()->for($user)->create([
+            'type' => SecurityCode::TYPE_EMAIL_CHANGE,
+            'target_email' => 'nuevo@example.com',
+            'expire_at' => now()->addMinutes(15),
+        ]);
+
+        conToken($actual);
+
+        // 4 fallos devuelven inválido; el 5.º devuelve agotado
+        for ($i = 1; $i <= 4; $i++) {
+            $this->postJson('/api/v1/cuenta/email/confirmar', ['otp' => 'WRONG1'])
+                ->assertUnprocessable()
+                ->assertJsonPath('msg', 'Código de verificación inválido o expirado');
+        }
+        $this->postJson('/api/v1/cuenta/email/confirmar', ['otp' => 'WRONG1'])
+            ->assertUnprocessable()
+            ->assertJsonPath('msg', 'Has superado el número de intentos. Solicita un código nuevo');
+
+        // Emitir un código nuevo y confirmar con éxito
+        $nuevoCodigo = SecurityCode::factory()->for($user)->create([
+            'type' => SecurityCode::TYPE_EMAIL_CHANGE,
+            'target_email' => 'nuevo@example.com',
+            'expire_at' => now()->addMinutes(15),
+        ]);
+
+        $this->postJson('/api/v1/cuenta/email/confirmar', ['otp' => strtolower((string) $nuevoCodigo->code)])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'nuevo@example.com')
+            ->assertJsonPath('user.email', 'nuevo@example.com');
+
+        $user->refresh();
+        expect($user->email)->toBe('nuevo@example.com')
+            ->and($user->email_verified_at)->not->toBeNull()
+            ->and($user->tokens()->count())->toBe(1)
+            ->and($user->tokens()->whereKey($otraId)->exists())->toBeFalse()
+            ->and($user->actividades()->where('tipo', TipoActividad::CorreoCambiado)->exists())->toBeTrue();
+
+        Event::assertDispatched(SessionRevoked::class, fn ($e) => $e->all === false && $e->tokenIds === [$otraId] && $e->reason === 'email_changed');
+        Queue::assertPushed(TerminateUserConnections::class, fn ($j) => $j->userId === $user->id);
+        Mail::assertQueued(CorreoCambiadoMail::class, fn (CorreoCambiadoMail $mail) => $mail->hasTo('anterior@example.com')
+            && $mail->propio === true
+            && str_contains($mail->render(), '¿No fuiste tú?'));
+    });
+
+    test('confirmar devuelve 422 si otra cuenta tomó el correo tras solicitar el código', function () {
+        Mail::fake();
+
+        $user = usuarioCon(Role::Representante);
+        $user->forceFill(['email' => 'mio@example.com', 'password' => 'ClaveSegura123!'])->save();
+
+        $codigo = SecurityCode::factory()->for($user)->create([
+            'type' => SecurityCode::TYPE_EMAIL_CHANGE,
+            'target_email' => 'disputado@example.com',
+            'expire_at' => now()->addMinutes(15),
+        ]);
+
+        $otro = User::factory()->create(['email' => 'disputado@example.com']);
+        expect($otro->exists)->toBeTrue();
+
+        conToken(tokenDefinitivo($user));
+
+        $this->postJson('/api/v1/cuenta/email/confirmar', ['otp' => $codigo->code])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        expect($user->fresh()->email)->toBe('mio@example.com');
+        Mail::assertNothingQueued();
+    });
 });

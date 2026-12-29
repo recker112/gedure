@@ -124,6 +124,17 @@ class AppServiceProvider extends ServiceProvider
             $this->limit(Limit::perHour(60)->by('hora|'.$request->ip())),
         ]);
 
+        // Cambio de correo propio (autenticado): envío y confirmación del código
+        RateLimiter::for('cuenta.email.solicitar', fn (Request $request) => [
+            $this->limit(Limit::perMinute(3)->by($request->user()?->id ?? $request->ip())),
+            $this->limit(Limit::perHour(10)->by('hora|'.($request->user()?->id ?? $request->ip()))),
+        ]);
+
+        RateLimiter::for('cuenta.email.confirmar', fn (Request $request) => [
+            $this->limit(Limit::perMinute(10)->by($request->user()?->id ?? $request->ip())),
+            $this->limit(Limit::perHour(30)->by('hora|'.($request->user()?->id ?? $request->ip()))),
+        ]);
+
         // Formulario público de contacto (/contactanos): anti-spam sin CAPTCHA
         RateLimiter::for('contacto', fn (Request $request) => [
             $this->limit(Limit::perMinute(5)->by($request->ip())),

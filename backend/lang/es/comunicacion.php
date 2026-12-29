@@ -40,6 +40,9 @@ return [
 
     'cuenta_perfil_actualizado' => 'Perfil actualizado.',
     'cuenta_password_actualizada' => 'Contraseña actualizada. Se cerraron tus demás sesiones activas.',
+    'cuenta_email_codigo_enviado' => 'Enviamos un código de verificación a tu nuevo correo electrónico.',
+    'cuenta_email_actualizado' => 'Correo electrónico actualizado. Se cerraron tus demás sesiones activas.',
+    'cuenta_email_cooldown' => 'Espera unos segundos antes de pedir otro código.',
     'cuenta_sesion_cerrada' => 'Sesión cerrada.',
     'cuenta_otras_sesiones_cerradas' => 'Se cerraron tus demás sesiones activas.',
     'cuenta_sesion_no_encontrada' => 'Sesión no encontrada.',

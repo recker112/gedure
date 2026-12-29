@@ -4,10 +4,16 @@ use App\Http\Controllers\Cuenta\CuentaController;
 use App\Http\Controllers\Cuenta\TourController;
 use Illuminate\Support\Facades\Route;
 
-// Perfil, contraseña y sesiones propias.
+// Perfil, contraseña, cambio de correo y sesiones propias.
 Route::get('/perfil', [CuentaController::class, 'perfil'])->name('cuenta.perfil.show');
 Route::put('/perfil', [CuentaController::class, 'actualizarPerfil'])->name('cuenta.perfil.update');
 Route::put('/password', [CuentaController::class, 'actualizarPassword'])->name('cuenta.password.update');
+Route::post('/email/solicitar', [CuentaController::class, 'solicitarCambioEmail'])
+    ->middleware('throttle:cuenta.email.solicitar')
+    ->name('cuenta.email.solicitar');
+Route::post('/email/confirmar', [CuentaController::class, 'confirmarCambioEmail'])
+    ->middleware('throttle:cuenta.email.confirmar')
+    ->name('cuenta.email.confirmar');
 Route::get('/sesiones', [CuentaController::class, 'sesiones'])->name('cuenta.sesiones.index');
 Route::delete('/sesiones/{token}', [CuentaController::class, 'cerrarSesion'])
     ->whereNumber('token')

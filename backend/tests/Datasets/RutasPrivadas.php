@@ -322,6 +322,8 @@ function rutasPrivadas(): array
         'GET /cuenta/perfil' => ['GET', '/api/v1/cuenta/perfil', fn () => []],
         'PUT /cuenta/perfil' => ['PUT', '/api/v1/cuenta/perfil', fn () => []],
         'PUT /cuenta/password' => ['PUT', '/api/v1/cuenta/password', fn () => []],
+        'POST /cuenta/email/solicitar' => ['POST', '/api/v1/cuenta/email/solicitar', fn () => []],
+        'POST /cuenta/email/confirmar' => ['POST', '/api/v1/cuenta/email/confirmar', fn () => []],
         'GET /cuenta/sesiones' => ['GET', '/api/v1/cuenta/sesiones', fn () => []],
         'DELETE /cuenta/sesiones/{token}' => ['DELETE', '/api/v1/cuenta/sesiones/1', fn () => []],
         'DELETE /cuenta/sesiones' => ['DELETE', '/api/v1/cuenta/sesiones', fn () => []],
