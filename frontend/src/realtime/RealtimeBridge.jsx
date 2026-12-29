@@ -1,12 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { notify } from "../components/notify/notify";
+import { STORAGE_PREFIX, readLocal } from "../components/utils/storage";
 import { useCanAccess } from "../hooks/auth/useCanAccess";
+import { bindAudioUnlock, playNotificationSound } from "../notifications/notificationSound";
 import { needs2FA } from "../store/reducers/auth/authReducer";
 import {
   incrementUnreadCount,
   setRealtimeStatus,
 } from "../store/reducers/realtime/realtimeReducer";
+import {
+  selectNotificationSound,
+  updateUserConfig,
+} from "../store/reducers/user/configReducer";
 import { baseApi } from "../store/services/baseApi";
 import {
   handleAcademicEvent,
@@ -60,12 +66,34 @@ export default function RealtimeBridge({ echoFactory = null }) {
   const apiKey = useSelector((state) => state.auth.apiKey);
   const tokenCan = useSelector((state) => state.auth.token_can);
   const userId = useSelector((state) => state.auth.user?.id);
+  const notificationSound = useSelector(selectNotificationSound);
+  const soundEnabledRef = useRef(notificationSound);
+
+  useEffect(() => {
+    soundEnabledRef.current = notificationSound;
+  }, [notificationSound]);
+
+  useEffect(() => {
+    function onStorage(e) {
+      if (e.key !== null && e.key !== `${STORAGE_PREFIX}userConfig.notificationSound`) return;
+      const value = readLocal("userConfig.notificationSound", false) === true;
+      dispatch(updateUserConfig({ key: "notificationSound", value, notSave: true }));
+    }
+
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [dispatch]);
 
   const canAcademicChannel = can({ permission: ACADEMIC_PERMISSIONS });
   const isTestEnv = import.meta.env.MODE === "test";
   const hasReverbKey =
     Boolean(echoFactory) || (!isTestEnv && Boolean(import.meta.env.VITE_REVERB_APP_KEY));
   const ready = Boolean(auth && apiKey && !needs2FA(tokenCan) && userId && hasReverbKey);
+
+  useEffect(() => {
+    if (!ready || !notificationSound) return undefined;
+    return bindAudioUnlock();
+  }, [ready, notificationSound]);
 
   useEffect(() => {
     if (!ready) {
@@ -97,6 +125,9 @@ export default function RealtimeBridge({ echoFactory = null }) {
           dispatch(baseApi.util.invalidateTags(tagsForNotification(notif)));
           const title = notif?.title || "Nueva notificación";
           const text = notif?.body ? `${title}: ${notif.body}` : title;
+          if (soundEnabledRef.current) {
+            playNotificationSound();
+          }
           if (notif?.data?.es_error) {
             notify.error(text);
           } else {
