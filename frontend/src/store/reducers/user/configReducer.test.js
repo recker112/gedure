@@ -83,3 +83,29 @@ describe("configReducer: notificationSound", () => {
     expect(window.localStorage.getItem("gd.userConfig.notificationSound")).toBeNull();
   });
 });
+
+describe("configReducer: themeVariant", () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  test('inicia en "default" y lee la variante guardada', async () => {
+    let mod = await load();
+    expect(mod.default(undefined, { type: "@@init" }).themeVariant).toBe("default");
+
+    window.localStorage.setItem("gd.userConfig.themeVariant", '"rosa"');
+    mod = await load();
+    expect(mod.default(undefined, { type: "@@init" }).themeVariant).toBe("rosa");
+  });
+
+  test("persiste themeVariant con updateUserConfig", async () => {
+    const { default: reducer, updateUserConfig } = await load();
+    const next = reducer(
+      { theme: "light", themeVariant: "default", notificationSound: false },
+      updateUserConfig({ key: "themeVariant", value: "rosa" }),
+    );
+    expect(next.themeVariant).toBe("rosa");
+    expect(window.localStorage.getItem("gd.userConfig.themeVariant")).toBe('"rosa"');
+  });
+});

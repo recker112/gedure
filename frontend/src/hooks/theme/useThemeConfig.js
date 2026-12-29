@@ -263,9 +263,14 @@ export const useThemeConfig = () => {
   useEffect(() => {
     function onStorage(e) {
       // e.key === null: otra pestaña hizo localStorage.clear().
-      if (e.key !== null && e.key !== `${STORAGE_PREFIX}userConfig.theme`) return;
-      const value = readLocal("userConfig.theme", null);
-      if (value) dispatch(updateUserConfig({ key: "theme", value, notSave: true }));
+      if (e.key === null || e.key === `${STORAGE_PREFIX}userConfig.theme`) {
+        const value = readLocal("userConfig.theme", null);
+        if (value) dispatch(updateUserConfig({ key: "theme", value, notSave: true }));
+      }
+      if (e.key === null || e.key === `${STORAGE_PREFIX}userConfig.themeVariant`) {
+        const value = readLocal("userConfig.themeVariant", "default");
+        dispatch(updateUserConfig({ key: "themeVariant", value, notSave: true }));
+      }
     }
 
     window.addEventListener("storage", onStorage);

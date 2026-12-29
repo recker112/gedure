@@ -15,6 +15,7 @@ function systemTheme() {
 
 const initialState = {
   theme: readLocal("userConfig.theme", null) ?? systemTheme(),
+  themeVariant: readLocal("userConfig.themeVariant", "default"),
   notificationSound: readLocal("userConfig.notificationSound", false) === true,
 };
 

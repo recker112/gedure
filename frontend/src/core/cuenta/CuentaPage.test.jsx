@@ -69,6 +69,7 @@ const SESIONES = [
 
 describe("CuentaPage (/gedure/cuenta)", () => {
   afterEach(() => {
+    store.dispatch(updateUserConfig({ key: "themeVariant", value: "default", notSave: true }));
     store.dispatch(updateUserConfig({ key: "notificationSound", value: false, notSave: true }));
     window.localStorage.clear();
     vi.restoreAllMocks();
@@ -197,6 +198,11 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     renderRoute("/gedure/cuenta?tab=preferencias");
 
     expect(await screen.findByRole("group", { name: "Modo de color" }, TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "La Candelaria" })).toBeInTheDocument();
+    const rosaBtn = screen.getByRole("button", { name: "Rosa Orquídea" });
+    await user.click(rosaBtn);
+    expect(store.getState().userConfig.themeVariant).toBe("rosa");
+    expect(window.localStorage.getItem("gd.userConfig.themeVariant")).toBe('"rosa"');
     expect(screen.getByText("Notificaciones push (navegador)")).toBeInTheDocument();
     expect(screen.getByText("No disponible")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: /Activar notificaciones push/i })).toBeDisabled();

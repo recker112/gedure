@@ -10,7 +10,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
@@ -64,41 +63,50 @@ export default function AppearancePanel() {
           <Box
             role="group"
             aria-label="Temas disponibles"
-            sx={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 1, justifyItems: "center" }}
+            sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}
           >
             {THEME_ENTRIES.map(([key, theme]) => {
               const palette = theme[mode];
               const selected = key === variant;
               return (
-                <Tooltip key={key} title={theme.label}>
-                  <ButtonBase
-                    aria-label={theme.label}
-                    aria-pressed={selected}
-                    onClick={() => dispatch(updateUserConfig({ key: "themeVariant", value: key }))}
+                <ButtonBase
+                  key={key}
+                  aria-label={theme.label}
+                  aria-pressed={selected}
+                  onClick={() => dispatch(updateUserConfig({ key: "themeVariant", value: key }))}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 1,
+                    pl: 0.75,
+                    pr: 1.5,
+                    py: 0.625,
+                    borderRadius: 999,
+                    border: "1px solid",
+                    borderColor: selected ? "primary.main" : "divider",
+                    bgcolor: selected ? "primary.light" : "background.surface",
+                    color: "text.primary",
+                    fontSize: 13,
+                    fontWeight: selected ? 600 : 500,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  <Box
+                    aria-hidden
                     sx={{
-                      width: 34,
-                      height: 34,
+                      width: 20,
+                      height: 20,
                       borderRadius: "50%",
-                      border: "2px solid",
-                      borderColor: selected ? "primary.main" : "divider",
-                      bgcolor: palette.background.default,
+                      bgcolor: palette.primary.main,
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0,
                     }}
                   >
-                    <Box
-                      aria-hidden
-                      sx={{
-                        width: 18,
-                        height: 18,
-                        borderRadius: "50%",
-                        bgcolor: palette.primary.main,
-                        display: "grid",
-                        placeItems: "center",
-                      }}
-                    >
-                      {selected && <CheckIcon sx={{ fontSize: 13, color: palette.primary.contrastText }} />}
-                    </Box>
-                  </ButtonBase>
-                </Tooltip>
+                    {selected && <CheckIcon sx={{ fontSize: 13, color: palette.primary.contrastText }} />}
+                  </Box>
+                  <span>{theme.label}</span>
+                </ButtonBase>
               );
             })}
           </Box>
