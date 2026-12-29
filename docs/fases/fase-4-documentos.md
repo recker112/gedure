@@ -34,13 +34,13 @@ Convenciones ([convenciones.md](../backend/convenciones.md)): tablas en español
 
 ### 3.1 `configuracion_plantel` (`Documentos\ConfiguracionPlantel`)
 
-Registro singleton (`id = 1`, creado por seeder con defaults de *U.E.P. A.P.E.P. «La Candelaria»*) con los datos que alimentan encabezados y firmas de boletas y documentos oficiales.
+Registro singleton (`id = 1`, creado por seeder con defaults de *Complejo Educativo Privado APEP «La Candelaria»*) con los datos que alimentan encabezados y firmas de boletas y documentos oficiales.
 
 | Columna | Tipo / restricción | Notas |
 |---|---|---|
 | `id` | `id` | Registro único (`1`). |
 | `nombre` | `string(160)` | Nombre oficial del plantel. |
-| `nombre_corto` | `string(80)` | Ej. `U.E.P. A.P.E.P. La Candelaria`. |
+| `nombre_corto` | `string(80)` | Ej. `C.E.P. APEP La Candelaria`. |
 | `codigo_dea` | `string(30)`, nullable | Código DEA del MPPE (ej. `PD00000000`). |
 | `rif` | `string(25)`, nullable | Ej. `J-00000000-0`. |
 | `dependencia` | `string(40)` | Ej. `Privada` / `Privada subvencionada`. |
@@ -385,5 +385,5 @@ Ubicación en `apps/registry.js`: `usuarios` → `academico` → `notas` → **`
 1. **Documentos oficiales del MPPE:** Resumen Final (Media Técnica y Primaria), Notas Certificadas (Media Técnica) y Constancia de Estudios, entregados en **`.docx`** (sin LibreOffice en Docker), con **4 plantillas `.docx` base incluidas** y gestión desde el panel para subir/reemplazar el `.docx` oficial y restaurar la base.
 2. **Boletas PDF acumulativas pre-generadas en cola:** **una sola boleta por estudiante y periodo escolar** (`UNIQUE (inscripcion_id)`), que se actualiza conforme avanzan los lapsos (`lapso_hasta`: `1` → `2` → `3` con definitiva/revisión/cierre anual), pre-generada en cola (`default`) por sección o periodo completo para no sobrecargar el VPS al descargar; ZIP empaquetado desde los PDFs ya en disco; detección automática de boletas `desactualizada` tras cambios de notas o revisiones.
 3. **Retención por morosidad:** fuera de Fase 4; se integrará en **Fase 5 (Finanzas)** sobre el acceso de representantes a boletas.
-4. **Configuración del plantel:** registro editable en base de datos desde el panel (`documentos.plantel.update`) con defaults precargados de *U.E.P. A.P.E.P. «La Candelaria»* y escudo personalizable.
+4. **Configuración del plantel:** registro editable en base de datos desde el panel (`documentos.plantel.update`) con defaults precargados de *Complejo Educativo Privado APEP «La Candelaria»* y escudo personalizable.
 5. **Representantes:** acceden únicamente a las boletas `publicada` de sus estudiantes vinculados desde `mis-estudiantes` (`mis-estudiantes.estudiante.show`, `404` ante acceso ajeno o boleta en borrador), y la vista web **Calificaciones** se sincroniza estrictamente con la boleta publicada (mostrando notas solo hasta `boleta.lapso_hasta` y ocultándose si no está publicada), de modo que el bloqueo por morosidad de Fase 5 controle ambas vistas desde un único punto.
