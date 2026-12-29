@@ -22,6 +22,10 @@ use Illuminate\Support\Collection;
  */
 class BoletaDataBuilder
 {
+    public function __construct(
+        private readonly BoletaHashCalculator $hashCalculator,
+    ) {}
+
     /**
      * Construye todos los datos listos para pasar a la vista Blade de DomPDF
      * junto con el `hash_datos` determinista y la escala de evaluación.
@@ -59,7 +63,7 @@ class BoletaDataBuilder
 
         $lapsosPorNumero = $inscripcion->periodoEscolar->lapsos->keyBy('numero');
         $materiasPensum = $grado->pensum->sortBy('orden')->values();
-        $obsNormalizada = $this->normalizarObservacion($observacion);
+        $obsNormalizada = BoletaHashCalculator::normalizarObservacion($observacion);
 
         $hashDatos = $this->calcularHash(
             $inscripcion,
@@ -133,78 +137,15 @@ class BoletaDataBuilder
         Collection $revisiones,
         ?string $observacion = null,
     ): string {
-        $escala = $inscripcion->seccion->grado->planEstudio->escala;
-        $esNumerica = $escala === EscalaEvaluacion::Numerica;
-
-        $notasIndex = $notas->keyBy(fn (NotaLapso $n) => "{$n->materia_id}:{$n->lapso_id}");
-        $revsPorMateria = $revisiones->groupBy('materia_id');
-
-        $filas = [];
-        foreach ($materiasPensum as $pm) {
-            $porLapso = [];
-            for ($num = 1; $num <= $lapsoHasta; $num++) {
-                $lapso = $lapsosPorNumero->get($num);
-                $nota = $lapso ? $notasIndex->get("{$pm->materia_id}:{$lapso->id}") : null;
-                $porLapso[$num] = $esNumerica
-                    ? ['n' => $nota?->nota_numerica]
-                    : ['l' => $nota?->nota_literal?->value, 'd' => $nota?->descripcion];
-            }
-
-            $rev = null;
-            if ($esNumerica && $lapsoHasta === 3) {
-                $revs = $revsPorMateria->get($pm->materia_id) ?? collect();
-                $rev = [
-                    'f1' => $revs->firstWhere('forma', 1)?->nota_numerica,
-                    'f2' => $revs->firstWhere('forma', 2)?->nota_numerica,
-                ];
-            }
-
-            $filas[] = [
-                'm' => $pm->materia_id,
-                'lapsos' => $porLapso,
-                'rev' => $rev,
-            ];
-        }
-
-        $pendientes = [];
-        if ($esNumerica) {
-            foreach ($inscripcion->materiasPendientes->sortBy('id') as $mp) {
-                $pendientes[] = [
-                    'm' => $mp->materia_id,
-                    'e' => $mp->estado->value,
-                    'ev' => $mp->evaluaciones->sortBy('momento')
-                        ->map(fn ($ev) => [$ev->momento, $ev->nota_numerica])
-                        ->values()
-                        ->all(),
-                ];
-            }
-        }
-
-        $finalPrimaria = (! $esNumerica && $lapsoHasta === 3 && $inscripcion->calificacionFinalPrimaria)
-            ? [
-                'l' => $inscripcion->calificacionFinalPrimaria->nota_literal->value,
-                'a' => $inscripcion->calificacionFinalPrimaria->apreciacion_final,
-            ]
-            : null;
-
-        $canonico = [
-            'v' => 1,
-            'lapso_hasta' => $lapsoHasta,
-            'observacion' => $this->normalizarObservacion($observacion),
-            'seccion_id' => $inscripcion->seccion_id,
-            'numero_lista' => $inscripcion->numero_lista,
-            'estudiante' => [
-                'cedula' => $inscripcion->estudiante->cedula,
-                'nacionalidad' => $inscripcion->estudiante->nacionalidad?->value,
-                'nombres' => $inscripcion->estudiante->nombres,
-                'apellidos' => $inscripcion->estudiante->apellidos,
-            ],
-            'filas' => $filas,
-            'pendientes' => $pendientes,
-            'final_primaria' => $finalPrimaria,
-        ];
-
-        return hash('sha256', json_encode($canonico, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        return $this->hashCalculator->calcular(
+            $inscripcion,
+            $lapsoHasta,
+            $lapsosPorNumero,
+            $materiasPensum,
+            $notas,
+            $revisiones,
+            $observacion,
+        );
     }
 
     /**
@@ -438,16 +379,5 @@ class BoletaDataBuilder
             2 => 'Acumulado hasta 2.º Lapso',
             default => 'Boleta Final · 3.º Lapso',
         };
-    }
-
-    private function normalizarObservacion(?string $observacion): ?string
-    {
-        if ($observacion === null) {
-            return null;
-        }
-
-        $limpia = trim($observacion);
-
-        return $limpia === '' ? null : $limpia;
     }
 }
