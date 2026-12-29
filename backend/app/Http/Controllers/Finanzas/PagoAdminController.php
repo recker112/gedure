@@ -10,6 +10,7 @@ use App\Http\Resources\Finanzas\PagoReportadoResource;
 use App\Http\Resources\Finanzas\TasaCambioResource;
 use App\Models\Finanzas\PagoReportado;
 use App\Services\Finanzas\PagoAdminService;
+use App\Support\NombreArchivoHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -77,7 +78,7 @@ class PagoAdminController extends Controller
         }
 
         $ruta = Storage::disk('local')->path($pago->comprobante_ruta);
-        $nombre = basename($pago->comprobante_nombre ?: basename($pago->comprobante_ruta));
+        $nombre = NombreArchivoHttp::sanitizar($pago->comprobante_nombre ?: basename($pago->comprobante_ruta), 'comprobante');
         $mime = $pago->comprobante_mime ?: 'application/octet-stream';
 
         $headers = [
