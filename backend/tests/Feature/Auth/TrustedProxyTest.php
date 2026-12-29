@@ -108,7 +108,7 @@ test('un atacante que agota el envío de códigos no bloquea el restablecimiento
     desdeProxy('198.51.100.7')->postJson(route('security.password.update'), [
         'login' => $victima->email,
         'otp' => $codigo,
-        'new_password' => 'newpassword',
-        'new_password_confirmation' => 'newpassword',
+        'new_password' => 'newpassword1',
+        'new_password_confirmation' => 'newpassword1',
     ])->assertOk();
 });

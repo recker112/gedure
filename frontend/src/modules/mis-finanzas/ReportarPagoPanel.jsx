@@ -18,7 +18,6 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
-import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 
 /**
  * Components
@@ -34,10 +33,10 @@ import { INVALID_DATE } from "../../components/utils/dayjs";
  * Module
  */
 import { METODO_PAGO_LABELS, formatTasa } from "../finanzas/finanzasLabels";
+import ComprobanteUploadField from "./ComprobanteUploadField";
 import { useGetMisCuentasBancariasQuery, useReportarMiPagoMutation } from "./misFinanzasApi";
 
 const TITLE_ID = "reportar-pago-panel-title";
-const MAX_COMPROBANTE_BYTES = 5 * 1024 * 1024;
 const GRID_2_SX = {
   display: "grid",
   gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
@@ -79,7 +78,6 @@ function ReportarPagoFormBody({ cuentasData, tasaVigente, onClose, onReported, r
     setValue,
     setError,
     clearErrors,
-    formState: { errors },
   } = methods;
 
   const cuentaId = useWatch({ control, name: "cuenta_bancaria_id" });
@@ -268,44 +266,7 @@ function ReportarPagoFormBody({ cuentasData, tasaVigente, onClose, onReported, r
                 disabled={isSaving}
               />
 
-              <Controller
-                name="comprobante"
-                control={control}
-                render={({ field }) => (
-                  <Stack spacing={0.75}>
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "center" } }}>
-                      <Button component="label" variant="outlined" size="small" startIcon={<UploadFileOutlinedIcon />} disabled={isSaving}>
-                        {field.value ? field.value.name : "Adjuntar comprobante (opcional)"}
-                        <input
-                          hidden
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,application/pdf"
-                          aria-label="Comprobante de pago"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] ?? null;
-                            clearErrors("comprobante");
-                            if (file && file.size > MAX_COMPROBANTE_BYTES) {
-                              field.onChange(null);
-                              setError("comprobante", { message: "El comprobante no puede superar 5 MB." });
-                              e.target.value = "";
-                              return;
-                            }
-                            field.onChange(file);
-                          }}
-                        />
-                      </Button>
-                      {field.value && (
-                        <Button size="small" color="inherit" disabled={isSaving} onClick={() => { field.onChange(null); clearErrors("comprobante"); }}>
-                          Quitar
-                        </Button>
-                      )}
-                    </Stack>
-                    <Typography variant="caption" color={errors.comprobante ? "error" : "textSecondary"}>
-                      {errors.comprobante?.message || "Formatos admitidos: JPG, PNG, WebP o PDF (máx. 5 MB)."}
-                    </Typography>
-                  </Stack>
-                )}
-              />
+              <ComprobanteUploadField disabled={isSaving} />
 
               <Box sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 1.25, bgcolor: "background.surface" }}>
                 <Controller

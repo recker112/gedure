@@ -37,7 +37,7 @@ class ExportarSabana
 
             // Encabezado institucional
             $writer->addRow(Row::fromValuesWithStyle(
-                ['U.E.P. A.P.E.P. «La Candelaria» — Sábana de calificaciones'],
+                ['C.E.P. APEP «La Candelaria» — Sábana de calificaciones'],
                 $negrita,
                 detectFormulas: false,
             ));

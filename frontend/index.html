@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Página web oficial de la U.E.P. A.P.E.P. «La Candelaria» de Turmero: noticias, información institucional y contacto."
+      content="Página web oficial del C.E.P. APEP «La Candelaria» de Turmero: noticias, información institucional y contacto."
     />
     <meta name="theme-color" content="#1E44B8" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -24,21 +24,11 @@
     <!--
       Pinta el fondo del tema guardado antes de que cargue React. Sin esto, en
       modo oscuro se ve un destello blanco mientras baja el JS.
-      BG (variante -> modo -> background.default) lo inyecta el plugin
-      theme-background de vite.config.js a partir de src/themes/index.js; no
-      se edita a mano. Sin preferencia guardada sigue la del sistema, igual
-      que store/reducers/user/configReducer.js.
+      /theme-init.js lo genera el plugin theme-background de vite.config.js a
+      partir de src/themes/index.js como archivo estático externo (compatible
+      con script-src 'self' en CSP).
     -->
-    <script>
-      try {
-        var BG = __THEME_BG__;
-        var saved = JSON.parse(localStorage.getItem("gd.userConfig.theme"));
-        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var mode = dark ? "dark" : "light";
-        document.documentElement.style.colorScheme = mode;
-        document.documentElement.style.backgroundColor = BG.default[mode];
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <noscript>Necesitas activar JavaScript para ver esta página.</noscript>

@@ -54,6 +54,42 @@ export const cuentaApi = baseApi.injectEndpoints({
       },
     }),
 
+    solicitarCambioEmailCuenta: builder.mutation({
+      query: ({ body }) => ({
+        url: "/cuenta/email/solicitar",
+        method: "POST",
+        body,
+      }),
+      async onQueryStarted({ setError }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          notify.info(data?.msg || "Código de verificación enviado.");
+        } catch (err) {
+          handleQueryError(err, dispatch, setError);
+        }
+      },
+    }),
+
+    confirmarCambioEmailCuenta: builder.mutation({
+      query: ({ body }) => ({
+        url: "/cuenta/email/confirmar",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Cuenta", "Sesion"],
+      async onQueryStarted({ setError }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.user) {
+            dispatch(updateUserData({ user: data.user }));
+          }
+          notify.success(data?.msg || "Correo electrónico actualizado.");
+        } catch (err) {
+          handleQueryError(err, dispatch, setError);
+        }
+      },
+    }),
+
     getSesionesCuenta: builder.query({
       query: () => "/cuenta/sesiones",
       providesTags: ["Sesion"],
@@ -152,6 +188,8 @@ export const {
   useGetPerfilCuentaQuery,
   useUpdatePerfilCuentaMutation,
   useUpdatePasswordCuentaMutation,
+  useSolicitarCambioEmailCuentaMutation,
+  useConfirmarCambioEmailCuentaMutation,
   useGetSesionesCuentaQuery,
   useCerrarSesionCuentaMutation,
   useCerrarOtrasSesionesCuentaMutation,

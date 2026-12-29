@@ -21,6 +21,7 @@ import { formatDateTime } from "../../components/utils/dates";
 /**
  * Module
  */
+import CambiarCorreoSection from "./CambiarCorreoSection";
 import { useGetPerfilCuentaQuery, useUpdatePasswordCuentaMutation } from "./cuentaApi";
 import SesionesSection from "./SesionesSection";
 
@@ -106,7 +107,7 @@ export default function SeguridadTab() {
                 size="small"
                 fullWidth
                 disabled={saving}
-                helperText="Mínimo 8 caracteres."
+                helperText="Mínimo 8 caracteres, con al menos una letra y un número."
                 rules={newPasswordRules}
               />
 
@@ -132,6 +133,8 @@ export default function SeguridadTab() {
           </Stack>
         </Box>
       </FormProvider>
+
+      <CambiarCorreoSection perfil={perfil} />
 
       <SesionesSection />
     </Stack>

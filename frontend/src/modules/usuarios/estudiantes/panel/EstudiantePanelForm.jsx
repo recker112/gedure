@@ -29,7 +29,7 @@ import { useCanAccess } from "../../../../hooks/auth/useCanAccess";
  * Module
  */
 import { useDeleteEstudianteMutation, useUpdateEstudianteMutation } from "../../usuariosApi";
-import SaveBar from "../../components/SaveBar";
+import SaveBar from "../../../../components/ui/SaveBar";
 import { fullNameOf } from "../estudianteLabels";
 import EstudianteForm from "./EstudianteForm";
 import EstudiantePanelHeader from "./EstudiantePanelHeader";

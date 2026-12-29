@@ -33,8 +33,13 @@ class SecurityCodeService
      * pendientes del mismo tipo: solo vale el último que se ha enviado, así que
      * pedir otro código es la única forma de recuperar los intentos.
      */
-    public function createCode(User $user, string $type, int $length = 6, int $ttlMinutes = SecurityCode::TTL_MINUTES): SecurityCode
-    {
+    public function createCode(
+        User $user,
+        string $type,
+        int $length = 6,
+        int $ttlMinutes = SecurityCode::TTL_MINUTES,
+        ?string $targetEmail = null,
+    ): SecurityCode {
         $user->securityCodes()
             ->where('type', $type)
             ->whereNull('used_at')
@@ -44,6 +49,7 @@ class SecurityCodeService
             // Solo se guarda su HMAC (token_hash); el claro queda en `code` de esta instancia
             'code' => static::generateToken($length),
             'type' => $type,
+            'target_email' => $targetEmail,
             'attempts' => 0,
             'expire_at' => now()->addMinutes($ttlMinutes),
         ]);
@@ -106,5 +112,52 @@ class SecurityCodeService
 
         // Otra petición lo ha consumido o agotado entre la lectura y el UPDATE
         return $consumed === 1 ? SecurityCodeResult::Valid : SecurityCodeResult::Invalid;
+    }
+
+    /**
+     * Verifica y consume de forma atómica el código de cambio de correo propio,
+     * devolviendo también el `target_email` asociado cuando es válido.
+     *
+     * @return array{result: SecurityCodeResult, email: ?string}
+     */
+    public function verifyEmailChangeCode(User $user, string $code): array
+    {
+        $securityCode = $user->securityCodes()
+            ->where('type', SecurityCode::TYPE_EMAIL_CHANGE)
+            ->whereNotNull('target_email')
+            ->pending()
+            ->latest('id')
+            ->first();
+
+        if ($securityCode === null) {
+            return ['result' => SecurityCodeResult::Invalid, 'email' => null];
+        }
+
+        if ($securityCode->isExhausted()) {
+            return ['result' => SecurityCodeResult::Exhausted, 'email' => null];
+        }
+
+        if (! hash_equals($securityCode->token_hash, SecurityCode::hash($code))) {
+            $securityCode->increment('attempts');
+
+            $attempts = (int) SecurityCode::query()->whereKey($securityCode->id)->value('attempts');
+
+            return [
+                'result' => $attempts >= SecurityCode::MAX_ATTEMPTS
+                    ? SecurityCodeResult::Exhausted
+                    : SecurityCodeResult::Invalid,
+                'email' => null,
+            ];
+        }
+
+        $consumed = SecurityCode::query()
+            ->whereKey($securityCode->id)
+            ->whereNull('used_at')
+            ->where('attempts', '<', SecurityCode::MAX_ATTEMPTS)
+            ->update(['used_at' => now()]);
+
+        return $consumed === 1
+            ? ['result' => SecurityCodeResult::Valid, 'email' => (string) $securityCode->target_email]
+            : ['result' => SecurityCodeResult::Invalid, 'email' => null];
     }
 }

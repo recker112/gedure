@@ -17,11 +17,41 @@ const themeBackgrounds = Object.fromEntries(
   ]),
 )
 
-// Pinta el fondo del tema guardado antes de que cargue React (sin destello
-// blanco en modo oscuro). Ver el script inline de index.html.
+// Script síncrono externo (/theme-init.js) para pintar el fondo del tema guardado
+// antes de que cargue React, sin usar <script> inline (compatible con CSP estricta).
+const themeInitScript = [
+  'try {',
+  `  var BG = ${JSON.stringify(themeBackgrounds)};`,
+  '  var saved = JSON.parse(localStorage.getItem("gd.userConfig.theme"));',
+  '  var variant = JSON.parse(localStorage.getItem("gd.userConfig.themeVariant"));',
+  '  var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;',
+  '  var mode = dark ? "dark" : "light";',
+  '  document.documentElement.style.colorScheme = mode;',
+  '  document.documentElement.style.backgroundColor = (BG[variant] || BG.default)[mode];',
+  '} catch (e) {}',
+  '',
+].join('\n')
+
 const themeBackground = () => ({
   name: 'theme-background',
-  transformIndexHtml: (html) => html.replace('__THEME_BG__', JSON.stringify(themeBackgrounds)),
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] === '/theme-init.js') {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-cache')
+        res.end(themeInitScript)
+        return
+      }
+      next()
+    })
+  },
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'theme-init.js',
+      source: themeInitScript,
+    })
+  },
 })
 
 // El build se escribe DENTRO del backend: Laravel sirve los assets desde
@@ -40,6 +70,7 @@ const laravelOutput = () => ({
   buildStart() {
     rmSync(`${publicDir}/assets`, { recursive: true, force: true })
     rmSync(`${publicDir}/index.html`, { force: true })
+    rmSync(`${publicDir}/theme-init.js`, { force: true })
   },
   // Síncrono (renameSync): a diferencia de un `exec('mv ...')` sin await no hay
   // condición de carrera con el fin del proceso de `vite build`.

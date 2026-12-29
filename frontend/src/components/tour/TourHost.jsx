@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useNavigation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { endTour, goToStep, selectTourActive } from "../../store/reducers/tour/tourSlice";
-import { useSaveToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
+import { useSaveToursMutation } from "../../store/services/tours/toursApi";
 import { useCanAccess } from "../../hooks/auth/useCanAccess";
 import { useIsDesktop } from "../../hooks/theme/useIsDesktop";
 import { usePrefersReducedMotion } from "../../hooks/theme/usePrefersReducedMotion";

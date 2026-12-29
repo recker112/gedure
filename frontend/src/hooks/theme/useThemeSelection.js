@@ -10,6 +10,7 @@ import { resolveThemeKeys } from "../../themes/resolveThemeKeys";
  */
 export function useThemeSelection() {
   const storedMode = useSelector((state) => state.userConfig.theme);
+  const storedVariant = useSelector((state) => state.userConfig.themeVariant);
 
-  return resolveThemeKeys(storedMode);
+  return resolveThemeKeys(storedMode, storedVariant);
 }

@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers\Cuenta;
 
+use App\Enums\Auth\SecurityCodeResult;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cuenta\ConfirmEmailChangeRequest;
+use App\Http\Requests\Cuenta\RequestEmailChangeRequest;
 use App\Http\Requests\Cuenta\UpdateNotificacionesPreferenciasRequest;
 use App\Http\Requests\Cuenta\UpdatePasswordCuentaRequest;
 use App\Http\Requests\Cuenta\UpdatePerfilCuentaRequest;
 use App\Http\Resources\SessionUserResource;
+use App\Models\Auth\SecurityCode;
 use App\Models\User;
 use App\Services\Cuenta\CuentaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Gestión de la cuenta propia (`/cuenta/*`). Recibe ID escalar para el token
@@ -18,6 +23,9 @@ use Illuminate\Http\Request;
  */
 class CuentaController extends Controller
 {
+    /** Espera mínima entre dos códigos de cambio de correo del mismo usuario. */
+    public const EMAIL_CHANGE_COOLDOWN_SECONDS = 25;
+
     public function __construct(private readonly CuentaService $cuenta) {}
 
     public function perfil(Request $request): JsonResponse
@@ -52,6 +60,70 @@ class CuentaController extends Controller
         return response()->json([
             'status' => 200,
             'msg' => __('comunicacion.cuenta_password_actualizada'),
+        ]);
+    }
+
+    public function solicitarCambioEmail(RequestEmailChangeRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $cooldownKey = $this->emailChangeCooldownKey($user);
+        $until = now()->addSeconds(self::EMAIL_CHANGE_COOLDOWN_SECONDS)->getTimestamp();
+
+        if (! Cache::add($cooldownKey, $until, self::EMAIL_CHANGE_COOLDOWN_SECONDS)) {
+            $retryAfter = max(1, (int) Cache::get($cooldownKey) - now()->getTimestamp());
+
+            return response()->json([
+                'status' => 429,
+                'msg' => __('comunicacion.cuenta_email_cooldown'),
+                'retry_after' => $retryAfter,
+            ], 429, ['Retry-After' => $retryAfter]);
+        }
+
+        $email = (string) $request->validated('email');
+        $this->cuenta->solicitarCambioCorreo($user, $email);
+
+        return response()->json([
+            'status' => 200,
+            'msg' => __('comunicacion.cuenta_email_codigo_enviado'),
+            'data' => [
+                'email' => $email,
+                'expires_in_minutes' => SecurityCode::TTL_MINUTES,
+                'cooldown_seconds' => 30,
+            ],
+        ]);
+    }
+
+    public function confirmarCambioEmail(ConfirmEmailChangeRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $currentTokenId = (int) $user->currentAccessToken()?->id;
+
+        $resultado = $this->cuenta->confirmarCambioCorreo(
+            $user,
+            (string) $request->validated('otp'),
+            $currentTokenId,
+        );
+
+        if ($resultado['result'] !== SecurityCodeResult::Valid || $resultado['user'] === null) {
+            $msg = $resultado['result'] === SecurityCodeResult::Exhausted
+                ? 'Has superado el número de intentos. Solicita un código nuevo'
+                : 'Código de verificación inválido o expirado';
+
+            return response()->json([
+                'status' => 422,
+                'msg' => $msg,
+                'errors' => ['otp' => [$msg]],
+            ], 422);
+        }
+
+        Cache::forget($this->emailChangeCooldownKey($user));
+        $updated = $resultado['user'];
+
+        return response()->json([
+            'status' => 200,
+            'msg' => __('comunicacion.cuenta_email_actualizado'),
+            'data' => $this->formatearPerfil($updated),
+            'user' => (new SessionUserResource($updated))->resolve($request),
         ]);
     }
 
@@ -129,6 +201,11 @@ class CuentaController extends Controller
             'msg' => __('notificaciones.preferencias_actualizadas'),
             'data' => $data,
         ]);
+    }
+
+    private function emailChangeCooldownKey(User $user): string
+    {
+        return "email-change-cooldown:{$user->getKey()}";
     }
 
     /** @return array<string, mixed> */

@@ -1,8 +1,8 @@
-U.E.P. La Candelaria · Gedure · Activa tu cuenta
+C.E.P. La Candelaria · Gedure · Activa tu cuenta
 
 Te damos la bienvenida, {{ $name }}.
 
-{{ $enviadaPor ? $enviadaPor.', de la administración de la U.E.P. La Candelaria, creó' : 'La administración de la U.E.P. La Candelaria creó' }} tu cuenta en Gedure. Para empezar a usarla, elige tu contraseña.
+{{ $enviadaPor ? $enviadaPor.', de la administración del C.E.P. La Candelaria, creó' : 'La administración del C.E.P. La Candelaria creó' }} tu cuenta en Gedure. Para empezar a usarla, elige tu contraseña.
 
 Iniciarás sesión con tu usuario {{ $username }} o con este correo.
 
@@ -14,4 +14,4 @@ Activa tu cuenta aquí (el enlace caduca {{ $caduca }} y solo sirve una vez):
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

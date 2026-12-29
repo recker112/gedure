@@ -1,4 +1,4 @@
-U.E.P. La Candelaria · Gedure · Solicitud aceptada
+C.E.P. La Candelaria · Gedure · Solicitud aceptada
 
 Hola, {{ $representanteNombre }}:
 
@@ -21,4 +21,4 @@ Accede a Gedure en:
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

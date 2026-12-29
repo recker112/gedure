@@ -17,7 +17,7 @@ import {
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { formatDate } from "../../../components/utils/dates";
-import SaveBar from "../../usuarios/components/SaveBar";
+import SaveBar from "../../../components/ui/SaveBar";
 import { useSaveCalificacionesParcialesMutation } from "../notasApi";
 import {
   NOTA_MINIMA_APROBATORIA,

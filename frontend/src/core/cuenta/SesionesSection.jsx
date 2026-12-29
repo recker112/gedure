@@ -13,7 +13,10 @@ import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import ComputerOutlinedIcon from "@mui/icons-material/ComputerOutlined";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
+import SmartphoneOutlinedIcon from "@mui/icons-material/SmartphoneOutlined";
+import TabletMacOutlinedIcon from "@mui/icons-material/TabletMacOutlined";
 
 /**
  * Components
@@ -38,6 +41,14 @@ const CARD_SX = {
   borderRadius: 1,
   bgcolor: "background.surface",
 };
+
+const DEVICE_META = {
+  desktop: { Icon: ComputerOutlinedIcon, label: "Escritorio" },
+  mobile: { Icon: SmartphoneOutlinedIcon, label: "Móvil" },
+  tablet: { Icon: TabletMacOutlinedIcon, label: "Tableta" },
+};
+
+const DEFAULT_DEVICE_META = { Icon: DevicesOutlinedIcon, label: null };
 
 /**
  * Lista de sesiones activas de la cuenta con cierre individual y cierre masivo
@@ -117,50 +128,64 @@ export default function SesionesSection() {
           </Typography>
         ) : (
           <Stack divider={<Divider />} spacing={0}>
-            {sesiones.map((sesion) => (
-              <Stack
-                key={sesion.id}
-                direction={{ xs: "column", sm: "row" }}
-                spacing={1.5}
-                sx={{
-                  py: 1.75,
-                  justifyContent: "space-between",
-                  alignItems: { sm: "center" },
-                  minWidth: 0,
-                }}
-              >
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", minWidth: 0 }}>
-                  <DevicesOutlinedIcon fontSize="small" color="action" sx={{ mt: 0.35, flexShrink: 0 }} />
-                  <Box sx={{ minWidth: 0 }}>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
-                        {sesion.name || "Sesión web"}
-                      </Typography>
-                      {sesion.actual && <Chip size="small" label="Sesión actual" color="primary" />}
-                      {sesion.remember && <Chip size="small" label="Recordar sesión" variant="outlined" />}
-                    </Stack>
-                    <Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.25 }}>
-                      Última actividad: {formatDateTime(sesion.last_used_at ?? sesion.created_at)}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
-                      Iniciada: {formatDateTime(sesion.created_at)}
-                    </Typography>
-                  </Box>
-                </Stack>
+            {sesiones.map((sesion) => {
+              const { Icon, label: deviceLabel } = DEVICE_META[sesion.device] ?? DEFAULT_DEVICE_META;
+              const ipText = sesion.ip ? `IP ${sesion.ip}` : "IP desconocida";
+              const activityText = sesion.actual
+                ? "Activa ahora"
+                : `Última actividad: ${formatDateTime(sesion.last_used_at ?? sesion.created_at)}`;
 
-                {!sesion.actual && (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    color="error"
-                    onClick={() => setSingleConfirm({ open: true, item: sesion })}
-                    sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
-                  >
-                    Cerrar sesión
-                  </Button>
-                )}
-              </Stack>
-            ))}
+              return (
+                <Stack
+                  key={sesion.id}
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={1.5}
+                  sx={{
+                    py: 1.75,
+                    justifyContent: "space-between",
+                    alignItems: { sm: "center" },
+                    minWidth: 0,
+                  }}
+                >
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", minWidth: 0 }}>
+                    <Icon
+                      fontSize="small"
+                      color={sesion.actual ? "primary" : "action"}
+                      aria-hidden="true"
+                      sx={{ mt: 0.35, flexShrink: 0 }}
+                    />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+                          {sesion.name || "Sesión web"}
+                        </Typography>
+                        {sesion.actual && <Chip size="small" label="Sesión actual" color="primary" />}
+                        {deviceLabel && <Chip size="small" label={deviceLabel} variant="outlined" />}
+                        {sesion.remember && <Chip size="small" label="Recordar sesión" variant="outlined" />}
+                      </Stack>
+                      <Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.25 }}>
+                        {ipText} · {activityText}
+                      </Typography>
+                      <Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
+                        Iniciada: {formatDateTime(sesion.created_at)}
+                      </Typography>
+                    </Box>
+                  </Stack>
+
+                  {!sesion.actual && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="error"
+                      onClick={() => setSingleConfirm({ open: true, item: sesion })}
+                      sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
+                    >
+                      Cerrar sesión
+                    </Button>
+                  )}
+                </Stack>
+              );
+            })}
           </Stack>
         )}
       </Stack>

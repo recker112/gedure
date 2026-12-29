@@ -1,4 +1,4 @@
-U.E.P. La Candelaria · Gedure · {{ $titulo }}
+C.E.P. La Candelaria · Gedure · {{ $titulo }}
 
 @if ($prioridad === 'urgente')
 [URGENTE]
@@ -12,4 +12,4 @@ Ver comunicado completo en Gedure:
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

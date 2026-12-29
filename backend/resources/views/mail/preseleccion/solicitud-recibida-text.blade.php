@@ -1,4 +1,4 @@
-U.E.P. La Candelaria · Gedure · Solicitud de preselección recibida
+C.E.P. La Candelaria · Gedure · Solicitud de preselección recibida
 
 Hola, {{ $representanteNombre }}:
 
@@ -11,4 +11,4 @@ Conserva este código para consultar el estado de tu solicitud junto con tu núm
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

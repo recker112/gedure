@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureOwner();
         Gate::policy(NotaLapso::class, NotaPolicy::class);
         Gate::policy(Boleta::class, BoletaPolicy::class);
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
     }
 
     /**
@@ -122,6 +124,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth.activacion', fn (Request $request) => [
             $this->limit(Limit::perMinute(10)->by($request->ip())),
             $this->limit(Limit::perHour(60)->by('hora|'.$request->ip())),
+        ]);
+
+        // Cambio de correo propio (autenticado): envío y confirmación del código
+        RateLimiter::for('cuenta.email.solicitar', fn (Request $request) => [
+            $this->limit(Limit::perMinute(3)->by($request->user()?->id ?? $request->ip())),
+            $this->limit(Limit::perHour(10)->by('hora|'.($request->user()?->id ?? $request->ip()))),
+        ]);
+
+        RateLimiter::for('cuenta.email.confirmar', fn (Request $request) => [
+            $this->limit(Limit::perMinute(10)->by($request->user()?->id ?? $request->ip())),
+            $this->limit(Limit::perHour(30)->by('hora|'.($request->user()?->id ?? $request->ip()))),
         ]);
 
         // Formulario público de contacto (/contactanos): anti-spam sin CAPTCHA

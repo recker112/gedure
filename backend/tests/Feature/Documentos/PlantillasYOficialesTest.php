@@ -161,7 +161,7 @@ function crearEscenarioOficiales(EscalaEvaluacion $escala = EscalaEvaluacion::Nu
 }
 
 describe('Documentos · Plantillas Word (.docx)', function () {
-    it('lista los 4 slots base, permite subir una plantilla personalizada, detectar variables desconocidas, descargar y restaurar', function () {
+    test('lista los 4 slots base, permite subir una plantilla personalizada, detectar variables desconocidas, descargar y restaurar', function () {
         Storage::fake('local');
         $admin = usuarioCon(Permission::DocumentosPlantillaUpdate);
 
@@ -219,7 +219,7 @@ describe('Documentos · Plantillas Word (.docx)', function () {
 });
 
 describe('Documentos · Emisión de documentos oficiales (.docx)', function () {
-    it('encola y genera Resumen Final de Media Técnica y Primaria en la cola default', function () {
+    test('encola y genera Resumen Final de Media Técnica y Primaria en la cola default', function () {
         Storage::fake('local');
         Queue::fake();
 
@@ -301,7 +301,7 @@ describe('Documentos · Emisión de documentos oficiales (.docx)', function () {
         expect($xmlPri)->toContain('Excelente desempeño integral.');
     });
 
-    it('genera Notas Certificadas en Media Técnica con notas en letras y tipo F/R y rechaza Primaria (422)', function () {
+    test('genera Notas Certificadas en Media Técnica con notas en letras y tipo F/R y rechaza Primaria (422)', function () {
         Storage::fake('local');
         $admin = usuarioCon(Role::Admin);
         $esc = crearEscenarioOficiales(EscalaEvaluacion::Numerica);
@@ -363,7 +363,7 @@ describe('Documentos · Emisión de documentos oficiales (.docx)', function () {
         expect(DocumentoEmitido::count())->toBe($antes);
     });
 
-    it('genera Constancia de Estudios, filtra el historial y aplica permisos', function () {
+    test('genera Constancia de Estudios, filtra el historial y aplica permisos', function () {
         Storage::fake('local');
         $admin = usuarioCon(Role::Admin);
         $esc = crearEscenarioOficiales(EscalaEvaluacion::Numerica);

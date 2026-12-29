@@ -31,8 +31,8 @@ function limitadores(): array
             ->postJson(route('security.password.update'), [
                 'login' => $user->email,
                 'otp' => 'ZZZZZZ',
-                'new_password' => 'newpassword',
-                'new_password_confirmation' => 'newpassword',
+                'new_password' => 'newpassword1',
+                'new_password_confirmation' => 'newpassword1',
             ])],
     ];
 }

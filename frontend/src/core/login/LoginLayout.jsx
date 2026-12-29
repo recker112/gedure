@@ -42,16 +42,16 @@ export default function LoginLayout() {
       <Box
         component="aside"
         aria-label={SCHOOL.name}
-        sx={{
+        sx={(theme) => ({
           position: "relative",
           overflow: "hidden",
           color: "#FFFFFF",
-          bgcolor: "#0F2A52",
+          bgcolor: theme.palette.hero.background,
           display: "flex",
           alignItems: { xs: "center", lg: "flex-end" },
           px: { xs: 2.5, lg: 5 },
           py: { xs: 1.5, lg: 6 },
-        }}
+        })}
       >
         <Box
           component="img"
@@ -69,11 +69,11 @@ export default function LoginLayout() {
         />
         <Box
           aria-hidden
-          sx={{
+          sx={(theme) => ({
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(180deg, rgba(10,30,62,.55) 0%, rgba(10,30,62,.94) 75%)",
-          }}
+            background: `linear-gradient(180deg, ${theme.palette.hero.overlayTop} 0%, ${theme.palette.hero.overlayBottom} 75%)`,
+          })}
         />
         <Stack
           direction={{ xs: "row", lg: "column" }}
@@ -86,7 +86,11 @@ export default function LoginLayout() {
             <Typography
               variant="overline"
               component="p"
-              sx={{ color: "#F7CD8C", lineHeight: 1.4, display: { xs: "none", lg: "block" } }}
+              sx={(theme) => ({
+                color: theme.palette.hero.accent,
+                lineHeight: 1.4,
+                display: { xs: "none", lg: "block" },
+              })}
             >
               {SCHOOL.city} · desde {SCHOOL.founded}
             </Typography>

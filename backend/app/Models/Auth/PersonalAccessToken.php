@@ -4,6 +4,7 @@ namespace App\Models\Auth;
 
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
 
 /**
@@ -12,6 +13,20 @@ use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
  */
 class PersonalAccessToken extends SanctumPersonalAccessToken
 {
+    /**
+     * Guarda la IP y el user agent de quien emitió el token definitivo (lista
+     * de sesiones activas). El user agent se trunca a 1024 caracteres.
+     */
+    public function recordClient(Request $request): void
+    {
+        $userAgent = $request->userAgent();
+
+        $this->forceFill([
+            'ip_address' => $request->ip(),
+            'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : null,
+        ])->save();
+    }
+
     /**
      * Minutos de inactividad que aguanta el token. No se usa `can()` porque
      * devuelve true con la ability `*`.

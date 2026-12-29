@@ -16,7 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Código de un solo uso enviado por correo. `type` distingue el del doble factor
- * (`two_factor_auth`) del de restablecer la contraseña (`password_reset`).
+ * (`two_factor_auth`), el de restablecer la contraseña (`password_reset`) y el
+ * de cambio de correo propio (`email_change`, con `target_email`).
  *
  * Un código está vigente mientras no se haya usado (`used_at` nulo) y no haya
  * caducado (`expire_at` futuro). Además deja de aceptarse cuando acumula
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * el correo y los tests. Una instancia leída de la BD (incluido `fresh()`) tiene
  * `code` a null.
  */
-#[Fillable(['user_id', 'code', 'type', 'attempts', 'used_at', 'expire_at'])]
+#[Fillable(['user_id', 'code', 'type', 'target_email', 'attempts', 'used_at', 'expire_at'])]
 #[Hidden(['token_hash'])]
 class SecurityCode extends Model
 {
@@ -41,6 +42,8 @@ class SecurityCode extends Model
     public const TYPE_TWO_FACTOR = 'two_factor_auth';
 
     public const TYPE_PASSWORD_RESET = 'password_reset';
+
+    public const TYPE_EMAIL_CHANGE = 'email_change';
 
     /** Intentos fallidos que invalidan el código. */
     public const MAX_ATTEMPTS = 5;

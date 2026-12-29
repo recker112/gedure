@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import RootLayout from "../components/routers/RootLayout";
+import * as notificationSound from "../notifications/notificationSound";
 import store from "../store";
 import { logoutApp } from "../store/reducers/auth/authReducer";
 import {
@@ -12,6 +13,7 @@ import {
   selectUnreadCount,
   setRealtimeStatus,
 } from "../store/reducers/realtime/realtimeReducer";
+import { updateUserConfig } from "../store/reducers/user/configReducer";
 import { FULL_KEY, resetAuth, signIn } from "../test/authBackend";
 import RealtimeBridge from "./RealtimeBridge";
 
@@ -75,6 +77,8 @@ describe("RealtimeBridge", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    store.dispatch(updateUserConfig({ key: "notificationSound", value: false, notSave: true }));
+    window.localStorage.clear();
     resetAuth();
     vi.restoreAllMocks();
   });
@@ -205,5 +209,68 @@ describe("RealtimeBridge", () => {
     });
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  test("reproduce sonido solo cuando notificationSound está activo y no reconecta Echo al cambiarlo", async () => {
+    const playSpy = vi.spyOn(notificationSound, "playNotificationSound").mockReturnValue(true);
+    signIn({ apiKey: FULL_KEY, user: { id: 9, unread_notifications_count: 0 } });
+
+    const fake = createFakeEcho();
+    render(
+      <Provider store={store}>
+        <RealtimeBridge echoFactory={() => fake.echo} />
+      </Provider>,
+    );
+
+    await waitFor(() => {
+      expect(fake.echo.join).toHaveBeenCalledTimes(1);
+    });
+
+    const userCh = fake.channels.get("App.Models.User.9");
+
+    // Desactivado por defecto: no suena
+    act(() => {
+      userCh.emitNotification({ id: "n1", type: "boleta_publicada", title: "Boleta" });
+    });
+    expect(playSpy).not.toHaveBeenCalled();
+
+    // Activar sonido: no debe reconectar ni volver a unirse al canal
+    act(() => {
+      store.dispatch(updateUserConfig({ key: "notificationSound", value: true }));
+    });
+    expect(fake.echo.join).toHaveBeenCalledTimes(1);
+    expect(fake.echo.disconnect).not.toHaveBeenCalled();
+
+    act(() => {
+      userCh.emitNotification({ id: "n2", type: "boleta_publicada", title: "Boleta" });
+    });
+    expect(playSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("sincroniza notificationSound entre pestañas vía evento storage", () => {
+    signIn({ apiKey: FULL_KEY, user: { id: 10 } });
+    const fake = createFakeEcho();
+
+    render(
+      <Provider store={store}>
+        <RealtimeBridge echoFactory={() => fake.echo} />
+      </Provider>,
+    );
+
+    window.localStorage.setItem("gd.userConfig.notificationSound", "true");
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "gd.userConfig.notificationSound" }),
+      );
+    });
+    expect(store.getState().userConfig.notificationSound).toBe(true);
+
+    window.localStorage.setItem("gd.userConfig.notificationSound", "false");
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "gd.userConfig.notificationSound" }),
+      );
+    });
+    expect(store.getState().userConfig.notificationSound).toBe(false);
   });
 });

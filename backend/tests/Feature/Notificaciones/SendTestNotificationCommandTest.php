@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Console\Command\Command;
 
-it('lista todos los tipos de notificación y de evento broadcast', function () {
+test('lista todos los tipos de notificación y de evento broadcast', function () {
     $command = $this->artisan('notifications:test', ['--list' => true])
         ->assertExitCode(Command::SUCCESS);
 
@@ -24,7 +24,7 @@ it('lista todos los tipos de notificación y de evento broadcast', function () {
     }
 });
 
-it('bloquea la ejecución fuera de local/testing sin --force y la permite con --force', function () {
+test('bloquea la ejecución fuera de local/testing sin --force y la permite con --force', function () {
     Notification::fake();
     $user = User::factory()->create(['email' => 'guard@example.test']);
 
@@ -42,13 +42,13 @@ it('bloquea la ejecución fuera de local/testing sin --force y la permite con --
     Notification::assertSentTimes(SendTestNotification::notificationTypes()['comunicado_publicado']($user)::class, 1);
 });
 
-it('rechaza un tipo desconocido con código inválido', function () {
+test('rechaza un tipo desconocido con código inválido', function () {
     $this->artisan('notifications:test', ['--type' => 'no_existe'])
         ->expectsOutputToContain('Tipo desconocido')
         ->assertExitCode(Command::INVALID);
 });
 
-it('exige usuario en tipos personales y falla si no existe', function () {
+test('exige usuario en tipos personales y falla si no existe', function () {
     $this->artisan('notifications:test', ['--type' => 'comunicado_publicado'])
         ->expectsOutputToContain('Debes indicar el destinatario')
         ->assertExitCode(Command::INVALID);
@@ -58,7 +58,7 @@ it('exige usuario en tipos personales y falla si no existe', function () {
         ->assertExitCode(Command::FAILURE);
 });
 
-it('resuelve al destinatario por email, por username numérico sin chocar con id y por id', function () {
+test('resuelve al destinatario por email, por username numérico sin chocar con id y por id', function () {
     Notification::fake();
 
     $usuarioA = User::factory()->create(['email' => 'a@example.test', 'username' => '123456']);
@@ -80,7 +80,7 @@ it('resuelve al destinatario por email, por username numérico sin chocar con id
     Notification::assertSentToTimes($usuarioC, $defaultClass, 1);
 });
 
-it('envía cada notificación registrada y su type() coincide con la clave', function (string $type) {
+test('envía cada notificación registrada y su type() coincide con la clave', function (string $type) {
     Notification::fake();
     $user = User::factory()->create();
     $expectedClass = SendTestNotification::notificationTypes()[$type]($user)::class;
@@ -95,7 +95,7 @@ it('envía cada notificación registrada y su type() coincide con la clave', fun
     );
 })->with(array_keys(SendTestNotification::notificationTypes()));
 
-it('despacha los eventos WebSocket broadcast puros', function () {
+test('despacha los eventos WebSocket broadcast puros', function () {
     Event::fake([
         PermissionsUpdated::class,
         SessionRevoked::class,

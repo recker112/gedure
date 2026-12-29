@@ -2,11 +2,8 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import Chip from "@mui/material/Chip";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
@@ -14,21 +11,19 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
-import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
 import { InputHook } from "../../../components/form/inputs/InputHook";
 import MarkdownEditor from "../../../components/ui/MarkdownEditor";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
-import { useCanAccess } from "../../../hooks/auth/useCanAccess";
-import { useGetPlanesQuery, useGetSeccionesQuery } from "../../academico/academicoApi";
 import { handleQueryError } from "../../../store/services/ReduxDefault";
 import { notify } from "../../../components/notify/notify";
-import { AUDIENCIA_LABELS, ROLE_OPTIONS } from "../comunicacionLabels";
+import { AUDIENCIA_LABELS } from "../comunicacionLabels";
 import {
   useCreateComunicadoMutation,
   usePreviewAudienciaComunicadoMutation,
   useUpdateComunicadoMutation,
 } from "../api/comunicacionApi";
+import ComunicadoAudienciaSection from "./ComunicadoAudienciaSection";
 
 const TITLE_ID = "comunicado-panel-titulo";
 
@@ -60,7 +55,6 @@ function buildAudienciaPayload(values) {
 
 function ComunicadoForm({ comunicado, onClose }) {
   const dispatch = useDispatch();
-  const can = useCanAccess();
   const [preview, setPreview] = useState(null);
 
   const [createComunicado, { isLoading: creating }] = useCreateComunicadoMutation();
@@ -77,26 +71,6 @@ function ComunicadoForm({ comunicado, onClose }) {
 
   const audienciaTipo = useWatch({ control, name: "audiencia_tipo" });
   const watchedValues = useWatch({ control });
-
-  const canPlanes = can({ permission: "academico.plan.show" });
-  const canSecciones = can({ permission: "academico.seccion.show" });
-
-  const { data: planesData } = useGetPlanesQuery(undefined, {
-    skip: !canPlanes || !["plan", "grado"].includes(audienciaTipo),
-  });
-  const { data: seccionesData } = useGetSeccionesQuery(
-    { per_page: 100 },
-    { skip: !canSecciones || audienciaTipo !== "seccion" },
-  );
-
-  const planes = planesData?.data ?? [];
-  const grados = planes.flatMap((plan) =>
-    (plan.grados ?? []).map((grado) => ({
-      id: grado.id,
-      label: `${plan.nombre} · ${grado.nombre}`,
-    })),
-  );
-  const secciones = seccionesData?.data ?? [];
 
   const handlePreview = async () => {
     try {
@@ -209,139 +183,13 @@ function ComunicadoForm({ comunicado, onClose }) {
           </InputHook>
         </Stack>
 
-        {audienciaTipo === "roles" && (
-          <Controller
-            name="roles"
-            control={control}
-            rules={{ validate: (v) => (Array.isArray(v) && v.length > 0) || "Selecciona al menos un rol." }}
-            render={({ field }) => (
-              <Box>
-                <Typography variant="caption" color="textSecondary" sx={{ display: "block", mb: 0.5 }}>
-                  Roles destinatarios
-                </Typography>
-                <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
-                  {ROLE_OPTIONS.map((opt) => {
-                    const checked = field.value.includes(opt.value);
-                    return (
-                      <FormControlLabel
-                        key={opt.value}
-                        control={
-                          <Checkbox
-                            size="small"
-                            checked={checked}
-                            onChange={() => {
-                              const next = checked
-                                ? field.value.filter((item) => item !== opt.value)
-                                : [...field.value, opt.value];
-                              field.onChange(next);
-                              setPreview(null);
-                            }}
-                          />
-                        }
-                        label={opt.label}
-                      />
-                    );
-                  })}
-                </Stack>
-                {errors.roles && (
-                  <Typography variant="caption" color="error">
-                    {errors.roles.message}
-                  </Typography>
-                )}
-              </Box>
-            )}
-          />
-        )}
-
-        {audienciaTipo === "plan" && (
-          <InputHook
-            name="plan_id"
-            select
-            label="Plan de estudio"
-            size="small"
-            fullWidth
-            rules={{ required: "Selecciona un plan de estudio." }}
-          >
-            {planes.map((plan) => (
-              <MenuItem key={plan.id} value={String(plan.id)}>
-                {plan.nombre}
-              </MenuItem>
-            ))}
-          </InputHook>
-        )}
-
-        {audienciaTipo === "grado" && (
-          <InputHook
-            name="grado_id"
-            select
-            label="Grado o año"
-            size="small"
-            fullWidth
-            rules={{ required: "Selecciona un grado." }}
-          >
-            {grados.map((grado) => (
-              <MenuItem key={grado.id} value={String(grado.id)}>
-                {grado.label}
-              </MenuItem>
-            ))}
-          </InputHook>
-        )}
-
-        {audienciaTipo === "seccion" && (
-          <InputHook
-            name="seccion_ids"
-            select
-            label="Secciones"
-            size="small"
-            fullWidth
-            rules={{ validate: (v) => (Array.isArray(v) && v.length > 0) || "Selecciona al menos una sección." }}
-            onChange={() => setPreview(null)}
-            slotProps={{
-              select: {
-                multiple: true,
-                renderValue: (selected) =>
-                  secciones
-                    .filter((s) => selected.includes(String(s.id)))
-                    .map((s) => `${s.grado?.nombre_corto ?? ""} ${s.letra}`.trim())
-                    .join(", "),
-              },
-            }}
-          >
-            {secciones.map((sec) => (
-              <MenuItem key={sec.id} value={String(sec.id)}>
-                {sec.grado?.nombre_corto ?? sec.grado?.nombre} {sec.letra}
-              </MenuItem>
-            ))}
-          </InputHook>
-        )}
-
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
-          <Button
-            type="button"
-            variant="outlined"
-            size="small"
-            startIcon={<GroupOutlinedIcon />}
-            disabled={previewing}
-            onClick={handlePreview}
-          >
-            {previewing ? "Calculando..." : "Calcular destinatarios"}
-          </Button>
-          {preview && (
-            <Typography variant="body2" color="textSecondary">
-              <strong>{preview.total}</strong> destinatarios activos
-            </Typography>
-          )}
-        </Stack>
-
-        {preview && preview.muestra?.length > 0 && (
-          <Alert severity="info" sx={{ py: 0.75 }}>
-            <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75 }}>
-              {preview.muestra.slice(0, 6).map((u) => (
-                <Chip key={u.id} size="small" label={u.name} variant="outlined" />
-              ))}
-            </Stack>
-          </Alert>
-        )}
+        <ComunicadoAudienciaSection
+          audienciaTipo={audienciaTipo}
+          preview={preview}
+          previewing={previewing}
+          onPreview={handlePreview}
+          onPreviewChange={setPreview}
+        />
 
         <Controller
           name="cuerpo"

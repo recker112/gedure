@@ -22,3 +22,16 @@ test('la configuración de Reverb mantiene rate limiting activo por defecto y "*
             'terminate_on_limit' => false,
         ]);
 });
+
+test('AllowedOrigins::cors permite "*" en local y testing y restringe al origen en otros entornos', function () {
+    expect(AllowedOrigins::cors('local', null, 'https://gedure.test'))->toBe(['*'])
+        ->and(AllowedOrigins::cors('testing', 'https://app.example.com', 'https://gedure.test'))->toBe(['*'])
+        ->and(AllowedOrigins::cors('production', null, 'https://escuela.example.com/panel'))->toBe(['https://escuela.example.com'])
+        ->and(AllowedOrigins::cors('production', null, 'https://escuela.example.com:8443/panel'))->toBe(['https://escuela.example.com:8443'])
+        ->and(AllowedOrigins::cors('production', 'https://uno.example.com, https://dos.example.com/ , ', 'https://escuela.example.com'))->toBe([
+            'https://uno.example.com',
+            'https://dos.example.com',
+        ])
+        ->and(AllowedOrigins::cors('production', null, null))->toBe([])
+        ->and(config('cors.allowed_origins'))->toBe(['*']);
+});

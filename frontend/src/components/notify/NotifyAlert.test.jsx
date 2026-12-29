@@ -31,6 +31,7 @@ const rgb = (hex) => {
 describe("NotifyAlert: diseño de toasts del tema activo", () => {
   afterEach(() => {
     setConfig("theme", "light");
+    setConfig("themeVariant", "default");
     window.localStorage.clear();
   });
 
@@ -38,6 +39,7 @@ describe("NotifyAlert: diseño de toasts del tema activo", () => {
     "%s en modo %s usa la superficie `toast` de su paleta",
     (variant, mode) => {
       setConfig("theme", mode);
+      setConfig("themeVariant", variant);
       render(
         <Provider store={store}>
           <Themed />

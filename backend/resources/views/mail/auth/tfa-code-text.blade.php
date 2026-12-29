@@ -1,6 +1,6 @@
-U.E.P. La Candelaria · Gedure · Código de verificación
+C.E.P. La Candelaria · Gedure · Código de verificación
 
-Estás iniciando sesión en Gedure, el sistema de la U.E.P. La Candelaria. Para terminar, ingresa este código de verificación en la aplicación:
+Estás iniciando sesión en Gedure, el sistema del C.E.P. La Candelaria. Para terminar, ingresa este código de verificación en la aplicación:
 
     {{ $code }}
 
@@ -10,4 +10,4 @@ Caduca {{ $expireAt }}.
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

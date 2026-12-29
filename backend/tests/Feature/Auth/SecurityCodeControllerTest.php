@@ -27,8 +27,8 @@ function datosCambioContrasena(User $user, string $otp, array $extra = []): arra
     return [
         'login' => $user->username,
         'otp' => $otp,
-        'new_password' => 'newpassword',
-        'new_password_confirmation' => 'newpassword',
+        'new_password' => 'newpassword1',
+        'new_password_confirmation' => 'newpassword1',
         ...$extra,
     ];
 }
@@ -135,7 +135,7 @@ describe('cambio de contraseña (security/password/update)', function () {
             ->assertOk()
             ->assertExactJson(['status' => 200, 'msg' => 'Contraseña actualizada correctamente']);
 
-        expect(Hash::check('newpassword', $user->fresh()->password))->toBeTrue()
+        expect(Hash::check('newpassword1', $user->fresh()->password))->toBeTrue()
             ->and($user->fresh()->password_changed_at->toDateTimeString())->toBe(now()->toDateTimeString())
             ->and($codigo->fresh()->used_at)->not->toBeNull()
             ->and($user->tokens()->count())->toBe(0)
@@ -151,13 +151,13 @@ describe('cambio de contraseña (security/password/update)', function () {
 
         // El código no se puede reutilizar
         $this->postJson(route('security.password.update'), datosCambioContrasena($user, $codigo->code, [
-            'new_password' => 'otrapassword',
-            'new_password_confirmation' => 'otrapassword',
+            'new_password' => 'otrapassword2',
+            'new_password_confirmation' => 'otrapassword2',
         ]))->assertUnprocessable();
-        expect(Hash::check('newpassword', $user->fresh()->password))->toBeTrue();
+        expect(Hash::check('newpassword1', $user->fresh()->password))->toBeTrue();
 
         // Y se entra con la contraseña nueva
-        $this->postJson(route('auth.login'), ['login' => $user->username, 'password' => 'newpassword'])->assertOk();
+        $this->postJson(route('auth.login'), ['login' => $user->username, 'password' => 'newpassword1'])->assertOk();
     })->with([
         'usuario/cédula' => [fn (User $u) => $u->username],
         'correo' => [fn (User $u) => $u->email],
@@ -207,6 +207,8 @@ describe('cambio de contraseña (security/password/update)', function () {
         'otp corto' => [['otp' => 'ABC'], 'otp'],
         'sin contraseña' => [['new_password' => '', 'new_password_confirmation' => ''], 'new_password'],
         'contraseña de 7 caracteres' => [['new_password' => '1234567', 'new_password_confirmation' => '1234567'], 'new_password'],
+        'solo letras' => [['new_password' => 'sololetras', 'new_password_confirmation' => 'sololetras'], 'new_password'],
+        'solo números' => [['new_password' => '12345678', 'new_password_confirmation' => '12345678'], 'new_password'],
         'confirmación distinta' => [['new_password_confirmation' => 'otracosa'], 'new_password'],
     ]);
 });
@@ -221,7 +223,7 @@ describe('correos', function () {
         $html = $mail->render();
         expect($html)->toContain('Hola, Ana')
             ->toContain('Se cerraron todas tus sesiones abiertas')
-            ->toContain('U.E.P. La Candelaria')
+            ->toContain('C.E.P. La Candelaria')
             ->toContain('#1B4F9C')
             ->not->toContain('<a ');
 
@@ -234,7 +236,7 @@ describe('correos', function () {
     test('los correos de código muestran el código y su caducidad', function (string $clase, string $asunto) {
         $mail = new $clase('ABC234', 'en 15 minutos');
 
-        expect($mail->render())->toContain('ABC234')->toContain('en 15 minutos')->toContain('U.E.P. La Candelaria');
+        expect($mail->render())->toContain('ABC234')->toContain('en 15 minutos')->toContain('C.E.P. La Candelaria');
         $mail->assertHasSubject($asunto);
     })->with([
         '2FA' => [TfaCodeMail::class, 'Código de verificación'],
