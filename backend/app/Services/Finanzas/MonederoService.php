@@ -3,9 +3,7 @@
 namespace App\Services\Finanzas;
 
 use App\Enums\Finanzas\DireccionMovimiento;
-use App\Enums\Finanzas\EstadoDeuda;
 use App\Enums\Finanzas\Moneda;
-use App\Enums\Finanzas\OrigenAbono;
 use App\Enums\Finanzas\TipoMovimientoMonedero;
 use App\Enums\Usuarios\TipoActividad;
 use App\Models\Finanzas\Deuda;
@@ -17,7 +15,6 @@ use App\Models\User;
 use App\Services\Usuarios\Bitacora;
 use App\Support\Dinero;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,21 +24,16 @@ use Illuminate\Validation\ValidationException;
  */
 class MonederoService
 {
-    public function __construct(private readonly Bitacora $bitacora) {}
+    public function __construct(
+        private readonly Bitacora $bitacora,
+        private readonly LibroMayorMonedero $libroMayor,
+        private readonly AutoAplicadorDeudasMonedero $autoAplicador,
+    ) {}
 
     /** Creación perezosa idempotente del monedero (siempre en `USD`). */
     public function obtenerOCrear(User $user): Monedero
     {
-        $existente = Monedero::query()->where('user_id', $user->id)->first();
-        if ($existente !== null) {
-            return $existente;
-        }
-
-        try {
-            return Monedero::query()->create(['user_id' => $user->id, 'moneda' => Moneda::Usd, 'saldo_centavos' => 0]);
-        } catch (QueryException) {
-            return Monedero::query()->where('user_id', $user->id)->firstOrFail();
-        }
+        return $this->libroMayor->obtenerOCrear($user);
     }
 
     /**
@@ -134,7 +126,7 @@ class MonederoService
         ): array {
             $monedero = Monedero::query()->whereKey($monederoRef->id)->lockForUpdate()->firstOrFail();
             $tipo = $direccion === DireccionMovimiento::Credito ? TipoMovimientoMonedero::CreditoManual : TipoMovimientoMonedero::DebitoManual;
-            $movimiento = $this->registrarMovimientoBloqueado(
+            $movimiento = $this->libroMayor->registrarMovimientoBloqueado(
                 $monedero, $tipo, $direccion, $montoUsd, trim($descripcion), $actor,
                 $monedaSnap, $montoRecibido, $tasaX10000, null, null, null, $referencia,
             );
@@ -147,7 +139,7 @@ class MonederoService
             ]);
 
             $abonos = ($autoAplicarDeudas && $direccion === DireccionMovimiento::Credito)
-                ? $this->autoAplicarDeudasBloqueado($monedero, $user, $actor)
+                ? $this->autoAplicador->aplicarBloqueado($monedero, $user, $actor)
                 : [];
 
             return [
@@ -191,7 +183,7 @@ class MonederoService
             $monederoRef, $user, $montoVesCentavos, $tasaBcvX10000, $montoUsd, $descripcion, $referencia, $actor, $autoAplicarDeudas,
         ): array {
             $monedero = Monedero::query()->whereKey($monederoRef->id)->lockForUpdate()->firstOrFail();
-            $movimiento = $this->registrarMovimientoBloqueado(
+            $movimiento = $this->libroMayor->registrarMovimientoBloqueado(
                 $monedero,
                 TipoMovimientoMonedero::PagoVerificado,
                 DireccionMovimiento::Credito,
@@ -208,7 +200,7 @@ class MonederoService
             );
 
             $abonos = $autoAplicarDeudas
-                ? $this->autoAplicarDeudasBloqueado($monedero, $user, $actor)
+                ? $this->autoAplicador->aplicarBloqueado($monedero, $user, $actor)
                 : [];
 
             return [
@@ -234,7 +226,7 @@ class MonederoService
         return DB::transaction(function () use ($monederoRef, $deuda, $montoUsdCentavos, $actor, $tasaBcvX10000, $descripcion): MonederoMovimiento {
             $monedero = Monedero::query()->whereKey($monederoRef->id)->lockForUpdate()->firstOrFail();
 
-            return $this->registrarMovimientoBloqueado(
+            return $this->libroMayor->registrarMovimientoBloqueado(
                 $monedero, TipoMovimientoMonedero::PagoDeuda, DireccionMovimiento::Debito, $montoUsdCentavos,
                 $descripcion ?? "Pago de deuda: {$deuda->descripcion}", $actor, null, null, $tasaBcvX10000, $deuda->id,
             );
@@ -249,7 +241,7 @@ class MonederoService
         return DB::transaction(function () use ($monederoRef, $deuda, $montoUsdCentavos, $actor, $descripcion): MonederoMovimiento {
             $monedero = Monedero::query()->whereKey($monederoRef->id)->lockForUpdate()->firstOrFail();
 
-            return $this->registrarMovimientoBloqueado(
+            return $this->libroMayor->registrarMovimientoBloqueado(
                 $monedero, TipoMovimientoMonedero::ReversoPagoDeuda, DireccionMovimiento::Credito, $montoUsdCentavos,
                 $descripcion, $actor, null, null, null, $deuda->id,
             );
@@ -282,11 +274,11 @@ class MonederoService
             $monOrigen = $bloqueados->get($refOrigen->id);
             $monDestino = $bloqueados->get($refDestino->id);
 
-            $salida = $this->registrarMovimientoBloqueado(
+            $salida = $this->libroMayor->registrarMovimientoBloqueado(
                 $monOrigen, TipoMovimientoMonedero::TransferenciaSalida, DireccionMovimiento::Debito,
                 $montoUsdCentavos, $texto, $actor, null, null, null, null, $destino->id,
             );
-            $entrada = $this->registrarMovimientoBloqueado(
+            $entrada = $this->libroMayor->registrarMovimientoBloqueado(
                 $monDestino, TipoMovimientoMonedero::TransferenciaEntrada, DireccionMovimiento::Credito,
                 $montoUsdCentavos, $texto, $actor, null, null, null, null, $origen->id, $salida->id,
             );
@@ -355,125 +347,5 @@ class MonederoService
         }
 
         return $centavos;
-    }
-
-    private function registrarMovimientoBloqueado(
-        Monedero $monedero,
-        TipoMovimientoMonedero $tipo,
-        DireccionMovimiento $direccion,
-        int $montoCentavos,
-        string $descripcion,
-        ?User $actor,
-        ?Moneda $monedaRecibida = null,
-        ?int $montoRecibidoCentavos = null,
-        ?int $tasaBcvX10000 = null,
-        ?int $deudaId = null,
-        ?int $contraparteUserId = null,
-        ?int $transferenciaParId = null,
-        ?string $referencia = null,
-    ): MonederoMovimiento {
-        if ($montoCentavos <= 0) {
-            throw ValidationException::withMessages(['monto' => [__('finanzas.monto_invalido')]]);
-        }
-        $anterior = $monedero->saldo_centavos;
-        if ($direccion === DireccionMovimiento::Debito && $anterior < $montoCentavos) {
-            throw ValidationException::withMessages(['monto' => [__('finanzas.monedero_saldo_insuficiente')]]);
-        }
-
-        $posterior = $direccion === DireccionMovimiento::Credito ? $anterior + $montoCentavos : $anterior - $montoCentavos;
-        $monedero->saldo_centavos = $posterior;
-        $monedero->save();
-
-        return MonederoMovimiento::query()->create([
-            'monedero_id' => $monedero->id,
-            'tipo' => $tipo,
-            'direccion' => $direccion,
-            'monto_centavos' => $montoCentavos,
-            'saldo_anterior_centavos' => $anterior,
-            'saldo_posterior_centavos' => $posterior,
-            'moneda_recibida' => $monedaRecibida,
-            'monto_recibido_centavos' => $montoRecibidoCentavos,
-            'tasa_bcv_x10000' => $tasaBcvX10000,
-            'deuda_id' => $deudaId,
-            'transferencia_par_id' => $transferenciaParId,
-            'contraparte_user_id' => $contraparteUserId,
-            'referencia' => ($referencia !== null && trim($referencia) !== '') ? trim($referencia) : null,
-            'descripcion' => $descripcion,
-            'registrado_por' => $actor?->id,
-        ]);
-    }
-
-    /** @return list<DeudaAbono> */
-    private function autoAplicarDeudasBloqueado(Monedero $monedero, User $user, ?User $actor = null): array
-    {
-        if ($monedero->saldo_centavos <= 0) {
-            return [];
-        }
-
-        $deudas = Deuda::query()
-            ->where('representante_id', $user->id)
-            ->whereIn('estado', [EstadoDeuda::Pendiente->value, EstadoDeuda::Parcial->value])
-            ->orderBy('fecha_vencimiento')
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get();
-
-        $tasaX10000 = TasaCambio::vigente('USD')?->tasa_x10000;
-        $abonos = [];
-
-        foreach ($deudas as $deuda) {
-            if ($monedero->saldo_centavos <= 0) {
-                break;
-            }
-            $pendiente = $deuda->saldoPendienteCentavos();
-            if ($pendiente <= 0) {
-                continue;
-            }
-
-            if ($deuda->moneda === Moneda::Ves) {
-                if ($tasaX10000 === null || $tasaX10000 <= 0) {
-                    continue;
-                }
-                $aplicarDeuda = min($pendiente, Dinero::usdAVes($monedero->saldo_centavos, $tasaX10000));
-                $debitoUsd = $aplicarDeuda === $pendiente
-                    ? min($monedero->saldo_centavos, Dinero::vesAUsd($aplicarDeuda, $tasaX10000))
-                    : $monedero->saldo_centavos;
-            } else {
-                $aplicarDeuda = min($pendiente, $monedero->saldo_centavos);
-                $debitoUsd = $aplicarDeuda;
-            }
-
-            if ($aplicarDeuda <= 0 || $debitoUsd <= 0) {
-                continue;
-            }
-
-            $mov = $this->registrarMovimientoBloqueado(
-                $monedero, TipoMovimientoMonedero::PagoDeuda, DireccionMovimiento::Debito, $debitoUsd,
-                "Cobro automático: {$deuda->descripcion}", $actor, null, null,
-                $deuda->moneda === Moneda::Ves ? $tasaX10000 : null, $deuda->id,
-            );
-
-            $nuevoPagado = $deuda->pagado_centavos + $aplicarDeuda;
-            $saldada = $nuevoPagado >= $deuda->monto_centavos;
-            $deuda->fill([
-                'pagado_centavos' => $nuevoPagado,
-                'estado' => $saldada ? EstadoDeuda::Pagada : EstadoDeuda::Parcial,
-                'pagada_at' => $saldada ? now() : null,
-            ])->save();
-
-            $abonos[] = DeudaAbono::query()->create([
-                'deuda_id' => $deuda->id,
-                'monedero_movimiento_id' => $mov->id,
-                'origen' => OrigenAbono::Monedero,
-                'monto_deuda_centavos' => $aplicarDeuda,
-                'moneda_recibida' => Moneda::Usd,
-                'monto_recibido_centavos' => $debitoUsd,
-                'tasa_bcv_x10000' => $deuda->moneda === Moneda::Ves ? $tasaX10000 : null,
-                'observacion' => 'Aplicado automáticamente al acreditar saldo.',
-                'registrado_por' => $actor?->id,
-            ]);
-        }
-
-        return $abonos;
     }
 }

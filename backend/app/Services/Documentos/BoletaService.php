@@ -4,7 +4,6 @@ namespace App\Services\Documentos;
 
 use App\Enums\Academico\EstadoInscripcion;
 use App\Enums\Academico\EstadoLapso;
-use App\Enums\Documentos\EstadoBoleta;
 use App\Enums\Documentos\EstadoLoteDocumento;
 use App\Enums\Permission;
 use App\Http\Resources\Documentos\BoletaLoteResource;
@@ -17,15 +16,11 @@ use App\Models\Academico\Seccion;
 use App\Models\Documentos\Boleta;
 use App\Models\Documentos\BoletaLote;
 use App\Models\User;
-use App\Notifications\Documentos\BoletaPublicadaNotification;
 use App\Services\Finanzas\MorosidadService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use ZipArchive;
 
 /**
  * Orquestación de boletas PDF acumulativas: resumen de sección, lotes en cola
@@ -38,6 +33,8 @@ class BoletaService
         private readonly BoletaDataBuilder $builder,
         private readonly GeneradorBoletaPdf $generador,
         private readonly MorosidadService $morosidad,
+        private readonly BoletaPublicacionService $publicacion,
+        private readonly BoletaZipBuilder $zipBuilder,
     ) {}
 
     /**
@@ -311,149 +308,35 @@ class BoletaService
     /** Publica todas las boletas generadas de una sección. */
     public function publicarSeccion(User $actor, Seccion $seccion): int
     {
-        return $this->publicarPorConsulta(
-            $actor,
-            Boleta::query()
-                ->where('seccion_id', $seccion->id)
-                ->where('estado', '!=', EstadoBoleta::Publicada->value),
-        );
+        return $this->publicacion->publicarSeccion($actor, $seccion);
     }
 
     /** Devuelve a `borrador` todas las boletas publicadas de una sección. */
     public function despublicarSeccion(Seccion $seccion): int
     {
-        return Boleta::query()
-            ->where('seccion_id', $seccion->id)
-            ->where('estado', EstadoBoleta::Publicada->value)
-            ->update([
-                'estado' => EstadoBoleta::Borrador->value,
-                'publicada_por' => null,
-                'publicada_at' => null,
-                'updated_at' => now(),
-            ]);
+        return $this->publicacion->despublicarSeccion($seccion);
     }
 
     /** Publica todas las boletas generadas de un periodo escolar. */
     public function publicarPeriodo(User $actor, PeriodoEscolar $periodo): int
     {
-        return $this->publicarPorConsulta(
-            $actor,
-            Boleta::query()
-                ->where('periodo_escolar_id', $periodo->id)
-                ->where('estado', '!=', EstadoBoleta::Publicada->value),
-        );
+        return $this->publicacion->publicarPeriodo($actor, $periodo);
     }
 
     /** Devuelve a `borrador` todas las boletas publicadas de un periodo escolar. */
     public function despublicarPeriodo(PeriodoEscolar $periodo): int
     {
-        return Boleta::query()
-            ->where('periodo_escolar_id', $periodo->id)
-            ->where('estado', EstadoBoleta::Publicada->value)
-            ->update([
-                'estado' => EstadoBoleta::Borrador->value,
-                'publicada_por' => null,
-                'publicada_at' => null,
-                'updated_at' => now(),
-            ]);
+        return $this->publicacion->despublicarPeriodo($periodo);
     }
 
     public function publicarBoleta(User $actor, Boleta $boleta): Boleta
     {
-        $estabaPublicada = $boleta->estaPublicada();
-
-        $boleta->forceFill([
-            'estado' => EstadoBoleta::Publicada,
-            'publicada_por' => $actor->id,
-            'publicada_at' => now(),
-        ])->save();
-
-        if (! $estabaPublicada) {
-            $this->notificarBoletasPublicadas([$boleta->id]);
-        }
-
-        return $boleta->fresh(BoletaResource::RELACIONES) ?? $boleta;
-    }
-
-    /**
-     * Publica las boletas seleccionadas y notifica una vez por
-     * `(representante, estudiante)` activo solo para las que estaban en borrador.
-     */
-    private function publicarPorConsulta(User $actor, $query): int
-    {
-        $ids = (clone $query)->pluck('id')->all();
-        if ($ids === []) {
-            return 0;
-        }
-
-        $actualizadas = Boleta::query()
-            ->whereIn('id', $ids)
-            ->update([
-                'estado' => EstadoBoleta::Publicada->value,
-                'publicada_por' => $actor->id,
-                'publicada_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-        if ($actualizadas > 0) {
-            $this->notificarBoletasPublicadas($ids);
-        }
-
-        return $actualizadas;
-    }
-
-    /** @param list<int> $boletaIds */
-    private function notificarBoletasPublicadas(array $boletaIds): void
-    {
-        $boletas = Boleta::query()
-            ->whereIn('id', $boletaIds)
-            ->with([
-                'inscripcion.estudiante.representantes',
-                'periodoEscolar:id,nombre',
-            ])
-            ->get();
-
-        $enviados = [];
-        foreach ($boletas as $boleta) {
-            $estudiante = $boleta->inscripcion?->estudiante;
-            if ($estudiante === null) {
-                continue;
-            }
-
-            $periodoNombre = (string) ($boleta->periodoEscolar?->nombre ?? '');
-            $estudianteNombre = $estudiante->nombreCompleto();
-
-            foreach ($estudiante->representantes as $rep) {
-                if ($rep->trashed() || $rep->isSuspended()) {
-                    continue;
-                }
-
-                $clave = "{$rep->id}:{$estudiante->id}";
-                if (isset($enviados[$clave])) {
-                    continue;
-                }
-                $enviados[$clave] = true;
-
-                $rep->notify(new BoletaPublicadaNotification(
-                    boletaId: $boleta->id,
-                    estudianteId: $estudiante->id,
-                    estudianteNombre: $estudianteNombre,
-                    periodoNombre: $periodoNombre,
-                    lapsoHasta: (int) $boleta->lapso_hasta,
-                ));
-            }
-        }
+        return $this->publicacion->publicarBoleta($actor, $boleta);
     }
 
     public function despublicarBoleta(Boleta $boleta): Boleta
     {
-        $boleta->forceFill([
-            'estado' => EstadoBoleta::Borrador,
-            'publicada_por' => null,
-            'publicada_at' => null,
-        ])->save();
-
-        return $boleta->fresh(BoletaResource::RELACIONES) ?? $boleta;
+        return $this->publicacion->despublicarBoleta($boleta);
     }
 
     /**
@@ -464,73 +347,13 @@ class BoletaService
      */
     public function construirZipSeccion(Seccion $seccion): array
     {
-        $seccion->loadMissing(['grado', 'periodoEscolar']);
-
-        $inscripciones = Inscripcion::query()
-            ->select('inscripciones.*')
-            ->join('estudiantes', 'estudiantes.id', '=', 'inscripciones.estudiante_id')
-            ->where('inscripciones.seccion_id', $seccion->id)
-            ->where('inscripciones.estado', EstadoInscripcion::Activa)
-            ->with(['estudiante', 'boleta'])
-            ->orderByRaw('inscripciones.numero_lista IS NULL')
-            ->orderBy('inscripciones.numero_lista')
-            ->orderBy('estudiantes.apellidos')
-            ->orderBy('estudiantes.nombres')
-            ->get();
-
-        $archivos = [];
-        foreach ($inscripciones as $idx => $insc) {
-            $boleta = $insc->boleta;
-            if ($boleta === null || ! $boleta->existeArchivo()) {
-                continue;
-            }
-
-            $orden = str_pad((string) ($insc->numero_lista ?? ($idx + 1)), 2, '0', STR_PAD_LEFT);
-            $slugNombre = Str::slug($insc->estudiante->apellidos.'-'.$insc->estudiante->nombres);
-            $archivos[] = [
-                'entrada' => "{$orden}_{$insc->estudiante->cedula}_{$slugNombre}.pdf",
-                'ruta' => Storage::disk('local')->path($boleta->archivo),
-            ];
-        }
-
-        if ($archivos === []) {
-            throw ValidationException::withMessages([
-                'seccion' => [__('documentos.seccion_sin_boletas_zip')],
-            ]);
-        }
-
-        $rutaZip = tempnam(sys_get_temp_dir(), 'gedure_boletas_');
-        if ($rutaZip === false) {
-            throw new \RuntimeException('No se pudo crear el archivo temporal ZIP.');
-        }
-
-        $zip = new ZipArchive;
-        if ($zip->open($rutaZip, ZipArchive::OVERWRITE | ZipArchive::CREATE) !== true) {
-            @unlink($rutaZip);
-            throw new \RuntimeException('No se pudo inicializar el archivo ZIP.');
-        }
-
-        foreach ($archivos as $item) {
-            $zip->addFile($item['ruta'], $item['entrada']);
-        }
-        $zip->close();
-
-        $slug = Str::slug("boletas-{$seccion->grado->nombre}-{$seccion->letra}-{$seccion->periodoEscolar->nombre}");
-
-        return [
-            'ruta' => $rutaZip,
-            'nombre' => "{$slug}.zip",
-        ];
+        return $this->zipBuilder->construirZipSeccion($seccion);
     }
 
     /** Nombre de descarga amigable para una boleta individual PDF. */
     public function nombreDescarga(Boleta $boleta): string
     {
-        $boleta->loadMissing(['inscripcion.estudiante', 'periodoEscolar']);
-        $est = $boleta->inscripcion->estudiante;
-        $slug = Str::slug("boleta-{$est->cedula}-{$est->apellidos}-{$est->nombres}-{$boleta->periodoEscolar->nombre}");
-
-        return "{$slug}.pdf";
+        return $this->zipBuilder->nombreDescarga($boleta);
     }
 
     private function tieneLoteEnCurso(int $seccionId): bool
