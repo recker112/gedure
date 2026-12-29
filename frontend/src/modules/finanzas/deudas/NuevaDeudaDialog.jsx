@@ -1,9 +1,4 @@
 /**
- * React
- */
-import { useState } from "react";
-
-/**
  * React Hook Form
  */
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
@@ -11,8 +6,6 @@ import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 /**
  * MUI
  */
-import Alert from "@mui/material/Alert";
-import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -21,7 +14,6 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
@@ -33,20 +25,18 @@ import { InputHook } from "../../../components/form/inputs/InputHook";
 import ResponsivePanel from "../../../components/ui/ResponsivePanel";
 import { todayIsoDate } from "../../../components/utils/dates";
 import { INVALID_DATE } from "../../../components/utils/dayjs";
-import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 
 const TITLE_ID = "nueva-deuda-panel-title";
 
 /**
  * Module
  */
-import EstudianteSearchField from "../../documentos/oficiales/EstudianteSearchField";
 import {
   useGetConceptosQuery,
-  useGetRepresentantesDeudaQuery,
   useStoreDeudaMutation,
 } from "../finanzasApi";
 import { MONEDA_LABELS, TIPO_CONCEPTO_LABELS } from "../finanzasLabels";
+import DeudaDestinatarioField from "./DeudaDestinatarioField";
 
 const GRID_2_SX = {
   display: "grid",
@@ -58,14 +48,7 @@ const GRID_2_SX = {
  * Diálogo para registrar una deuda individual (asociada a estudiante o representante).
  */
 function NuevaDeudaFormBody({ open, onClose, storeDeuda, isSaving }) {
-  const can = useCanAccess();
-  const canEstudiantes = can({ permission: "usuarios.estudiante.show" });
-  const canBuscarRepresentantes = can({ permission: "finanzas.deuda.create" });
-
   const { data: conceptos = [] } = useGetConceptosQuery({ activo: "true" }, { skip: !open });
-
-  const [representanteInput, setRepresentanteInput] = useState("");
-  const [representanteSearch, setRepresentanteSearch] = useState("");
 
   const hoy = todayIsoDate();
   const methods = useForm({
@@ -97,14 +80,6 @@ function NuevaDeudaFormBody({ open, onClose, storeDeuda, isSaving }) {
   const motivoAjuste = useWatch({ control, name: "motivo_ajuste" }) ?? "";
   const fechaEmision = useWatch({ control, name: "fecha_emision" });
   const fechaVencimiento = useWatch({ control, name: "fecha_vencimiento" });
-
-  const queryRepresentantes = representanteSearch.trim();
-  const { data: representantes = [], isFetching: isBuscandoRepresentantes } = useGetRepresentantesDeudaQuery(
-    { q: queryRepresentantes },
-    {
-      skip: !open || !canBuscarRepresentantes || Boolean(estudiante) || queryRepresentantes.length < 2,
-    },
-  );
 
   const handleConceptoChange = (event) => {
     const nextId = event.target.value;
@@ -159,79 +134,7 @@ function NuevaDeudaFormBody({ open, onClose, storeDeuda, isSaving }) {
         sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
       >
         <Stack spacing={2.25} sx={{ p: 3, flex: 1, overflowY: "auto" }}>
-          {canEstudiantes ? (
-            <Controller
-              name="estudiante"
-              control={control}
-              render={({ field, fieldState }) => (
-                <EstudianteSearchField
-                  value={field.value}
-                  error={fieldState.error?.message}
-                  onChange={(next) => {
-                    field.onChange(next);
-                    if (next) {
-                      setValue("representante", null);
-                      setRepresentanteInput("");
-                      setRepresentanteSearch("");
-                    }
-                  }}
-                  required={false}
-                  label="Estudiante (opcional si indicas representante)"
-                />
-              )}
-            />
-          ) : (
-            <Alert severity="info">
-              No tienes permiso para buscar estudiantes. Busca al representante responsable por nombre o cédula.
-            </Alert>
-          )}
-
-          {estudiante ? (
-            <Alert severity="info">
-              El cargo se asignará automáticamente al representante principal de este estudiante.
-            </Alert>
-          ) : (
-            <Controller
-              name="representante"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Autocomplete
-                  size="small"
-                  options={representantes}
-                  value={field.value}
-                  inputValue={representanteInput}
-                  loading={isBuscandoRepresentantes}
-                  disabled={!canBuscarRepresentantes || isSaving}
-                  filterOptions={(options) => options}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  getOptionLabel={(option) => `${option.name} · ${option.username}`}
-                  noOptionsText={
-                    queryRepresentantes.length < 2
-                      ? "Escribe al menos 2 caracteres"
-                      : "No se encontraron representantes"
-                  }
-                  onChange={(_event, next) => field.onChange(next)}
-                  onInputChange={(_event, nextInput, reason) => {
-                    setRepresentanteInput(nextInput);
-                    if (reason === "input" || reason === "clear") {
-                      setRepresentanteSearch(nextInput);
-                      if (reason === "input") field.onChange(null);
-                    }
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Representante responsable"
-                      placeholder="Busca por nombre o cédula…"
-                      required={sinDestinatario}
-                      error={Boolean(fieldState.error)}
-                      helperText={fieldState.error?.message}
-                    />
-                  )}
-                />
-              )}
-            />
-          )}
+          <DeudaDestinatarioField open={open} isSaving={isSaving} />
 
           <InputHook
             name="concepto_id"
