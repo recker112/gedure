@@ -133,7 +133,7 @@ describe('caso feliz', function () {
         $mail->assertHasSubject('Activa tu cuenta de Gedure');
         $mail->assertSeeInHtml('https://gedure.example/auth/activar/abc');
         $mail->assertSeeInHtml('Activar mi cuenta');
-        $mail->assertSeeInText('Luis, de la administración de la U.E.P. La Candelaria, creó tu cuenta');
+        $mail->assertSeeInText('Luis, de la administración del C.E.P. La Candelaria, creó tu cuenta');
         $mail->assertSeeInText('dentro de 7 días');
         $mail->assertDontSeeInText('contraseña:');
     });
