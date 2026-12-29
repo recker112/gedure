@@ -42,7 +42,7 @@ import { useGetUsuarioQuery } from "../../usuariosApi";
 import { useSaveUsuario, usuarioFormValues } from "../hooks/useSaveUsuario";
 import { useUserPermissions } from "../../permisos/useUserPermissions";
 import EstadoChip from "../EstadoChip";
-import SaveBar from "../../components/SaveBar";
+import SaveBar from "../../../../components/ui/SaveBar";
 import UsuarioDatosTab from "./UsuarioDatosTab";
 import UsuarioAccesoTab from "./UsuarioAccesoTab";
 import UsuarioEstudiantesTab from "./UsuarioEstudiantesTab";

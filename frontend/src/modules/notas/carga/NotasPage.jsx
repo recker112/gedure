@@ -1,7 +1,7 @@
 /**
  * React
  */
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 /**
  * React Router
@@ -66,30 +66,25 @@ export default function NotasPage() {
   const periodo = panel?.periodo ?? null;
   const lapsos = periodo?.lapsos ?? [];
   const lapsoSeleccionado = panel?.lapso_seleccionado ?? null;
-  const secciones = useMemo(() => panel?.secciones ?? [], [panel?.secciones]);
+  const secciones = panel?.secciones ?? [];
 
-  const planesDisponibles = useMemo(
-    () => Array.from(new Set(secciones.map((s) => s.plan).filter(Boolean))),
-    [secciones],
-  );
+  const planesDisponibles = Array.from(new Set(secciones.map((s) => s.plan).filter(Boolean)));
 
-  const filteredSecciones = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return secciones
-      .filter((sec) => (!planFilter ? true : sec.plan === planFilter))
-      .map((sec) => {
-        if (!q) return sec;
-        const secMatch =
-          `${sec.grado} ${sec.letra} ${sec.plan} ${sec.codigo ?? ""}`.toLowerCase().includes(q);
-        if (secMatch) return sec;
-        const matchingMaterias = (sec.materias ?? []).filter((m) =>
-          `${m.nombre} ${m.codigo ?? ""} ${m.profesor?.name ?? ""}`.toLowerCase().includes(q),
-        );
-        if (matchingMaterias.length === 0) return null;
-        return { ...sec, materias: matchingMaterias };
-      })
-      .filter(Boolean);
-  }, [secciones, planFilter, search]);
+  const q = search.trim().toLowerCase();
+  const filteredSecciones = secciones
+    .filter((sec) => (!planFilter ? true : sec.plan === planFilter))
+    .map((sec) => {
+      if (!q) return sec;
+      const secMatch =
+        `${sec.grado} ${sec.letra} ${sec.plan} ${sec.codigo ?? ""}`.toLowerCase().includes(q);
+      if (secMatch) return sec;
+      const matchingMaterias = (sec.materias ?? []).filter((m) =>
+        `${m.nombre} ${m.codigo ?? ""} ${m.profesor?.name ?? ""}`.toLowerCase().includes(q),
+      );
+      if (matchingMaterias.length === 0) return null;
+      return { ...sec, materias: matchingMaterias };
+    })
+    .filter(Boolean);
 
   const handlePeriodoChange = (e) => {
     const next = new URLSearchParams(searchParams);

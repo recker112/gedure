@@ -35,7 +35,7 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { usePushSubscription } from "../../hooks/push/usePushSubscription";
 import { usePwaInstall } from "../../hooks/pwa/usePwaInstall";
 import { useTour } from "../../hooks/tour/useTour";
-import { useResetToursMutation } from "../../modules/comunicacion/api/comunicacionApi";
+import { useResetToursMutation } from "../../store/services/tours/toursApi";
 import { playNotificationSound } from "../../notifications/notificationSound";
 import {
   selectNotificationSound,

@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import SaveBar from "../../usuarios/components/SaveBar";
+import SaveBar from "../../../components/ui/SaveBar";
 import { useSaveNotasLapsoMutation } from "../notasApi";
 import {
   NOTA_LITERAL_META,
