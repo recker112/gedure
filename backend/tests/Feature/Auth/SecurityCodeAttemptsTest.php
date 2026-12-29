@@ -35,8 +35,8 @@ function intentarCodigo(User $user, string $tipo, string $otp): TestResponse
     return test()->postJson(route('security.password.update'), [
         'login' => $user->email,
         'otp' => $otp,
-        'new_password' => 'newpassword',
-        'new_password_confirmation' => 'newpassword',
+        'new_password' => 'newpassword1',
+        'new_password_confirmation' => 'newpassword1',
     ]);
 }
 
