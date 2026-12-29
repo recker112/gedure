@@ -33,10 +33,11 @@
       try {
         var BG = __THEME_BG__;
         var saved = JSON.parse(localStorage.getItem("gd.userConfig.theme"));
+        var variant = JSON.parse(localStorage.getItem("gd.userConfig.themeVariant"));
         var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
         var mode = dark ? "dark" : "light";
         document.documentElement.style.colorScheme = mode;
-        document.documentElement.style.backgroundColor = BG.default[mode];
+        document.documentElement.style.backgroundColor = (BG[variant] || BG.default)[mode];
       } catch (e) {}
     </script>
   </head>
