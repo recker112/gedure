@@ -21,7 +21,7 @@ import { categoryColor, categoryLabel } from "./newsCategories";
  * Portada de una noticia: muestra la imagen autorizada cuando existe o un
  * marco editorial plano cuando aún no se ha cargado fotografía.
  */
-export function NewsCover({ src, alt = "", category, height = 180 }) {
+export function NewsCover({ src, alt = "", category, height = 180, priority = false }) {
   return (
     <Box
       aria-hidden={src ? undefined : true}
@@ -43,7 +43,9 @@ export function NewsCover({ src, alt = "", category, height = 180 }) {
           component="img"
           src={src}
           alt={alt}
-          loading="lazy"
+          loading={priority ? undefined : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
           sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       ) : (
@@ -107,6 +109,7 @@ export default function NewsCard({ item, headingLevel = "h3" }) {
             src={item.portada_url}
             alt={item.titulo}
             loading="lazy"
+            decoding="async"
             sx={{ width: "100%", height: 168, objectFit: "cover", display: "block", borderBottom: 1, borderColor: "divider" }}
           />
         )}

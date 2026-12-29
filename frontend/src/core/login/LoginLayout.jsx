@@ -57,6 +57,10 @@ export default function LoginLayout() {
           component="img"
           src={facade}
           alt=""
+          width={1600}
+          height={1200}
+          loading="lazy"
+          decoding="async"
           sx={{
             display: { xs: "none", lg: "block" },
             position: "absolute",
