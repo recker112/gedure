@@ -84,7 +84,7 @@ export default function HomeHero() {
       >
         <Box
           sx={(theme) => ({
-            bgcolor: theme.palette.mode === "dark" ? "#0B1933" : "#0F2A52",
+            bgcolor: theme.palette.hero.background,
             color: "#F5F7FA",
             px: { xs: 3, sm: 5, md: 6, lg: 8 },
             py: { xs: 5, md: 6.5 },
@@ -97,12 +97,11 @@ export default function HomeHero() {
           <Stack direction="row" spacing={2} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1.5 }}>
             <Crest height={54} inverted decorative />
             <MarbeteTag
-              holeColor="#0F2A52"
               sx={(theme) => ({
-                bgcolor: "#D69A12",
-                color: "#111318",
+                bgcolor: theme.palette.hero.cta,
+                color: theme.palette.hero.ctaText,
                 "&::before": {
-                  bgcolor: theme.palette.mode === "dark" ? "#0B1933" : "#0F2A52",
+                  bgcolor: theme.palette.hero.background,
                 },
               })}
             >
@@ -113,21 +112,21 @@ export default function HomeHero() {
           <Box className="gedure-rise">
             <Typography
               component="p"
-              sx={{
+              sx={(theme) => ({
                 fontSize: 11,
                 letterSpacing: "0.24em",
                 textTransform: "uppercase",
-                color: "#F7CD8C",
+                color: theme.palette.hero.accent,
                 fontWeight: 600,
                 mb: 1.5,
-              }}
+              })}
             >
               Complejo Educativo Privado · {SCHOOL.city}
             </Typography>
 
             <Typography
               variant="h1"
-              sx={{
+              sx={(theme) => ({
                 fontSize: { xs: 34, sm: 44, md: 50 },
                 lineHeight: 1.07,
                 fontWeight: 600,
@@ -135,9 +134,9 @@ export default function HomeHero() {
                 "& em": {
                   fontStyle: "italic",
                   fontWeight: 400,
-                  color: "#F7CD8C",
+                  color: theme.palette.hero.accent,
                 },
-              }}
+              })}
             >
               Enfocados en el <em>Estudio</em> y la <em>Fe</em>
             </Typography>
@@ -161,11 +160,11 @@ export default function HomeHero() {
                 variant="contained"
                 size="large"
                 endIcon={<ArrowForwardIcon />}
-                sx={{
-                  bgcolor: "#D69A12",
-                  color: "#111318",
-                  "&:hover": { bgcolor: "#E5AB22" },
-                }}
+                sx={(theme) => ({
+                  bgcolor: theme.palette.hero.cta,
+                  color: theme.palette.hero.ctaText,
+                  "&:hover": { bgcolor: theme.palette.hero.ctaHover },
+                })}
               >
                 Conoce el colegio
               </Button>

@@ -18,6 +18,15 @@ export const Candelaria = {
     warning: { main: "#B8750A", dark: "#7D4A04", light: "#FCF2E1" },
     error: { main: "#C41826", dark: "#9E121E", light: "#FCEEEF" },
     toast: { background: "#191C24", text: "#FFFFFF" },
+    hero: {
+      background: "#0F2A52",
+      overlayTop: "rgba(10, 30, 62, 0.55)",
+      overlayBottom: "rgba(10, 30, 62, 0.94)",
+      accent: "#F7CD8C",
+      cta: "#D69A12",
+      ctaHover: "#E5AB22",
+      ctaText: "#111318",
+    },
   },
   dark: {
     primary: { main: "#86A5FF", dark: "#B0C4FF", light: "#1D2640", contrastText: "#10131A" },
@@ -29,5 +38,14 @@ export const Candelaria = {
     warning: { main: "#F0B95B", dark: "#F7D18E", light: "#2B2214" },
     error: { main: "#F25461", dark: "#FF929B", light: "#2E171A" },
     toast: { background: "#252B3B", text: "#F2F5FA", border: "#353D52" },
+    hero: {
+      background: "#0B1933",
+      overlayTop: "rgba(10, 30, 62, 0.55)",
+      overlayBottom: "rgba(10, 30, 62, 0.94)",
+      accent: "#F7CD8C",
+      cta: "#D69A12",
+      ctaHover: "#E5AB22",
+      ctaText: "#111318",
+    },
   },
 };

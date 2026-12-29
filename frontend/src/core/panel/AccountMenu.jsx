@@ -40,6 +40,7 @@ import { LOGOUT_PATH } from "../../components/routers/Routers";
 import { useSessionUser } from "../../hooks/auth/useSessionUser";
 import { initialsOf } from "../../hooks/auth/useSessionNav";
 import { useThemeSelection } from "../../hooks/theme/useThemeSelection";
+import themes from "../../themes";
 import AppearancePanel from "./AppearancePanel";
 
 const ROLE_LABELS = {
@@ -54,7 +55,7 @@ function AccountMenuContent({ onClose }) {
   const { name, username, email } = useSessionUser();
   const isOwner = useSelector((state) => state.auth.isOwner);
   const roles = useSelector((state) => state.auth.roles);
-  const { mode } = useThemeSelection();
+  const { mode, variant } = useThemeSelection();
 
   const displayName = name || username;
   const initials = initialsOf(displayName);
@@ -124,7 +125,7 @@ function AccountMenuContent({ onClose }) {
           </ListItemIcon>
           <ListItemText
             primary="Apariencia"
-            secondary={mode === "dark" ? "Modo oscuro" : "Modo claro"}
+            secondary={`${themes[variant].label} · ${mode === "dark" ? "Oscuro" : "Claro"}`}
             slotProps={{
               primary: { sx: { fontSize: 14, fontWeight: 500 } },
               secondary: { sx: { fontSize: 12 } },
