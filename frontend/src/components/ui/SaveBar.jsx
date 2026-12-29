@@ -7,8 +7,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 /**
- * Barra inferior fija de la ficha cuando hay cambios sin guardar en el borrador
- * (Datos y/o Acceso).
+ * Barra inferior fija compartida para fichas y tablas cuando hay cambios sin
+ * guardar en un borrador pendiente.
  */
 export default function SaveBar({ dirty, saving, onDiscard, onSave }) {
   if (!dirty) return null;

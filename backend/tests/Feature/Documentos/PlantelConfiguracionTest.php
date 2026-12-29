@@ -13,7 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 describe('Documentos · Permisos, catálogos y configuración del plantel', function () {
-    it('siembra de forma idempotente la configuración del plantel y los 4 slots de plantillas', function () {
+    test('siembra de forma idempotente la configuración del plantel y los 4 slots de plantillas', function () {
         $this->seed(DocumentosSeeder::class);
         $this->seed(DocumentosSeeder::class);
 
@@ -29,7 +29,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
         ]);
     });
 
-    it('sincroniza los 7 permisos de documentos en admin pero no en profesor ni representante', function () {
+    test('sincroniza los 7 permisos de documentos en admin pero no en profesor ni representante', function () {
         $admin = usuarioCon(Role::Admin);
         $profesor = usuarioCon(Role::Profesor);
         $rep = usuarioCon(Role::Representante);
@@ -51,7 +51,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
         }
     });
 
-    it('GET /documentos/plantel crea el registro por defecto y responde a quienes tienen permiso de lectura', function () {
+    test('GET /documentos/plantel crea el registro por defecto y responde a quienes tienen permiso de lectura', function () {
         $lector = usuarioCon(Permission::DocumentosBoletaShow);
 
         $res = comoUsuario($lector)->getJson('/api/v1/documentos/plantel');
@@ -67,7 +67,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
         comoUsuario($sinPermiso)->getJson('/api/v1/documentos/plantel')->assertForbidden();
     });
 
-    it('PUT /documentos/plantel actualiza los datos institucionales y valida campos', function () {
+    test('PUT /documentos/plantel actualiza los datos institucionales y valida campos', function () {
         $admin = usuarioCon(Permission::DocumentosPlantelUpdate);
 
         $payload = [
@@ -113,7 +113,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
             ->assertForbidden();
     });
 
-    it('permite ver, subir (normalizado a PNG ≤ 600px) y restaurar el escudo del plantel', function () {
+    test('permite ver, subir (normalizado a PNG ≤ 600px) y restaurar el escudo del plantel', function () {
         Storage::fake('local');
 
         $admin = usuarioCon(Permission::DocumentosPlantelUpdate);
@@ -156,7 +156,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
         Storage::disk('local')->assertMissing('documentos/plantel/escudo.png');
     });
 
-    it('poda documentos emitidos antiguos junto con su archivo privado mediante model:prune', function () {
+    test('poda documentos emitidos antiguos junto con su archivo privado mediante model:prune', function () {
         Storage::fake('local');
         $actor = usuarioCon(Role::Admin);
 

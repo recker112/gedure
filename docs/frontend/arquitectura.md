@@ -29,15 +29,15 @@ frontend/src/
 │   └── finanzas/  mis-finanzas/  comunicacion/  preseleccion/
 ├── components/             # piezas reutilizables sin dominio: brand, form, menu, notify, routers, tour, ui, utils
 ├── hooks/                  # por dominio transversal: auth/, layout/, push/, pwa/, realtime/, theme/, tour/, utils/
-├── notifications/          # registry.jsx de iconos/colores por tipo de notificación
-├── realtime/               # RealtimeBridge.jsx, EchoStatus.jsx, realtimeHandlers.js
+├── notifications/          # registry.js de iconos/colores por tipo de notificación
+├── realtime/               # RealtimeBridge.js, EchoStatus.jsx, realtimeHandlers.js
 ├── sw/                     # pushClient.js (cliente puro Web Push + tests node:vm del SW)
 ├── tours/                  # registro central y motor de guías interactivas
 ├── store/
 │   ├── reducers/           # slices globales: auth, user (userConfig), realtime, tour
-│   └── services/           # baseApi.js, ReduxDefault.js (baseQuery, handleQueryError), auth/ y notificaciones/
+│   └── services/           # baseApi.js, ReduxDefault.js (baseQuery, handleQueryError), auth/, notificaciones/ y tours/
 ├── test/                   # mockFetch, fetchGuard, renderRoute, authBackend, mockPush
-├── themes/                 # Candelaria.js, index.js (datos puros, los importa vite.config.js)
+├── themes/                 # Candelaria.js, Rosa.js, index.js (datos puros, los importa vite.config.js)
 ├── assets/  scss/
 ```
 

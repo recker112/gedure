@@ -17,7 +17,7 @@ import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import GradingOutlinedIcon from "@mui/icons-material/GradingOutlined";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";
-import SaveBar from "../../usuarios/components/SaveBar";
+import SaveBar from "../../../components/ui/SaveBar";
 import {
   useGetFinalPrimariaQuery,
   useSaveFinalPrimariaMutation,

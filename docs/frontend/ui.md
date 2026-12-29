@@ -4,11 +4,11 @@ La identidad visual de Gedure («Marbete Escolar») sigue una estética editoria
 
 ## Tema MUI
 
-- Estado en Redux: `userConfig.theme` (`light`/`dark`) y la variante; se leen con `useThemeSelection()`.
-- `hooks/theme/useThemeConfig.js` → `createAppTheme(variant, mode)`: paleta del tema + tipografía (**Lora** en toda la web, cargada en `index.html` con pesos 400–700 normal e itálica), `shape.borderRadius: 8`, botones planos sin mayúsculas, `MuiCard` `outlined` y overrides de `MuiAlert` / `MuiSnackbarContent` (toasts de Sonner sobre `palette.toast` con punto de severidad). Memoizado a propósito (identidad estable del tema). Sincroniza el modo entre pestañas con el evento `storage`.
-- Paletas en `themes/` como **datos puros** (sin imports de MUI ni del navegador, imports con `.js`), porque las importa `vite.config.js` para el fondo inicial de `index.html` (sin destello en modo oscuro). Hoy un solo tema, `Candelaria` (cobalto académico `#1E44B8` + ámbar cálido `#A66308`), con `light` y `dark` completos incluyendo `toast`; `themes.test.js` exige `main`, `dark`, `light`, `contrastText` en `primary`/`secondary` y `toast.{background,text}`.
-- Colores siempre por **clave de paleta** (`"primary.main"`, `"background.appbar"`, `"background.surface"`), nunca hex en componentes.
-- Cambiar de modo: `ThemeToggle` (`components/menu/`, web pública/acceso) y `AppearancePanel` dentro de `AccountMenu` (en el panel).
+- Estado en Redux: `userConfig.theme` (`light`/`dark`) y `userConfig.themeVariant` (`default`/`rosa`); se leen con `useThemeSelection()`.
+- `hooks/theme/useThemeConfig.js` → `createAppTheme(variant, mode)`: paleta del tema + tipografía (**Lora** en toda la web, cargada en `index.html` con pesos 400–700 normal e itálica), `shape.borderRadius: 8`, botones planos sin mayúsculas, `MuiCard` `outlined` y overrides de `MuiAlert` / `MuiSnackbarContent` (toasts de Sonner sobre `palette.toast` con punto de severidad). Memoizado a propósito (identidad estable del tema). Sincroniza el modo (`theme`) y la variante (`themeVariant`) entre pestañas con el evento `storage`.
+- Paletas en `themes/` como **datos puros** (sin imports de MUI ni del navegador, imports con `.js`), porque las importa `vite.config.js` para el fondo inicial de `index.html` (sin destello en modo oscuro). Hoy existen dos temas: `Candelaria` (`default`, cobalto académico `#1E44B8` + ámbar cálido `#A66308`) y `Rosa` (`rosa`, «Rosa Orquídea» frambuesa/ciruela), ambos con `light` y `dark` completos incluyendo `toast` y `hero`; `themes.test.js` exige `main`, `dark`, `light`, `contrastText` en `primary`/`secondary`, `toast.{background,text}` y `hero.{background,accent,cta,ctaHover,ctaText}`.
+- Colores siempre por **clave de paleta** (`"primary.main"`, `"background.appbar"`, `"background.surface"`, `"hero.background"`), nunca hex en componentes.
+- Cambiar de modo o tema: `ThemeToggle` (`components/menu/`, web pública/acceso) y `AppearancePanel` (píldoras etiquetadas con muestra de color + nombre del tema) dentro de `AccountMenu` y **Mi cuenta → Preferencias**.
 
 ## Carcasa del panel (`ContainerGedure`)
 

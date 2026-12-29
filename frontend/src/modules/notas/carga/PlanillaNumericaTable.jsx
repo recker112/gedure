@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import SaveBar from "../../usuarios/components/SaveBar";
+import SaveBar from "../../../components/ui/SaveBar";
 import { useSaveNotasLapsoMutation } from "../notasApi";
 import {
   NOTA_MAXIMA,

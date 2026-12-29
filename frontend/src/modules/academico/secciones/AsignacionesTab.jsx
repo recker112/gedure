@@ -23,7 +23,7 @@ import { useCanAccess } from "../../../hooks/auth/useCanAccess";
 /**
  * Modules
  */
-import SaveBar from "../../usuarios/components/SaveBar";
+import SaveBar from "../../../components/ui/SaveBar";
 import { useGetUsuariosQuery } from "../../usuarios/usuariosApi";
 import { useSyncAsignacionesMutation } from "../academicoApi";
 

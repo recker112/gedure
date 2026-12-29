@@ -5,7 +5,7 @@
 ## Notificaciones y tiempo real (Fase 7, implementado)
 
 - **`NotificationsBell`** (en `PanelAppBar`, escritorio y móvil): panel adaptable con lista paginada por cursor (`infiniteQuery` de RTK Query + botón *Cargar más*), filtro *Solo no leídas*, botón *Marcar todas como leídas* y badge con `unreadCount` en Redux.
-- **`notifications/registry.jsx`**: registro por `type` (icono, color de paleta, navegación al hacer clic). Un `type` desconocido se pinta con `title` y `body` del backend.
+- **`notifications/registry.js`**: registro por `type` (icono, color de paleta, navegación al hacer clic). Un `type` desconocido se pinta con `title` y `body` del backend.
 - **Slice `realtime`** (`store/reducers/realtime/realtimeReducer.js`): guarda `{ status, unreadCount, lastAcademicEvent }`.
 - **`RealtimeBridge`** (sin UI, montado en `RootLayout` junto con `EchoStatus` y los efectos de Web Push solo con sesión completa): carga `laravel-echo` y `pusher-js` mediante `import()` dinámico (sin engordar el bundle público), se mantiene conectado también al visitar rutas públicas, se suscribe con **`echo.join(...)`** a `presence-App.Models.User.{id}` y `presence-academico.estado` y gestiona:
   - `.permissions.updated` → actualiza `auth` en caliente (`updateUserData`).
