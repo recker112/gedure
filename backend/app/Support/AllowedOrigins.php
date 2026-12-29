@@ -3,16 +3,17 @@
 namespace App\Support;
 
 /**
- * Orígenes permitidos de Reverb. Función estática pura, sin contenedor ni
- * helpers, para poder llamarla desde `config/reverb.php` (que se cachea y se
- * evalúa antes de que exista la aplicación).
+ * Orígenes permitidos para Reverb y CORS. Funciones estáticas puras, sin
+ * contenedor ni helpers, para poder llamarlas desde `config/reverb.php` y
+ * `config/cors.php` (que se cachean y se evalúan antes de que exista la app).
  *
  * - `local` y `testing`: `['*']` (SPA en otro origen en desarrollo, también
  *   por IP de LAN desde el móvil).
  * - El resto: la lista de `$lista` (separada por comas, sin espacios ni
- *   vacíos) y, si está vacía o sin definir, el host de `APP_URL`.
+ *   vacíos) y, si está vacía o sin definir, el origen/host de `APP_URL`.
  *
  * Reverb compara solo el host (`Str::is` sobre `parse_url($origin, PHP_URL_HOST)`).
+ * CORS compara el origen completo (`esquema://host[:puerto]`).
  */
 final class AllowedOrigins
 {
@@ -36,6 +37,31 @@ final class AllowedOrigins
         }
 
         return $hosts;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function cors(?string $entorno, ?string $lista, ?string $appUrl): array
+    {
+        if (in_array($entorno, self::ABIERTOS, true)) {
+            return ['*'];
+        }
+
+        $origenes = self::separar($lista);
+
+        if ($origenes === [] && $appUrl !== null) {
+            $partes = parse_url(trim($appUrl));
+            $scheme = $partes['scheme'] ?? null;
+            $host = $partes['host'] ?? null;
+            $port = $partes['port'] ?? null;
+
+            if (is_string($scheme) && $scheme !== '' && is_string($host) && $host !== '') {
+                $origenes = ["{$scheme}://{$host}".($port !== null ? ":{$port}" : '')];
+            }
+        }
+
+        return $origenes;
     }
 
     /**
