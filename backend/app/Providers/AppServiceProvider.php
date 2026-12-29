@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureOwner();
         Gate::policy(NotaLapso::class, NotaPolicy::class);
         Gate::policy(Boleta::class, BoletaPolicy::class);
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
     }
 
     /**
