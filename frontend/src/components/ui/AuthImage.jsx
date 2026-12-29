@@ -23,7 +23,7 @@ const isDirectUrl = (src) =>
  * Muestra una imagen pública directamente o descarga una imagen privada
  * autorizada con el token Bearer de la sesión (revocando su `objectURL`).
  */
-export default function AuthImage({ src, alt = "", sx, loading = "lazy", fallbackHeight = 140, ...props }) {
+export default function AuthImage({ src, alt = "", sx, loading = "lazy", decoding = "async", fallbackHeight = 140, ...props }) {
   const apiKey = useSelector((state) => state.auth.apiKey);
   const direct = isDirectUrl(src);
   const [state, setState] = useState({ src: "", objectUrl: null, error: false });
@@ -61,7 +61,7 @@ export default function AuthImage({ src, alt = "", sx, loading = "lazy", fallbac
   if (!src) return null;
 
   if (direct) {
-    return <Box component="img" src={src} alt={alt} loading={loading} sx={sx} {...props} />;
+    return <Box component="img" src={src} alt={alt} loading={loading} decoding={decoding} sx={sx} {...props} />;
   }
 
   const ready = state.src === src;
@@ -91,5 +91,5 @@ export default function AuthImage({ src, alt = "", sx, loading = "lazy", fallbac
     );
   }
 
-  return <Box component="img" src={state.objectUrl} alt={alt} loading={loading} sx={sx} {...props} />;
+  return <Box component="img" src={state.objectUrl} alt={alt} loading={loading} decoding={decoding} sx={sx} {...props} />;
 }

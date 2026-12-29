@@ -218,6 +218,10 @@ export default function HomeHero() {
             component="img"
             src={facade}
             alt={`Fachada principal de la ${SCHOOL.name}`}
+            width={1600}
+            height={1200}
+            fetchPriority="high"
+            decoding="async"
             sx={{ display: "block", width: "100%", height: "100%", minHeight: { xs: 280, md: 520 }, objectFit: "cover" }}
           />
           <Box

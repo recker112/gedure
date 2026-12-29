@@ -25,6 +25,7 @@ export default function Crest({ height = 48, inverted = false, decorative = fals
       alt={decorative ? "" : "Escudo del C.E.P. APEP La Candelaria"}
       width={Math.round(height * 0.81)}
       height={height}
+      decoding="async"
       sx={{
         display: "block",
         objectFit: "contain",

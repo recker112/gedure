@@ -195,6 +195,7 @@ export default function AboutPage() {
                 <Avatar
                   src={photo ?? undefined}
                   alt={photo ? `Foto de ${name}` : undefined}
+                  slotProps={{ img: { loading: "lazy", decoding: "async", width: 60, height: 60 } }}
                   sx={{
                     width: 60,
                     height: 60,

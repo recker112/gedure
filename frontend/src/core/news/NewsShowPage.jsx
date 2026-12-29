@@ -105,7 +105,7 @@ export default function NewsShowPage() {
 
       {item.tiene_portada && item.portada_url && (
         <Box sx={{ mb: 4 }}>
-          <NewsCover src={item.portada_url} alt={item.titulo} height={{ xs: 200, md: 340 }} />
+          <NewsCover src={item.portada_url} alt={item.titulo} height={{ xs: 200, md: 340 }} priority />
         </Box>
       )}
 
