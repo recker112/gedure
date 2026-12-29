@@ -222,7 +222,7 @@ export default function ActivarPage() {
             label="Contraseña"
             rules={newPasswordRules}
             autoComplete="new-password"
-            helperText="Mínimo 8 caracteres"
+            helperText="Mínimo 8 caracteres, con al menos una letra y un número"
             disabled={isActivating}
             fullWidth
           />

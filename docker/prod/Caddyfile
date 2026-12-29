@@ -20,19 +20,26 @@
 	root * /var/www/public
 	encode zstd br gzip
 
-	# Por encima de post_max_size (64M en docker/prod/php.ini): entre 64 y
-	# 80 MB responde Laravel (413 de ValidatePostSize); por encima corta Caddy.
+	# Por encima de post_max_size (16M en docker/prod/php.ini): entre 16 y
+	# 20 MB responde Laravel (413 de ValidatePostSize); por encima corta Caddy.
 	request_body {
-		max_size 80MB
+		max_size 20MB
 	}
 
 	header {
 		-Server
 		-X-Powered-By
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' wss:; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src 'self' blob: https://www.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 	}
 
-	# Service worker sin caché persistente: el navegador comprueba siempre la última versión.
+	# Service worker y script inicial del tema sin caché persistente: el navegador
+	# comprueba siempre la última versión tras un deploy.
 	header /gedure-sw.js Cache-Control "no-cache"
+	header /theme-init.js Cache-Control "no-cache"
 
 	# WebSockets: Laravel Reverb (protocolo Pusher). El cliente conecta a
 	# <dominio>:443/app/<key>. Solo se expone /app y /app/*: la API HTTP de

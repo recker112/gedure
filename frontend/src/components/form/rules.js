@@ -18,11 +18,18 @@ export const passwordRules = {
   required: REQUIRED,
 };
 
-/** Crear o cambiar contraseña: mínimo 8, como el backend. */
+/** Crear o cambiar contraseña: mínimo 8 caracteres con al menos una letra y un número, como el backend. */
 export const newPasswordRules = {
   required: REQUIRED,
   minLength: { value: 8, message: "Debe tener al menos 8 caracteres" },
   maxLength: { value: 255, message: "Demasiado larga" },
+  validate: (value) => {
+    const text = String(value ?? "");
+    if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(text) || !/\d/.test(text)) {
+      return "Debe incluir al menos una letra y un número";
+    }
+    return true;
+  },
 };
 
 /** Código de seguridad / 2FA: 6 caracteres. */

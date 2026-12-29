@@ -107,7 +107,7 @@ export default function SeguridadTab() {
                 size="small"
                 fullWidth
                 disabled={saving}
-                helperText="Mínimo 8 caracteres."
+                helperText="Mínimo 8 caracteres, con al menos una letra y un número."
                 rules={newPasswordRules}
               />
 

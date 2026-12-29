@@ -24,22 +24,11 @@
     <!--
       Pinta el fondo del tema guardado antes de que cargue React. Sin esto, en
       modo oscuro se ve un destello blanco mientras baja el JS.
-      BG (variante -> modo -> background.default) lo inyecta el plugin
-      theme-background de vite.config.js a partir de src/themes/index.js; no
-      se edita a mano. Sin preferencia guardada sigue la del sistema, igual
-      que store/reducers/user/configReducer.js.
+      /theme-init.js lo genera el plugin theme-background de vite.config.js a
+      partir de src/themes/index.js como archivo estático externo (compatible
+      con script-src 'self' en CSP).
     -->
-    <script>
-      try {
-        var BG = __THEME_BG__;
-        var saved = JSON.parse(localStorage.getItem("gd.userConfig.theme"));
-        var variant = JSON.parse(localStorage.getItem("gd.userConfig.themeVariant"));
-        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var mode = dark ? "dark" : "light";
-        document.documentElement.style.colorScheme = mode;
-        document.documentElement.style.backgroundColor = (BG[variant] || BG.default)[mode];
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <noscript>Necesitas activar JavaScript para ver esta página.</noscript>

@@ -45,8 +45,8 @@ function tokenDelCorreoDeActivacion(string $email): string
 }
 
 const ACTIVACION_CLAVE = [
-    'password' => 'nueva-clave-segura',
-    'password_confirmation' => 'nueva-clave-segura',
+    'password' => 'nueva-clave-segura1',
+    'password_confirmation' => 'nueva-clave-segura1',
     'telefono' => '04121234567',
     'sexo' => 'F',
     'direccion' => 'Av. Bolívar, Turmero',
@@ -122,7 +122,7 @@ describe('activar', function () {
             ->and($user->activated_at->toDateTimeString())->toBe(now()->toDateTimeString())
             ->and($user->email_verified_at)->not->toBeNull()
             ->and($user->password_changed_at)->not->toBeNull()
-            ->and(Hash::check('nueva-clave-segura', $user->password))->toBeTrue()
+            ->and(Hash::check('nueva-clave-segura1', $user->password))->toBeTrue()
             ->and($activacion->fresh()->used_at)->not->toBeNull()
             // No abre sesión
             ->and($user->tokens()->count())->toBe(0);
@@ -140,7 +140,7 @@ describe('activar', function () {
 
         $this->postJson(route('auth.activacion.store', $token), ACTIVACION_CLAVE)->assertOk();
 
-        $this->postJson(route('auth.login'), ['login' => $activacion->user->username, 'password' => 'nueva-clave-segura'])->assertOk();
+        $this->postJson(route('auth.login'), ['login' => $activacion->user->username, 'password' => 'nueva-clave-segura1'])->assertOk();
         Mail::assertQueued(TfaCodeMail::class, 1);
     });
 
@@ -322,14 +322,14 @@ describe('¿Olvidaste tu contraseña? en una cuenta pendiente', function () {
         $this->postJson(route('security.password.update'), [
             'login' => $user->username,
             'otp' => $codigo->code,
-            'new_password' => 'nueva-clave-segura',
-            'new_password_confirmation' => 'nueva-clave-segura',
+            'new_password' => 'nueva-clave-segura1',
+            'new_password_confirmation' => 'nueva-clave-segura1',
         ])->assertOk();
 
         $user->refresh();
         expect($user->estado())->toBe(EstadoCuenta::Activo)
             ->and($user->email_verified_at)->not->toBeNull()
-            ->and(Hash::check('nueva-clave-segura', $user->password))->toBeTrue()
+            ->and(Hash::check('nueva-clave-segura1', $user->password))->toBeTrue()
             ->and($activacion->fresh()->used_at)->not->toBeNull()
             ->and($user->actividades()->sole()->tipo)->toBe(TipoActividad::CuentaActivada);
 
@@ -344,8 +344,8 @@ describe('¿Olvidaste tu contraseña? en una cuenta pendiente', function () {
         $this->postJson(route('security.password.update'), [
             'login' => $user->email,
             'otp' => $codigo->code,
-            'new_password' => 'nueva-clave-segura',
-            'new_password_confirmation' => 'nueva-clave-segura',
+            'new_password' => 'nueva-clave-segura1',
+            'new_password_confirmation' => 'nueva-clave-segura1',
         ])->assertOk();
 
         Mail::assertQueued(PasswordChangedMail::class);

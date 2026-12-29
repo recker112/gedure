@@ -8,6 +8,7 @@ use App\Http\Requests\MisFinanzas\StoreMiPagoRequest;
 use App\Http\Resources\Finanzas\CuentaBancariaPublicaResource;
 use App\Http\Resources\Finanzas\PagoReportadoResource;
 use App\Services\Finanzas\MisPagosService;
+use App\Support\NombreArchivoHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -78,7 +79,7 @@ class MisPagosController extends Controller
         }
 
         $ruta = Storage::disk('local')->path($pago->comprobante_ruta);
-        $nombre = basename($pago->comprobante_nombre ?: basename($pago->comprobante_ruta));
+        $nombre = NombreArchivoHttp::sanitizar($pago->comprobante_nombre ?: basename($pago->comprobante_ruta), 'comprobante');
         $mime = $pago->comprobante_mime ?: 'application/octet-stream';
 
         $headers = [
