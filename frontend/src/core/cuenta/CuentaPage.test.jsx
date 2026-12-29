@@ -28,7 +28,11 @@ const PERFIL = {
 const SESIONES = [
   {
     id: 2,
-    name: "Chrome en Linux",
+    name: "Chrome 132 en Linux",
+    device: "desktop",
+    browser: "Chrome 132",
+    os: "Linux",
+    ip: "190.73.xx.xx",
     remember: true,
     last_used_at: "2026-12-28T00:00:00Z",
     created_at: "2026-12-27T12:00:00Z",
@@ -37,7 +41,11 @@ const SESIONES = [
   },
   {
     id: 20,
-    name: "Safari en iPhone",
+    name: "Safari 18 en iOS 18",
+    device: "mobile",
+    browser: "Safari 18",
+    os: "iOS 18",
+    ip: "186.92.xx.xx",
     remember: false,
     last_used_at: "2026-12-26T18:00:00Z",
     created_at: "2026-12-26T15:00:00Z",
@@ -46,7 +54,11 @@ const SESIONES = [
   },
   {
     id: 21,
-    name: "Firefox en Windows",
+    name: "Sesión web",
+    device: null,
+    browser: null,
+    os: null,
+    ip: null,
     remember: false,
     last_used_at: "2026-12-25T10:00:00Z",
     created_at: "2026-12-25T09:00:00Z",
@@ -124,7 +136,14 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     renderRoute("/gedure/cuenta?tab=seguridad");
 
     expect(await screen.findByText("Sesión actual", {}, TIMEOUT)).toBeInTheDocument();
-    expect(screen.getByText("Safari en iPhone")).toBeInTheDocument();
+    expect(screen.getByText("Chrome 132 en Linux")).toBeInTheDocument();
+    expect(screen.getByText("Safari 18 en iOS 18")).toBeInTheDocument();
+    expect(screen.getByText("Sesión web")).toBeInTheDocument();
+    expect(screen.getByText("Escritorio")).toBeInTheDocument();
+    expect(screen.getByText("Móvil")).toBeInTheDocument();
+    expect(screen.getByText(/IP 190\.73\.xx\.xx · Activa ahora/)).toBeInTheDocument();
+    expect(screen.getByText(/IP 186\.92\.xx\.xx/)).toBeInTheDocument();
+    expect(screen.getByText(/IP desconocida/)).toBeInTheDocument();
 
     // Cambiar contraseña
     const currentPwd = screen.getByLabelText(/Contraseña actual/);
