@@ -8,7 +8,7 @@
 
 @section('content')
   <p class="gd-muted" style="margin:0 0 16px; color:#4B5563;">
-    {{ $enviadaPor ? $enviadaPor.', de la administración de la U.E.P. La Candelaria, creó' : 'La administración de la U.E.P. La Candelaria creó' }} tu cuenta en Gedure. Para empezar a usarla, elige tu contraseña.
+    {{ $enviadaPor ? $enviadaPor.', de la administración del C.E.P. La Candelaria, creó' : 'La administración del C.E.P. La Candelaria creó' }} tu cuenta en Gedure. Para empezar a usarla, elige tu contraseña.
   </p>
 
   <p class="gd-muted" style="margin:0; color:#4B5563;">
