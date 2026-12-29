@@ -16,6 +16,6 @@
   @include('mail.partials.alert', [
     'severity' => 'warning',
     'title' => '¿No fuiste tú?',
-    'body' => 'Contacta con la administración de la U.E.P. La Candelaria cuanto antes para que revise tu cuenta.',
+    'body' => 'Contacta con la administración del C.E.P. La Candelaria cuanto antes para que revise tu cuenta.',
   ])
 @endsection

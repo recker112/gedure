@@ -1,5 +1,5 @@
 {{--
-  Layout base de los correos de Gedure (U.E.P. La Candelaria).
+  Layout base de los correos de Gedure (C.E.P. La Candelaria).
 
   Identidad: azul institucional #1B4F9C. Hecho con tablas y estilos en línea
   porque Outlook y Gmail ignoran gran parte del CSS moderno; el bloque <style>
@@ -14,7 +14,7 @@
   Fragmentos reutilizables: mail.partials.code y mail.partials.alert.
 --}}
 @php
-  $school = 'U.E.P. La Candelaria';
+  $school = 'C.E.P. La Candelaria';
   $font = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 @endphp
 <!DOCTYPE html>

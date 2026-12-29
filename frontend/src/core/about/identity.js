@@ -58,6 +58,6 @@ export const history = [
  * Identidad institucional (resumen de "Reseña histórica" de la web anterior).
  */
 export const IDENTITY = [
-  "La U.E.P. A.P.E.P. «La Candelaria» de Turmero es una institución semiprivada: depende del Ministerio del Poder Popular para la Educación, que emplea a su personal y cuyos lineamientos sigue, y de la Diócesis de Maracay a través de la Parroquia «Nuestra Señora de Candelaria» de Turmero, que aporta la infraestructura en convenio entre la Iglesia y el Estado venezolano.",
+  "El C.E.P. APEP «La Candelaria» de Turmero es una institución semiprivada: depende del Ministerio del Poder Popular para la Educación, que emplea a su personal y cuyos lineamientos sigue, y de la Diócesis de Maracay a través de la Parroquia «Nuestra Señora de Candelaria» de Turmero, que aporta la infraestructura en convenio entre la Iglesia y el Estado venezolano.",
   "Está afiliada a la Asociación para la Promoción de la Educación Popular (A.P.E.P.), que vela por la orientación pastoral y la promoción del plantel según los valores de la fe cristiana católica.",
 ];

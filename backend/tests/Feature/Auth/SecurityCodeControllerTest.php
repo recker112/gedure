@@ -221,7 +221,7 @@ describe('correos', function () {
         $html = $mail->render();
         expect($html)->toContain('Hola, Ana')
             ->toContain('Se cerraron todas tus sesiones abiertas')
-            ->toContain('U.E.P. La Candelaria')
+            ->toContain('C.E.P. La Candelaria')
             ->toContain('#1B4F9C')
             ->not->toContain('<a ');
 
@@ -234,7 +234,7 @@ describe('correos', function () {
     test('los correos de código muestran el código y su caducidad', function (string $clase, string $asunto) {
         $mail = new $clase('ABC234', 'en 15 minutos');
 
-        expect($mail->render())->toContain('ABC234')->toContain('en 15 minutos')->toContain('U.E.P. La Candelaria');
+        expect($mail->render())->toContain('ABC234')->toContain('en 15 minutos')->toContain('C.E.P. La Candelaria');
         $mail->assertHasSubject($asunto);
     })->with([
         '2FA' => [TfaCodeMail::class, 'Código de verificación'],

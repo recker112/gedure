@@ -1,4 +1,4 @@
-U.E.P. La Candelaria · Gedure · Resultado de preselección
+C.E.P. La Candelaria · Gedure · Resultado de preselección
 
 Hola, {{ $representanteNombre }}:
 
@@ -11,4 +11,4 @@ Consulta tu solicitud en:
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

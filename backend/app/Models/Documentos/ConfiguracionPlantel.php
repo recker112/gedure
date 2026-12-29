@@ -53,8 +53,8 @@ class ConfiguracionPlantel extends Model
         return static::query()->firstOrCreate(
             ['id' => self::SINGLETON_ID],
             [
-                'nombre' => (string) ($defecto['nombre'] ?? 'U.E.P. A.P.E.P. «La Candelaria»'),
-                'nombre_corto' => (string) ($defecto['nombre_corto'] ?? 'U.E.P. A.P.E.P. La Candelaria'),
+                'nombre' => (string) ($defecto['nombre'] ?? 'Complejo Educativo Privado APEP «La Candelaria»'),
+                'nombre_corto' => (string) ($defecto['nombre_corto'] ?? 'C.E.P. APEP La Candelaria'),
                 'dependencia' => (string) ($defecto['dependencia'] ?? 'Privada'),
             ],
         );

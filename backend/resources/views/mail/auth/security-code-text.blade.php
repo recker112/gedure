@@ -1,4 +1,4 @@
-U.E.P. La Candelaria · Gedure · Código de seguridad
+C.E.P. La Candelaria · Gedure · Código de seguridad
 
 Recibimos una solicitud para restablecer la contraseña de tu cuenta de Gedure. Ingresa este código de seguridad en la aplicación para continuar:
 
@@ -10,4 +10,4 @@ Caduca {{ $expireAt }}.
 
 --
 Este es un mensaje automático; por favor, no respondas a este correo.
-© {{ date('Y') }} U.E.P. La Candelaria · Gedure
+© {{ date('Y') }} C.E.P. La Candelaria · Gedure

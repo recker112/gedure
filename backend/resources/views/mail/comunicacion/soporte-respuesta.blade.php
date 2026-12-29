@@ -1,7 +1,7 @@
 @extends('mail.layouts.gedure')
 
 @section('subject', 'Re: '.$asunto.' ('.$codigo.')')
-@section('preheader', 'Respuesta a tu consulta '.$codigo.' en la U.E.P. La Candelaria.')
+@section('preheader', 'Respuesta a tu consulta '.$codigo.' en el C.E.P. La Candelaria.')
 @section('title', 'Respuesta a tu consulta')
 
 @section('content')

@@ -1,5 +1,5 @@
 /**
- * Etapas y menciones académicas vigentes en la U.E.P. A.P.E.P. «La Candelaria».
+ * Etapas y menciones académicas vigentes en el C.E.P. APEP «La Candelaria».
  * Desde 1.º hasta 6.º año todos los estudiantes cursan directamente su mención
  * de Media Técnica (no existe Media General).
  */

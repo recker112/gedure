@@ -58,7 +58,7 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
 
         $res->assertOk()
             ->assertJsonPath('status', 200)
-            ->assertJsonPath('data.nombre', 'U.E.P. A.P.E.P. «La Candelaria»')
+            ->assertJsonPath('data.nombre', 'Complejo Educativo Privado APEP «La Candelaria»')
             ->assertJsonPath('data.dependencia', 'Privada')
             ->assertJsonPath('data.tiene_escudo_personalizado', false)
             ->assertJsonPath('data.tiene_escudo', true);
