@@ -1,7 +1,8 @@
 /**
  * MUI
  */
-import { Box, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 /**
  * Estado vacío: icono grande atenuado, un título, una explicación y una

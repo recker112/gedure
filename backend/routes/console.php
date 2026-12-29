@@ -17,6 +17,12 @@ Artisan::command('inspire', function () {
 // `sanctum:prune-expired`. Lo ejecuta el contenedor `schedule` (schedule:work).
 Schedule::command('auth:prune-idle-tokens')->daily();
 
+// Entradas y bloqueos caducados de la caché en base de datos (CACHE_STORE=database).
+Schedule::command('cache:prune-expired')->daily();
+
+// Notificaciones leídas con más de 180 días (las no leídas nunca se purgan).
+Schedule::command('notifications:prune-read')->daily();
+
 // Códigos de seguridad (2FA y restablecimiento) usados o caducados, activaciones
 // usadas o caducadas, importaciones (>30 días) y documentos oficiales emitidos
 // (>90 días) junto con sus archivos privados.

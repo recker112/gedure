@@ -1,7 +1,7 @@
 /**
  * MUI
  */
-import { useMediaQuery } from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 
 /**
