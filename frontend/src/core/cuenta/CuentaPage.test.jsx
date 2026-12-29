@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { notify } from "../../components/notify/notify";
+import * as notificationSound from "../../notifications/notificationSound";
 import store from "../../store";
+import { updateUserConfig } from "../../store/reducers/user/configReducer";
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
 import { TEST_VAPID, mockPushEnv } from "../../test/mockPush";
 import { renderRoute } from "../../test/renderRoute";
@@ -53,7 +56,12 @@ const SESIONES = [
 ];
 
 describe("CuentaPage (/gedure/cuenta)", () => {
-  afterEach(resetAuth);
+  afterEach(() => {
+    store.dispatch(updateUserConfig({ key: "notificationSound", value: false, notSave: true }));
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+    resetAuth();
+  });
 
   test("Perfil muestra solo lectura, edita datos y sincroniza auth.user.name en Redux", async () => {
     const user = userEvent.setup();
@@ -278,5 +286,43 @@ describe("CuentaPage (/gedure/cuenta)", () => {
 
     const link = await screen.findByRole("menuitem", { name: "Mi cuenta" });
     expect(link).toHaveAttribute("href", "/gedure/cuenta");
+  });
+
+  test("Preferencias permite activar, probar y desactivar el sonido de notificaciones", async () => {
+    const user = userEvent.setup();
+    const playSpy = vi.spyOn(notificationSound, "playNotificationSound").mockReturnValue(true);
+    const infoSpy = vi.spyOn(notify, "info");
+    serveAuth();
+
+    signIn({ is_owner: true, roles: ["owner"] });
+    renderRoute("/gedure/cuenta?tab=preferencias");
+
+    const soundSwitch = await screen.findByRole("switch", { name: "Sonido de notificaciones" }, TIMEOUT);
+    expect(soundSwitch).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: "Probar" })).not.toBeInTheDocument();
+
+    // Activar sonido: persiste, suena y muestra aviso + botón Probar
+    await user.click(soundSwitch);
+    expect(soundSwitch).toBeChecked();
+    expect(store.getState().userConfig.notificationSound).toBe(true);
+    expect(window.localStorage.getItem("gd.userConfig.notificationSound")).toBe("true");
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(playSpy).toHaveBeenCalledWith({ force: true });
+    expect(infoSpy).toHaveBeenCalledWith("Sonido de notificaciones activado en este dispositivo.");
+
+    // Probar sonido
+    await user.click(screen.getByRole("button", { name: "Probar" }));
+    expect(playSpy).toHaveBeenCalledTimes(2);
+    expect(playSpy).toHaveBeenLastCalledWith({ force: true });
+    expect(infoSpy).toHaveBeenCalledWith("Así sonarán tus nuevas notificaciones.");
+
+    // Desactivar sonido: persiste sin volver a reproducir tono
+    await user.click(soundSwitch);
+    expect(soundSwitch).not.toBeChecked();
+    expect(store.getState().userConfig.notificationSound).toBe(false);
+    expect(window.localStorage.getItem("gd.userConfig.notificationSound")).toBe("false");
+    expect(playSpy).toHaveBeenCalledTimes(2);
+    expect(infoSpy).toHaveBeenCalledWith("Sonido de notificaciones desactivado en este dispositivo.");
+    expect(screen.queryByRole("button", { name: "Probar" })).not.toBeInTheDocument();
   });
 });
