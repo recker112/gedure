@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
 
 import store from "../store";
 import { logoutApp, updateAuth, updateUserData } from "../store/reducers/auth/authReducer";
@@ -164,6 +164,10 @@ export function signIn({
 
 /** Deja el store y el storage sin sesión (para afterEach). */
 export function resetAuth() {
+  // Desmontar el árbol antes de limpiar auth/RTK Query: el afterEach del
+  // describe corre antes que cleanup() de setupTests.js y, con la página aún
+  // montada, resetApiState() puede disparar refetches contra el mock anterior.
+  cleanup();
   act(() => {
     store.dispatch(logoutApp());
   });
