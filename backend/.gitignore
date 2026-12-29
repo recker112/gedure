@@ -33,6 +33,7 @@ Thumbs.db
 *.map
 /public/assets
 /public/index.html
+/public/theme-init.js
 /public/favicon.png
 /public/apple-touch-icon.png
 /public/gedure-sw.js
