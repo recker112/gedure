@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Services\Auth\PasswordChange;
 use App\Services\Auth\SessionRevocation;
 use App\Services\Usuarios\Bitacora;
+use App\Support\IpMask;
 use App\Support\NotificationPreferences;
+use App\Support\UserAgentParser;
 use Illuminate\Support\Facades\DB;
 
 class CuentaService
@@ -60,21 +62,35 @@ class CuentaService
             ->get()
             ->filter(fn (PersonalAccessToken $token) => ! $token->isTemporary() && ! $token->isExpired() && ! $token->isIdle())
             ->sortByDesc(fn (PersonalAccessToken $token) => sprintf(
-                '%012d-%012d',
+                '%d-%012d-%012d',
+                (int) $token->id === $currentTokenId ? 1 : 0,
                 ($token->last_used_at ?? $token->created_at)?->getTimestamp() ?? 0,
                 (int) $token->id,
             ))
             ->values()
-            ->map(fn (PersonalAccessToken $token) => [
-                'id' => (int) $token->id,
-                'name' => $token->name,
-                'remember' => in_array('remember_me', $token->abilities ?? [], true),
-                'last_used_at' => $token->last_used_at?->toIso8601String(),
-                'created_at' => $token->created_at?->toIso8601String(),
-                'expires_at' => $token->expires_at?->toIso8601String(),
-                'actual' => (int) $token->id === $currentTokenId,
-            ])
+            ->map(fn (PersonalAccessToken $token) => $this->formatearSesion($token, $currentTokenId))
             ->all();
+    }
+
+    /** @return array<string, mixed> */
+    private function formatearSesion(PersonalAccessToken $token, int $currentTokenId): array
+    {
+        $hasUserAgent = $token->user_agent !== null && trim($token->user_agent) !== '';
+        $client = $hasUserAgent ? UserAgentParser::parse($token->user_agent) : null;
+
+        return [
+            'id' => (int) $token->id,
+            'name' => $client !== null ? UserAgentParser::label($client) : 'Sesión web',
+            'device' => $client['device'] ?? null,
+            'browser' => $client['browser'] ?? null,
+            'os' => $client['os'] ?? null,
+            'ip' => IpMask::mask($token->ip_address),
+            'remember' => in_array('remember_me', $token->abilities ?? [], true),
+            'last_used_at' => $token->last_used_at?->toIso8601String(),
+            'created_at' => $token->created_at?->toIso8601String(),
+            'expires_at' => $token->expires_at?->toIso8601String(),
+            'actual' => (int) $token->id === $currentTokenId,
+        ];
     }
 
     /**
