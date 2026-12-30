@@ -8,6 +8,7 @@ use App\Enums\Usuarios\Parentesco;
 use App\Enums\Usuarios\TipoActividad;
 use App\Models\Usuarios\Actividad;
 use App\Models\Usuarios\Estudiante;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -185,11 +186,12 @@ describe('POST /estudiantes', function () {
             ->assertJsonPath('data.estado_nacimiento', null);
     });
 
-    test('valida obligatorios, cédula única, fecha no futura y enums', function (array $overrides, string $campo) {
+    test('valida obligatorios, cédula única, fecha no futura y enums', function (array|Closure $overrides, string $campo) {
         Estudiante::factory()->create(['cedula' => '39999999']);
         $admin = usuarioCon(Role::Admin);
+        $datos = is_callable($overrides) ? $overrides() : $overrides;
 
-        comoUsuario($admin)->postJson(route('usuarios.estudiantes.store'), datosEstudiante($overrides))
+        comoUsuario($admin)->postJson(route('usuarios.estudiantes.store'), datosEstudiante($datos))
             ->assertUnprocessable()
             ->assertJsonValidationErrors($campo);
     })->with([
@@ -197,7 +199,7 @@ describe('POST /estudiantes', function () {
         'sin apellidos' => [['apellidos' => ''], 'apellidos'],
         'cédula repetida' => [['cedula' => '39999999'], 'cedula'],
         'cédula más de 12 dígitos' => [['cedula' => '1234567890123'], 'cedula'],
-        'fecha futura' => [['fecha_nacimiento' => now()->addDay()->toDateString()], 'fecha_nacimiento'],
+        'fecha futura' => [fn () => ['fecha_nacimiento' => now()->addDay()->toDateString()], 'fecha_nacimiento'],
         'sexo inválido' => [['sexo' => 'X'], 'sexo'],
         'estado inválido' => [['estado' => 'suspendido'], 'estado'],
         'tipo_vivienda inválido' => [['tipo_vivienda' => 'castillo'], 'tipo_vivienda'],
