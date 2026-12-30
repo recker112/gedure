@@ -101,6 +101,44 @@ export default defineConfig(({ command, mode }) => {
     build: {
       outDir: '../backend/public',
       emptyOutDir: false,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//,
+                tags: ['$initial'],
+                priority: 30,
+              },
+              {
+                name: 'vendor-mui',
+                test: /node_modules\/(@mui|@emotion|@popperjs|react-transition-group|clsx|hoist-non-react-statics)\//,
+                tags: ['$initial'],
+                priority: 25,
+              },
+              {
+                name: 'vendor-redux',
+                test: /node_modules\/(@reduxjs|redux|react-redux|immer|reselect|sonner)\//,
+                tags: ['$initial'],
+                priority: 20,
+              },
+              {
+                name: 'app-shared',
+                test: /\/src\//,
+                tags: ['$initial'],
+                minShareCount: 2,
+                priority: 10,
+              },
+              {
+                name: 'vendor-realtime',
+                test: /node_modules\/(laravel-echo|pusher-js)\//,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
     },
     plugins: [
       // React Compiler por la vía nativa en Rust (oxc-transform-react).

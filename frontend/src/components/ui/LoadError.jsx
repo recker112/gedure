@@ -1,7 +1,7 @@
 /**
  * MUI
  */
-import { Button } from "@mui/material";
+import Button from "@mui/material/Button";
 import CloudOffIcon from "@mui/icons-material/CloudOff";
 
 /**

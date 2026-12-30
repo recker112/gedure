@@ -286,12 +286,27 @@ describe('sesión y entrega con GedureNotification', function () {
 });
 
 describe('catch-all de la SPA', function () {
-    test('excluye gedure-sw.js y site.webmanifest del catch-all', function () {
+    test('excluye gedure-sw.js, site.webmanifest, .well-known y llms.txt del catch-all', function () {
         $spaRoute = Route::getRoutes()->getByName('spa');
         $pattern = $spaRoute->wheres['any'];
 
         expect(preg_match('#^'.$pattern.'$#', 'gedure-sw.js'))->toBe(0)
             ->and(preg_match('#^'.$pattern.'$#', 'site.webmanifest'))->toBe(0)
+            ->and(preg_match('#^'.$pattern.'$#', '.well-known'))->toBe(0)
+            ->and(preg_match('#^'.$pattern.'$#', '.well-known/ard.json'))->toBe(0)
+            ->and(preg_match('#^'.$pattern.'$#', '.well-known/security.txt'))->toBe(0)
+            ->and(preg_match('#^'.$pattern.'$#', 'llms.txt'))->toBe(0)
             ->and(preg_match('#^'.$pattern.'$#', 'gedure/preseleccion'))->toBe(1);
+    });
+
+    test('responde 404 real en rutas inexistentes de .well-known', function () {
+        $this->get('/.well-known/ard.json')->assertNotFound();
+    });
+
+    test('public/llms.txt existe con el encabezado institucional', function () {
+        $path = public_path('llms.txt');
+
+        expect($path)->toBeFile()
+            ->and(file_get_contents($path))->toStartWith('# Complejo Educativo Privado APEP');
     });
 });

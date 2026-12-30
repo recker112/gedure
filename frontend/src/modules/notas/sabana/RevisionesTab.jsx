@@ -1,14 +1,12 @@
 import { useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import EmptyState from "../../../components/ui/EmptyState";
 import LoadError from "../../../components/ui/LoadError";

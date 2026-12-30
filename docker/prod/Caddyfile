@@ -41,6 +41,14 @@
 	header /gedure-sw.js Cache-Control "no-cache"
 	header /theme-init.js Cache-Control "no-cache"
 
+	# Assets generados por Vite con hash de contenido en el nombre: caché larga
+	# e inmutable solo si el archivo existe (evita cachear 404 tras un deploy).
+	@assets {
+		path /assets/*
+		file
+	}
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
 	# WebSockets: Laravel Reverb (protocolo Pusher). El cliente conecta a
 	# <dominio>:443/app/<key>. Solo se expone /app y /app/*: la API HTTP de
 	# Reverb (/apps/<id>/events, la que usa Laravel para publicar) va por la

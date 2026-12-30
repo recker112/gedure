@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router-dom";
-import {
-  Box,
-  Button,
-  Chip,
-  Skeleton,
-  Stack,
-  Tab,
-  Tabs,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Typography from "@mui/material/Typography";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import GradingOutlinedIcon from "@mui/icons-material/GradingOutlined";

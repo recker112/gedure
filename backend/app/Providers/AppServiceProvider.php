@@ -9,6 +9,7 @@ use App\Models\Notas\NotaLapso;
 use App\Policies\Documentos\BoletaPolicy;
 use App\Policies\Notas\NotaPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Model::preventLazyLoading(! $this->app->environment('production'));
         $this->configureRateLimiting();
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         $this->configureTokenExpiration();

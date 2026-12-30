@@ -6,7 +6,8 @@ import { forwardRef } from "react";
 /**
  * MUI
  */
-import { Dialog, Slide } from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import Slide from "@mui/material/Slide";
 
 /**
  * Components
