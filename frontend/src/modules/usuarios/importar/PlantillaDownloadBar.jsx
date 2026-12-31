@@ -22,7 +22,7 @@ import { downloadBlob } from "../../../components/utils/downloadBlob";
 /**
  * Module
  */
-import { useDescargarPlantillaMutation } from "../usuariosApi";
+import { useDescargarPlantillaImportacionMutation } from "../usuariosApi";
 import { TIPO_BY_VALUE } from "./importarMeta";
 
 /**
@@ -30,7 +30,7 @@ import { TIPO_BY_VALUE } from "./importarMeta";
  * muestra las columnas obligatorias requeridas por ese tipo.
  */
 export default function PlantillaDownloadBar({ tipo }) {
-  const [descargar] = useDescargarPlantillaMutation();
+  const [descargar] = useDescargarPlantillaImportacionMutation();
   const [downloadingFormat, setDownloadingFormat] = useState(null);
 
   const meta = TIPO_BY_VALUE[tipo] ?? TIPO_BY_VALUE.representantes_estudiantes;
@@ -43,7 +43,7 @@ export default function PlantillaDownloadBar({ tipo }) {
         notify.success(`Plantilla ${formato.toUpperCase()} descargada`);
       }
     } catch {
-      // `descargarPlantilla` ya notificó el error vía `handleQueryError`.
+      // `descargarPlantillaImportacion` ya notificó el error vía `handleQueryError`.
     } finally {
       setDownloadingFormat(null);
     }

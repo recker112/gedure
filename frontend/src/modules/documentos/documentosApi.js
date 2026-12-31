@@ -47,7 +47,7 @@ export const documentosApi = baseApi.injectEndpoints({
     getPlantillas: getPlantillas(builder),
     subirPlantillaArchivo: subirPlantillaArchivo(builder),
     restaurarPlantillaBase: restaurarPlantillaBase(builder),
-    descargarPlantilla: descargarPlantilla(builder),
+    descargarPlantillaDocumento: descargarPlantilla(builder),
     // Boletas PDF acumulativas
     getBoletasSeccion: getBoletasSeccion(builder),
     getBoletaLote: getBoletaLote(builder),
@@ -81,7 +81,7 @@ export const {
   useGetPlantillasQuery,
   useSubirPlantillaArchivoMutation,
   useRestaurarPlantillaBaseMutation,
-  useDescargarPlantillaMutation,
+  useDescargarPlantillaDocumentoMutation,
   useGetBoletasSeccionQuery,
   useGetBoletaLoteQuery,
   useEncolarLoteSeccionMutation,

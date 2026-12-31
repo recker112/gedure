@@ -27,7 +27,7 @@ import useTitleHook from "../../../hooks/utils/useTitleHook";
  * Module
  */
 import {
-  useDescargarPlantillaMutation,
+  useDescargarPlantillaDocumentoMutation,
   useGetPlantillasQuery,
   useRestaurarPlantillaBaseMutation,
   useSubirPlantillaArchivoMutation,
@@ -51,7 +51,7 @@ export default function PlantillasPage() {
   const { data: plantillas = [], isLoading, isError, refetch } = useGetPlantillasQuery();
   const [subirArchivo, { isLoading: subiendo }] = useSubirPlantillaArchivoMutation();
   const [restaurarBase, { isLoading: restaurando }] = useRestaurarPlantillaBaseMutation();
-  const [descargar] = useDescargarPlantillaMutation();
+  const [descargar] = useDescargarPlantillaDocumentoMutation();
 
   const handleDownload = async (plantilla, base = false) => {
     setDownloading({ id: plantilla.id, base });
@@ -61,7 +61,7 @@ export default function PlantillasPage() {
       const filename = base ? baseName : plantilla.nombre_original || baseName;
       if (downloadBlob(blob, filename)) notify.success("Plantilla descargada.");
     } catch {
-      // `descargarPlantilla` ya notificó el error vía `handleQueryError`.
+      // `descargarPlantillaDocumento` ya notificó el error vía `handleQueryError`.
     } finally {
       setDownloading(null);
     }
