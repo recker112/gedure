@@ -28,6 +28,17 @@ describe('preferencias de notificaciones en /cuenta/notificaciones', function ()
             'pago_reportado',
             'soporte_creado',
             'trabajo_finalizado',
+            'cuenta_activada',
+            'comunicado_publicado',
+        ]);
+
+        $lectorUsuarios = usuarioCon(Permission::UsuariosUsuarioShow);
+        $tiposLector = collect(comoUsuario($lectorUsuarios)->getJson('/api/v1/cuenta/notificaciones')->assertOk()->json('data'))
+            ->pluck('type')
+            ->all();
+
+        expect($tiposLector)->toBe([
+            'cuenta_activada',
             'comunicado_publicado',
         ]);
 

@@ -5,6 +5,7 @@ use App\Events\Academico\EstadoAcademicoActualizado;
 use App\Events\Auth\PermissionsUpdated;
 use App\Events\Auth\SessionRevoked;
 use App\Events\Comunicacion\TrabajoActualizado;
+use App\Events\Usuarios\UsuarioActivado;
 use App\Models\User;
 use App\Notifications\GedureNotification;
 use Illuminate\Support\Facades\Event;
@@ -101,6 +102,7 @@ test('despacha los eventos WebSocket broadcast puros', function () {
         SessionRevoked::class,
         TrabajoActualizado::class,
         EstadoAcademicoActualizado::class,
+        UsuarioActivado::class,
     ]);
 
     $user = User::factory()->create();
@@ -113,9 +115,12 @@ test('despacha los eventos WebSocket broadcast puros', function () {
         ->assertExitCode(Command::SUCCESS);
     $this->artisan('notifications:test', ['--type' => 'academico_estado'])
         ->assertExitCode(Command::SUCCESS);
+    $this->artisan('notifications:test', ['--type' => 'usuario_activado'])
+        ->assertExitCode(Command::SUCCESS);
 
     Event::assertDispatched(PermissionsUpdated::class, fn (PermissionsUpdated $e) => $e->user->is($user));
     Event::assertDispatched(SessionRevoked::class, fn (SessionRevoked $e) => $e->userId === $user->id && $e->all === true && $e->reason === 'closed');
     Event::assertDispatched(TrabajoActualizado::class, fn (TrabajoActualizado $e) => $e->userId === $user->id && $e->enCurso === false);
     Event::assertDispatched(EstadoAcademicoActualizado::class, fn (EstadoAcademicoActualizado $e) => $e->accion === 'lapso_abierto');
+    Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === 1);
 });

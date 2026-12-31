@@ -92,6 +92,27 @@ test('el canal presence-academico.estado autoriza usuarios con permiso u owner y
     autorizarCanal('presence-academico.estado')->assertOk();
 });
 
+test('el canal presence-usuarios.estado autoriza usuarios con permiso u owner y rechaza private-, suspendidos o sin permiso', function () {
+    $sinPermiso = usuarioCon(Role::Representante);
+    conToken(tokenDefinitivo($sinPermiso));
+    autorizarCanal('presence-usuarios.estado')->assertForbidden();
+
+    $conPermiso = User::factory()->create();
+    $conPermiso->givePermissionTo(Permission::UsuariosUsuarioShow);
+    conToken(tokenDefinitivo($conPermiso));
+    autorizarCanal('presence-usuarios.estado')->assertOk();
+    autorizarCanal('private-usuarios.estado')->assertForbidden();
+
+    $suspendido = User::factory()->suspendido()->create();
+    $suspendido->givePermissionTo(Permission::UsuariosUsuarioShow);
+    conToken(tokenDefinitivo($suspendido));
+    autorizarCanal('presence-usuarios.estado')->assertForbidden();
+
+    $owner = usuarioCon(Role::Owner);
+    conToken(tokenDefinitivo($owner));
+    autorizarCanal('presence-usuarios.estado')->assertOk();
+});
+
 test('el token temporal del 2FA no autoriza canales', function () {
     $user = User::factory()->create();
 

@@ -1,7 +1,7 @@
 /**
  * React
  */
-import { useImperativeHandle, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 
 /**
  * RHF
@@ -69,6 +69,12 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
     setError,
     formState: { isDirty },
   } = methods;
+
+  useEffect(() => {
+    if (!isDirty) {
+      reset(usuarioFormValues(usuario));
+    }
+  }, [usuario, isDirty, reset]);
 
   const { save, isSaving } = useSaveUsuario({
     usuario,

@@ -61,7 +61,13 @@ export function tagsForTrabajo(payload) {
     case "importacion":
       return [
         ...(hasId ? [{ type: "Importacion", id }] : []),
-        ...(finished ? [{ type: "Importacion", id: "LIST" }] : []),
+        ...(finished
+          ? [
+              { type: "Importacion", id: "LIST" },
+              { type: "Usuario", id: "LIST" },
+              { type: "Estudiante", id: "LIST" },
+            ]
+          : []),
       ];
     case "boleta_lote":
       return [
@@ -126,6 +132,14 @@ export function tagsForNotification(notif) {
     case "preseleccion_recibida":
       tags.push("SolicitudPreseleccion", "ConvocatoriaPreseleccion");
       break;
+    case "cuenta_activada": {
+      const userId = Number(notif?.data?.user_id);
+      tags.push({ type: "Usuario", id: "LIST" });
+      if (Number.isInteger(userId) && userId > 0) {
+        tags.push({ type: "Usuario", id: userId }, { type: "Actividad", id: userId });
+      }
+      break;
+    }
     default:
       break;
   }
@@ -150,4 +164,45 @@ export function handleAcademicEvent(dispatch, payload, now = Date.now()) {
     tags.push({ type: "Periodo", id: Number(payload.periodo_id) });
   }
   dispatch(baseApi.util.invalidateTags(tags));
+}
+
+export const USUARIOS_INVALIDATE_DEBOUNCE_MS = 1500;
+
+/**
+ * Agrupa eventos silenciosos `.usuario.activado` en una sola invalidación de
+ * RTK Query durante una ventana de `delayMs` ms (p. ej. en activaciones de
+ * una importación masiva).
+ */
+export function createUsuariosInvalidator(dispatch, delayMs = USUARIOS_INVALIDATE_DEBOUNCE_MS) {
+  let timer = null;
+  const pendingIds = new Set();
+
+  const flush = () => {
+    timer = null;
+    const tags = [{ type: "Usuario", id: "LIST" }];
+    for (const id of pendingIds) {
+      tags.push({ type: "Usuario", id }, { type: "Actividad", id });
+    }
+    pendingIds.clear();
+    dispatch(baseApi.util.invalidateTags(tags));
+  };
+
+  return {
+    schedule(payload) {
+      const id = Number(payload?.user_id);
+      if (Number.isInteger(id) && id > 0) {
+        pendingIds.add(id);
+      }
+      if (timer === null) {
+        timer = setTimeout(flush, delayMs);
+      }
+    },
+    cancel() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      pendingIds.clear();
+    },
+  };
 }

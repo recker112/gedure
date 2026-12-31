@@ -24,6 +24,7 @@ const NOTIFICATION_REGISTRY = {
   soporte_creado: { icon: SupportAgentOutlinedIcon, color: "warning" },
   soporte_respondido: { icon: SupportAgentOutlinedIcon, color: "info" },
   preseleccion_recibida: { icon: HowToRegOutlinedIcon, color: "info" },
+  cuenta_activada: { icon: HowToRegOutlinedIcon, color: "success" },
 };
 
 const FALLBACK_META = {
