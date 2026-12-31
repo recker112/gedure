@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * La escribe `App\Services\Usuarios\ActivacionService`.
  */
 #[Table('activaciones')]
-#[Fillable(['user_id', 'token_hash', 'enviada_por', 'sent_at', 'expires_at', 'used_at'])]
+#[Fillable(['user_id', 'token_hash', 'enviada_por', 'es_masiva', 'sent_at', 'expires_at', 'used_at'])]
 #[Hidden(['token_hash'])]
 class Activacion extends Model
 {
@@ -44,6 +44,7 @@ class Activacion extends Model
     protected function casts(): array
     {
         return [
+            'es_masiva' => 'boolean',
             'sent_at' => 'datetime',
             'expires_at' => 'datetime',
             'used_at' => 'datetime',
