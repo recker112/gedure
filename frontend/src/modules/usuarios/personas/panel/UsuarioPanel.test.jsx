@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import store from "../../../../store";
+import { baseApi } from "../../../../store/services/baseApi";
 import { renderRoute } from "../../../../test/renderRoute";
 import { resetAuth, signIn } from "../../../../test/authBackend";
 import { serveUsuarios } from "../../test/usuariosBackend";
@@ -143,5 +145,61 @@ describe("UsuarioPanel (lectura y edición con borrador)", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Persona no encontrada" }, TIMEOUT);
     expect(within(dialog).getByText("No se encontró esta persona")).toBeInTheDocument();
+  });
+
+  test("refresco remoto actualiza campos si el formulario está limpio y respeta borradores sucios", async () => {
+    let estado = "pendiente";
+    let telefono = "";
+
+    serveUsuarios({
+      "GET /usuarios/{id}": ({ path }) => ({
+        body: {
+          status: 200,
+          data: {
+            id: Number.parseInt(path.split("/")[2], 10),
+            name: "Cuenta Pendiente",
+            username: "25999000",
+            email: "pendiente@example.com",
+            telefono: telefono || null,
+            sexo: null,
+            direccion: null,
+            estado,
+            roles: ["representante"],
+            direct_permissions: [],
+            estudiantes_count: 0,
+          },
+        },
+      }),
+    });
+    signIn(FULL_OWNER_ACCESS);
+    const user = userEvent.setup();
+    renderRoute("/gedure/usuarios?id=7");
+
+    const dialog = await screen.findByRole("dialog", { name: "Cuenta Pendiente" }, TIMEOUT);
+    expect(within(dialog).getByText("Pendiente")).toBeInTheDocument();
+    const phoneField = within(dialog).getByLabelText(/^Teléfono/);
+    expect(phoneField).toHaveValue("");
+
+    // Refresco en segundo plano con formulario limpio: actualiza estado y teléfono
+    estado = "activo";
+    telefono = "0412-1112233";
+    act(() => {
+      store.dispatch(baseApi.util.invalidateTags([{ type: "Usuario", id: 7 }]));
+    });
+
+    expect(await within(dialog).findByText("Activo", {}, TIMEOUT)).toBeInTheDocument();
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Teléfono/)).toHaveValue("0412-1112233"), TIMEOUT);
+
+    // Con borrador sucio: otro refresco remoto no sobrescribe lo escrito por el admin
+    const editedPhone = within(dialog).getByLabelText(/^Teléfono/);
+    await user.clear(editedPhone);
+    await user.type(editedPhone, "0414-9998877");
+    telefono = "0424-0001111";
+    act(() => {
+      store.dispatch(baseApi.util.invalidateTags([{ type: "Usuario", id: 7 }]));
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(within(dialog).getByLabelText(/^Teléfono/)).toHaveValue("0414-9998877");
   });
 });
