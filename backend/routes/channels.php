@@ -51,3 +51,20 @@ Broadcast::channel('academico.estado', function ($user) {
 
     return ['id' => $user->id];
 });
+
+// Canal compartido de estado de usuarios: `presence-usuarios.estado`.
+Broadcast::channel('usuarios.estado', function ($user) {
+    if (! str_starts_with((string) request()->input('channel_name'), 'presence-')) {
+        return false;
+    }
+
+    if ($user->isSuspended()) {
+        return false;
+    }
+
+    if (! $user->can(Permission::UsuariosUsuarioShow->value)) {
+        return false;
+    }
+
+    return ['id' => $user->id];
+});
