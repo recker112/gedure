@@ -99,12 +99,7 @@ export default function EstudiantePanelForm({ ref, titleId, estudiante, onClose 
 
   return (
     <FormProvider {...methods}>
-      <Box
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(onSave)}
-        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-      >
+      <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
         <EstudiantePanelHeader titleId={titleId} estudiante={estudiante} onClose={requestClose} />
 
         <Tabs
@@ -127,38 +122,40 @@ export default function EstudiantePanelForm({ ref, titleId, estudiante, onClose 
 
         <Box sx={{ flexGrow: 1, overflowY: "auto", scrollbarGutter: "stable", p: 3 }}>
           {tab === "datos" && (
-            <Stack spacing={3}>
-              <EstudianteForm disabled={!canUpdate || isSaving} showEstado />
-              {canDestroy && (
-                <>
-                  <Divider />
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    spacing={1.5}
-                    sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
-                  >
-                    <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        Eliminar registro
-                      </Typography>
-                      <Typography variant="caption" color="textSecondary" component="p">
-                        Solo para corregir altas erróneas. Si se retira del plantel, cambia su estado a Retirado.
-                      </Typography>
-                    </Box>
-                    <Button
-                      type="button"
-                      variant="outlined"
-                      color="error"
-                      size="small"
-                      onClick={() => setConfirmDelete(true)}
-                      sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
+            <Box component="form" noValidate onSubmit={handleSubmit(onSave)}>
+              <Stack spacing={3}>
+                <EstudianteForm disabled={!canUpdate || isSaving} showEstado />
+                {canDestroy && (
+                  <>
+                    <Divider />
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      spacing={1.5}
+                      sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
                     >
-                      Eliminar
-                    </Button>
-                  </Stack>
-                </>
-              )}
-            </Stack>
+                      <Box>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          Eliminar registro
+                        </Typography>
+                        <Typography variant="caption" color="textSecondary" component="p">
+                          Solo para corregir altas erróneas. Si se retira del plantel, cambia su estado a Retirado.
+                        </Typography>
+                      </Box>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={() => setConfirmDelete(true)}
+                        sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
+                      >
+                        Eliminar
+                      </Button>
+                    </Stack>
+                  </>
+                )}
+              </Stack>
+            </Box>
           )}
 
           {tab === "representantes" && <RepresentantesTab estudiante={estudiante} canUpdate={canUpdate} />}
