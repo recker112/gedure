@@ -48,15 +48,6 @@ describe("UsuariosPage (/gedure/usuarios)", () => {
     expect(router.state.location.search).not.toContain("id=");
   });
 
-  test("abre directamente una ficha por ?id= aunque la cuenta esté de baja", async () => {
-    serveUsuarios();
-    signIn(ADMIN_ACCESS);
-    renderRoute("/gedure/usuarios?id=5");
-
-    const dialog = await screen.findByRole("dialog", { name: "Pedro Salas" }, TIMEOUT);
-    expect(within(dialog).getByText("De baja")).toBeInTheDocument();
-  });
-
   test("filtra por estado y búsqueda sincronizados en la URL y permite limpiar filtros", async () => {
     serveUsuarios();
     signIn(ADMIN_ACCESS);

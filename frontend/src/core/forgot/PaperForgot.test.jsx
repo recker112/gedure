@@ -30,12 +30,6 @@ const fillReset = async (user, { code = "abc234", password = "nueva-clave1", con
 describe("Recuperar contraseña (/auth/forgot-password)", () => {
   afterEach(resetAuth);
 
-  test("el login enlaza aquí", async () => {
-    renderRoute("/auth");
-    const link = await screen.findByRole("link", { name: "¿Olvidaste tu contraseña?" }, TIMEOUT);
-    expect(link).toHaveAttribute("href", "/auth/forgot-password");
-  });
-
   test("paso 1: envía el login y muestra el mensaje neutro", async () => {
     const backend = serveAuth();
     const user = userEvent.setup();

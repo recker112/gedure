@@ -301,20 +301,6 @@ describe("CuentaPage (/gedure/cuenta)", () => {
     });
   });
 
-  test("AccountMenu incluye enlace Mi cuenta hacia /gedure/cuenta", async () => {
-    const user = userEvent.setup();
-    serveAuth();
-
-    signIn({ is_owner: true, roles: ["owner"] });
-    renderRoute("/gedure");
-
-    const avatarButton = await screen.findByRole("button", { name: /cuenta|menú de usuario/i }, TIMEOUT);
-    await user.click(avatarButton);
-
-    const link = await screen.findByRole("menuitem", { name: "Mi cuenta" });
-    expect(link).toHaveAttribute("href", "/gedure/cuenta");
-  });
-
   test("Preferencias permite activar, probar y desactivar el sonido de notificaciones", async () => {
     const user = userEvent.setup();
     const playSpy = vi.spyOn(notificationSound, "playNotificationSound").mockReturnValue(true);

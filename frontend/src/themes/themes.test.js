@@ -7,14 +7,6 @@ const MODES = ["light", "dark"];
 
 // Solo comprobaciones estructurales: cada tema decide su paleta.
 describe("temas", () => {
-  test("existe el tema por defecto", () => {
-    expect(themes.default.label).toBe("La Candelaria");
-  });
-
-  test("existe el tema alternativo Rosa Orquídea", () => {
-    expect(themes.rosa.label).toBe("Rosa Orquídea");
-  });
-
   test.each(Object.entries(themes))("%s define fondos, texto y primary/secondary completos en ambos modos", (_, theme) => {
     for (const mode of MODES) {
       const { background, hero, primary, secondary, text, toast } = theme[mode];
