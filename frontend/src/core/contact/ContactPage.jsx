@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
+import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
@@ -83,7 +84,13 @@ export default function ContactPage() {
                 {address.state}
               </InfoRow>
               <InfoRow Icon={PhoneOutlinedIcon} title="Teléfono">
-                {contact.phone ?? SOON}
+                {contact.phone ? (
+                  <Link href={`tel:+58${contact.phone.replace(/^0/, "").replace(/\D/g, "")}`} color="inherit" underline="hover">
+                    {contact.phone}
+                  </Link>
+                ) : (
+                  SOON
+                )}
               </InfoRow>
               <InfoRow Icon={MailOutlineIcon} title="Correo">
                 {contact.email ?? SOON}

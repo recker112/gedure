@@ -21,10 +21,10 @@ import Section from "../../components/ui/Section";
 import { MISSION, VISION } from "../about/identity";
 
 const MILESTONES = [
-  { year: "1959", title: "Origen de la A.P.E.P.", desc: "Nace la visión de enseñar un oficio para el progreso juvenil." },
+  { year: "1966", title: "Centro Taller", desc: "El Padre Venancio Azpiroz funda el Centro Taller «La Candelaria» en Turmero." },
   { year: "1984", title: "Liceo La Candelaria", desc: "Inicia actividades en la Casa Parroquial con dos secciones de 7.º grado." },
-  { year: "2017", title: "Escuela Técnica 1.º–6.º", desc: "Se consolidan las menciones Telemática, Administración y Contabilidad." },
-  { year: "2018", title: "Educación Primaria", desc: "Se abre 1.er grado para acompañar la trayectoria escolar completa." },
+  { year: "2017", title: "Escuela Técnica 1.º–6.º", desc: "Toda la etapa media pasa a ser Escuela Técnica con Informática, Contabilidad y Administración Financiera." },
+  { year: "2023", title: "Complejo Educativo", desc: "Actualización curricular a Telemática, Administración y Contabilidad junto a Educación Primaria." },
 ];
 
 const PILLARS = [
