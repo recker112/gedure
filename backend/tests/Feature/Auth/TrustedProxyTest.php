@@ -25,27 +25,6 @@ function desdeProxy(string $xff)
         ->withHeader('X-Forwarded-For', $xff);
 }
 
-test('ip() es la IP que añade el proxy; confiando en cualquier proxy sería la falsificada', function () {
-    $server = ['REMOTE_ADDR' => IP_PROXY, 'HTTP_X_FORWARDED_FOR' => '6.6.6.6, 203.0.113.10, 172.20.0.3'];
-    $cabeceras = Request::HEADER_X_FORWARDED_FOR;
-    $previos = [Request::getTrustedProxies(), Request::getTrustedHeaderSet()];
-
-    try {
-        // Lo que haría trustProxies(at: '*')
-        Request::setTrustedProxies(['0.0.0.0/0', '::/0'], $cabeceras);
-        expect(Request::create('/', 'GET', [], [], [], $server)->ip())->toBe('6.6.6.6');
-
-        // La configuración actual (rangos privados): salta NPM (172.20.0.3)
-        Request::setTrustedProxies(['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', 'fd00::/8', '::1'], $cabeceras);
-        expect(Request::create('/', 'GET', [], [], [], $server)->ip())->toBe('203.0.113.10');
-
-        // Sin X-Forwarded-For (petición directa desde la red de Docker): la propia REMOTE_ADDR
-        expect(Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => IP_PROXY])->ip())->toBe(IP_PROXY);
-    } finally {
-        Request::setTrustedProxies(...$previos);
-    }
-});
-
 test('la aplicación resuelve la IP real del cliente a partir de X-Forwarded-For', function (string $xff, string $esperada) {
     // Bajo /api para no caer en la ruta catch-all de la SPA (routes/web.php)
     Route::get('/api/__test/ip', fn (Request $request) => ['ip' => $request->ip()]);

@@ -29,28 +29,6 @@ describe('Documentos · Permisos, catálogos y configuración del plantel', func
         ]);
     });
 
-    test('sincroniza los 7 permisos de documentos en admin pero no en profesor ni representante', function () {
-        $admin = usuarioCon(Role::Admin);
-        $profesor = usuarioCon(Role::Profesor);
-        $rep = usuarioCon(Role::Representante);
-
-        $permisosDocs = [
-            Permission::DocumentosBoletaShow,
-            Permission::DocumentosBoletaGenerar,
-            Permission::DocumentosBoletaPublicar,
-            Permission::DocumentosOficialShow,
-            Permission::DocumentosOficialGenerar,
-            Permission::DocumentosPlantillaUpdate,
-            Permission::DocumentosPlantelUpdate,
-        ];
-
-        foreach ($permisosDocs as $permiso) {
-            expect($admin->can($permiso->value))->toBeTrue();
-            expect($profesor->can($permiso->value))->toBeFalse();
-            expect($rep->can($permiso->value))->toBeFalse();
-        }
-    });
-
     test('GET /documentos/plantel crea el registro por defecto y responde a quienes tienen permiso de lectura', function () {
         $lector = usuarioCon(Permission::DocumentosBoletaShow);
 

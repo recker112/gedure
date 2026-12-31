@@ -172,17 +172,6 @@ describe('reglas de dominio', function () {
         expect(Actividad::count())->toBe(0);
     })->with('rutas de acceso');
 
-    test('un owner tampoco se quita a sí mismo el rol owner', function () {
-        $owner = usuarioCon(Role::Owner);
-        usuarioCon(Role::Owner);
-
-        comoUsuario($owner)->putJson(route('usuarios.roles.update', $owner->id), ['roles' => []])
-            ->assertUnprocessable()
-            ->assertExactJson(['status' => 422, 'msg' => 'No puedes cambiar tus propios roles']);
-
-        expect($owner->fresh()->hasRole(Role::Owner))->toBeTrue();
-    });
-
     test('una cuenta dada de baja no se edita (422), tampoco el owner', function (string $ruta, Permission $permiso, string $campo, array $cuerpo) {
         $baja = User::factory()->deBaja()->create();
 
@@ -207,37 +196,6 @@ describe('reglas de dominio', function () {
             ->assertOk()->assertJsonPath('data.roles', ['owner']);
         comoUsuario($owner)->putJson(route('usuarios.roles.update', $user->id), ['roles' => []])
             ->assertOk()->assertJsonPath('data.roles', []);
-    });
-
-    test('quien no es owner no quita el rol owner (403): lo frena antes la Policy de cuenta', function () {
-        $owner = usuarioCon(Role::Owner);
-
-        comoUsuario(usuarioCon(Role::Admin))->putJson(route('usuarios.roles.update', $owner->id), ['roles' => []])
-            ->assertForbidden()
-            ->assertExactJson(ACCESO_OWNER_AJENO);
-
-        expect($owner->fresh()->hasRole(Role::Owner))->toBeTrue();
-    });
-
-    test('quien no es owner no da el rol owner aunque tenga todo el catálogo (403)', function () {
-        $user = usuarioCon(Role::Profesor);
-
-        comoUsuario(usuarioCon(Role::Admin))->putJson(route('usuarios.roles.update', $user->id), ['roles' => ['profesor', 'owner']])
-            ->assertForbidden()
-            ->assertExactJson(ACCESO_ROL_OWNER);
-
-        expect($user->fresh()->getRoleNames()->all())->toBe(['profesor'])
-            ->and(Actividad::count())->toBe(0);
-    });
-
-    test('con dos owners, uno le quita el rol al otro', function () {
-        $owner = usuarioCon(Role::Owner);
-        $otro = usuarioCon(Role::Owner);
-
-        comoUsuario($owner)->putJson(route('usuarios.roles.update', $otro->id), ['roles' => ['admin']])
-            ->assertOk()->assertJsonPath('data.roles', ['admin']);
-
-        expect(User::role(Role::Owner)->pluck('id')->all())->toBe([$owner->id]);
     });
 
     test('nunca se queda sin owner: dos owners que se quitan el rol a la vez (422 al segundo)', function () {

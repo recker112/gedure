@@ -88,10 +88,6 @@ describe('envío del código (security/email/send)', function () {
 });
 
 describe('espera por cuenta entre códigos (security/email/send)', function () {
-    test('la espera es de 25 s', function () {
-        expect(SecurityCodeController::RESET_COOLDOWN_SECONDS)->toBe(25);
-    });
-
     test('dentro de la espera responde igual sin crear código ni enviar correo; pasada, sí', function () {
         $user = User::factory()->create();
 

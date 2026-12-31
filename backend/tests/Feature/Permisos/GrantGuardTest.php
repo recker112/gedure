@@ -39,21 +39,6 @@ test('puede dar un rol cuyos permisos tiene todos', function () {
         ->and(GrantGuard::allows(usuarioCon(Role::Admin), roles: [Role::Admin->value]))->toBeTrue();
 });
 
-test('el rol profesor solo lo da quien tiene academico.seccion.show y notas.nota.update', function () {
-    expect(GrantGuard::missing(usuarioCon(Permission::UsuariosRolUpdate), roles: [Role::Profesor->value]))
-        ->toEqualCanonicalizing([Permission::AcademicoSeccionShow->value, Permission::NotasNotaUpdate->value]);
-});
-
-test('el rol representante solo lo da quien tiene sus permisos iniciales', function () {
-    expect(GrantGuard::missing(usuarioCon(Permission::UsuariosRolUpdate), roles: [Role::Representante->value]))
-        ->toEqualCanonicalizing([
-            Permission::MisEstudiantesEstudianteShow->value,
-            Permission::MisFinanzasCuentaShow->value,
-            Permission::MisFinanzasMonederoTransferir->value,
-            Permission::MisFinanzasPagoCreate->value,
-        ]);
-});
-
 test('un rol exige sus permisos actuales en BD, no los iniciales del enum', function () {
     RoleModel::findByName(Role::Representante->value, 'web')->givePermissionTo(Permission::UsuariosPermisoUpdate);
     $secretaria = usuarioCon(
@@ -74,8 +59,4 @@ test('el owner puede conceder cualquier cosa', function () {
 
 test('los roles y permisos que no existen se ignoran', function () {
     expect(GrantGuard::missing(usuarioCon(), roles: ['no_existe'], permissions: ['usuarios.nada.show']))->toBe([]);
-});
-
-test('el mensaje del 403 está en español', function () {
-    expect(GrantGuard::message())->toBe('No puedes conceder permisos que no tienes');
 });

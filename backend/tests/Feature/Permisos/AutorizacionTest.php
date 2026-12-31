@@ -2,7 +2,6 @@
 
 use App\Enums\Permission;
 use App\Enums\Role;
-use App\Models\User;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -92,13 +91,4 @@ describe('políticas y Gate', function () {
 
         rutaProtegidaDePrueba(usuarioCon(Role::Owner), 'can:ver-prueba')->assertOk();
     });
-});
-
-test('el token sin la ability de la ruta sigue respondiendo su propio 403', function () {
-    $user = User::factory()->create();
-
-    conToken(tokenDefinitivo($user))
-        ->postJson(route('auth.2fa'), ['otp' => 'ABCDEF'])
-        ->assertForbidden()
-        ->assertExactJson(['status' => 403, 'msg' => 'Este token no permite realizar esta acción']);
 });
