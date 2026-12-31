@@ -99,7 +99,11 @@ export default function Footer() {
                 {address.street}, {SCHOOL.city}, {address.state}
               </Link>
               <span>{contact.schedule}</span>
-              {contact.phone && <span>{contact.phone}</span>}
+              {contact.phone && (
+                <Link href={`tel:+58${contact.phone.replace(/^0/, "").replace(/\D/g, "")}`} sx={linkSx}>
+                  {contact.phone}
+                </Link>
+              )}
               {contact.email ? (
                 <Link href={`mailto:${contact.email}`} sx={linkSx}>
                   {contact.email}
