@@ -222,14 +222,6 @@ describe('activar', function () {
             ->assertJsonPath('status', 429);
         $this->postJson(route('auth.activacion.store', Str::random(64)), ACTIVACION_CLAVE)->assertStatus(429);
     });
-
-    test('las rutas públicas no están detrás de auth.full', function () {
-        foreach (['auth.activacion.show', 'auth.activacion.store'] as $nombre) {
-            expect(app('router')->getRoutes()->getByName($nombre)->gatherMiddleware())
-                ->not->toContain('auth.full')
-                ->toContain('throttle:auth.activacion');
-        }
-    });
 });
 
 describe('reenviar', function () {

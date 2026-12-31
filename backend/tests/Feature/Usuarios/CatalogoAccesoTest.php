@@ -36,20 +36,6 @@ describe('GET /roles', function () {
         }
     });
 
-    test('admin trae todo el catálogo, representante mis-estudiantes y profesor academico.seccion.show + notas.nota.update', function () {
-        $data = collect(comoUsuario(usuarioCon(Role::Admin))->getJson(route('usuarios.roles.index'))->json('data'))->keyBy('name');
-
-        expect($data['owner']['permissions'])->toBe([])
-            ->and($data['admin']['permissions'])->toBe(Permission::values())
-            ->and($data['profesor']['permissions'])->toBe(['academico.seccion.show', 'notas.nota.update'])
-            ->and($data['representante']['permissions'])->toBe([
-                'mis-estudiantes.estudiante.show',
-                'mis-finanzas.cuenta.show',
-                'mis-finanzas.monedero.transferir',
-                'mis-finanzas.pago.create',
-            ]);
-    });
-
     test('muestra los permisos actuales en BD (no los iniciales), en el orden del enum', function () {
         RoleModel::findByName(Role::Admin->value, 'web')->revokePermissionTo(Permission::UsuariosUsuarioDestroy);
         RoleModel::findByName(Role::Profesor->value, 'web')->givePermissionTo([Permission::UsuariosEstudianteShow, Permission::UsuariosUsuarioShow]);

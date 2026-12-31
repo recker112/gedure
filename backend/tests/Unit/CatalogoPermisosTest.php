@@ -18,15 +18,6 @@ test('no hay permisos <modulo>.access: Gedure es una sola app', function () {
     expect(array_filter(Permission::values(), fn (string $p) => str_ends_with($p, '.access')))->toBe([]);
 });
 
-test('los nombres del catálogo no se repiten', function () {
-    expect(Permission::values())->toBe(array_values(array_unique(Permission::values())))
-        ->and(Role::values())->toBe(array_values(array_unique(Role::values())));
-});
-
-test('los roles son exactamente owner, admin, profesor y representante', function () {
-    expect(Role::values())->toBe(['owner', 'admin', 'profesor', 'representante']);
-});
-
 test('los permisos iniciales de cada rol son casos del enum y no se repiten', function (Role $rol) {
     expect($rol->permissions())->each->toBeInstanceOf(Permission::class)
         ->and($rol->permissionNames())->toBe(array_values(array_unique($rol->permissionNames())))

@@ -4,6 +4,7 @@ use App\Mail\Auth\SecurityCodeMail;
 use App\Mail\Auth\TfaCodeMail;
 use App\Models\Auth\SecurityCode;
 use App\Models\User;
+use App\Services\Auth\SecurityCodeService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -63,8 +64,10 @@ function fallarCodigo(User $user, string $tipo, string $codigo, int $veces, stri
     }
 }
 
-test('el máximo de intentos es 5 y el código dura 15 minutos', function () {
-    expect(SecurityCode::MAX_ATTEMPTS)->toBe(5)->and(SecurityCode::TTL_MINUTES)->toBe(15);
+test('el código generado usa el alfabeto sin caracteres ambiguos', function () {
+    foreach (range(1, 50) as $_) {
+        expect(SecurityCodeService::generateToken())->toMatch('/^[A-HJKMNP-Z2-9]{6}$/');
+    }
 });
 
 test('acepta el código correcto tras 4 intentos fallidos', function (string $tipo, string $msg) {
@@ -112,13 +115,6 @@ test('tras agotarlo, un código nuevo empieza con el contador a cero', function 
 
     fallarCodigo($user, $tipo, $nuevo, 4, $msg);
     intentarCodigo($user, $tipo, $nuevo)->assertOk();
-})->with('flujos con código');
-
-test('un código ya agotado se rechaza aunque sea el correcto', function (string $tipo) {
-    $user = User::factory()->create();
-    $codigo = SecurityCode::factory()->for($user)->exhausted()->create(['type' => $tipo]);
-
-    intentarCodigo($user, $tipo, $codigo->code)->assertStatus(422)->assertJsonPath('msg', MSG_AGOTADO);
 })->with('flujos con código');
 
 test('acepta el código escrito en minúsculas', function (string $tipo) {

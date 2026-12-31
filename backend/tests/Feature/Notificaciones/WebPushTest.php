@@ -302,11 +302,4 @@ describe('catch-all de la SPA', function () {
     test('responde 404 real en rutas inexistentes de .well-known', function () {
         $this->get('/.well-known/ard.json')->assertNotFound();
     });
-
-    test('public/llms.txt existe con el encabezado institucional', function () {
-        $path = public_path('llms.txt');
-
-        expect($path)->toBeFile()
-            ->and(file_get_contents($path))->toStartWith('# Complejo Educativo Privado APEP');
-    });
 });

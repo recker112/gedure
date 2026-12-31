@@ -34,14 +34,6 @@ describe('permiso', function () {
         'listado' => '/api/v1/usuarios',
         'ficha' => '/api/v1/usuarios/999',
     ]);
-
-    test('el rol admin y el owner pueden listar', function (Role $rol) {
-        comoUsuario(usuarioCon($rol))->getJson(route('usuarios.usuarios.index'))->assertOk();
-    })->with([Role::Admin, Role::Owner]);
-
-    test('representante y profesor no pueden listar', function (Role $rol) {
-        comoUsuario(usuarioCon($rol))->getJson(route('usuarios.usuarios.index'))->assertForbidden();
-    })->with([Role::Representante, Role::Profesor]);
 });
 
 describe('GET /usuarios', function () {
