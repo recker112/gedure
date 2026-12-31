@@ -2,11 +2,14 @@
 
 namespace App\Services\Usuarios;
 
+use App\Enums\Permission;
 use App\Enums\Usuarios\TipoActividad;
+use App\Events\Usuarios\UsuarioActivado;
 use App\Mail\Usuarios\ActivacionCuentaMail;
 use App\Mail\Usuarios\ActivacionImportacionMail;
 use App\Models\User;
 use App\Models\Usuarios\Activacion;
+use App\Notifications\Usuarios\CuentaActivadaNotification;
 use App\Services\Usuarios\Concerns\ReglasDeCuenta;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -70,6 +73,7 @@ class ActivacionService
         Activacion::updateOrCreate(['user_id' => $user->id], [
             'token_hash' => Activacion::hash($token),
             'enviada_por' => $actor?->id,
+            'es_masiva' => $masiva,
             'sent_at' => now(),
             'expires_at' => now()->addDays($dias),
             'used_at' => null,
@@ -140,6 +144,7 @@ class ActivacionService
             $activacion->update(['used_at' => now()]);
 
             $this->bitacora->registrar($user, TipoActividad::CuentaActivada);
+            $this->notificarActivacion($user, $activacion);
 
             return $user;
         });
@@ -164,9 +169,36 @@ class ActivacionService
 
         $user->tokens()->delete();
 
-        Activacion::query()->where('user_id', $user->id)->whereNull('used_at')->update(['used_at' => now()]);
+        $activacion = Activacion::query()->where('user_id', $user->id)->whereNull('used_at')->first();
+        if ($activacion !== null) {
+            $activacion->update(['used_at' => now()]);
+        }
 
         $this->bitacora->registrar($user, TipoActividad::CuentaActivada);
+        $this->notificarActivacion($user, $activacion);
+    }
+
+    /**
+     * Emite el evento silencioso de refresco para el panel de Usuarios y, si
+     * la invitación fue manual, notifica a quien la envió.
+     */
+    private function notificarActivacion(User $user, ?Activacion $activacion): void
+    {
+        UsuarioActivado::dispatch($user->id);
+
+        if ($activacion === null || $activacion->es_masiva || $activacion->enviada_por === null) {
+            return;
+        }
+
+        $invitador = User::query()->find($activacion->enviada_por);
+        if (
+            $invitador !== null
+            && ! $invitador->is($user)
+            && ! $invitador->isSuspended()
+            && $invitador->can(Permission::UsuariosUsuarioShow->value)
+        ) {
+            $invitador->notify(new CuentaActivadaNotification($user->id, $user->name, $user->username));
+        }
     }
 
     /** Invalida el enlace vigente (cambio de correo de una cuenta pendiente). */

@@ -111,6 +111,11 @@ final class NotificationPreferences
                         Permission::ComunicacionComunicadoUpdate->value,
                     ]),
             ],
+            'cuenta_activada' => [
+                'grupo' => 'gestion',
+                'visible' => fn (User $user): bool => $user->hasRole(Role::Owner)
+                    || $user->can(Permission::UsuariosUsuarioShow->value),
+            ],
             'comunicado_publicado' => [
                 'grupo' => 'personal',
                 'visible' => fn (User $user): bool => true,
