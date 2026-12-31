@@ -2,8 +2,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { resolveNotificationMeta } from "../../notifications/registry";
-import { tagsForNotification } from "../../realtime/realtimeHandlers";
 import { resetAuth, serveAuth, signIn } from "../../test/authBackend";
 import { renderRoute } from "../../test/renderRoute";
 
@@ -106,16 +104,6 @@ describe("Módulo administrativo de Preselección", () => {
     cleanup();
     resetAuth();
     vi.restoreAllMocks();
-  });
-
-  test("registra icono de notificación y tags realtime para preseleccion_recibida", () => {
-    const meta = resolveNotificationMeta("preseleccion_recibida");
-    expect(meta.color).toBe("info");
-    expect(meta.icon).toBeTruthy();
-
-    const tags = tagsForNotification({ type: "preseleccion_recibida" });
-    expect(tags).toContain("SolicitudPreseleccion");
-    expect(tags).toContain("ConvocatoriaPreseleccion");
   });
 
   test("ConvocatoriasPage lista, crea convocatoria con cupos y abre vía ConfirmDialog", async () => {

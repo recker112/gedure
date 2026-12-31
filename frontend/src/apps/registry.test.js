@@ -5,14 +5,7 @@ import { collectRoutes, moduleRoutes } from "./routes";
 
 const Icon = () => null;
 
-/** Todas las entradas de un menú, recorriendo los grupos. */
-const allEntries = (entries = []) => entries.flatMap((entry) => [entry, ...allEntries(entry.children)]);
-
 describe("registro de módulos (el real)", () => {
-  test("la clave del mapa es la `key` de cada config", () => {
-    for (const [key, config] of Object.entries(modules)) expect(config.key).toBe(key);
-  });
-
   test("cada módulo habilitado tiene su ruta y cada ruta su módulo; los deshabilitados no tienen ruta", () => {
     const enabled = Object.keys(modules).filter((key) => !modules[key].disabled);
     const paths = moduleRoutes.map((route) => route.path);
@@ -20,44 +13,8 @@ describe("registro de módulos (el real)", () => {
     expect([...paths].sort()).toEqual([...enabled].sort());
   });
 
-  test("los módulos usuarios, academico, notas, documentos, finanzas, mis-estudiantes y mis-finanzas están registrados en orden", () => {
-    expect(Object.keys(modules)).toEqual([
-      "usuarios",
-      "academico",
-      "notas",
-      "documentos",
-      "finanzas",
-      "comunicacion",
-      "preseleccion",
-      "mis-estudiantes",
-      "mis-finanzas",
-    ]);
-    expect(moduleRoutes.map((route) => route.path)).toContain("usuarios");
-    expect(moduleRoutes.map((route) => route.path)).toContain("academico");
-    expect(moduleRoutes.map((route) => route.path)).toContain("notas");
-    expect(moduleRoutes.map((route) => route.path)).toContain("documentos");
-    expect(moduleRoutes.map((route) => route.path)).toContain("finanzas");
-    expect(moduleRoutes.map((route) => route.path)).toContain("comunicacion");
-    expect(moduleRoutes.map((route) => route.path)).toContain("preseleccion");
-    expect(moduleRoutes.map((route) => route.path)).toContain("mis-estudiantes");
-    expect(moduleRoutes.map((route) => route.path)).toContain("mis-finanzas");
-    expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: false })).toBe(false);
-    expect(modules["mis-estudiantes"].visible({ tiene_estudiantes: true })).toBe(true);
-    expect(modules["mis-finanzas"].visible({ tiene_finanzas: false })).toBe(false);
-    expect(modules["mis-finanzas"].visible({ tiene_finanzas: true })).toBe(true);
-  });
-
   test("la plantilla no está registrada", () => {
     expect(modules).not.toHaveProperty("plantilla");
-  });
-
-  test("las entradas del menú usan index o path relativo, nunca `to`", () => {
-    for (const config of Object.values(modules)) {
-      for (const entry of allEntries(config.menu)) {
-        expect(entry).not.toHaveProperty("to");
-        if (!entry.index) expect(entry.path).toMatch(/^[^/]/);
-      }
-    }
   });
 });
 

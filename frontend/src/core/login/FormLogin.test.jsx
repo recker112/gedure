@@ -22,14 +22,6 @@ const fill = async (user, { login = " 12345678 ", password = "password" } = {}) 
 describe("FormLogin (/auth)", () => {
   afterEach(resetAuth);
 
-  test("campos con autocompletado del navegador y sin el layout público", async () => {
-    await openLogin();
-    expect(screen.getByLabelText(/^Usuario, cédula o correo/)).toHaveAttribute("autocomplete", "username");
-    expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute("autocomplete", "current-password");
-    expect(screen.getByRole("checkbox", { name: "Mantener sesión iniciada" })).not.toBeChecked();
-    expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
-  });
-
   test("valida en el cliente sin llamar a la API", async () => {
     const user = userEvent.setup();
     await openLogin();

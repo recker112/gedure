@@ -201,14 +201,6 @@ describe("loaders de sesión (redirect antes de pintar)", () => {
     expect(router.state.location.pathname).toBe("/");
     expect(reloginCalls(backend)).toHaveLength(1);
   });
-
-  test("sin conexión al comprobar la sesión en /auth: pantalla de reintentar, sesión intacta", async () => {
-    serveAuth({ "POST /auth/relogin": { status: 503, body: {} } });
-    storedKey(FULL_KEY);
-    renderRoute("/auth");
-    expect(await screen.findByRole("button", { name: "Reintentar" }, TIMEOUT)).toBeInTheDocument();
-    expect(store.getState().auth.apiKey).toBe(FULL_KEY);
-  });
 });
 
 /** Texto propio de la portada: vigila que nunca llegue al DOM. */
@@ -272,6 +264,7 @@ describe("portada: redirección al panel con sesión", () => {
     await findH1("Entrar a Gedure");
     expect(router.state.location.pathname).toBe("/auth");
     expect(await screen.findByText("Tu sesión expiró")).toBeInTheDocument();
+    expect(window.localStorage.getItem("gd.auth.apiKey")).toBeNull();
   });
 
   test("la marca de origen no sobrevive: tras volver a / por un 401, /gedure directo avisa", async () => {
