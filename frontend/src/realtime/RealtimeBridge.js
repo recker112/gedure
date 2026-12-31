@@ -15,6 +15,7 @@ import {
 } from "../store/reducers/user/configReducer";
 import { baseApi } from "../store/services/baseApi";
 import {
+  createUsuariosInvalidator,
   handleAcademicEvent,
   handlePermissionsUpdated,
   handleSessionRevoked,
@@ -85,6 +86,7 @@ export default function RealtimeBridge({ echoFactory = null }) {
   }, [dispatch]);
 
   const canAcademicChannel = can({ permission: ACADEMIC_PERMISSIONS });
+  const canUsuariosChannel = can({ permission: "usuarios.usuario.show" });
   const isTestEnv = import.meta.env.MODE === "test";
   const hasReverbKey =
     Boolean(echoFactory) || (!isTestEnv && Boolean(import.meta.env.VITE_REVERB_APP_KEY));
@@ -104,6 +106,7 @@ export default function RealtimeBridge({ echoFactory = null }) {
     let instance = null;
     let connection = null;
     let cancelled = false;
+    const usuariosInvalidator = createUsuariosInvalidator(dispatch);
 
     const handleStateChange = ({ current }) => {
       dispatch(setRealtimeStatus(current));
@@ -140,6 +143,12 @@ export default function RealtimeBridge({ echoFactory = null }) {
           .join("academico.estado")
           .listen(".academico.estado.actualizado", (payload) => handleAcademicEvent(dispatch, payload));
       }
+
+      if (canUsuariosChannel) {
+        echo
+          .join("usuarios.estado")
+          .listen(".usuario.activado", (payload) => usuariosInvalidator.schedule(payload));
+      }
     };
 
     (async () => {
@@ -173,17 +182,21 @@ export default function RealtimeBridge({ echoFactory = null }) {
 
     return () => {
       cancelled = true;
+      usuariosInvalidator.cancel();
       if (instance) {
         connection?.unbind?.("state_change", handleStateChange);
         instance.leave?.(`App.Models.User.${userId}`);
         if (canAcademicChannel) {
           instance.leave?.("academico.estado");
         }
+        if (canUsuariosChannel) {
+          instance.leave?.("usuarios.estado");
+        }
         instance.disconnect?.();
         dispatch(setRealtimeStatus("disconnected"));
       }
     };
-  }, [ready, apiKey, userId, canAcademicChannel, echoFactory, dispatch]);
+  }, [ready, apiKey, userId, canAcademicChannel, canUsuariosChannel, echoFactory, dispatch]);
 
   return null;
 }

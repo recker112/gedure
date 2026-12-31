@@ -6,6 +6,7 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import RootLayout from "../components/routers/RootLayout";
 import * as notificationSound from "../notifications/notificationSound";
 import store from "../store";
+import { baseApi } from "../store/services/baseApi";
 import { logoutApp } from "../store/reducers/auth/authReducer";
 import {
   selectLastAcademicEvent,
@@ -16,6 +17,7 @@ import {
 import { updateUserConfig } from "../store/reducers/user/configReducer";
 import { FULL_KEY, resetAuth, signIn } from "../test/authBackend";
 import RealtimeBridge from "./RealtimeBridge";
+import { USUARIOS_INVALIDATE_DEBOUNCE_MS, tagsForNotification, tagsForTrabajo } from "./realtimeHandlers";
 
 const theme = createTheme();
 
@@ -272,5 +274,95 @@ describe("RealtimeBridge", () => {
       );
     });
     expect(store.getState().userConfig.notificationSound).toBe(false);
+  });
+
+  test("se une a usuarios.estado solo con permiso usuarios.usuario.show y agrupa invalidaciones silenciosas", async () => {
+    const playSpy = vi.spyOn(notificationSound, "playNotificationSound").mockReturnValue(true);
+    const invalidateSpy = vi.spyOn(baseApi.util, "invalidateTags");
+
+    // Sin permiso: no se une
+    signIn({
+      apiKey: FULL_KEY,
+      permissions: { "mis-finanzas.cuenta.show": true },
+      user: { id: 11, unread_notifications_count: 0 },
+    });
+    const fakeSinPerm = createFakeEcho();
+    const first = render(
+      <Provider store={store}>
+        <RealtimeBridge echoFactory={() => fakeSinPerm.echo} />
+      </Provider>,
+    );
+    await waitFor(() => {
+      expect(fakeSinPerm.echo.join).toHaveBeenCalledWith("App.Models.User.11");
+    });
+    expect(fakeSinPerm.echo.join).not.toHaveBeenCalledWith("usuarios.estado");
+    first.unmount();
+    resetAuth();
+
+    // Con permiso: se une y agrupa múltiples .usuario.activado en una sola invalidación silenciosa
+    vi.useFakeTimers();
+    signIn({
+      apiKey: FULL_KEY,
+      permissions: { "usuarios.usuario.show": true },
+      user: { id: 12, unread_notifications_count: 0 },
+    });
+    store.dispatch(updateUserConfig({ key: "notificationSound", value: true, notSave: true }));
+    const fakeConPerm = createFakeEcho();
+    render(
+      <Provider store={store}>
+        <RealtimeBridge echoFactory={() => fakeConPerm.echo} />
+      </Provider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(fakeConPerm.echo.join).toHaveBeenCalledWith("usuarios.estado");
+
+    const usuariosCh = fakeConPerm.channels.get("usuarios.estado");
+    invalidateSpy.mockClear();
+
+    act(() => {
+      usuariosCh.emit(".usuario.activado", { user_id: 21 });
+      usuariosCh.emit(".usuario.activado", { user_id: 22 });
+      usuariosCh.emit(".usuario.activado", { user_id: 21 });
+    });
+
+    expect(invalidateSpy).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(USUARIOS_INVALIDATE_DEBOUNCE_MS);
+    });
+
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+    expect(invalidateSpy).toHaveBeenCalledWith([
+      { type: "Usuario", id: "LIST" },
+      { type: "Usuario", id: 21 },
+      { type: "Actividad", id: 21 },
+      { type: "Usuario", id: 22 },
+      { type: "Actividad", id: 22 },
+    ]);
+    expect(selectUnreadCount(store.getState())).toBe(0);
+    expect(playSpy).not.toHaveBeenCalled();
+  });
+
+  test("invalidaciones de importación finalizada y notificación cuenta_activada", () => {
+    expect(tagsForTrabajo({ tipo: "importacion", id: 5, en_curso: true })).toEqual([
+      { type: "Importacion", id: 5 },
+    ]);
+    expect(tagsForTrabajo({ tipo: "importacion", id: 5, en_curso: false })).toEqual([
+      { type: "Importacion", id: 5 },
+      { type: "Importacion", id: "LIST" },
+      { type: "Usuario", id: "LIST" },
+      { type: "Estudiante", id: "LIST" },
+    ]);
+
+    expect(tagsForNotification({ type: "cuenta_activada", data: { user_id: 42 } })).toEqual([
+      { type: "Notificacion", id: "LIST" },
+      { type: "Notificacion", id: "COUNT" },
+      { type: "Usuario", id: "LIST" },
+      { type: "Usuario", id: 42 },
+      { type: "Actividad", id: 42 },
+    ]);
   });
 });
