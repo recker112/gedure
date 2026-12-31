@@ -76,6 +76,7 @@ describe("EstudiantePanel y vínculos", () => {
     // Pestaña Representantes -> vincular a Lucía Rojas (id=4, representante)
     await user.click(within(dialog).getByRole("tab", { name: /Representantes/ }));
     expect(within(dialog).getByText("María Gómez")).toBeInTheDocument();
+    expect(dialog.querySelector("form form")).toBeNull();
 
     const searchInput = within(dialog).getByLabelText(/^Buscar representante/);
     await user.click(searchInput);
@@ -110,6 +111,7 @@ describe("EstudiantePanel y vínculos", () => {
     await user.click(within(dialog).getByRole("tab", { name: "Estudiantes" }));
 
     expect(await within(dialog).findByText("Sofía Ramírez")).toBeInTheDocument();
+    expect(dialog.querySelector("form form")).toBeNull();
 
     const searchInput = within(dialog).getByLabelText(/^Buscar estudiante/);
     await user.click(searchInput);
