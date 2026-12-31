@@ -58,6 +58,11 @@ return [
         'body' => ':codigo · :aspirante (:grado)',
     ],
 
+    'cuenta_activada' => [
+        'title' => 'Invitación aceptada',
+        'body' => ':nombre (:username) activó su cuenta en Gedure.',
+    ],
+
     'preferencias_actualizadas' => 'Preferencias de notificaciones actualizadas.',
 
     'preferencias' => [
@@ -76,6 +81,10 @@ return [
         'trabajo_finalizado' => [
             'label' => 'Procesos en segundo plano',
             'description' => 'Avisos al finalizar importaciones, lotes de boletas, deudas, conciliaciones o comunicados.',
+        ],
+        'cuenta_activada' => [
+            'label' => 'Invitaciones aceptadas',
+            'description' => 'Avisos cuando una persona a la que invitaste manualmente activa su cuenta.',
         ],
         'comunicado_publicado' => [
             'label' => 'Comunicados institucionales',
