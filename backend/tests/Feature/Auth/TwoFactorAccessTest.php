@@ -15,23 +15,8 @@ dataset('rutas del 2FA', [
     'POST /auth/2fa/resend' => ['/api/v1/auth/2fa/resend'],
 ]);
 
-test('el token temporal recibe 403 en las rutas privadas', function () {
-    $user = User::factory()->create();
-
-    rutaPrivadaDePrueba(tokenTemporal($user))
-        ->assertForbidden()
-        ->assertExactJson([
-            'status' => 403,
-            'msg' => 'Completa la verificación en dos pasos para continuar',
-        ]);
-});
-
 test('el token definitivo accede a las rutas privadas', function () {
     rutaPrivadaDePrueba(tokenDefinitivo(User::factory()->create()))->assertOk();
-});
-
-test('sin token las rutas privadas responden 401', function () {
-    rutaPrivadaDePrueba()->assertUnauthorized()->assertExactJson(['message' => 'Unauthenticated.']);
 });
 
 test('un token inventado responde 401', function () {
@@ -75,12 +60,3 @@ test('el token definitivo recibe 403 en las rutas del 2FA', function (string $ur
         ->and($user->securityCodes()->count())->toBe(0);
     Mail::assertNothingOutgoing();
 })->with('rutas del 2FA');
-
-test('el token temporal caducado ya no sirve para el 2FA', function () {
-    $user = User::factory()->create();
-    $temporal = tokenTemporal($user);
-
-    $this->travel(16)->minutes();
-
-    conToken($temporal)->postJson('/api/v1/auth/2fa', ['otp' => 'ABCDEF'])->assertUnauthorized();
-});

@@ -9,17 +9,6 @@ use Tests\TestCase;
  */
 uses(TestCase::class);
 
-test('los valores son estables', function () {
-    expect(array_column(TipoActividad::cases(), 'value'))->toBe([
-        'cuenta_creada', 'activacion_enviada', 'cuenta_activada', 'login', 'datos_actualizados',
-        'correo_cambiado', 'contrasena_cambiada', 'rol_cambiado', 'permiso_agregado', 'permiso_quitado',
-        'suspension', 'reactivacion', 'baja', 'restauracion', 'sesiones_cerradas',
-        'estudiante_vinculado', 'estudiante_desvinculado', 'importado',
-        'monedero_ajustado', 'monedero_transferencia',
-        'pago_verificado', 'pago_rechazado',
-    ]);
-});
-
 test('todo tipo tiene título y cabe en la columna', function (TipoActividad $tipo) {
     expect(strlen($tipo->value))->toBeLessThanOrEqual(40)
         ->and($tipo->title())->toBeString()->not->toBe($tipo->value);

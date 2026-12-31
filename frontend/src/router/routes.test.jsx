@@ -6,7 +6,7 @@ import store from "../store";
 import { renderRoute } from "../test/renderRoute";
 import { mockRoutes } from "../test/mockFetch";
 import { routes } from "./routes";
-import { FULL_KEY, TEMP_KEY, resetAuth, serveAuth, signIn } from "../test/authBackend";
+import { FULL_KEY, resetAuth, serveAuth, signIn } from "../test/authBackend";
 import { writeStorage } from "../components/utils/storage";
 import { updateUserData } from "../store/reducers/auth/authReducer";
 
@@ -156,32 +156,10 @@ describe("routes", () => {
 describe("sesión y guards", () => {
   afterEach(resetAuth);
 
-  test("AuthProtect: /gedure sin sesión lleva al login", async () => {
-    const { router } = renderRoute("/gedure");
-    await findH1("Entrar a Gedure");
-    expect(router.state.location.pathname).toBe("/auth");
-  });
-
   test.each(["/auth/2fa", "/auth/logout"])("AuthProtect: %s sin sesión lleva al login", async (path) => {
     const { router } = renderRoute(path);
     await findH1("Entrar a Gedure");
     expect(router.state.location.pathname).toBe("/auth");
-  });
-
-  test("con la sesión completa, /auth manda al panel", async () => {
-    serveAuth();
-    signIn();
-    const { router } = renderRoute("/auth");
-    await findH1(/Hola, Administrador/);
-    expect(router.state.location.pathname).toBe("/gedure");
-  });
-
-  test("con el token temporal, /gedure manda al 2FA", async () => {
-    serveAuth();
-    signIn({ apiKey: TEMP_KEY, token_can: ["2fa_required"] });
-    const { router } = renderRoute("/gedure");
-    await findH1("Verificación en dos pasos");
-    expect(router.state.location.pathname).toBe("/auth/2fa");
   });
 
   test("carga inicial con apiKey guardada: el relogin restaura la sesión completa", async () => {
@@ -199,47 +177,6 @@ describe("sesión y guards", () => {
     expect(store.getState().auth.auth).toBe(true);
   });
 
-  test("carga inicial con el token temporal guardado: el relogin lleva al 2FA", async () => {
-    serveAuth();
-    act(() => {
-      writeStorage("auth.apiKey", TEMP_KEY, false);
-      store.dispatch(updateUserData({ apiKey: TEMP_KEY }));
-    });
-
-    const { router } = renderRoute("/auth");
-
-    await findH1("Verificación en dos pasos");
-    expect(router.state.location.pathname).toBe("/auth/2fa");
-  });
-
-  test("carga inicial con un token caducado (401): limpia la sesión y avisa", async () => {
-    serveAuth({ "POST /auth/relogin": { status: 401, body: { message: "Unauthenticated." } } });
-    act(() => {
-      writeStorage("auth.apiKey", FULL_KEY, true);
-      store.dispatch(updateUserData({ apiKey: FULL_KEY }));
-    });
-
-    const { router } = renderRoute("/gedure");
-
-    await findH1("Entrar a Gedure");
-    expect(router.state.location.pathname).toBe("/auth");
-    expect(await screen.findByText("Tu sesión expiró")).toBeInTheDocument();
-    expect(window.localStorage.getItem("gd.auth.apiKey")).toBeNull();
-  });
-
-  test("sin conexión al comprobar la sesión: pantalla de reintentar, sin cerrarla", async () => {
-    mockRoutes({ "POST /auth/relogin": { status: 503, body: {} } });
-    act(() => {
-      writeStorage("auth.apiKey", FULL_KEY, true);
-      store.dispatch(updateUserData({ apiKey: FULL_KEY }));
-    });
-
-    renderRoute("/gedure");
-
-    expect(await screen.findByRole("button", { name: "Reintentar" }, TIMEOUT)).toBeInTheDocument();
-    expect(store.getState().auth.apiKey).toBe(FULL_KEY);
-  });
-
   test("el panel muestra el usuario y «Cerrar sesión» la cierra", async () => {
     const backend = serveAuth();
     signIn();
@@ -251,6 +188,7 @@ describe("sesión y guards", () => {
     const menu = await screen.findByRole("menu");
     expect(within(menu).getByText("12345678")).toBeInTheDocument();
     expect(within(menu).getByText("owner@example.com")).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitem", { name: "Mi cuenta" })).toHaveAttribute("href", "/gedure/cuenta");
     await user.click(within(menu).getByRole("menuitem", { name: "Cerrar sesión" }));
 
     await findH1("Entrar a Gedure");

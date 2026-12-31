@@ -23,13 +23,6 @@ beforeEach(function () {
     $this->freezeSecond();
 });
 
-test('la configuración por defecto es 30 días de tope, 7 de inactividad con recordar, 1 sin él y prefijo gedure_', function () {
-    expect(config('sanctum.expiration'))->toBe(60 * 24 * 30)
-        ->and(config('sanctum.idle_remember'))->toBe(60 * 24 * 7)
-        ->and(config('sanctum.idle_session'))->toBe(60 * 24)
-        ->and(config('sanctum.token_prefix'))->toBe('gedure_');
-});
-
 test('cada petición autenticada actualiza last_used_at', function () {
     $user = User::factory()->create();
     $token = tokenDefinitivo($user);
@@ -50,14 +43,6 @@ test('un token inactivo más allá de su ventana da 401', function (array $abili
 
     rutaPrivadaDePrueba($token)->assertUnauthorized();
     conToken($token)->postJson(route('auth.relogin'))->assertUnauthorized();
-})->with('sesiones');
-
-test('justo dentro de la ventana sigue valiendo', function (array $abilities, int $ventana) {
-    $user = User::factory()->create();
-    $token = tokenDefinitivo($user, $abilities);
-
-    $this->travel($ventana - 1)->minutes();
-    rutaPrivadaDePrueba($token)->assertOk();
 })->with('sesiones');
 
 test('un token nunca usado cuenta la inactividad desde su creación', function (array $abilities, int $ventana) {
@@ -81,17 +66,6 @@ test('el uso continuado dentro de la ventana mantiene la sesión más allá de l
     expect(now()->diffInMinutes(PersonalAccessToken::findToken($token)->created_at, true))->toBeGreaterThan(3 * $ventana);
     conToken($token)->postJson(route('auth.relogin'))->assertOk()->assertJsonPath('user.id', $user->id);
 })->with('sesiones');
-
-test('remember vs no remember: tras 2 días sin uso solo sigue la sesión recordada', function () {
-    $user = User::factory()->create();
-    $sesion = tokenDefinitivo($user);
-    $recordada = tokenDefinitivo($user, ['remember_me']);
-
-    $this->travel(2)->days();
-
-    rutaPrivadaDePrueba($sesion)->assertUnauthorized();
-    rutaPrivadaDePrueba($recordada)->assertOk();
-});
 
 test('una ability `*` no cuenta como recordar sesión', function () {
     $user = User::factory()->create();

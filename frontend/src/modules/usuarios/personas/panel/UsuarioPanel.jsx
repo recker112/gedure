@@ -90,12 +90,7 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
 
   return (
     <FormProvider {...methods}>
-      <Box
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(save)}
-        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-      >
+      <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
         <Box sx={{ px: 3, pt: 2.5, pb: 2, bgcolor: "background.paper", borderBottom: 1, borderColor: "divider" }}>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
@@ -169,15 +164,19 @@ function PanelForm({ ref, usuario, catalog, onClose }) {
         </Tabs>
 
         <Box sx={{ flexGrow: 1, overflowY: "auto", scrollbarGutter: "stable", p: 3 }}>
-          {activeTab === "datos" && (
-            <UsuarioDatosTab
-              usuario={usuario}
-              canEditData={perms.canEditData}
-              canEditEmail={perms.canEditEmail}
-              manageLock={perms.manageLock}
-            />
+          {(activeTab === "datos" || activeTab === "acceso") && (
+            <Box component="form" noValidate onSubmit={handleSubmit(save)}>
+              {activeTab === "datos" && (
+                <UsuarioDatosTab
+                  usuario={usuario}
+                  canEditData={perms.canEditData}
+                  canEditEmail={perms.canEditEmail}
+                  manageLock={perms.manageLock}
+                />
+              )}
+              {activeTab === "acceso" && <UsuarioAccesoTab usuario={usuario} catalog={catalog} perms={perms} />}
+            </Box>
           )}
-          {activeTab === "acceso" && <UsuarioAccesoTab usuario={usuario} catalog={catalog} perms={perms} />}
           {activeTab === "estudiantes" && <UsuarioEstudiantesTab usuario={usuario} />}
           {activeTab === "seguridad" && <UsuarioSeguridadTab usuario={usuario} perms={perms} />}
           {activeTab === "historial" && <UsuarioHistorialTab usuarioId={usuario.id} />}

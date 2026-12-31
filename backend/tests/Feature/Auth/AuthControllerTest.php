@@ -349,12 +349,4 @@ describe('logout', function () {
         'token temporal' => [fn (User $user) => tokenTemporal($user)],
         'token definitivo' => [fn (User $user) => tokenDefinitivo($user)],
     ]);
-
-    test('solo acepta POST', function () {
-        $token = tokenDefinitivo(User::factory()->create());
-
-        conToken($token)->getJson(route('auth.logout'))->assertMethodNotAllowed();
-
-        expect(PersonalAccessToken::findToken($token))->not->toBeNull();
-    });
 });

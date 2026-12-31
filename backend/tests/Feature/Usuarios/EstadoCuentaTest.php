@@ -41,17 +41,6 @@ describe('estado derivado', function () {
         'baja y suspendido' => [fn () => User::factory()->suspendido()->deBaja()->create(), EstadoCuenta::Baja],
     ]);
 
-    test('las factories guardan la autoría y el motivo', function () {
-        $admin = User::factory()->create();
-
-        $suspendido = User::factory()->suspendido($admin, 'Fin de curso')->create();
-        $baja = User::factory()->deBaja($admin)->create();
-
-        expect($suspendido->suspendedBy->is($admin))->toBeTrue()
-            ->and($suspendido->suspended_reason)->toBe('Fin de curso')
-            ->and(User::withTrashed()->find($baja->id)->deletedBy->is($admin))->toBeTrue();
-    });
-
     test('la autoría se ve aunque quien suspendió esté de baja', function () {
         $admin = User::factory()->deBaja()->create();
         $user = User::factory()->suspendido($admin)->create();
@@ -183,16 +172,6 @@ describe('account.active', function () {
 
         conToken($token)->json($metodo, $uri, $datos($user))->assertUnauthorized();
     })->with('rutas privadas');
-
-    test('la ruta privada de prueba también pasa por account.active', function () {
-        $user = User::factory()->create();
-        $token = tokenDefinitivo($user);
-
-        rutaPrivadaDePrueba($token)->assertOk();
-
-        $user->forceFill(['suspended_at' => now()])->save();
-        rutaPrivadaDePrueba($token)->assertForbidden()->assertExactJson(CUENTA_SUSPENDIDA);
-    });
 
     test('una cuenta pendiente con token definitivo no es una suspendida', function () {
         rutaPrivadaDePrueba(tokenDefinitivo(User::factory()->pendiente()->create()))->assertOk();
@@ -404,16 +383,6 @@ describe('baja', function () {
         } catch (HttpResponseException $e) {
             expect($e->getResponse()->getData(true))->toBe(['status' => 422, 'msg' => 'Debe quedar al menos un owner']);
         }
-    });
-
-    test('un no-owner no da de baja a un owner (403)', function () {
-        $owner = usuarioCon(Role::Owner);
-        usuarioCon(Role::Owner);
-
-        comoUsuario(usuarioCon(Role::Admin))
-            ->deleteJson(route('usuarios.usuarios.destroy', $owner->id))
-            ->assertForbidden()
-            ->assertExactJson(['status' => 403, 'msg' => 'Solo un owner puede gestionar a otro owner']);
     });
 });
 

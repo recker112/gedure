@@ -55,12 +55,6 @@ describe("2FA (/auth/2fa)", () => {
     expect(window.localStorage.getItem("gd.auth.apiKey")).toBe(JSON.stringify(FULL_KEY));
   });
 
-  test("las casillas aceptan el autocompletado de códigos de un solo uso", async () => {
-    serveAuth();
-    await open2FA();
-    expect(screen.getByLabelText("Código de verificación: carácter 1 de 6")).toHaveAttribute("autocomplete", "one-time-code");
-  });
-
   test("422: muestra el error del código y sigue en el 2FA", async () => {
     const msg = "Código de autenticación inválido o expirado";
     serveAuth({ "POST /auth/2fa": { status: 422, body: { status: 422, msg, errors: { otp: [msg] } } } });

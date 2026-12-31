@@ -8,8 +8,7 @@ export const VISION =
   "La educación progresiva e integral de sus estudiantes, una enseñanza humana cristiana de calidad, con una investigación y actualización científica y pedagógica permanente que permita la inserción de los egresados en forma efectiva dentro de la sociedad, proponiendo a Jesús como referencia de sentido, valores y forma de vivir.";
 
 /**
- * Reseña histórica resumida a partir de la de la web anterior. Pendiente de
- * revisión por el colegio.
+ * Reseña histórica institucional.
  */
 export const history = [
   {
@@ -20,12 +19,17 @@ export const history = [
   {
     year: "1964",
     title: "Nace la Asociación",
-    text: "El Pbro. Emilio Blaslow impulsa la Asociación para la Promoción de la Educación Popular (A.P.E.P.) y el convenio Iglesia – Ministerio de Educación.",
+    text: "El Pbro. Emilio Blaslov impulsa la Asociación para la Promoción de la Educación Popular (A.P.E.P.) y el convenio Iglesia – Ministerio de Educación.",
+  },
+  {
+    year: "1966",
+    title: "Centro Taller «La Candelaria»",
+    text: "Nace el Centro Taller «La Candelaria», fundado por el Padre Venancio Azpiroz para formar en oficios a los jóvenes de Turmero.",
   },
   {
     year: "1980",
-    title: "Centro Taller «La Candelaria»",
-    text: "El Padre José Pan Lago, párroco de Turmero, asume la dirección del Centro Taller y plantea crear un liceo para dar continuidad a sus estudiantes.",
+    title: "Impulso hacia el liceo",
+    text: "El Padre José Manuel Pan Lago llega como párroco de Turmero, asume la dirección del Centro Taller y plantea crear un liceo para dar continuidad a sus estudiantes.",
   },
   {
     year: "1984",
@@ -35,22 +39,32 @@ export const history = [
   {
     year: "1999",
     title: "Ciclo Diversificado",
-    text: "Se autoriza la especialidad de Administración, mención Procesamiento de Datos.",
+    text: "Se inicia el Ciclo Diversificado con la mención Procesamiento de Datos.",
   },
   {
     year: "2015",
-    title: "Media Técnica en Informática",
-    text: "Con la creación de las Escuelas Técnicas nace la mención Informática en Comercio y Servicios Administrativos.",
+    title: "Media Técnica en Comercio y Servicios Administrativos",
+    text: "El plantel pasa a ser de Educación Media Técnica en la especialidad Comercio y Servicios Administrativos.",
+  },
+  {
+    year: "2016",
+    title: "Contabilidad y Administración Financiera",
+    text: "Se amplía la oferta técnica con la apertura de las menciones Contabilidad y Administración Financiera.",
   },
   {
     year: "2017",
-    title: "Unidad Educativa Técnica",
-    text: "Toda la etapa media pasa a ser Escuela Técnica de 1.º a 6.º año, consolidando las menciones Telemática, Administración y Contabilidad.",
+    title: "Escuela Técnica de 1.º a 6.º año",
+    text: "Toda la etapa media pasa a ser Escuela Técnica de 1.º a 6.º año, con las menciones Informática, Contabilidad y Administración Financiera.",
   },
   {
     year: "2018",
     title: "Educación Primaria",
     text: "Se aprueba el proyecto de Educación Primaria: abre 1.er grado sección «U» con 18 estudiantes.",
+  },
+  {
+    year: "2023",
+    title: "Actualización curricular y Complejo Educativo",
+    text: "Con la transformación curricular de la Educación Media Técnica del MPPE (año escolar 2023–2024), las menciones se actualizan a Telemática, Administración y Contabilidad, consolidando hoy al plantel como Complejo Educativo Privado APEP «La Candelaria».",
   },
 ];
 
