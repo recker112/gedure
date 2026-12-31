@@ -1,19 +1,24 @@
 <?php
 
 use App\Enums\Permission;
+use App\Enums\QueueName;
 use App\Enums\Role;
 use App\Enums\Usuarios\EstadoCuenta;
 use App\Enums\Usuarios\Sexo;
 use App\Enums\Usuarios\TipoActividad;
+use App\Events\Usuarios\UsuarioActivado;
 use App\Mail\Account\PasswordChangedMail;
 use App\Mail\Auth\TfaCodeMail;
 use App\Mail\Usuarios\ActivacionCuentaMail;
 use App\Models\Auth\SecurityCode;
 use App\Models\User;
 use App\Models\Usuarios\Activacion;
+use App\Notifications\Usuarios\CuentaActivadaNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /**
@@ -369,4 +374,135 @@ describe('limpieza', function () {
             ->and($fila['token_hash'])->toBe(hash('sha256', $token))
             ->and($user->activacion->toArray())->not->toHaveKey('token_hash');
     });
+});
+
+describe('notificaciones y evento silencioso al activar', function () {
+    test('invitación manual notifica al invitador en cola events y despacha UsuarioActivado', function () {
+        Event::fake([UsuarioActivado::class]);
+        Notification::fake();
+
+        $admin = usuarioCon(Role::Admin);
+        $user = User::factory()->pendiente()->create(['name' => 'Elena Mora', 'username' => '25123456']);
+        comoUsuario($admin)->postJson(route('usuarios.activacion.store', $user->id))->assertOk();
+        $token = tokenDelCorreoDeActivacion($user->email);
+
+        $this->postJson(route('auth.activacion.store', $token), ACTIVACION_CLAVE)->assertOk();
+
+        Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === $user->id
+            && $e->afterCommit === true
+            && $e->broadcastAs() === 'usuario.activado');
+
+        Notification::assertSentTo(
+            $admin,
+            CuentaActivadaNotification::class,
+            function (CuentaActivadaNotification $n) use ($user, $admin) {
+                $array = $n->toArray($admin);
+                $queues = $n->viaQueues();
+
+                return $n->type() === 'cuenta_activada'
+                    && $array['url'] === "/gedure/usuarios?id={$user->id}"
+                    && $array['data']['user_id'] === $user->id
+                    && $queues['database'] === QueueName::Events->value
+                    && $queues['broadcast'] === QueueName::Events->value;
+            },
+        );
+    });
+
+    test('invitación masiva despacha UsuarioActivado pero no notifica', function () {
+        Event::fake([UsuarioActivado::class]);
+        Notification::fake();
+
+        $admin = usuarioCon(Role::Admin);
+        $token = Str::random(Activacion::TOKEN_LENGTH);
+        $activacion = Activacion::factory()->masiva()->conToken($token)->create([
+            'enviada_por' => $admin->id,
+        ]);
+
+        $this->postJson(route('auth.activacion.store', $token), ACTIVACION_CLAVE)->assertOk();
+
+        Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === $activacion->user_id);
+        Notification::assertNothingSent();
+    });
+
+    test('reenviar manualmente una activación masiva la pasa a manual y notifica a quien reenvió', function () {
+        Event::fake([UsuarioActivado::class]);
+        Notification::fake();
+
+        $adminInicial = usuarioCon(Role::Admin);
+        $adminReenvio = usuarioCon(Role::Admin);
+        $user = User::factory()->pendiente()->create();
+        Activacion::factory()->masiva()->create([
+            'user_id' => $user->id,
+            'enviada_por' => $adminInicial->id,
+        ]);
+
+        comoUsuario($adminReenvio)->postJson(route('usuarios.activacion.store', $user->id))->assertOk();
+        $activacion = $user->fresh()->activacion;
+        expect($activacion->es_masiva)->toBeFalse()
+            ->and($activacion->enviada_por)->toBe($adminReenvio->id);
+
+        $token = tokenDelCorreoDeActivacion($user->email);
+        $this->postJson(route('auth.activacion.store', $token), ACTIVACION_CLAVE)->assertOk();
+
+        Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === $user->id);
+        Notification::assertNotSentTo($adminInicial, CuentaActivadaNotification::class);
+        Notification::assertSentTo($adminReenvio, CuentaActivadaNotification::class);
+    });
+
+    test('activar por restablecimiento notifica solo si era manual y siempre despacha UsuarioActivado', function () {
+        Event::fake([UsuarioActivado::class]);
+        Notification::fake();
+
+        $admin = usuarioCon(Role::Admin);
+
+        // Manual
+        $manual = User::factory()->pendiente()->create();
+        Activacion::factory()->create(['user_id' => $manual->id, 'enviada_por' => $admin->id, 'es_masiva' => false]);
+        $codManual = SecurityCode::factory()->for($manual)->passwordReset()->create();
+
+        $this->postJson(route('security.password.update'), [
+            'login' => $manual->username,
+            'otp' => $codManual->code,
+            'new_password' => 'nueva-clave-segura1',
+            'new_password_confirmation' => 'nueva-clave-segura1',
+        ])->assertOk();
+
+        Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === $manual->id);
+        Notification::assertSentToTimes($admin, CuentaActivadaNotification::class, 1);
+
+        // Masiva
+        $masiva = User::factory()->pendiente()->create();
+        Activacion::factory()->masiva()->create(['user_id' => $masiva->id, 'enviada_por' => $admin->id]);
+        $codMasiva = SecurityCode::factory()->for($masiva)->passwordReset()->create();
+
+        $this->postJson(route('security.password.update'), [
+            'login' => $masiva->username,
+            'otp' => $codMasiva->code,
+            'new_password' => 'nueva-clave-segura1',
+            'new_password_confirmation' => 'nueva-clave-segura1',
+        ])->assertOk();
+
+        Event::assertDispatched(UsuarioActivado::class, fn (UsuarioActivado $e) => $e->userId === $masiva->id);
+        Notification::assertSentToTimes($admin, CuentaActivadaNotification::class, 1);
+    });
+
+    test('no notifica si el invitador está de baja, suspendido, sin permiso o la silenció', function (Closure $prepararInvitador) {
+        Notification::fake();
+
+        $invitador = $prepararInvitador();
+        $token = Str::random(Activacion::TOKEN_LENGTH);
+        Activacion::factory()->conToken($token)->create([
+            'enviada_por' => $invitador->id,
+            'es_masiva' => false,
+        ]);
+
+        $this->postJson(route('auth.activacion.store', $token), ACTIVACION_CLAVE)->assertOk();
+
+        Notification::assertNothingSent();
+    })->with([
+        'de baja' => [fn () => tap(usuarioCon(Role::Admin), fn (User $u) => $u->delete())],
+        'suspendido' => [fn () => tap(usuarioCon(Role::Admin), fn (User $u) => $u->forceFill(['suspended_at' => now()])->save())],
+        'sin permiso' => [fn () => usuarioCon(Role::Profesor)],
+        'preferencia silenciada' => [fn () => tap(usuarioCon(Role::Admin), fn (User $u) => $u->forceFill(['notification_preferences' => ['cuenta_activada' => false]])->save())],
+    ]);
 });
