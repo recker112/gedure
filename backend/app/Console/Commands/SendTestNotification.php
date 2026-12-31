@@ -6,6 +6,7 @@ use App\Events\Academico\EstadoAcademicoActualizado;
 use App\Events\Auth\PermissionsUpdated;
 use App\Events\Auth\SessionRevoked;
 use App\Events\Comunicacion\TrabajoActualizado;
+use App\Events\Usuarios\UsuarioActivado;
 use App\Models\User;
 use App\Notifications\Comunicacion\ComunicadoPublicadoNotification;
 use App\Notifications\Comunicacion\SoporteCreadoNotification;
@@ -18,6 +19,7 @@ use App\Notifications\Finanzas\PagoVerificadoNotification;
 use App\Notifications\GedureNotification;
 use App\Notifications\Preseleccion\SolicitudPreseleccionRecibidaNotification;
 use App\Notifications\Sistema\TrabajoFinalizadoNotification;
+use App\Notifications\Usuarios\CuentaActivadaNotification;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -52,6 +54,7 @@ class SendTestNotification extends Command
             'soporte_creado' => fn (User $user) => new SoporteCreadoNotification(1, 'SOP-0001', 'panel', 'consulta', 'Consulta de prueba'),
             'soporte_respondido' => fn (User $user) => new SoporteRespondidoNotification(1, 'SOP-0001', 'Consulta de prueba', 'respondido'),
             'preseleccion_recibida' => fn (User $user) => new SolicitudPreseleccionRecibidaNotification(1, 'PRE-2026-0001', 'Lucía Ejemplo', '1.er Año · Telemática'),
+            'cuenta_activada' => fn (User $user) => new CuentaActivadaNotification(1, 'María Ejemplo', '25123456'),
         ];
     }
 
@@ -89,6 +92,13 @@ class SendTestNotification extends Command
                 'channel' => 'presence-academico.estado',
                 'dispatch' => function (?User $user = null): void {
                     EstadoAcademicoActualizado::dispatch(1, 1, 'lapso_abierto');
+                },
+            ],
+            'usuario_activado' => [
+                'requires_user' => false,
+                'channel' => 'presence-usuarios.estado',
+                'dispatch' => function (?User $user = null): void {
+                    UsuarioActivado::dispatch(1);
                 },
             ],
         ];
